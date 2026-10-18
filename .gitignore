@@ -26,3 +26,13 @@ factory/data/
 
 # Logs
 *.log
+
+# 忽略 Qlib 源码（本地通过 pip install -e 安装即可）
+middleware/qlib_src/
+
+# 忽略前端 node_modules
+frontend/node_modules/
+
+# 忽略临时测试脚本
+build_dataset.py
+middleware/learning/train_qlib.py
