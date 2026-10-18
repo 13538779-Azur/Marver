@@ -1,2 +1,17 @@
 [theme]
 base = "dark"
+
+# 统一背景色（参考 ECharts 的沉稳深色）
+textColor = "#e2e8f0"
+primaryColor = "#615fff"             # StockPeers 的紫色高亮
+backgroundColor = "#1d293d"          # 主背景
+secondaryBackgroundColor = "#1d293d" # 侧边栏背景（保持完全一致）
+
+# Widgets
+showWidgetBorder = true
+borderColor = "#314158"              # 卡片边框色，若隐若现
+
+# 字体
+font = "'Space Grotesk':https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+baseFontWeight = 300
+baseFontSize = 14

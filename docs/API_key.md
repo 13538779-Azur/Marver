@@ -62,3 +62,6 @@ export OPENAI_BASE_URL="https://api.siliconflow.cn/v1"
 export VIBE_MODEL="Qwen/Qwen2.5-7B-Instruct"
 EOF
 
+
+# Github密钥
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ+0KW2IaCXCXocWs9059or0828npkn3+S1nyz6ZcjWn roni-macbook

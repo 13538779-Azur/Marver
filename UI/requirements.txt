@@ -1,0 +1,3 @@
+polars
+streamlit>=1.55
+streamlit-echarts[pyecharts]>=0.7.0
