@@ -26,9 +26,9 @@ export function Layout() {
       { to: "/watch/cases", label: "重点案例" },
     ]},
     { to: "/backtest", icon: Activity, label: "回测研究", children: [
-      { to: "/backtest/pastwork", label: "前测" },
-      { to: "/backtest/backtest", label: "回测" },
-      { to: "/backtest/predict", label: "预测" },
+      { to: "/sample_input", label: "前测" },
+      { to: "/backtest", label: "回测" },
+      { to: "/predict", label: "预测" },
     ]},
     { to: "/trade", icon: CandlestickChart, label: "实盘交易", children: [
       { to: "/trade/vnpy", label: "VNPY 实盘" },

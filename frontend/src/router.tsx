@@ -36,6 +36,8 @@ const OptionsLab = lazy(() =>
 
 const Watch = lazy(() => import("@/pages/Watch").then((m) => ({ default: m.Watch })));
 const Backtest = lazy(() => import("@/pages/Backtest").then((m) => ({ default: m.Backtest })));
+const SampleInput = lazy(() => import("@/pages/SampleInput").then((m) => ({ default: m.SampleInput })));
+const Predict = lazy(() => import("@/pages/Predict").then((m) => ({ default: m.Predict })));
 const Trade = lazy(() => import("@/pages/Trade").then((m) => ({ default: m.Trade })));
 const Strategy = lazy(() => import("@/pages/Strategy").then((m) => ({ default: m.Strategy })));
 
@@ -69,10 +71,9 @@ export const router = createBrowserRouter([
       { path: "/watch/cases", element: wrap(Watch) },
 
       // 回测研究
+      { path: "/sample_input", element: wrap(SampleInput) },
       { path: "/backtest", element: wrap(Backtest) },
-      { path: "/backtest/pastwork", element: wrap(Backtest) },
-      { path: "/backtest/backtest", element: wrap(Backtest) },
-      { path: "/backtest/predict", element: wrap(Backtest) },
+      { path: "/predict", element: wrap(Predict) },
 
       // 实盘交易
       { path: "/trade", element: wrap(Trade) },

@@ -72,6 +72,7 @@ def execute_pipeline_task(task_id: str, req: TaskRequest):
         TASKS_DB[task_id]["run_id"] = run_id
     except Exception as e:
         TASKS_DB[task_id]["status"] = "failed"
+        TASKS_DB[task_id]["shape_label"] = "未进入研究范围"
         TASKS_DB[task_id]["error"] = str(e)
 
 # --- API 接口 ---
