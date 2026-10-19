@@ -151,7 +151,11 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     else:
         pipeline_status["T02_05_Verify_D3"] = {"status": "passed", "reason": "D3防线未破"}
 
-    # T02_06 主升浪 T
+    # T02_06 主升浪 T (新逻辑：首板 + 3天累积涨幅校验 + 辅助特征提取)
+    eval_params = db_io.load_params("Global_Eval") or {}
+    min_cum_gain = float(eval_params.get("rally_min_cum_gain", 20.0))
+    window_n = int(eval_params.get("rally_window_n", 3))
+    
     t_idx = None
     for i in range(d3_idx + 1, len(df)):
         close = df.loc[i, '收盘']
@@ -159,15 +163,43 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         prev_close = df.loc[i-1, '收盘']
         chg_pct = (close / prev_close - 1) * 100
         is_limit_up = (close == high) and (chg_pct >= 9.8)
+        
         if is_limit_up:
-            if i + 2 < len(df) and (df.loc[i+2, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100 > 25:
-                t_idx = i; break
+            # 确保数据长度足够覆盖 N 天
+            if i + window_n - 1 < len(df):
+                base_close = df.loc[i-1, '收盘']
+                end_close = df.loc[i + window_n - 1, '收盘']
+                actual_cum_gain = (end_close / base_close - 1) * 100
                 
+                if actual_cum_gain >= min_cum_gain:
+                    # 达标！确认为 T 日
+                    t_idx = i
+                    ctx["T_idx"] = i
+                    
+                    # 计算辅助特征
+                    actual_daily_avg = actual_cum_gain / window_n
+                    daily_returns = []
+                    for k in range(window_n):
+                        p = df.loc[i+k, '收盘']
+                        prev_p = df.loc[i+k-1, '收盘']
+                        daily_returns.append((p / prev_p - 1) * 100)
+                    actual_min_gain = min(daily_returns)
+                    
+                    # 存入 ctx 特征
+                    if "features" not in ctx: ctx["features"] = {}
+                    ctx["features"]["rally_cum_gain"] = round(actual_cum_gain, 2)
+                    ctx["features"]["rally_daily_avg"] = round(actual_daily_avg, 2)
+                    ctx["features"]["rally_min_gain"] = round(actual_min_gain, 2)
+                    break
+                    
     if t_idx is None:
-        mark_failed("T02_06_主升浪", "未走出主升浪")
+        mark_failed("T02_06_主升浪", "未找到达标主升浪（可能仅为震荡上行）")
         return _build_result(pipeline_status, ctx)
-    ctx.update({"T_idx": t_idx})
-    pipeline_status["T02_06_主升浪"] = {"status": "passed", "reason": f"找到 T日"}
+    
+    pipeline_status["T02_06_主升浪"] = {
+        "status": "passed", 
+        "reason": f"通过主升浪校验 (3日累涨: {ctx['features']['rally_cum_gain']}%)"
+    }
 
     # T02_07 最佳买点
     buy_idx = t_idx - 1
