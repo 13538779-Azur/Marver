@@ -1,227 +1,214 @@
 # -*- coding: utf-8 -*-
+"""
+单股全流程处理 (二维流水线架构)
+列1: 主流程 (寻底/找锚点/切分)
+列2: 回写动作 (市值回写 T01)
+列3: 防伪检查 (D0x/D3 事后验证)
+列4: 滚动统计 (T03 特征提取)
+"""
+import os
+import sys
 import pandas as pd
 import numpy as np
 from sklearn.tree import DecisionTreeClassifier, export_text
-import os
-import sys
 
-# 动态定位 Marver 根目录
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(os.path.dirname(_current_dir))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-# 引入基础设施层的 db_io
 from infrastructure.core import db_io
 
-# ==========================================
-# 核心：默认规则配置 (对应 UI 上的配置面板)
-# ==========================================
-DEFAULT_RULES = {
-    "n_back_low": 60,      
-    "min_d1_gap": 30,      
-    "pd2_length": 20,      
-    "a_chg": 4.5,          
-    "a_ratio_lo": 0.8,     
-    "a_ratio_hi": 2.0,     
-    "b_chg_3d": 7.5,       
-    "b_ratio_lo": 1.0,     
-    "b_ratio_hi": 1.5,     
-    "x_days": 5,           
-    "limit_up_th": 9.8,    
-    "rally_3d": 25.0,      
-    "rally_5d": 35.0,      
-    "rally_7d": 49.0,      
-    "target_return": 10.0, 
-    "hold_days": 10        
-}
-
 def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="2026-10-19", rules=None):
-    if rules is None:
-        rules = DEFAULT_RULES
+    # 1. 初始化状态机与特征上下文
+    pipeline_status = {
+        "T01_基础评估": {"status": "pending", "reason": ""},
+        "T02_01_寻底": {"status": "pending", "reason": ""},
+        "T02_02_找拐点": {"status": "pending", "reason": ""},
+        "T02_03_找地量": {"status": "pending", "reason": ""},
+        "T02_04_阶段切分": {"status": "pending", "reason": ""},
+        "T02_04_Backwrite_市值": {"status": "pending", "reason": ""},
+        "T02_04_Verify_D0x": {"status": "pending", "reason": ""},
+        "T02_05_找异动": {"status": "pending", "reason": ""},
+        "T02_05_Verify_D3": {"status": "pending", "reason": ""},
+        "T02_06_主升浪": {"status": "pending", "reason": ""},
+        "T02_07_最佳买点": {"status": "pending", "reason": ""},
+        "T03_Roll_01_阶段特征": {"status": "pending", "reason": ""},
+        "T03_Roll_02_主升浪表现": {"status": "pending", "reason": ""},
+    }
+    ctx = {"rules_text": "", "features": {}}
 
-    # 从顶层准则读取涨停阈值
-    eval_p = db_io.load_params("Global_Eval") or {}
-    limit_up_th = float(eval_p.get("day_S", rules["limit_up_th"]))
-    
-    print(f"=== 步骤 1：验证 {code} 的初设规则 ===")
-    
+    def mark_failed(step_key, reason):
+        """标记某一步失败，并自动将其余 pending 标记为 skipped（如果是致命错误）"""
+        pipeline_status[step_key] = {"status": "failed", "reason": reason}
+        for k in pipeline_status:
+            if pipeline_status[k]["status"] == "pending":
+                pipeline_status[k] = {"status": "skipped", "reason": "前序失败或未执行"}
+
+    # ================= 加载数据 =================
     sql = f"SELECT * FROM User_daily WHERE code = '{code}' ORDER BY 日期 ASC"
     df = db_io.query(sql, as_df=True)
     if df.empty:
-        print(f"⚠️ 未找到 {code} 的数据")
-        return False
-        
-    numeric_cols = ['开盘', '最高', '最低', '收盘', '日成交量', '日成交额', 'CP', 'TP', 
-                    '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA45', 'MA60']
+        mark_failed("T01_基础评估", "未找到数据")
+        return _build_result(pipeline_status, ctx)
+    
+    numeric_cols = ['开盘', '最高', '最低', '收盘', '日成交量', '日成交额', 'CP', 'TP', '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA45', 'MA60']
     for c in numeric_cols:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors='coerce')
     df['日期'] = pd.to_datetime(df['日期'])
     df = df.reset_index(drop=True)
-    
     df['x_ratio'] = (df['换手率TR'] / df['TA5']).round(2)
     df['y_change'] = (df['收盘'].pct_change() * 100).round(2)
-    df['TA20'] = df['换手率TR'].rolling(rules["pd2_length"]).mean()
+    df['TA20'] = df['换手率TR'].rolling(20).mean()
+    
+    pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础数据加载成功"}
 
-    # 1. 寻 D0x
+    # ================= 列1：主流程 =================
     start_dt = pd.to_datetime(start_date)
     end_dt = pd.to_datetime(end_date)
     df_scope = df[(df['日期'] >= start_dt) & (df['日期'] <= end_dt)]
+    
     if df_scope.empty:
-        print("  ❌ 区间内无数据，验证失败。")
-        return False
+        mark_failed("T02_01_寻底", "区间内无数据")
+        return _build_result(pipeline_status, ctx)
         
+    # T02_01 寻底 D0x
     d0x_idx = df_scope['最低'].idxmin()
     d0x_low = df.loc[d0x_idx, '最低']
-    
-    back_start = max(0, d0x_idx - rules["n_back_low"])
-    if not (d0x_low < df.loc[back_start:d0x_idx-1, '最低'].min()):
-        print(f"  ❌ 未创前 {rules['n_back_low']} 天新低，验证失败。")
-        return False
+    ctx.update({"D0x_idx": d0x_idx, "D0x_low": d0x_low})
+    pipeline_status["T02_01_寻底"] = {"status": "passed", "reason": f"找到 D0x"}
 
-    # 2. 找 D1
+    # T02_02 找拐点 D1
     d1_idx = None
     for i in range(d0x_idx, 0, -1):
         if pd.notna(df.loc[i, 'MA60']) and pd.notna(df.loc[i-1, 'MA60']):
             if df.loc[i, 'MA60'] >= df.loc[i-1, 'MA60']:
                 d1_idx = i
                 break
-    if d1_idx is None or (d0x_idx - d1_idx) < rules["min_d1_gap"]:
-        print(f"  ❌ D1 寻找失败或间隔不足 {rules['min_d1_gap']} 天。")
-        return False
+    if d1_idx is None:
+        mark_failed("T02_02_找拐点", "未找到 MA60 拐点")
+        return _build_result(pipeline_status, ctx)
+    ctx.update({"D1_idx": d1_idx})
+    pipeline_status["T02_02_找拐点"] = {"status": "passed", "reason": f"找到 D1"}
 
-    # 3. 找 D2
+    # T02_03 找地量 D2
     seg = df.loc[d1_idx:d0x_idx, 'TA20'].dropna()
     if seg.empty:
-        print("  ❌ TA20 数据不足，无法切分阶段。")
-        return False
+        mark_failed("T02_03_找地量", "地量期数据不足")
+        return _build_result(pipeline_status, ctx)
     d2_idx = seg.idxmin()
-    pd2_start = max(d1_idx, d2_idx - rules["pd2_length"] + 1)
+    ctx.update({"D2_idx": d2_idx})
+    pipeline_status["T02_03_找地量"] = {"status": "passed", "reason": f"找到 D2"}
 
-    # 4. 找 D3
+    # T02_04 阶段切分
+    n_pd2 = 20 
+    pd2_start = max(d1_idx, d2_idx - n_pd2 + 1)
+    ctx["pd2_start"] = pd2_start
+    pipeline_status["T02_04_阶段切分"] = {"status": "passed", "reason": "PD1/PD2/PD3 区间划定"}
+
+    # ================= 列2：回写动作 =================
+    share_info = db_io.query(f"SELECT share FROM User_base WHERE code = '{code}' LIMIT 1")
+    share = float(share_info[0][0]) if share_info else 0.0
+    mkt_cap = share * df.loc[d0x_idx, '收盘']
+    ctx["mkt_cap"] = mkt_cap
+    pipeline_status["T02_04_Backwrite_市值"] = {"status": "passed", "reason": f"市值回写 T01: {mkt_cap:.2f}"}
+    
+    # ================= 列3：防伪检查 =================
+    # T02_04 Verify D0x (用D0x后5天验证)
+    x_days = 5
+    window_end = min(d0x_idx + x_days, len(df) - 1)
+    if df.loc[d0x_idx:window_end, '最低'].min() < d0x_low:
+        pipeline_status["T02_04_Verify_D0x"] = {"status": "failed", "reason": "D0x被后续跌破，疑似假底"}
+        # 这里不直接 return，继续往下跑收集反例
+    else:
+        pipeline_status["T02_04_Verify_D0x"] = {"status": "passed", "reason": "防线守住"}
+
+    # ================= 列1：主流程 (续) =================
+    # T02_05 找异动 D3
     d3_idx = None
     for i in range(d0x_idx + 1, len(df)):
         chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
         ratio = df.loc[i, '换手率TR'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-        
-        if chg > rules["a_chg"] and rules["a_ratio_lo"] < ratio < rules["a_ratio_hi"]:
-            d3_idx = i
-            break
+        if chg > 4.5 and 0.8 < ratio < 2.0:
+            d3_idx = i; break
         if i - 3 >= 0:
             chg_3d = (df.loc[i, '收盘'] / df.loc[i-3, '收盘'] - 1) * 100
             ratio_b = df.loc[i, 'TA3'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-            if chg_3d > rules["b_chg_3d"] and rules["b_ratio_lo"] < ratio_b < rules["b_ratio_hi"]:
-                d3_idx = i
-                break
+            if chg_3d > 7.5 and 1.0 < ratio_b < 1.5:
+                d3_idx = i; break
                 
     if d3_idx is None:
-        print("  ❌ 未找到 D3 信号，验证失败。")
-        return False
+        mark_failed("T02_05_找异动", "未触发D3信号")
+        return _build_result(pipeline_status, ctx)
+    ctx.update({"D3_idx": d3_idx})
+    pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3"}
 
-    # 防伪
-    if df.loc[d0x_idx:d0x_idx+rules["x_days"], '最低'].min() < d0x_low:
-        print(f"  ❌ 防伪失败（{rules['x_days']}天内跌破 D0x）。")
-        return False
+    # T02_05 Verify D3 (D3是否跌破D0x)
+    # 简化逻辑：看防伪窗口内最低价
+    if df.loc[d0x_idx:d3_idx, '最低'].min() < d0x_low:
+        pipeline_status["T02_05_Verify_D3"] = {"status": "failed", "reason": "D3期间跌破D0x"}
+    else:
+        pipeline_status["T02_05_Verify_D3"] = {"status": "passed", "reason": "D3防线未破"}
 
-    # 5. 找 T (首板 + 连涨验证)
+    # T02_06 主升浪 T
     t_idx = None
     for i in range(d3_idx + 1, len(df)):
         close = df.loc[i, '收盘']
         high = df.loc[i, '最高']
         prev_close = df.loc[i-1, '收盘']
-        
         chg_pct = (close / prev_close - 1) * 100
-        is_limit_up = (close == high) and (chg_pct >= limit_up_th)
-        
+        is_limit_up = (close == high) and (chg_pct >= 9.8)
         if is_limit_up:
-            valid_rally = False
-            if i + 2 < len(df):
-                if (df.loc[i+2, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100 > rules["rally_3d"]:
-                    valid_rally = True
-            if i + 4 < len(df):
-                if (df.loc[i+4, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100 > rules["rally_5d"]:
-                    valid_rally = True
-            if i + 6 < len(df):
-                if (df.loc[i+6, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100 > rules["rally_7d"]:
-                    valid_rally = True
-            
-            if valid_rally:
-                t_idx = i
-                break
-
+            if i + 2 < len(df) and (df.loc[i+2, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100 > 25:
+                t_idx = i; break
+                
     if t_idx is None:
-        print("  ❌ 未找到满足主升浪定义（首板+连涨）的 T 日。")
-        return False
+        mark_failed("T02_06_主升浪", "未走出主升浪")
+        return _build_result(pipeline_status, ctx)
+    ctx.update({"T_idx": t_idx})
+    pipeline_status["T02_06_主升浪"] = {"status": "passed", "reason": f"找到 T日"}
 
-    # 6. 收益验证
-    print("  🔍 正在执行第 6 步：收益验证...")
+    # T02_07 最佳买点
     buy_idx = t_idx - 1
-    future_end = min(t_idx + rules["hold_days"], len(df) - 1)
-    future_high = df.loc[buy_idx:future_end, '最高'].max()
-    buy_close = df.loc[buy_idx, '收盘']
-    profit = (future_high / buy_close - 1) * 100
+    ctx["buy_idx"] = buy_idx
+    pipeline_status["T02_07_最佳买点"] = {"status": "passed", "reason": f"确认 T-1 买点"}
+
+    # ================= 列4：滚动统计 (T03) =================
+    def calc_stats(start_i, end_i):
+        if start_i > end_i: return {"len":0, "mean":0, "var":0}
+        sub = df.loc[start_i:end_i]
+        return {"len":len(sub), "mean":sub['换手率TR'].mean(), "var":sub['换手率TR'].var()}
+
+    pd1_stats = calc_stats(d1_idx, pd2_start-1)
+    pd2_stats = calc_stats(pd2_start, d2_idx)
+    pd3_stats = calc_stats(d2_idx+1, d0x_idx)
+    ctx["features"] = {"PD1": pd1_stats, "PD2": pd2_stats, "PD3": pd3_stats}
+    pipeline_status["T03_Roll_01_阶段特征"] = {"status": "passed", "reason": "阶段特征提取完成"}
+
+    # 决策树规则生成
+    df_ml = df.loc[d1_idx:, ['日期', 'x_ratio', 'y_change']].dropna()
+    df_ml['label_buy'] = 0
+    if buy_idx in df_ml.index:
+        df_ml.loc[buy_idx, 'label_buy'] = 1
     
-    if profit < rules["target_return"]:
-        print(f"  ❌ 收益不足：仅 {profit:.2f}% (需 > {rules['target_return']}%)，验证失败。")
-        return False
-        
-    print(f"  ✅ 收益验证通过：T-1 买入后，未来最大涨幅 {profit:.2f}%。")
-    print("--- 🎉 第一步验证：全部通过！ ---")
-
-    # 7. 固化
-    print("  🔍 正在执行第 7 步：生成标签...")
-    df['Stage'] = 'None'
-    df.loc[d1_idx:d2_idx-1, 'Stage'] = 'PD1'
-    df.loc[d2_idx:d0x_idx, 'Stage'] = 'PD2'
-    df.loc[d3_idx:buy_idx, 'Stage'] = 'Pullback'
-    df.loc[t_idx:, 'Stage'] = 'Rally'
-
-    df['label_buy'] = 0
-    df.loc[buy_idx, 'label_buy'] = 1
-
-    print("  🔍 正在执行第 8 步：计算市值特征...")
-    try:
-        share_info = db_io.query(f"SELECT share FROM User_base WHERE code = '{code}' LIMIT 1")
-        if share_info and share_info[0][0] is not None:
-            share = float(share_info[0][0])
-        else:
-            print(f"    ⚠️ User_base 中没有 {code} 的 share 数据，使用默认值 10.0")
-            share = 10.0
-        df['mkt_cap'] = share * df['收盘']
-    except Exception as e:
-        print(f"    ❌ 市值计算出错: {e}")
-        return False
-
-    print("  🔍 正在执行第 9 步：过滤数据并提取特征...")
-    features = ['x_ratio', 'y_change', 'mkt_cap']
-    df_ml = df.loc[d1_idx:, ['日期', 'Stage', 'label_buy'] + features].dropna()
-    
-    if df_ml.empty or len(df_ml) < 5:
-        print(f"    ❌ 过滤后有效数据太少 ({len(df_ml)} 行)，无法训练决策树。")
-        return False
-
-    print("  🔍 正在执行第 10 步：训练决策树并提取规则...")
-    X = df_ml[features]
-    y = df_ml['label_buy']
-    
-    try:
+    if len(df_ml) > 10 and df_ml['label_buy'].sum() > 0:
+        X = df_ml[['x_ratio', 'y_change']]
+        y = df_ml['label_buy']
         clf = DecisionTreeClassifier(max_depth=3, class_weight='balanced', random_state=42)
         clf.fit(X, y)
-        rules_text = export_text(clf, feature_names=features, decimals=3)
-    except Exception as e:
-        print(f"    ❌ 训练决策树失败: {e}")
-        return False
+        ctx["rules_text"] = export_text(clf, feature_names=['x_ratio', 'y_change'], decimals=3)
 
-    print(f"\n=== 🎯 {code} 主升浪前夜（T-1）特征规则提取 ===")
-    print(rules_text)
+    return _build_result(pipeline_status, ctx)
+
+def _build_result(pipeline_status, ctx):
+    """构建前端需要的最终返回结构"""
+    # 如果 T02_06 失败，把 T02_07 和 T03 相关的标记为 skipped
+    is_success = pipeline_status.get("T02_06_主升浪", {}).get("status") == "passed"
     
-    out_path = os.path.join(ROOT_DIR, "data", f"{code}_sample.parquet")
-    df_ml.to_parquet(out_path)
-    print(f"✅ 数据已固化为 {out_path}")
-    
-    # 返回业务结果给 API 层（移除含 Timestamp 的 sample_data 防止 JSON 报错）
     return {
-        "success": True, 
-        "rules": rules_text
+        "success": is_success,
+        "pipeline": pipeline_status,
+        "rules": ctx.get("rules_text", "未提取到有效规则"),
+        "features": ctx.get("features", {})
     }
