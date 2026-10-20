@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
+import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Layers } from "lucide-react";
 
 // ==========================================
 // 自定义交易日历弹窗组件
@@ -86,61 +86,106 @@ function EvalResult({ status, result }: { status: "passed" | "failed" | "relaxed
 }
 
 // ==========================================
-// 组件：数轴 (高度紧凑，含越界表现与参数标注)
+// 组件：数轴 (数据源解耦：边界取自参数表，数值取自结果)
 // ==========================================
-function EvalAxis({ data }: { data: any }) {
-  // 兜底数据
-  const info = data || { value: 15.2, min_limit: 1, max_limit: 50, ref_low: 2, ref_high: 20, status: "passed" };
-  
-  const isPassed = info.status === "passed";
-  const isFailed = info.status === "failed";
-  const statusColor = isPassed ? "text-green-500" : isFailed ? "text-red-500" : "text-amber-500";
+// 组件：数值轴 (支持前置状态图标、颜色联动)
+// ==========================================
+function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, params: any }) {
+  const prefix = evalKey.replace("_eval", "");
 
-  // 计算百分比位置
-  const total = info.max_limit - info.min_limit || 1;
-  const getPct = (val: number) => Math.max(0, Math.min(100, ((val - info.min_limit) / total) * 100));
+  const fallbackParams: any = {
+    "share_cap_min_limit": 1.0, "share_cap_max_limit": 50.0, "share_cap_ref_low": 2.0, "share_cap_ref_high": 20.0,
+    "stage_low_min_limit": 1.0, "stage_low_max_limit": 50.0, "stage_low_ref_low": 2.5, "stage_low_ref_high": 25.0,
+    "mkt_cap_min_limit": 0.75, "mkt_cap_max_limit": 240.0, "mkt_cap_ref_low": 10.0, "mkt_cap_ref_high": 60.0
+  };
+  const p = (params && params[`${prefix}_min_limit`] !== undefined) ? params : fallbackParams;
   
-  const leftGreen = getPct(info.ref_low);
-  const rightGreen = getPct(info.ref_high);
+  const min_limit = p[`${prefix}_min_limit`];
+  const max_limit = p[`${prefix}_max_limit`];
+  const ref_low = p[`${prefix}_ref_low`];
+  const ref_high = p[`${prefix}_ref_high`];
   
-  const displayPct = getPct(info.value);
-  const isOver = info.value > info.max_limit;
-  const isUnder = info.value < info.min_limit;
+  const value = data?.value ?? 0;
+  const status = data?.status ?? "passed";
+
+  const hasMin = min_limit !== undefined && min_limit !== null;
+  const hasMax = max_limit !== undefined && max_limit !== null;
+  const hasRefLow = ref_low !== undefined && ref_low !== null;
+  const hasRefHigh = ref_high !== undefined && ref_high !== null;
+  const hasBothRefs = hasRefLow && hasRefHigh;
+
+  // 判断落点区域 (决定左侧图标颜色)
+  const isOver = hasMax && value > max_limit;
+  const isUnder = hasMin && value < min_limit;
+  const isInGreen = hasBothRefs && value >= ref_low && value <= ref_high;
+  const isInBlue = !isOver && !isUnder && !isInGreen; // 其他合法区间统称蓝区
+
+  // 计算可视范围
+  const allVals = [min_limit, max_limit, ref_low, ref_high, value].filter(v => v !== undefined && v !== null) as number[];
+  let actualMin = hasMin ? min_limit : Math.min(...allVals);
+  let actualMax = hasMax ? max_limit : Math.max(...allVals);
+  if (actualMin === actualMax) actualMax = actualMin + 1;
+
+  const range = actualMax - actualMin;
+  const displayMin = actualMin - (hasMin ? range * 0.2 : range * 0.1);
+  const displayMax = actualMax + (hasMax ? range * 0.2 : range * 0.1);
+  const displayTotal = displayMax - displayMin;
+
+  const getPct = (val: number) => Math.max(0, Math.min(100, ((val - displayMin) / displayTotal) * 100));
+  
+  const minPct = hasMin ? getPct(min_limit) : 0;
+  const maxPct = hasMax ? getPct(max_limit) : 100;
+  const refLowPct = hasRefLow ? getPct(ref_low) : 0;
+  const refHighPct = hasRefHigh ? getPct(ref_high) : 100;
+  
+  const displayPct = getPct(value);
   const cursorColor = isOver || isUnder ? "bg-red-500" : "bg-foreground";
 
+  // 决定状态图标
+  let StatusIcon = Circle;
+  let iconColor = "text-muted-foreground/50";
+  if (isOver || isUnder) { StatusIcon = AlertCircle; iconColor = "text-muted-foreground"; }
+  else if (isInGreen) { StatusIcon = CheckCircle2; iconColor = "text-green-500"; }
+  else if (isInBlue) { StatusIcon = CheckCircle2; iconColor = "text-blue-500"; }
+
   return (
-    <div className="flex flex-col w-full max-w-[280px]">
-      {/* 顶部：数值与状态 (高度减小) */}
-      <div className="flex justify-between items-center h-4 mb-1">
-        <span className={`text-xs font-mono ${statusColor}`}>{info.value !== undefined ? info.value.toFixed(2) : "-"}</span>
-        <span className={`text-[10px] ${statusColor}`}>{isPassed ? "合理" : isFailed ? "越界" : "边缘"}</span>
-      </div>
-      
-      {/* 轴本体：高度变小 h-1 */}
-      <div className="relative h-1 bg-muted rounded-full w-full flex">
-        {/* 蓝色区间 (关卡内 满铺) */}
-        <div className="absolute h-full bg-blue-500/40 rounded-full" style={{ left: `0%`, width: `100%` }} />
-        {/* 绿色区间 (最优) */}
-        <div className="absolute h-full bg-green-500" style={{ left: `${leftGreen}%`, width: `${rightGreen - leftGreen}%` }} />
+    <div className="flex items-center gap-3 w-full">
+      {/* 前置状态图标 */}
+      <StatusIcon className={`w-4 h-4 shrink-0 ${iconColor}`} />
+
+      {/* 轴主体 */}
+      <div className="flex flex-col w-full max-w-[280px]">
+        <div className="flex justify-between items-center h-4 mb-1">
+          <span className={`text-xs font-mono flex items-center gap-1 ${isOver || isUnder ? 'text-red-500' : isInGreen ? 'text-green-500' : 'text-blue-500'}`}>
+            {value.toFixed(2)}
+            {isOver && <span className="text-[10px] font-bold">↑</span>}
+            {isUnder && <span className="text-[10px] font-bold">↓</span>}
+          </span>
+        </div>
         
-        {/* 越界延伸表现 */}
-        {isOver && (
-          <div className="absolute h-full bg-red-500/60 rounded-r-full" style={{ left: `100%`, width: "20px" }} />
-        )}
-        {isUnder && (
-          <div className="absolute h-full bg-red-500/60 rounded-l-full" style={{ right: `100%`, width: "20px" }} />
-        )}
+        <div className="relative h-1.5 bg-muted/30 rounded-full my-1">
+          {hasMin && <div className="absolute h-full bg-muted-foreground/30 rounded-l-full" style={{ left: `0%`, width: `${minPct}%` }} />}
+          <div className="absolute h-full bg-blue-500/50" style={{ left: `${minPct}%`, width: `${maxPct - minPct}%` }} />
+          
+          {hasBothRefs ? (
+            <div className="absolute h-full bg-green-500" style={{ left: `${refLowPct}%`, width: `${refHighPct - refLowPct}%` }} />
+          ) : (
+            <>
+              {hasRefLow && <div className="absolute w-0.5 h-2 bg-green-500 -top-[1px]" style={{ left: `${refLowPct}%` }} />}
+              {hasRefHigh && <div className="absolute w-0.5 h-2 bg-green-500 -top-[1px]" style={{ left: `${refHighPct}%` }} />}
+            </>
+          )}
 
-        {/* 游标 */}
-        <div className={`absolute h-2.5 w-1 rounded-sm -top-[3px] shadow ${cursorColor}`} style={{ left: `calc(${displayPct}% - 2px)` }} />
-      </div>
+          {hasMax && <div className="absolute h-full bg-muted-foreground/30 rounded-r-full" style={{ left: `${maxPct}%`, width: `${100 - maxPct}%` }} />}
+          <div className={`absolute h-3 w-1 rounded-sm -top-[3px] shadow z-10 ${cursorColor}`} style={{ left: `calc(${displayPct}% - 2px)` }} />
+        </div>
 
-      {/* 底部：参数标注 */}
-      <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5">
-        <span className="absolute left-0">{info.min_limit}</span>
-        <span className="absolute transform -translate-x-1/2" style={{ left: `${leftGreen}%` }}>{info.ref_low}</span>
-        <span className="absolute transform -translate-x-1/2" style={{ left: `${rightGreen}%` }}>{info.ref_high}</span>
-        <span className="absolute right-0">{info.max_limit}</span>
+        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5">
+          {hasMin && <span className="absolute transform -translate-x-1/2" style={{ left: `${minPct}%` }}>{min_limit}</span>}
+          {hasRefLow && <span className="absolute transform -translate-x-1/2 text-green-500/70" style={{ left: `${refLowPct}%` }}>{ref_low}</span>}
+          {hasRefHigh && <span className="absolute transform -translate-x-1/2 text-green-500/70" style={{ left: `${refHighPct}%` }}>{ref_high}</span>}
+          {hasMax && <span className="absolute transform -translate-x-1/2" style={{ left: `${maxPct}%` }}>{max_limit}</span>}
+        </div>
       </div>
     </div>
   );
@@ -161,6 +206,11 @@ export function SampleInput() {
   const [showQlib, setShowQlib] = useState(false);
   
   const [resultData, setResultData] = useState<any>(() => {
+    // 增加版本号，防止旧版缓存导致数据格式不匹配
+    if (sessionStorage.getItem("marver_version") !== "v2") {
+      sessionStorage.clear();
+      sessionStorage.setItem("marver_version", "v2");
+    }
     const saved = sessionStorage.getItem("marver_resultData");
     return saved ? JSON.parse(saved) : null;
   });
@@ -222,7 +272,27 @@ export function SampleInput() {
             shapeLabel: data.shape_label || "未知",
             rules: data.rules || "无规则返回",
             pipeline: data.pipeline || { error: "后端未返回 pipeline" },
-            features: data.features || {},
+            // 注入测试特征值
+            features: data.features || {
+              share_cap_eval: { value: 15.2, status: "passed" },
+              stage_low_eval: { value: 6.5, status: "passed" },
+              mkt_cap_eval: { value: 120.0, status: "passed" }
+            },
+            // 注入测试参数表
+            params: data.params || {
+              "share_cap_min_limit": 1.0,
+              "share_cap_max_limit": 50.0,
+              "share_cap_ref_low": 2.0,
+              "share_cap_ref_high": 20.0,
+              "stage_low_min_limit": 1.0,
+              "stage_low_max_limit": 50.0,
+              "stage_low_ref_low": 2.5,
+              "stage_low_ref_high": 25.0,
+              "mkt_cap_min_limit": 0.75,
+              "mkt_cap_max_limit": 240.0,
+              "mkt_cap_ref_low": 10.0,
+              "mkt_cap_ref_high": 60.0
+            },
             metrics: { cumGain: "+35.2%", dailyGain: "1.8%, n", maxDd: "-8.5%", grade: "A" }
           });
           clearInterval(interval);
@@ -327,11 +397,13 @@ export function SampleInput() {
             <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,280px] gap-6">
               
               {/* 第一 + 第二列：合并为单行结构确保绝对对齐 */}
-              <div className="flex flex-col space-y-6">
+              <div className="flex flex-col space-y-6 relative">
+                {/* 贯穿所有模块的列分隔线 */}
+                <div className="absolute top-0 bottom-0 w-px bg-border/30" style={{ left: '260px' }}></div>
                 {(() => {
                   const stepGroups = [
                     {
-                      title: "1 基本评估",
+                      title: "1  基本评估 Basic_Evaluate",
                       subSteps: [
                         { label: "流通股本", evalKey: "share_cap_eval" },
                         { label: "阶段低价", evalKey: "stage_low_eval" },
@@ -339,67 +411,86 @@ export function SampleInput() {
                       ]
                     },
                     {
-                      title: "2 形态拆解",
+                      title: "2  形态拆解 Shape_Classify",
                       subSteps: [
-                        { label: "找锚点日 D0x", result: "2026-06-29" },
-                        { label: "MA60拐点日 D1", result: "2026-01-20", children: ["下行天数"] },
-                        { label: "找地量日 D2", result: "2026-04-13", children: ["TAn，n=", "下行天数"] },
-                        { label: "找信号日 D3", result: "2026-07-16", children: ["特征A", "特征B", "特征U"] },
-                        { label: "找买入日 D_best", result: "2026-07-30", children: ["特征A", "特征B", "特征U"] },
+                        { label: "S01 找锚点日 D0x", result: "2026-06-29" },
+                        { label: "S02 MA60拐点日 D1", result: "2026-01-20", children: ["下行天数"] },
+                        { label: "S03 找地量日 D2", result: "2026-04-13", children: ["TAn，n=", "下行天数"] },
+                        { label: "S04 找信号日 D3", result: "2026-07-16", children: ["特征A", "特征B", "特征U"] },
+                        { label: "S05 找买入日 D_best", result: "2026-07-30", children: ["特征A", "特征B", "特征U"] },
                         { label: "S06-启动形态", result: "未触发", children: ["特征A", "特征B", "特征U"] },
                         { label: "S07-高点形态", result: "-", children: ["特征A", "特征B", "特征U"] }
                       ]
                     },
                     {
-                      title: "3 阶段划分",
+                      title: "3  阶段划分 Stage_Division",
                       subSteps: [ { label: "待补充..." }, { label: "待补充..." }, { label: "待补充..." } ]
                     },
                     {
-                      title: "4 升维分析",
+                      title: "4  升维分析 Dimension_Lift",
                       subSteps: [ { label: "待补充..." }, { label: "待补充..." }, { label: "待补充..." } ]
                     }
                   ];
 
                   return stepGroups.map((group) => (
-                    <div key={group.title} className="flex flex-col">
-                      {/* 大标题行 */}
+                    <div key={group.title} className="flex flex-col relative z-10">
+                      
+                      {/* 大标题行：保持原样，不画线 */}
                       <div className="flex items-center gap-2 mb-3">
-                        <Circle className="w-4 h-4 text-muted-foreground/50" />
+                        <div className="w-4 flex justify-center shrink-0">
+                          <Layers className="w-4 h-4 text-primary/70" />
+                        </div>
                         <span className="text-sm font-bold text-muted-foreground">{group.title}</span>
                       </div>
                       
-                      <div className="pl-4 space-y-2 border-l border-border/50 ml-2">
+                      {/* 二级节点区域：加 ml-[7px] 缩进 + border-l 形成主干竖线 */}
+                      <div className="ml-[7px] border-l border-border/30 space-y-2">
                         {group.subSteps.map((sub, idx) => (
-                          <div key={idx} className="flex flex-col relative">
-                            {/* 节点行：左侧文字 + 右侧结果 */}
-                            <div className="flex items-center gap-4 relative min-h-[32px]">
-                              <div className="absolute -left-[17px] w-3 border-t border-border/50 top-1/2"></div>
+                          <div key={idx} className="flex flex-col">
+                            
+                            {/* 二级节点行 */}
+                            <div className="flex items-center min-h-[32px]">
                               
-                              {/* 左侧字 */}
-                              <div className="flex items-center gap-2 w-[160px] shrink-0">
-                                <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
-                                <span className="text-sm text-foreground/80">{sub.label}</span>
+                              {/* 左侧字区域 */}
+                              <div className="flex items-center w-[260px] shrink-0 overflow-hidden">
+                                
+                                {/* 横向短线 (画在主干和圆圈之间) */}
+                                <div className="w-3 h-px bg-border/30 shrink-0" />
+                                
+                                {/* 圆圈与文字 */}
+                                <div className="flex items-center gap-2 pl-2">
+                                  <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+                                  <span className="text-sm text-foreground/80">{sub.label}</span>
+                                </div>
                               </div>
 
                               {/* 右侧结果 */}
-                              <div className="flex-1 flex items-center">
-                                {(sub as any).evalKey && <EvalAxis data={resultData.features?.[(sub as any).evalKey]} />}
+                              <div className="flex-1 flex items-center pl-4">
+                                {(sub as any).evalKey && <EvalAxis data={resultData.features?.[(sub as any).evalKey]} evalKey={(sub as any).evalKey} params={resultData.params || {}} />}
                                 {(sub as any).result && <EvalResult status={(sub as any).result === "未触发" ? "failed" : "passed"} result={(sub as any).result} />}
                               </div>
                             </div>
 
-                            {/* 子节点行 */}
+                            {/* 三级子节点：精确缩进对齐二级圆圈，并画出局部竖线 */}
                             {sub.children && (
-                              <div className="pl-6 mt-1 space-y-1 border-l border-border/30 ml-1">
+                              /* ml-[25px] 正好对齐上面二级节点的圆圈中心 */
+                              <div className="ml-[25px] border-l border-border/30 space-y-1 py-1">
                                 {sub.children.map((child, cIdx) => (
-                                  <div key={cIdx} className="flex items-center gap-2 relative min-h-[24px]">
-                                    <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
-                                    <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
-                                    <span className="text-xs text-muted-foreground/60">{child}</span>
+                                  <div key={cIdx} className="flex items-center relative min-h-[24px]">
+                                    
+                                    {/* 三级横向短线 */}
+                                    <div className="w-2.5 h-px bg-border/30 shrink-0" />
+                                    
+                                    {/* 点与文字 */}
+                                    <div className="flex items-center gap-2 pl-2">
+                                      <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
+                                      <span className="text-xs text-muted-foreground/60">{child}</span>
+                                    </div>
                                   </div>
                                 ))}
                               </div>
                             )}
+
                           </div>
                         ))}
                       </div>
