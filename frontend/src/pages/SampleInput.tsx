@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, CheckCircle } from "lucide-react";
+import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
 
 // ==========================================
 // 自定义交易日历弹窗组件
@@ -71,8 +71,82 @@ function DateGridPicker({ value, onChange, disabled }: { value: string, onChange
   );
 }
 
+// ==========================================
+// 组件：普通结果 (日期/状态)
+// ==========================================
+function EvalResult({ status, result }: { status: "passed" | "failed" | "relaxed", result: string }) {
+  const iconColor = status === "passed" ? "text-green-500" : status === "failed" ? "text-red-500" : "text-amber-500";
+  const Icon = status === "passed" ? CheckCircle2 : status === "failed" ? AlertCircle : Circle;
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
+      <span className="text-sm text-foreground font-mono">{result}</span>
+    </div>
+  );
+}
+
+// ==========================================
+// 组件：数轴 (高度紧凑，含越界表现与参数标注)
+// ==========================================
+function EvalAxis({ data }: { data: any }) {
+  // 兜底数据
+  const info = data || { value: 15.2, min_limit: 1, max_limit: 50, ref_low: 2, ref_high: 20, status: "passed" };
+  
+  const isPassed = info.status === "passed";
+  const isFailed = info.status === "failed";
+  const statusColor = isPassed ? "text-green-500" : isFailed ? "text-red-500" : "text-amber-500";
+
+  // 计算百分比位置
+  const total = info.max_limit - info.min_limit || 1;
+  const getPct = (val: number) => Math.max(0, Math.min(100, ((val - info.min_limit) / total) * 100));
+  
+  const leftGreen = getPct(info.ref_low);
+  const rightGreen = getPct(info.ref_high);
+  
+  const displayPct = getPct(info.value);
+  const isOver = info.value > info.max_limit;
+  const isUnder = info.value < info.min_limit;
+  const cursorColor = isOver || isUnder ? "bg-red-500" : "bg-foreground";
+
+  return (
+    <div className="flex flex-col w-full max-w-[280px]">
+      {/* 顶部：数值与状态 (高度减小) */}
+      <div className="flex justify-between items-center h-4 mb-1">
+        <span className={`text-xs font-mono ${statusColor}`}>{info.value !== undefined ? info.value.toFixed(2) : "-"}</span>
+        <span className={`text-[10px] ${statusColor}`}>{isPassed ? "合理" : isFailed ? "越界" : "边缘"}</span>
+      </div>
+      
+      {/* 轴本体：高度变小 h-1 */}
+      <div className="relative h-1 bg-muted rounded-full w-full flex">
+        {/* 蓝色区间 (关卡内 满铺) */}
+        <div className="absolute h-full bg-blue-500/40 rounded-full" style={{ left: `0%`, width: `100%` }} />
+        {/* 绿色区间 (最优) */}
+        <div className="absolute h-full bg-green-500" style={{ left: `${leftGreen}%`, width: `${rightGreen - leftGreen}%` }} />
+        
+        {/* 越界延伸表现 */}
+        {isOver && (
+          <div className="absolute h-full bg-red-500/60 rounded-r-full" style={{ left: `100%`, width: "20px" }} />
+        )}
+        {isUnder && (
+          <div className="absolute h-full bg-red-500/60 rounded-l-full" style={{ right: `100%`, width: "20px" }} />
+        )}
+
+        {/* 游标 */}
+        <div className={`absolute h-2.5 w-1 rounded-sm -top-[3px] shadow ${cursorColor}`} style={{ left: `calc(${displayPct}% - 2px)` }} />
+      </div>
+
+      {/* 底部：参数标注 */}
+      <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5">
+        <span className="absolute left-0">{info.min_limit}</span>
+        <span className="absolute transform -translate-x-1/2" style={{ left: `${leftGreen}%` }}>{info.ref_low}</span>
+        <span className="absolute transform -translate-x-1/2" style={{ left: `${rightGreen}%` }}>{info.ref_high}</span>
+        <span className="absolute right-0">{info.max_limit}</span>
+      </div>
+    </div>
+  );
+}
+
 export function SampleInput() {
-  // --- 状态持久化恢复 ---
   const [stockCode, setStockCode] = useState(() => sessionStorage.getItem("marver_stockCode") || "605179");
   const [returnType, setReturnType] = useState(() => sessionStorage.getItem("marver_returnType") || "主升浪");
   const [startDate, setStartDate] = useState(() => sessionStorage.getItem("marver_startDate") || "2026-06-29");
@@ -91,7 +165,6 @@ export function SampleInput() {
     return saved ? JSON.parse(saved) : null;
   });
 
-  // --- 状态同步到 sessionStorage ---
   useEffect(() => {
     sessionStorage.setItem("marver_stockCode", stockCode);
     sessionStorage.setItem("marver_returnType", returnType);
@@ -149,6 +222,7 @@ export function SampleInput() {
             shapeLabel: data.shape_label || "未知",
             rules: data.rules || "无规则返回",
             pipeline: data.pipeline || { error: "后端未返回 pipeline" },
+            features: data.features || {},
             metrics: { cumGain: "+35.2%", dailyGain: "1.8%, n", maxDd: "-8.5%", grade: "A" }
           });
           clearInterval(interval);
@@ -250,30 +324,30 @@ export function SampleInput() {
           </div>
 
           <div className="p-6 rounded-lg border border-border bg-card">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,280px] gap-6">
               
-              {/* 第一列：纯文字树状结构 */}
-              <div className="space-y-6 pr-4">
+              {/* 第一 + 第二列：合并为单行结构确保绝对对齐 */}
+              <div className="flex flex-col space-y-6">
                 {(() => {
                   const stepGroups = [
                     {
                       title: "1 基本评估",
                       subSteps: [
-                        { label: "流通股本" },
-                        { label: "阶段低价" },
-                        { label: "流通市值" }
+                        { label: "流通股本", evalKey: "share_cap_eval" },
+                        { label: "阶段低价", evalKey: "stage_low_eval" },
+                        { label: "流通市值", evalKey: "mkt_cap_eval" }
                       ]
                     },
                     {
                       title: "2 形态拆解",
                       subSteps: [
-                        { label: "找锚点日 D0x" },
-                        { label: "MA60拐点日 D1", children: ["下行天数"] },
-                        { label: "找地量日 D2", children: ["TAn，n=", "下行天数"] },
-                        { label: "找信号日 D3", children: ["特征A", "特征B", "特征U"] },
-                        { label: "找买入日 D_best", children: ["特征A", "特征B", "特征U"] },
-                        { label: "S06-启动形态", children: ["特征A", "特征B", "特征U"] },
-                        { label: "S07-高点形态", children: ["特征A", "特征B", "特征U"] }
+                        { label: "找锚点日 D0x", result: "2026-06-29" },
+                        { label: "MA60拐点日 D1", result: "2026-01-20", children: ["下行天数"] },
+                        { label: "找地量日 D2", result: "2026-04-13", children: ["TAn，n=", "下行天数"] },
+                        { label: "找信号日 D3", result: "2026-07-16", children: ["特征A", "特征B", "特征U"] },
+                        { label: "找买入日 D_best", result: "2026-07-30", children: ["特征A", "特征B", "特征U"] },
+                        { label: "S06-启动形态", result: "未触发", children: ["特征A", "特征B", "特征U"] },
+                        { label: "S07-高点形态", result: "-", children: ["特征A", "特征B", "特征U"] }
                       ]
                     },
                     {
@@ -288,6 +362,7 @@ export function SampleInput() {
 
                   return stepGroups.map((group) => (
                     <div key={group.title} className="flex flex-col">
+                      {/* 大标题行 */}
                       <div className="flex items-center gap-2 mb-3">
                         <Circle className="w-4 h-4 text-muted-foreground/50" />
                         <span className="text-sm font-bold text-muted-foreground">{group.title}</span>
@@ -296,15 +371,28 @@ export function SampleInput() {
                       <div className="pl-4 space-y-2 border-l border-border/50 ml-2">
                         {group.subSteps.map((sub, idx) => (
                           <div key={idx} className="flex flex-col relative">
-                            <div className="flex items-center gap-2 relative">
+                            {/* 节点行：左侧文字 + 右侧结果 */}
+                            <div className="flex items-center gap-4 relative min-h-[32px]">
                               <div className="absolute -left-[17px] w-3 border-t border-border/50 top-1/2"></div>
-                              <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
-                              <span className="text-sm text-foreground/80">{sub.label}</span>
+                              
+                              {/* 左侧字 */}
+                              <div className="flex items-center gap-2 w-[160px] shrink-0">
+                                <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+                                <span className="text-sm text-foreground/80">{sub.label}</span>
+                              </div>
+
+                              {/* 右侧结果 */}
+                              <div className="flex-1 flex items-center">
+                                {(sub as any).evalKey && <EvalAxis data={resultData.features?.[(sub as any).evalKey]} />}
+                                {(sub as any).result && <EvalResult status={(sub as any).result === "未触发" ? "failed" : "passed"} result={(sub as any).result} />}
+                              </div>
                             </div>
+
+                            {/* 子节点行 */}
                             {sub.children && (
-                              <div className="pl-6 mt-1.5 space-y-1.5 border-l border-border/30 ml-1">
+                              <div className="pl-6 mt-1 space-y-1 border-l border-border/30 ml-1">
                                 {sub.children.map((child, cIdx) => (
-                                  <div key={cIdx} className="flex items-center gap-2 relative">
+                                  <div key={cIdx} className="flex items-center gap-2 relative min-h-[24px]">
                                     <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
                                     <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
                                     <span className="text-xs text-muted-foreground/60">{child}</span>
@@ -320,74 +408,13 @@ export function SampleInput() {
                 })()}
               </div>
 
-              {/* 第二列：状态与结果 / 数轴 */}
-              <div className="border-l border-r border-border/30 px-6 space-y-8">
-                
-                {/* 类型 A：通过型（带结果） */}
-                <div className="space-y-4">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">门槛与结果</h4>
-                  
-                  {/* 这里用假数据渲染几个示例，等后端补齐了对应关系后，再映射真实数据 */}
-                  <div className="flex items-center gap-3">
-                    <span className="text-green-500 text-lg">✅</span>
-                    <span className="text-sm text-foreground">找锚点日 D0x：<span className="text-primary font-mono font-medium">2026-06-29</span></span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-green-500 text-lg">✅</span>
-                    <span className="text-sm text-foreground">MA60拐点日 D1：<span className="text-primary font-mono font-medium">2026-01-20</span></span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-green-500 text-lg">✅</span>
-                    <span className="text-sm text-foreground">找地量日 D2：<span className="text-primary font-mono font-medium">2026-04-13</span></span>
-                  </div>
-                </div>
-
-                {/* 类型 B：评估型（数轴） */}
-                <div className="space-y-6 pt-4 border-t border-border/30">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">区间评估</h4>
-                  
-                  {/* 数轴示例 1：流通股本 */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>流通股本</span>
-                      <span className="text-green-500 font-medium">合理</span>
-                    </div>
-                    <div className="relative h-2 bg-muted rounded-full flex">
-                      <div className="w-1/4 bg-red-500/20 rounded-l-full" />
-                      <div className="w-2/4 bg-green-500/40 border-x border-green-500" />
-                      <div className="w-1/4 bg-red-500/20 rounded-r-full" />
-                      {/* 指示器 */}
-                      <div className="absolute top-1/2 -translate-y-1/2 left-[45%] w-1.5 h-4 bg-green-500 rounded-full shadow" />
-                    </div>
-                    <div className="flex justify-between text-[10px] text-muted-foreground/60 px-1">
-                      <span>超下限</span>
-                      <span>合理区间</span>
-                      <span>超上限</span>
-                    </div>
-                  </div>
-
-                  {/* 数轴示例 2：阶段低价 */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>阶段低价</span>
-                      <span className="text-red-500 font-medium">超下限</span>
-                    </div>
-                    <div className="relative h-2 bg-muted rounded-full flex">
-                      <div className="w-1/4 bg-red-500/20 rounded-l-full" />
-                      <div className="w-2/4 bg-green-500/20 border-x border-border" />
-                      <div className="w-1/4 bg-red-500/20 rounded-r-full" />
-                      {/* 指示器 */}
-                      <div className="absolute top-1/2 -translate-y-1/2 left-[10%] w-1.5 h-4 bg-red-500 rounded-full shadow" />
-                    </div>
-                  </div>
-                </div>
-
-              </div>
+              {/* 竖向分割线 */}
+              <div className="hidden md:block w-px bg-border/30"></div>
 
               {/* 第三列：防伪校验 */}
-              <div className="space-y-4 pl-2">
+              <div className="space-y-4">
                 <h3 className="text-sm font-semibold mb-4 text-muted-foreground flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4" /> 防伪校验
+                  <CheckCircle2 className="w-4 h-4" /> 防伪校验
                 </h3>
                 <div className="space-y-2">
                   {Object.entries(resultData.pipeline)
@@ -441,7 +468,6 @@ export function SampleInput() {
           </div>
         </div>
       )}
-
     </div>
   );
 }
