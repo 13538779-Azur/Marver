@@ -18,6 +18,30 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from infrastructure.core import db_io
+from Strategies.params_control import get_sampleinput_params
+from Strategies.pipeline.basic_evaluate import evaluate_basic
+
+
+def _calc_eval_axis(value, min_limit, max_limit, ref_low, ref_high):
+    """计算数轴的状态与区间"""
+    if value is None: return {"value": 0, "status": "failed", "reason": "无数据"}
+    
+    if min_limit is not None and value < float(min_limit):
+        return {"value": value, "status": "failed", "reason": "超下限"}
+    if max_limit is not None and value > float(max_limit):
+        return {"value": value, "status": "failed", "reason": "超上限"}
+        
+    if ref_low is not None and ref_high is not None:
+        if float(ref_low) <= value <= float(ref_high):
+            return {"value": value, "status": "passed", "reason": "合理区间"}
+    elif ref_low is not None:
+        if value >= float(ref_low):
+            return {"value": value, "status": "passed", "reason": "合理区间"}
+    elif ref_high is not None:
+        if value <= float(ref_high):
+            return {"value": value, "status": "passed", "reason": "合理区间"}
+            
+    return {"value": value, "status": "relaxed", "reason": "边缘值"}
 
 def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="2026-10-19", rules=None):
     # 1. 初始化状态机与特征上下文
@@ -60,7 +84,8 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     df = df.reset_index(drop=True)
     df['x_ratio'] = (df['换手率TR'] / df['TA5']).round(2)
     df['y_change'] = (df['收盘'].pct_change() * 100).round(2)
-    df['TA20'] = df['换手率TR'].rolling(20).mean()
+    p = get_sampleinput_params()
+    df['TA20'] = df['换手率TR'].rolling(p["ta_window"]).mean()
     
     pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础数据加载成功"}
 
@@ -102,17 +127,50 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     pipeline_status["T02_03_找地量"] = {"status": "passed", "reason": f"找到 D2"}
 
     # T02_04 阶段切分
-    n_pd2 = 20 
+    n_pd2 = p["pd2_length"] 
     pd2_start = max(d1_idx, d2_idx - n_pd2 + 1)
     ctx["pd2_start"] = pd2_start
     pipeline_status["T02_04_阶段切分"] = {"status": "passed", "reason": "PD1/PD2/PD3 区间划定"}
 
-    # ================= 列2：回写动作 =================
+    # ================= 列2：回写动作（T01 基础评估） =================
+    p = get_sampleinput_params()
+    
+    # 1. 获取真实流通股本 (从 DB)
     share_info = db_io.query(f"SELECT share FROM User_base WHERE code = '{code}' LIMIT 1")
-    share = float(share_info[0][0]) if share_info else 0.0
-    mkt_cap = share * df.loc[d0x_idx, '收盘']
-    ctx["mkt_cap"] = mkt_cap
-    pipeline_status["T02_04_Backwrite_市值"] = {"status": "passed", "reason": f"市值回写 T01: {mkt_cap:.2f}"}
+    real_share_cap = float(share_info[0][0]) if share_info else 0.0
+    
+    # 2. 调用解耦的 basic_evaluate 纯计算模块
+    basic_raw = evaluate_basic(df, d0x_idx, real_share_cap)
+    ctx["mkt_cap"] = basic_raw["mkt_cap_value"]
+
+    # 3. 组合参数与客观数值，生成最终状态
+    def _get_f(k):
+        v = p.get(k)
+        return float(v) if v is not None and v != "None" else None
+
+    ctx["features"]["share_cap_eval"] = _calc_eval_axis(
+        basic_raw["share_cap_value"], _get_f("share_cap_min_limit"), _get_f("share_cap_max_limit"), _get_f("share_cap_ref_low"), _get_f("share_cap_ref_high")
+    )
+    ctx["features"]["stage_low_eval"] = _calc_eval_axis(
+        basic_raw["stage_low_value"], _get_f("stage_low_min_limit"), _get_f("stage_low_max_limit"), _get_f("stage_low_ref_low"), _get_f("stage_low_ref_high")
+    )
+    ctx["features"]["mkt_cap_eval"] = _calc_eval_axis(
+        basic_raw["mkt_cap_value"], _get_f("mkt_cap_min_limit"), _get_f("mkt_cap_max_limit"), _get_f("mkt_cap_ref_low"), _get_f("mkt_cap_ref_high")
+    )
+
+    # 更新 T01 的状态（回写）
+    t01_failed = any([
+        ctx["features"]["share_cap_eval"]["status"] == "failed",
+        ctx["features"]["stage_low_eval"]["status"] == "failed",
+        ctx["features"]["mkt_cap_eval"]["status"] == "failed"
+    ])
+    
+    if t01_failed:
+        pipeline_status["T01_基础评估"] = {"status": "failed", "reason": "基础评估触及关卡"}
+    else:
+        pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础评估通过"}
+
+    pipeline_status["T02_04_Backwrite_市值"] = {"status": "passed", "reason": f"市值回写 T01: {ctx['mkt_cap']:.2f}"}
     
     # ================= 列3：防伪检查 =================
     # T02_04 Verify D0x (用D0x后5天验证)
@@ -130,12 +188,12 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     for i in range(d0x_idx + 1, len(df)):
         chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
         ratio = df.loc[i, '换手率TR'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-        if chg > 4.5 and 0.8 < ratio < 2.0:
+        if chg > p["a_chg"] and p["a_ratio_lo"] < ratio < p["a_ratio_hi"]:
             d3_idx = i; break
         if i - 3 >= 0:
             chg_3d = (df.loc[i, '收盘'] / df.loc[i-3, '收盘'] - 1) * 100
             ratio_b = df.loc[i, 'TA3'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-            if chg_3d > 7.5 and 1.0 < ratio_b < 1.5:
+            if chg_3d > p["b_chg_3d"] and p["b_ratio_lo"] < ratio_b < p["b_ratio_hi"]:
                 d3_idx = i; break
                 
     if d3_idx is None:
@@ -152,9 +210,10 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         pipeline_status["T02_05_Verify_D3"] = {"status": "passed", "reason": "D3防线未破"}
 
     # T02_06 主升浪 T (新逻辑：首板 + 3天累积涨幅校验 + 辅助特征提取)
-    eval_params = db_io.load_params("Global_Eval") or {}
-    min_cum_gain = float(eval_params.get("rally_min_cum_gain", 20.0))
-    window_n = int(eval_params.get("rally_window_n", 3))
+    # 从统一的 params_control 读取策略专属参数
+    p = get_sampleinput_params()
+    min_cum_gain = float(p["rally_min_cum_gain"])
+    window_n = int(p["rally_window_n"])
     
     t_idx = None
     for i in range(d3_idx + 1, len(df)):
@@ -215,7 +274,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     pd1_stats = calc_stats(d1_idx, pd2_start-1)
     pd2_stats = calc_stats(pd2_start, d2_idx)
     pd3_stats = calc_stats(d2_idx+1, d0x_idx)
-    ctx["features"] = {"PD1": pd1_stats, "PD2": pd2_stats, "PD3": pd3_stats}
+    ctx["features"].update({"PD1": pd1_stats, "PD2": pd2_stats, "PD3": pd3_stats})
     pipeline_status["T03_Roll_01_阶段特征"] = {"status": "passed", "reason": "阶段特征提取完成"}
 
     # 决策树规则生成
@@ -233,14 +292,30 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     return _build_result(pipeline_status, ctx)
 
+import numpy as np
+
+def _convert_to_serializable(obj):
+    """递归将 Numpy 类型转换为原生 Python 类型，防止 JSON 序列化失败"""
+    if isinstance(obj, dict):
+        return {k: _convert_to_serializable(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [_convert_to_serializable(v) for v in obj]
+    elif isinstance(obj, np.float64) or isinstance(obj, np.float32):
+        return float(obj)
+    elif isinstance(obj, np.int64) or isinstance(obj, np.int32):
+        return int(obj)
+    return obj
+
 def _build_result(pipeline_status, ctx):
     """构建前端需要的最终返回结构"""
-    # 如果 T02_06 失败，把 T02_07 和 T03 相关的标记为 skipped
     is_success = pipeline_status.get("T02_06_主升浪", {}).get("status") == "passed"
     
-    return {
+    raw_result = {
         "success": is_success,
         "pipeline": pipeline_status,
         "rules": ctx.get("rules_text", "未提取到有效规则"),
         "features": ctx.get("features", {})
     }
+    
+    # 返回前进行净化
+    return _convert_to_serializable(raw_result)

@@ -3,6 +3,7 @@ import sys
 import os
 import time
 import uuid
+import json
 from datetime import datetime
 from typing import List
 from pydantic import BaseModel
@@ -46,44 +47,42 @@ def execute_pipeline_task(task_id: str, req: TaskRequest):
         results = []
         all_rules = []
         last_pipeline = {}
+        all_features = {}
         
         for code in req.codes:
-            # 调用底层流水线
             res = run_single_stock_logic(code, start_date=req.start_date, end_date=req.end_date)
             
+            print(f"\n=== [DEBUG] 底层返回 {code} ===")
+            print("Features:", res.get("features", "无"))
+            
             if isinstance(res, dict):
-                success = res.get("success", False)
-                # 核心：强行把底层返回的 pipeline 抓取下来
                 if "pipeline" in res:
                     last_pipeline = res["pipeline"]
-                
-                if success and res.get("rules"):
-                    all_rules.append(f"--- {code} ---\\n" + res["rules"])
-            else:
-                success = res
-            results.append({"code": code, "success": success})
+                if "features" in res and res["features"]:
+                    all_features.update(res["features"])
+                if res.get("success") and res.get("rules"):
+                    all_rules.append(f"--- {code} ---\n" + res["rules"])
             
-        import json
+            results.append({"code": code, "success": res.get("success", False)})
+            
         res_dir = runner.RUN_ID_DIR.parent / "results" / run_id
         res_dir.mkdir(parents=True, exist_ok=True)
         with open(res_dir / "summary.json", "w", encoding="utf-8") as f:
             json.dump(results, f, ensure_ascii=False, indent=2)
             
-        has_success = any(r["success"] for r in results)
-        
         TASKS_DB[task_id]["status"] = "success"
         TASKS_DB[task_id]["run_id"] = run_id
-        TASKS_DB[task_id]["shape_label"] = "单边下跌" if has_success else "未进入研究范围"
-        TASKS_DB[task_id]["rules"] = "\\n\\n".join(all_rules) if all_rules else "未提取到有效规则"
+        TASKS_DB[task_id]["shape_label"] = "单边下跌"
+        TASKS_DB[task_id]["rules"] = "\n\n".join(all_rules) if all_rules else "未提取到有效规则"
         TASKS_DB[task_id]["results"] = results
+        TASKS_DB[task_id]["pipeline"] = last_pipeline if last_pipeline else {"ERROR_EMPTY": {"status": "failed", "reason": "底层未返回pipeline"}}
+        TASKS_DB[task_id]["features"] = all_features
         
-        # 强制赋值，如果 last_pipeline 还空，给个默认的 14 个空步骤占位
-        if not last_pipeline:
-            TASKS_DB[task_id]["pipeline"] = {"ERROR_EMPTY": {"status": "failed", "reason": "底层未返回pipeline"}}
-        else:
-            TASKS_DB[task_id]["pipeline"] = last_pipeline
-        
+        print(f"✅ [任务 {task_id}] 完成，Features长度: {len(all_features)}")
+
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         TASKS_DB[task_id]["status"] = "failed"
         TASKS_DB[task_id]["error"] = str(e)
 
@@ -104,6 +103,34 @@ async def get_task_status(task_id: str):
     if task_id not in TASKS_DB:
         return {"error": "Task not found"}
     return TASKS_DB[task_id]
+
+@app.get("/api/params/{profile}")
+async def get_params(profile: str):
+    from infrastructure.core import db_io
+    try:
+        params = db_io.load_params(profile)
+        return {"status": "success", "profile": profile, "params": params}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@app.post("/api/params/{profile}")
+async def save_params(profile: str, payload: dict):
+    from infrastructure.core import db_io
+    try:
+        for k, v in payload.items():
+            if v is None or v == "" or v == "None":
+                db_io.set_param(profile, "eval", k, "None", dtype='str')
+            elif isinstance(v, bool):
+                db_io.set_param(profile, "eval", k, int(v), dtype='int')
+            elif isinstance(v, int):
+                db_io.set_param(profile, "eval", k, v, dtype='int')
+            elif isinstance(v, float):
+                db_io.set_param(profile, "eval", k, v, dtype='float')
+            else:
+                db_io.set_param(profile, "eval", k, str(v), dtype='str')
+        return {"status": "success", "msg": "参数已保存"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8899)

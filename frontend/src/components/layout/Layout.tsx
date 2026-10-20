@@ -25,22 +25,20 @@ export function Layout() {
       { to: "/watch/live", label: "实盘关注" },
       { to: "/watch/cases", label: "重点案例" },
     ]},
-    { to: "/backtest", icon: Activity, label: "回测研究", children: [
-      { to: "/sample_input", label: "前测" },
-      { to: "/backtest", label: "回测" },
-      { to: "/predict", label: "预测" },
-    ]},
     { to: "/trade", icon: CandlestickChart, label: "实盘交易", children: [
       { to: "/trade/vnpy", label: "VNPY 实盘" },
       { to: "/trade/scheduled", label: "定时任务" },
       { to: "/trade/reports", label: "报告" },
       { to: "/trade/portfolio", label: "持仓" },
     ]},
-    { to: "/strategy", icon: Layers, label: "策略管理", children: [
-      { to: "/strategy/factors", label: "策略因子" },
-      { to: "/strategy/eval", label: "评价函数" },
-      { to: "/strategy/builtin", label: "自带策略" },
-      { to: "/strategy/predict", label: "预测函数" },
+    { to: "/strategies", icon: Activity, label: "策略中心", children: [
+      { to: "/pre_research", label: "前测研究" },
+      { to: "/backtest", label: "历史回测" },
+      { to: "/predict", label: "未来预测" },
+    ]},
+    { to: "/params", icon: Layers, label: "参数配置", children: [
+      { to: "/params/global", label: "全局参数" },
+      { to: "/params/pipeline", label: "样本参数" },
     ]},
     { to: "/settings", icon: Settings, label: "系统设置", children: [
       { to: "/settings/rules", label: "规则命名" },

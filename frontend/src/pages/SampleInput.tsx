@@ -78,7 +78,7 @@ function EvalResult({ status, result }: { status: "passed" | "failed" | "relaxed
   const iconColor = status === "passed" ? "text-green-500" : status === "failed" ? "text-red-500" : "text-amber-500";
   const Icon = status === "passed" ? CheckCircle2 : status === "failed" ? AlertCircle : Circle;
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
       <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
       <span className="text-sm text-foreground font-mono">{result}</span>
     </div>
@@ -86,9 +86,7 @@ function EvalResult({ status, result }: { status: "passed" | "failed" | "relaxed
 }
 
 // ==========================================
-// 组件：数轴 (数据源解耦：边界取自参数表，数值取自结果)
-// ==========================================
-// 组件：数值轴 (支持前置状态图标、颜色联动)
+// 组件：数值轴 (高度锁死32px，完美紧凑)
 // ==========================================
 function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, params: any }) {
   const prefix = evalKey.replace("_eval", "");
@@ -114,13 +112,11 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
   const hasRefHigh = ref_high !== undefined && ref_high !== null;
   const hasBothRefs = hasRefLow && hasRefHigh;
 
-  // 判断落点区域 (决定左侧图标颜色)
   const isOver = hasMax && value > max_limit;
   const isUnder = hasMin && value < min_limit;
   const isInGreen = hasBothRefs && value >= ref_low && value <= ref_high;
-  const isInBlue = !isOver && !isUnder && !isInGreen; // 其他合法区间统称蓝区
+  const isInBlue = !isOver && !isUnder && !isInGreen;
 
-  // 计算可视范围
   const allVals = [min_limit, max_limit, ref_low, ref_high, value].filter(v => v !== undefined && v !== null) as number[];
   let actualMin = hasMin ? min_limit : Math.min(...allVals);
   let actualMax = hasMax ? max_limit : Math.max(...allVals);
@@ -141,7 +137,6 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
   const displayPct = getPct(value);
   const cursorColor = isOver || isUnder ? "bg-red-500" : "bg-foreground";
 
-  // 决定状态图标
   let StatusIcon = Circle;
   let iconColor = "text-muted-foreground/50";
   if (isOver || isUnder) { StatusIcon = AlertCircle; iconColor = "text-muted-foreground"; }
@@ -149,13 +144,13 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
   else if (isInBlue) { StatusIcon = CheckCircle2; iconColor = "text-blue-500"; }
 
   return (
-    <div className="flex items-center gap-3 w-full">
-      {/* 前置状态图标 */}
+    <div className="flex items-center gap-3 w-full max-w-[340px]">
+      {/* 图标和文字都在中心线上 */}
       <StatusIcon className={`w-4 h-4 shrink-0 ${iconColor}`} />
-
-      {/* 轴主体 */}
-      <div className="flex flex-col w-full max-w-[280px]">
-        <div className="flex justify-between items-center h-4 mb-1">
+      
+      <div className="flex flex-col w-full min-w-0">
+        {/* 顶部数字 */}
+        <div className="flex justify-between items-center h-4 mb-0.5">
           <span className={`text-xs font-mono flex items-center gap-1 ${isOver || isUnder ? 'text-red-500' : isInGreen ? 'text-green-500' : 'text-blue-500'}`}>
             {value.toFixed(2)}
             {isOver && <span className="text-[10px] font-bold">↑</span>}
@@ -163,7 +158,8 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
           </span>
         </div>
         
-        <div className="relative h-1.5 bg-muted/30 rounded-full my-1">
+        {/* 进度条 */}
+        <div className="relative h-1.5 bg-muted/30 rounded-full w-full my-[2px]">
           {hasMin && <div className="absolute h-full bg-muted-foreground/30 rounded-l-full" style={{ left: `0%`, width: `${minPct}%` }} />}
           <div className="absolute h-full bg-blue-500/50" style={{ left: `${minPct}%`, width: `${maxPct - minPct}%` }} />
           
@@ -180,11 +176,12 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
           <div className={`absolute h-3 w-1 rounded-sm -top-[3px] shadow z-10 ${cursorColor}`} style={{ left: `calc(${displayPct}% - 2px)` }} />
         </div>
 
-        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5">
-          {hasMin && <span className="absolute transform -translate-x-1/2" style={{ left: `${minPct}%` }}>{min_limit}</span>}
-          {hasRefLow && <span className="absolute transform -translate-x-1/2 text-green-500/70" style={{ left: `${refLowPct}%` }}>{ref_low}</span>}
-          {hasRefHigh && <span className="absolute transform -translate-x-1/2 text-green-500/70" style={{ left: `${refHighPct}%` }}>{ref_high}</span>}
-          {hasMax && <span className="absolute transform -translate-x-1/2" style={{ left: `${maxPct}%` }}>{max_limit}</span>}
+        {/* 底部数字 (单行排布，死守高度 12px) */}
+        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5 w-full">
+          {hasMin && <span className="absolute left-0">{min_limit}</span>}
+          {hasMax && <span className="absolute right-0">{max_limit}</span>}
+          {hasRefLow && <span className="absolute text-green-500/70" style={{ left: `${refLowPct}%`, transform: 'translateX(-50%)' }}>{ref_low}</span>}
+          {hasRefHigh && <span className="absolute text-green-500/70" style={{ left: `${refHighPct}%`, transform: 'translateX(-50%)' }}>{ref_high}</span>}
         </div>
       </div>
     </div>
@@ -206,11 +203,6 @@ export function SampleInput() {
   const [showQlib, setShowQlib] = useState(false);
   
   const [resultData, setResultData] = useState<any>(() => {
-    // 增加版本号，防止旧版缓存导致数据格式不匹配
-    if (sessionStorage.getItem("marver_version") !== "v2") {
-      sessionStorage.clear();
-      sessionStorage.setItem("marver_version", "v2");
-    }
     const saved = sessionStorage.getItem("marver_resultData");
     return saved ? JSON.parse(saved) : null;
   });
@@ -272,28 +264,14 @@ export function SampleInput() {
             shapeLabel: data.shape_label || "未知",
             rules: data.rules || "无规则返回",
             pipeline: data.pipeline || { error: "后端未返回 pipeline" },
-            // 注入测试特征值
-            features: data.features || {
-              share_cap_eval: { value: 15.2, status: "passed" },
-              stage_low_eval: { value: 6.5, status: "passed" },
-              mkt_cap_eval: { value: 120.0, status: "passed" }
-            },
-            // 注入测试参数表
-            params: data.params || {
-              "share_cap_min_limit": 1.0,
-              "share_cap_max_limit": 50.0,
-              "share_cap_ref_low": 2.0,
-              "share_cap_ref_high": 20.0,
-              "stage_low_min_limit": 1.0,
-              "stage_low_max_limit": 50.0,
-              "stage_low_ref_low": 2.5,
-              "stage_low_ref_high": 25.0,
-              "mkt_cap_min_limit": 0.75,
-              "mkt_cap_max_limit": 240.0,
-              "mkt_cap_ref_low": 10.0,
-              "mkt_cap_ref_high": 60.0
-            },
-            metrics: { cumGain: "+35.2%", dailyGain: "1.8%, n", maxDd: "-8.5%", grade: "A" }
+            features: data.features || {},
+            params: {}, 
+            metrics: {
+              cumGain: data.features?.cum_return !== undefined ? `${data.features.cum_return > 0 ? '+' : ''}${data.features.cum_return}%` : "xxx",
+              dailyGain: data.features?.daily_avg !== undefined ? `${data.features.daily_avg}%` : "xxx",
+              maxDd: data.features?.max_dd !== undefined ? `${data.features.max_dd}%` : "xxx",
+              grade: data.features?.grade || "xxx"
+            }
           });
           clearInterval(interval);
         } else if (data.status === "failed") {
@@ -311,7 +289,6 @@ export function SampleInput() {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8">
       
-      {/* 区域 A：顶部标题区 */}
       <div>
         <h1 className="text-2xl font-semibold mb-2 flex items-center gap-2 text-foreground">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
@@ -322,7 +299,6 @@ export function SampleInput() {
         <p className="text-sm text-muted-foreground">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
 
-      {/* 区域 B：输入表单 */}
       <div>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -378,8 +354,7 @@ export function SampleInput() {
         </form>
       </div>
 
-      {/* 区域 D：步骤与关键指标 */}
-      {taskStatus === "success" && resultData && (
+      {taskStatus === "success" && resultData && resultData.pipeline && (
         <div className="space-y-6 pt-6 border-t border-border/50">
           <div className="flex justify-between items-center">
             <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -394,12 +369,14 @@ export function SampleInput() {
           </div>
 
           <div className="p-6 rounded-lg border border-border bg-card">
-            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,280px] gap-6">
+            {/* 三列弹性布局 */}
+            <div className="flex flex-col md:flex-row items-stretch relative">
               
-              {/* 第一 + 第二列：合并为单行结构确保绝对对齐 */}
-              <div className="flex flex-col space-y-6 relative">
-                {/* 贯穿所有模块的列分隔线 */}
-                <div className="absolute top-0 bottom-0 w-px bg-border/30" style={{ left: '260px' }}></div>
+              {/* 第一列：树 + 数值轴 */}
+              <div className="flex-1 w-full relative pl-4 pr-4">
+                {/* 第一列与第二列的分隔线 */}
+                <div className="absolute top-0 bottom-0 w-px bg-border/30 z-0" style={{ left: '260px' }}></div>
+
                 {(() => {
                   const stepGroups = [
                     {
@@ -433,64 +410,52 @@ export function SampleInput() {
                   ];
 
                   return stepGroups.map((group) => (
-                    <div key={group.title} className="flex flex-col relative z-10">
+                    <div key={group.title} className="flex flex-col relative z-10 mb-4">
                       
-                      {/* 大标题行：保持原样，不画线 */}
-                      <div className="flex items-center gap-2 mb-3">
+                      {/* 大标题行 */}
+                      <div className="flex items-center gap-2 mb-2">
                         <div className="w-4 flex justify-center shrink-0">
-                          <Layers className="w-4 h-4 text-primary/70" />
+                          <Layers className="w-4 h-4 text-primary/70 shrink-0" />
                         </div>
-                        <span className="text-sm font-bold text-muted-foreground">{group.title}</span>
+                        <span className="text-sm font-bold text-muted-foreground truncate w-[200px]">{group.title}</span>
                       </div>
                       
-                      {/* 二级节点区域：加 ml-[7px] 缩进 + border-l 形成主干竖线 */}
-                      <div className="ml-[7px] border-l border-border/30 space-y-2">
+                      {/* 树状主干 */}
+                      <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
                         {group.subSteps.map((sub, idx) => (
-                          <div key={idx} className="flex flex-col">
+                          <div key={idx} className="flex flex-col relative">
                             
-                            {/* 二级节点行 */}
-                            <div className="flex items-center min-h-[32px]">
+                            {/* 单行：强制水平居中，行高 32px */}
+                            <div className="flex items-center relative min-h-[32px]">
                               
-                              {/* 左侧字区域 */}
-                              <div className="flex items-center w-[260px] shrink-0 overflow-hidden">
-                                
-                                {/* 横向短线 (画在主干和圆圈之间) */}
-                                <div className="w-3 h-px bg-border/30 shrink-0" />
-                                
-                                {/* 圆圈与文字 */}
-                                <div className="flex items-center gap-2 pl-2">
-                                  <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
-                                  <span className="text-sm text-foreground/80">{sub.label}</span>
-                                </div>
+                              {/* 横向短线：位于正中心 */}
+                              <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
+                              
+                              {/* 左侧文字 */}
+                              <div className="flex items-center gap-2 w-[200px] shrink-0 overflow-hidden pr-2">
+                                <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+                                <span className="text-sm text-foreground/80 truncate">{sub.label}</span>
                               </div>
 
-                              {/* 右侧结果 */}
-                              <div className="flex-1 flex items-center pl-4">
+                              {/* 右侧内容：pl-12 越过竖线 */}
+                              <div className="flex-1 flex items-center pl-12 max-w-[450px]">
                                 {(sub as any).evalKey && <EvalAxis data={resultData.features?.[(sub as any).evalKey]} evalKey={(sub as any).evalKey} params={resultData.params || {}} />}
                                 {(sub as any).result && <EvalResult status={(sub as any).result === "未触发" ? "failed" : "passed"} result={(sub as any).result} />}
                               </div>
                             </div>
 
-                            {/* 三级子节点：精确缩进对齐二级圆圈，并画出局部竖线 */}
+                            {/* 子节点 */}
                             {sub.children && (
-                              /* ml-[25px] 正好对齐上面二级节点的圆圈中心 */
-                              <div className="ml-[25px] border-l border-border/30 space-y-1 py-1">
+                              <div className="pl-6 mt-1 space-y-1 border-l border-border/30 ml-1">
                                 {sub.children.map((child, cIdx) => (
-                                  <div key={cIdx} className="flex items-center relative min-h-[24px]">
-                                    
-                                    {/* 三级横向短线 */}
-                                    <div className="w-2.5 h-px bg-border/30 shrink-0" />
-                                    
-                                    {/* 点与文字 */}
-                                    <div className="flex items-center gap-2 pl-2">
-                                      <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
-                                      <span className="text-xs text-muted-foreground/60">{child}</span>
-                                    </div>
+                                  <div key={cIdx} className="flex items-center gap-2 relative min-h-[24px]">
+                                    <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
+                                    <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
+                                    <span className="text-xs text-muted-foreground/60">{child}</span>
                                   </div>
                                 ))}
                               </div>
                             )}
-
                           </div>
                         ))}
                       </div>
@@ -499,15 +464,15 @@ export function SampleInput() {
                 })()}
               </div>
 
-              {/* 竖向分割线 */}
-              <div className="hidden md:block w-px bg-border/30"></div>
+              {/* 真正的贯穿分隔线 */}
+              <div className="hidden md:block w-px bg-border/30 self-stretch my-2 mx-6"></div>
 
               {/* 第三列：防伪校验 */}
-              <div className="space-y-4">
-                <h3 className="text-sm font-semibold mb-4 text-muted-foreground flex items-center gap-2">
+              <div className="w-[280px] shrink-0">
+                <h3 className="text-sm font-semibold h-8 mb-2 text-muted-foreground flex items-center gap-2 mt-1">
                   <CheckCircle2 className="w-4 h-4" /> 防伪校验
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-4 mt-2">
                   {Object.entries(resultData.pipeline)
                     .filter(([key]) => key.includes("Verify"))
                     .map(([key, val]: any) => {
@@ -519,13 +484,15 @@ export function SampleInput() {
                     else if (val.status === "skipped") { Icon = Circle; color = "text-muted-foreground opacity-50"; label = "跳过"; }
 
                     return (
-                      <div key={key} className="flex flex-col gap-1 border-b border-border/50 pb-2 mb-2 last:border-0">
-                        <div className="flex items-center gap-2">
-                          <Icon className={`w-4 h-4 ${color}`} />
-                          <span className="text-sm font-medium">{key}</span>
-                          <span className={`text-xs ml-auto ${color}`}>{label}</span>
+                      <div key={key} className="flex flex-col gap-1 border-b border-border/50 pb-3 last:border-0">
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Icon className={`w-4 h-4 shrink-0 ${color}`} />
+                            <span className="text-sm font-medium truncate">{key}</span>
+                          </div>
+                          <span className={`text-xs whitespace-nowrap shrink-0 ${color}`}>{label}</span>
                         </div>
-                        {val.reason && <div className="text-xs text-muted-foreground pl-6">{val.reason}</div>}
+                        {val.reason && <div className="text-xs text-muted-foreground pl-6 truncate">{val.reason}</div>}
                       </div>
                     );
                   })}
@@ -537,7 +504,6 @@ export function SampleInput() {
         </div>
       )}
 
-      {/* Qlib 结论 弹窗 */}
       {showQlib && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-lg shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col">
