@@ -18,7 +18,8 @@ const Backtest = lazy(() => import("@/pages/Backtest").then((m) => ({ default: m
 const SampleInput = lazy(() => import("@/pages/SampleInput").then((m) => ({ default: m.SampleInput })));
 const Predict = lazy(() => import("@/pages/Predict").then((m) => ({ default: m.Predict })));
 const Trade = lazy(() => import("@/pages/Trade").then((m) => ({ default: m.Trade })));
-const ParamSettings = lazy(() => import("@/pages/ParamSettings").then((m) => ({ default: m.ParamSettings })));
+const GlobalParams = lazy(() => import("@/pages/GlobalParams").then((m) => ({ default: m.GlobalParams })));
+const PipelineParams = lazy(() => import("@/pages/PipelineParams").then((m) => ({ default: m.PipelineParams })));
 
 function PageLoader() {
   return (
@@ -62,9 +63,9 @@ export const router = createBrowserRouter([
       { path: "/trade/portfolio", element: wrap(Portfolio) },
 
       // 参数配置
-      { path: "/params", element: wrap(ParamSettings) },
-      { path: "/params/global", element: wrap(ParamSettings) },
-      { path: "/params/pipeline", element: wrap(ParamSettings) },
+      { path: "/params", element: wrap(GlobalParams) },
+      { path: "/params/global", element: wrap(GlobalParams) },
+      { path: "/params/pipeline", element: wrap(PipelineParams) },
 
       // 系统设置
       { path: "/settings", element: wrap(Settings) },

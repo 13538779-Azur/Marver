@@ -19,7 +19,7 @@ if ROOT_DIR not in sys.path:
 
 from infrastructure.core import db_io
 from Strategies.params_control import get_sampleinput_params
-from Strategies.pipeline.basic_evaluate import evaluate_basic
+from Strategies.pipeline.sample_input_evaluate import evaluate_basic
 
 
 def _calc_eval_axis(value, min_limit, max_limit, ref_low, ref_high):
