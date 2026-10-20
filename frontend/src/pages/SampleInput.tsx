@@ -414,8 +414,8 @@ export function SampleInput() {
                       title: "2  形态拆解 Shape_Classify",
                       subSteps: [
                         { label: "S01 找锚点日 D0x", result: "2026-06-29" },
-                        { label: "S02 MA60拐点日 D1", result: "2026-01-20", children: ["下行天数"] },
-                        { label: "S03 找地量日 D2", result: "2026-04-13", children: ["TAn，n=", "下行天数"] },
+                        { label: "S02 MA60拐点日 D1", result: "2026-01-20", children: ["下行天数，n="] },
+                        { label: "S03 找地量日 D2", result: "2026-04-13", children: ["底部震荡比，r="] },
                         { label: "S04 找信号日 D3", result: "2026-07-16", children: ["特征A", "特征B", "特征U"] },
                         { label: "S05 找买入日 D_best", result: "2026-07-30", children: ["特征A", "特征B", "特征U"] },
                         { label: "S06-启动形态", result: "未触发", children: ["特征A", "特征B", "特征U"] },
