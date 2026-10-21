@@ -7,12 +7,38 @@
 严禁：在文件内写业务调度逻辑、不包含文件读写。
 """
 
+
+# ============================================================
+# 原 config.py 合并至此 (数据库配置与表名)
+# ============================================================
+DB_CONF = dict(
+    host     = '127.0.0.1',
+    port     = 3306,
+    user     = 'root',
+    password = '123456/a',
+    database = 'my_db',
+    charset  = 'utf8mb4',
+)
+
+TABLES = {
+    '概要'     : '股票基础档案',
+    '日线'     : '日线行情',
+    '交易日'   : '交易日历',
+    '日均线'   : '均线数据',
+    '日线天数' : '各种间隔天数指标',
+    '交易明细' : '盘中分笔交易分析（⚠️ 全空，暂不使用）',
+    'params'   : '参数表',
+    'strategy' : '策略表',
+    'wh0916'   : '策略元信息表',
+    'Basic_Pick基础选股' : '基础选股结果表',
+}
+
+
 import json
 import warnings
 import pandas as pd
 import pymysql
 from sqlalchemy import create_engine
-from infrastructure.core.config import DB_CONF
 
 warnings.filterwarnings('ignore')
 

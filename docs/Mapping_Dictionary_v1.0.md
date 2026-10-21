@@ -1,0 +1,88 @@
+# 📜 Marver 终极数据字典与命名宪法 (v1.0)
+
+## 一、 核心铁律
+1. **全小写主体**：所有映射名主体强制全小写英文（snake_case），禁止大写和中文。
+2. **大写边界**：大写字母（`_H`, `_A`, `_Q`, `_S`, `_T_`）用于切分数据来源和时间戳。
+3. **三阶数据层**：
+   - 第一阶（基础事实）：无后缀。
+   - 第二阶（来源）：`_H` (人)、`_A` (算法)、`_S` (系统)、`_Q` (Qlib)。
+   - 第三阶（落盘）：`第二阶 + _T_YYMMDD_HHMM`。
+4. **标准后缀积木**（只许用这5类）：
+   - *(无)* ：基础数值
+   - `_date` ：时间日期
+   - `_max` / `_min` ：硬性上下限
+   - `_base` / `_ref` ：参考基线 / 单点参考
+   - `_valid_min` / `_valid_max` ：参考的合理区间
+
+---
+
+## 二、 第一阶：基础客观事实（无后缀，人机通用）
+**说明**：由物理事实决定，算法从K线直接算出或直接读取数据库。可直接作为 Qlib 的 DataFrame 特征列名。
+
+| 映射名 (机器/Qlib) | 显示名 (前端 UI) | 类型 (dtype) | 精度 | 备注 / 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `open` | 开盘价 | `float` | 2 位 | |
+| `high` | 最高价 | `float` | 2 位 | |
+| `low` | 最低价 | `float` | 2 位 | |
+| `close` | 收盘价 | `float` | 2 位 | |
+| `typical_price` | 典型价格 | `float` | 4 位 | (H+L+C)/3 |
+| `cost_price` | 筹码均价 | `float` | 4 位 | 当日总交易额/总交易量 |
+| `turnover_ratio` | 换手率 | `float` | 3 位 | |
+| `turnover_ma5` | 5日均换手 | `float` | 3 位 | |
+| `price_ma5` | 5日均线 | `float` | 4 位 | |
+| `price_change` | 当日涨跌幅 | `float` | 2 位 | (今收/昨收 - 1) * 100 |
+| `amplitude` | 当日振幅 | `float` | 2 位 | (最高-最低)/昨收 * 100 |
+| `upper_shadow` | 上影线幅度 | `float` | 2 位 | |
+| `upper_shadow_ratio` | 上影线占比 | `float` | 2 位 | 上影线 / 振幅 |
+| `body_change` | 实体涨跌幅 | `float` | 2 位 | (收-开)/昨收 * 100 |
+| `hit_limit_up` | 触及涨停 | `bool` | - | 客观事实：最高价是否触及涨停 |
+| `hit_limit_down` | 触及跌停 | `bool` | - | 客观事实：最低价是否触及跌停 |
+
+---
+
+## 三、 第二阶：人为配置规则 (后缀 `_H`)
+**说明**：由研究员在前端主观设定，存入 MySQL `params` 表，用于裁判系统。
+
+| 映射名 (机器Key) | 显示名 (前端 UI) | 类型 (dtype) | 精度 | 备注 / 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **涨跌幅关卡** | | | | |
+| `limit_up_ratio_H` | 涨停 (S) 阈值 | `float` | 2 位 | |
+| `big_up_ratio_H` | 大涨 (A) 阈值 | `float` | 2 位 | |
+| `limit_down_ratio_H` | 跌停 (G) 阈值 | `float` | 2 位 | |
+| **裁判开关** | | | | |
+| `hit_limit_up_H` | 启用触及涨停 | `bool` | - | True/False (判别值) |
+| `hit_limit_down_H` | 启用触及跌停 | `bool` | - | True/False (判别值) |
+| **振幅与量比** | | | | |
+| `amplitude_max_H` | 振幅上限 | `float` | 2 位 | 硬性关卡 |
+| `amplitude_min_H` | 振幅下限 | `float` | 2 位 | 硬性关卡 |
+| `volume_ratio_base_H`| 量比基准线 | `float` | 2 位 | 单点参考 |
+| **收益与回撤** | | | | |
+| `stage_s_ratio_H` | S级累积下限 | `float` | 2 位 | 合理区间/关卡 |
+| `drawdown_max_H` | 最大回撤上限 | `float` | 2 位 | 硬性红线 |
+| `cumulative_return_ref_H`| 累积收益参考点 |`float` | 2 位 | 单点参考 |
+| **流通股本** | | | | |
+| `share_cap_max_H` | 股本关卡上限 | `float` | 2 位 | 硬性关卡 |
+| `share_cap_min_H` | 股本关卡下限 | `float` | 2 位 | 硬性关卡 |
+| `share_cap_valid_min_H` | 股本合理下限 | `float` | 2 位 | 合理区间 |
+| `share_cap_valid_max_H` | 股本合理上限 | `float` | 2 位 | 合理区间 |
+
+---
+
+## 四、 第二阶：算法与模型结果 (后缀 `_A` / `_Q`)
+**说明**：系统运行时由算法或 Qlib 算出的中间结果。
+
+| 映射名 (代码变量) | 显示名 (前端 UI) | 类型 (dtype) | 精度 | 备注 / 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `anchor_date_A` | 锚点日 D0x | `str` | - | 算法找出的日期 |
+| `signal_date_A` | 信号日 D3 | `str` | - | 算法找出的日期 |
+| `cumulative_return_A` | 累积涨幅 | `float` | 2 位 | 基于基础事实的聚合 |
+| `whitebox_rules_Q` | Qlib白盒规则 | `str` | - | 决策树提取的 Text |
+
+---
+
+## 五、 第三阶：运行落盘（带时间戳）
+**说明**：存于 `data/runs/<run_id>/` 目录，用于绝对溯源。以下为文件命名示例：
+
+*   **参数快照**：`drawdown_max_H_T_261021_1030.json`
+*   **特征宽表**：`cumulative_return_A_T_261021_1030.json`
+*   **模型规则**：`whitebox_rules_Q_T_261021_1030.txt`

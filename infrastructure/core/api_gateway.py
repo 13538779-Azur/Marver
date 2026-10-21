@@ -17,7 +17,6 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from infrastructure.core import runner
-from Strategies.pipeline.process_sample import run_single_stock_logic
 
 app = FastAPI(title="Marver API Gateway")
 
@@ -41,44 +40,23 @@ class TaskRequest(BaseModel):
 def execute_pipeline_task(task_id: str, req: TaskRequest):
     TASKS_DB[task_id]["status"] = "running"
     try:
-        run_id = runner.gen_run_id("T")
-        runner.save_run_changes(run_id, {"task_id": task_id, "params": req.dict()})
+        # 🚨 核心：把所有活都扔给 runner，网关绝对不参与计算和文件落盘
+        result = runner.execute_task(
+            task_type="run_single_stock", 
+            params=req.dict()
+        )
         
-        results = []
-        all_rules = []
-        last_pipeline = {}
-        all_features = {}
-        
-        for code in req.codes:
-            res = run_single_stock_logic(code, start_date=req.start_date, end_date=req.end_date)
-            
-            print(f"\n=== [DEBUG] 底层返回 {code} ===")
-            print("Features:", res.get("features", "无"))
-            
-            if isinstance(res, dict):
-                if "pipeline" in res:
-                    last_pipeline = res["pipeline"]
-                if "features" in res and res["features"]:
-                    all_features.update(res["features"])
-                if res.get("success") and res.get("rules"):
-                    all_rules.append(f"--- {code} ---\n" + res["rules"])
-            
-            results.append({"code": code, "success": res.get("success", False)})
-            
-        res_dir = runner.RUN_ID_DIR.parent / "results" / run_id
-        res_dir.mkdir(parents=True, exist_ok=True)
-        with open(res_dir / "summary.json", "w", encoding="utf-8") as f:
-            json.dump(results, f, ensure_ascii=False, indent=2)
-            
+        if not result.get("success", False) and result.get("status") == "error":
+            raise Exception(result.get("msg"))
+
+        # 只负责把 runner 返回的结果，存入内存供前端轮询
         TASKS_DB[task_id]["status"] = "success"
-        TASKS_DB[task_id]["run_id"] = run_id
-        TASKS_DB[task_id]["shape_label"] = "单边下跌"
-        TASKS_DB[task_id]["rules"] = "\n\n".join(all_rules) if all_rules else "未提取到有效规则"
-        TASKS_DB[task_id]["results"] = results
-        TASKS_DB[task_id]["pipeline"] = last_pipeline if last_pipeline else {"ERROR_EMPTY": {"status": "failed", "reason": "底层未返回pipeline"}}
-        TASKS_DB[task_id]["features"] = all_features
+        TASKS_DB[task_id]["run_id"] = result.get("run_id")
+        TASKS_DB[task_id]["features"] = result.get("features", {})
+        TASKS_DB[task_id]["pipeline"] = result.get("pipeline", {})
+        TASKS_DB[task_id]["rules"] = result.get("rules", "")
         
-        print(f"✅ [任务 {task_id}] 完成，Features长度: {len(all_features)}")
+        print(f"✅ [任务 {task_id}] 完成，Run_ID: {TASKS_DB[task_id]['run_id']}")
 
     except Exception as e:
         import traceback
