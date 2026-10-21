@@ -31,6 +31,7 @@ app.add_middleware(
 TASKS_DB = {}
 
 class TaskRequest(BaseModel):
+    strategy_id: str = "single_down_v1"
     codes: List[str]
     patterns: List[str] = []
     start_date: str = "2026-06-29"

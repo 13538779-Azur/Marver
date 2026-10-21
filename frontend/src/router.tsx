@@ -15,6 +15,7 @@ const Portfolio = lazy(() =>
 
 const Watch = lazy(() => import("@/pages/Watch").then((m) => ({ default: m.Watch })));
 const Backtest = lazy(() => import("@/pages/Backtest").then((m) => ({ default: m.Backtest })));
+const WorkOrderEditor = lazy(() => import("@/pages/WorkOrderEditor").then((m) => ({ default: m.WorkOrderEditor })));
 const SampleInput = lazy(() => import("@/pages/SampleInput").then((m) => ({ default: m.SampleInput })));
 const Predict = lazy(() => import("@/pages/Predict").then((m) => ({ default: m.Predict })));
 const Trade = lazy(() => import("@/pages/Trade").then((m) => ({ default: m.Trade })));
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
 
       // 策略中心
       { path: "/pre_research", element: wrap(SampleInput) },
+      { path: "/strategy/work-order", element: wrap(WorkOrderEditor) },
       { path: "/backtest", element: wrap(Backtest) },
       { path: "/predict", element: wrap(Predict) },
 

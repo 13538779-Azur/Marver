@@ -33,6 +33,7 @@ export function Layout() {
     ]},
     { to: "/strategies", icon: Activity, label: "策略中心", children: [
       { to: "/pre_research", label: "前测研究" },
+      { to: "/strategy/work-order", label: "新建工作单" },
       { to: "/backtest", label: "历史回测" },
       { to: "/predict", label: "未来预测" },
     ]},

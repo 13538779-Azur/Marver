@@ -50,7 +50,7 @@ def save_run_changes(run_id, changes):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(changes, f, ensure_ascii=False, indent=2)
 
-def run_single_stock_task(codes, start_date, end_date, **kwargs):
+def run_single_stock_task(codes, start_date, end_date, strategy_id="single_down_v1", **kwargs):
     """【新增核心】：跑单股逻辑并双轨落盘"""
     from Strategies.pipeline.process_sample import run_single_stock_logic
     
@@ -62,7 +62,7 @@ def run_single_stock_task(codes, start_date, end_date, **kwargs):
     all_rules = []
     
     for code in codes:
-        res = run_single_stock_logic(code, start_date=start_date, end_date=end_date)
+        res = run_single_stock_logic(code, start_date=start_date, end_date=end_date, strategy_id=strategy_id)
         if isinstance(res, dict):
             if "pipeline" in res: last_pipeline = res["pipeline"]
             if "features" in res: all_features.update(res["features"])

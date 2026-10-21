@@ -14,9 +14,9 @@ from infrastructure.core import db_io
 from infrastructure.core.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
 from infrastructure.core.column_mapping import translate_df_columns
 
-# 确保目录存在
-DATA_QLIB_CSV.mkdir(parents=True, exist_ok=True)
-DATA_QLIB_BIN.mkdir(parents=True, exist_ok=True)
+# 确保目录存在 (兼容 str 和 Path)
+os.makedirs(DATA_QLIB_CSV, exist_ok=True)
+os.makedirs(DATA_QLIB_BIN, exist_ok=True)
 
 def export_mysql_to_csv(table_name="日线"):
     """从 MySQL 导出 Qlib 所需的 CSV 格式。"""

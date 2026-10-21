@@ -20,7 +20,7 @@ def _merge_params(defaults: dict, table_name: str) -> dict:
 def get_global_params() -> dict:
     return _merge_params(DEFAULT_GLOBAL, "Global_Eval")
 
-def get_sampleinput_params() -> dict:
+def get_sampleinput_params(strategy_id: str = "single_down_v1") -> dict:
     return _merge_params(DEFAULT_SAMPLEINPUT, "params_SampleInput")
 
 def get_all_params() -> dict:

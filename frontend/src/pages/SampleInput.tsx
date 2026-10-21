@@ -189,6 +189,7 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
 }
 
 export function SampleInput() {
+  const [strategyId, setStrategyId] = useState("single_down_v1");
   const [stockCode, setStockCode] = useState(() => sessionStorage.getItem("marver_stockCode") || "605179");
   const [returnType, setReturnType] = useState(() => sessionStorage.getItem("marver_returnType") || "主升浪");
   const [startDate, setStartDate] = useState(() => sessionStorage.getItem("marver_startDate") || "2026-06-29");
@@ -231,6 +232,7 @@ export function SampleInput() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          strategy_id: strategyId,
           codes: [stockCode.trim()],
           target_return: returnType, 
           patterns: ["单边下跌"],
@@ -311,8 +313,15 @@ export function SampleInput() {
               <div className="text-[16px] font-semibold text-foreground h-7 flex items-center">{taskStatus === "success" ? "一鸣食品" : "-"}</div>
             </div>
             <div>
-              <div className="text-sm text-muted-foreground mb-1">主形态</div>
-              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center">单边下跌</div>
+              <div className="text-sm text-muted-foreground mb-1">选择工作单 (Strategy)</div>
+              <select 
+                value={strategyId} 
+                onChange={(e) => setStrategyId(e.target.value)}
+                className="text-[14px] font-semibold text-primary bg-transparent border-none focus:outline-none h-7"
+              >
+                <option value="single_down_v1">单边下跌 (v1模板)</option>
+                <option value="single_down_v2">单边下跌 (v2试验)</option>
+              </select>
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">子形态</div>
