@@ -111,5 +111,97 @@ async def save_params(profile: str, payload: dict):
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
+
+@app.get("/api/work_orders")
+async def get_work_orders():
+    """获取所有本地保存的工作单列表"""
+    try:
+        from Strategies.work_orders import list_work_orders
+        return {"status": "success", "data": list_work_orders()}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@app.post("/api/work_orders")
+async def save_work_order(payload: dict):
+    """保存前端提交的工作单"""
+    try:
+        from Strategies.work_orders import save_work_order
+        name = payload.get("order_name", "").strip()
+        if not name:
+            return {"status": "error", "msg": "工作单名称不能为空"}
+        
+        # 直接保存整个 payload
+        save_work_order(name, payload)
+        return {"status": "success", "msg": "保存成功"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+
+@app.get("/api/stock_name/{code}")
+async def get_stock_name(code: str):
+    """根据股票代码获取名称"""
+    from infrastructure.core import db_io
+    try:
+        res = db_io.query("SELECT name FROM User_base WHERE code = %s LIMIT 1", (code,))
+        if res:
+            return {"status": "success", "name": res[0][0]}
+        return {"status": "error", "msg": "未找到股票"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@app.get("/api/latest_date")
+async def get_latest_date():
+    """获取 User_daily 中最新的一天交易日"""
+    from infrastructure.core import db_io
+    try:
+        res = db_io.query("SELECT MAX(日期) FROM User_daily")
+        if res and res[0][0]:
+            return {"status": "success", "date": str(res[0][0])}
+        return {"status": "error", "msg": "数据库为空"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+
+# ==========================================
+# 案例池 API (case_stocks)
+# ==========================================
+class CaseStockRequest(BaseModel):
+    code: str
+    name: str
+    tag: str = "default"
+    note: str = ""
+
+@app.post("/api/case_stocks")
+async def add_case(payload: CaseStockRequest):
+    """添加或更新案例股票"""
+    from infrastructure.core import db_io
+    try:
+        db_io.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
+        return {"status": "success", "msg": "已加入案例池"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@app.get("/api/case_stocks")
+async def list_cases(tag: str = None):
+    """获取案例池列表"""
+    from infrastructure.core import db_io
+    try:
+        df = db_io.list_case_stocks(tag)
+        if df is None:
+            return {"status": "success", "data": []}
+        return {"status": "success", "data": df.to_dict('records')}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@app.delete("/api/case_stocks/{code}")
+async def remove_case(code: str, tag: str = "default"):
+    """从案例池中移除股票"""
+    from infrastructure.core import db_io
+    try:
+        db_io.remove_case_stock(code, tag)
+        return {"status": "success", "msg": "已移出案例池"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8899)

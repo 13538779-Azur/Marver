@@ -19,6 +19,12 @@ DEFAULT_GLOBAL = {
     "daily_A": 1.5,          # 日均涨幅 A级下限 (%)
     "daily_B": 0.5,          # 日均涨幅 B级下限 (%)
     "daily_C": 0.0,          # 日均涨幅 C级下限 (%)
+    # --- 流水线阻断开关 (默认 False 宽容，True 严格) ---
+    "strict_mode_S01_H": False,  # 找底失败是否中断
+    "strict_mode_S02_H": False,  # 找拐点失败是否中断
+    "strict_mode_S03_H": False,  # 找地量失败是否中断
+    "strict_mode_S04_H": False,  # 找异动失败是否中断
+
     "single_day_drawdown_s_H": -5.0,  # 单日回撤 S级下限 (%)
     "single_day_drawdown_a_H": -8.0,  # 单日回撤 A级下限 (%)
     "daily_drawdown_H": -3.0,         # 日均回撤下限 (%)

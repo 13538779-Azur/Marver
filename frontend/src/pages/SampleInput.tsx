@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Layers } from "lucide-react";
+import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Layers, Star } from "lucide-react";
 
 // ==========================================
 // 自定义交易日历弹窗组件
@@ -42,7 +42,7 @@ function DateGridPicker({ value, onChange, disabled }: { value: string, onChange
 
   return (
     <div className="relative" ref={containerRef}>
-      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-4 rounded-lg border border-border bg-card text-[16px] font-mono text-foreground hover:border-primary/50 transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
+      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-[16px] font-mono text-foreground hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
         <span>{value}</span>
         <CalendarIcon className="w-4 h-4 text-muted-foreground" />
       </div>
@@ -189,7 +189,10 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
 }
 
 export function SampleInput() {
-  const [strategyId, setStrategyId] = useState("single_down_v1");
+  const [strategyId, setStrategyId] = useState("");
+  const [stockName, setStockName] = useState("-");
+  const [isCollected, setIsCollected] = useState(false);
+  const [workOrderList, setWorkOrderList] = useState<any[]>([]);
   const [stockCode, setStockCode] = useState(() => sessionStorage.getItem("marver_stockCode") || "605179");
   const [returnType, setReturnType] = useState(() => sessionStorage.getItem("marver_returnType") || "主升浪");
   const [startDate, setStartDate] = useState(() => sessionStorage.getItem("marver_startDate") || "2026-06-29");
@@ -208,6 +211,63 @@ export function SampleInput() {
     return saved ? JSON.parse(saved) : null;
   });
 
+  // 监听股票代码变化，自动拉取名称
+  useEffect(() => {
+    if (!stockCode.trim()) {
+      setStockName("-");
+      setIsCollected(false);
+      return;
+    }
+    // 简单防抖 300ms
+    const timer = setTimeout(() => {
+      // 查名称
+      fetch(`/api/stock_name/${stockCode.trim()}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") setStockName(data.name);
+          else setStockName("-");
+        })
+        .catch(() => setStockName("-"));
+        
+      // 查是否已收藏
+      fetch("/api/case_stocks")
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success" && data.data) {
+            const exists = data.data.some((item: any) => item.code === stockCode.trim());
+            setIsCollected(exists);
+          }
+        })
+        .catch(() => setIsCollected(false));
+        
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [stockCode]);
+
+  useEffect(() => {
+    // 加载最新交易日，并更新默认窗口期 until
+    fetch("/api/latest_date")
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") setEndDate(data.date);
+      })
+      .catch(err => console.error("获取最新日期失败", err));
+  }, []);
+
+  useEffect(() => {
+    // 加载工作单列表
+    fetch("/api/work_orders")
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success" && data.data.length > 0) {
+          setWorkOrderList(data.data);
+          // 默认选中第一个
+          if (!strategyId) setStrategyId(data.data[0].name);
+        }
+      })
+      .catch(err => console.error("加载工单列表失败", err));
+  }, []);
+
   useEffect(() => {
     sessionStorage.setItem("marver_stockCode", stockCode);
     sessionStorage.setItem("marver_returnType", returnType);
@@ -219,6 +279,49 @@ export function SampleInput() {
     if (errorMsg) sessionStorage.setItem("marver_errorMsg", errorMsg); else sessionStorage.removeItem("marver_errorMsg");
     if (resultData) sessionStorage.setItem("marver_resultData", JSON.stringify(resultData)); else sessionStorage.removeItem("marver_resultData");
   }, [stockCode, returnType, startDate, endDate, taskStatus, taskId, runId, errorMsg, resultData]);
+
+  const handleSaveCase = async () => {
+    if (!stockCode.trim() || stockName === "-") {
+      alert("请先输入有效的股票代码并等待名称加载");
+      return;
+    }
+    
+    if (isCollected) {
+      if (!window.confirm("确定要取消收藏吗？")) return;
+      try {
+        const res = await fetch(`/api/case_stocks/${stockCode.trim()}`, { method: "DELETE" });
+        const data = await res.json();
+        if (data.status === "success") {
+          setIsCollected(false);
+          alert("✅ 已取消收藏");
+        } else {
+          alert("❌ 取消失败：" + data.msg);
+        }
+      } catch (err) {
+        alert("请求异常");
+      }
+    } else {
+      const tag = window.prompt("请输入收藏标签（如：V型正样本、反例、重点观察）", "V型正样本");
+      if (tag === null) return;
+      
+      try {
+        const res = await fetch("/api/case_stocks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: stockCode.trim(), name: stockName, tag: tag || "默认", note: "从前测页收藏" })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          setIsCollected(true);
+          alert("⭐️ 已成功加入案例池！");
+        } else {
+          alert("❌ 保存失败：" + data.msg);
+        }
+      } catch (err) {
+        alert("请求异常");
+      }
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -306,26 +409,33 @@ export function SampleInput() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div>
               <div className="text-sm text-muted-foreground mb-1">code</div>
-              <input type="text" value={stockCode} onChange={(e) => setStockCode(e.target.value)} disabled={taskStatus === "polling" || taskStatus === "submitting"} className="text-[16px] font-mono text-foreground bg-transparent w-full focus:outline-none border-transparent h-7" />
+              <input 
+                type="text" 
+                value={stockCode} 
+                onChange={(e) => setStockCode(e.target.value)} 
+                disabled={taskStatus === "polling" || taskStatus === "submitting"} 
+                className="text-[16px] font-mono text-foreground bg-transparent w-full focus:outline-none border-b border-border/50 h-7" 
+              />
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">name</div>
-              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center">{taskStatus === "success" ? "一鸣食品" : "-"}</div>
+              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center border-b border-border/50">{stockName}</div>
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">选择工作单 (Strategy)</div>
               <select 
                 value={strategyId} 
                 onChange={(e) => setStrategyId(e.target.value)}
-                className="text-[14px] font-semibold text-primary bg-transparent border-none focus:outline-none h-7"
+                className="text-[14px] font-semibold text-primary bg-transparent border-b border-border/50 focus:outline-none h-7 w-full"
               >
-                <option value="single_down_v1">单边下跌 (v1模板)</option>
-                <option value="single_down_v2">单边下跌 (v2试验)</option>
+                {workOrderList.map(order => (
+                  <option key={order.name} value={order.name}>{order.name}</option>
+                ))}
               </select>
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">子形态</div>
-              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center">(qlib回写)</div>
+              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center border-b border-border/50">(qlib回写)</div>
             </div>
           </div>
 
@@ -353,7 +463,19 @@ export function SampleInput() {
               <DateGridPicker value={endDate} onChange={setEndDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
             </div>
             <div></div>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+              <button 
+                type="button" 
+                onClick={handleSaveCase} 
+                className={`h-[42px] px-4 font-semibold rounded-md border transition-colors flex items-center gap-2 whitespace-nowrap ${
+                  isCollected 
+                    ? "border-transparent bg-muted/30 text-muted-foreground/50" 
+                    : "border-border text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                <Star className={`w-4 h-4 ${isCollected ? "fill-amber-500 text-amber-500" : ""}`} /> 
+                {isCollected ? "已收藏" : "收藏案例"}
+              </button>
               <button type="submit" disabled={taskStatus === "submitting" || taskStatus === "polling"} className={`w-full h-[42px] px-8 font-semibold rounded-md flex items-center justify-center gap-2 transition-all ${taskStatus === "success" ? "bg-muted border border-border text-muted-foreground hover:bg-muted/80 cursor-pointer" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
                 {taskStatus === "submitting" || taskStatus === "polling" ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-5 h-5" />}
                 {taskStatus === "submitting" ? "提交中..." : taskStatus === "polling" ? "计算中..." : "Generator"}
