@@ -23,6 +23,7 @@ from Strategies.evaluator.core import _calc_eval_axis
 from Strategies.evaluator.adapter_qlib import train_decision_tree
 from Strategies.indicators.core import find_d0x, find_d1, find_d2, find_d3, find_rally_t, calc_phase_stats
 from Strategies.evaluator.verify import verify_d0x, verify_d3
+from Strategies.evaluator.rally import evaluate_rally_grades
 
 
 
@@ -90,11 +91,14 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # T02_02 找拐点 D1
     d1_idx = find_d1(df, d0x_idx)
+    ctx["features"]["has_d1"] = (d1_idx is not None)
     if d1_idx is None:
-        mark_failed("T02_02_找拐点", "未找到 MA60 拐点")
-        return _build_result(pipeline_status, ctx)
+        # 宽容模式：D1没找到，用D0x兜底，继续往下跑
+        d1_idx = d0x_idx
+        pipeline_status["T02_02_找拐点"] = {"status": "failed", "reason": "未找到 MA60 拐点，降级使用 D0x"}
+    else:
+        pipeline_status["T02_02_找拐点"] = {"status": "passed", "reason": f"找到 D1"}
     ctx.update({"D1_idx": d1_idx})
-    pipeline_status["T02_02_找拐点"] = {"status": "passed", "reason": f"找到 D1"}
 
     # T02_03 找地量 D2
     d2_idx = find_d2(df, d1_idx, d0x_idx)
@@ -155,11 +159,14 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # T02_05 找异动 D3
     d3_idx = find_d3(df, d0x_idx, p)
                 
+    ctx["features"]["has_d3"] = (d3_idx is not None)
     if d3_idx is None:
-        mark_failed("T02_05_找异动", "未触发D3信号")
-        return _build_result(pipeline_status, ctx)
+        # 如果没有信号，用最后一个交易日兜底，继续算后续特征
+        d3_idx = len(df) - 1
+        pipeline_status["T02_05_找异动"] = {"status": "failed", "reason": "未触发D3信号，使用最后一天兜底"}
+    else:
+        pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3"}
     ctx.update({"D3_idx": d3_idx})
-    pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3"}
 
     # T02_05 Verify D3
     pipeline_status["T02_05_Verify_D3"] = verify_d3(df, d0x_idx, d3_idx, d0x_low)
@@ -169,15 +176,40 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     if t_idx is not None:
         ctx["T_idx"] = t_idx
         ctx["features"].update(rally_features)
+        
+        # 计算单日最大回撤和回撤天数 (在主升浪窗口内)
+        window_n = int(p.get("rally_window_n", 3))
+        daily_returns = []
+        drawdown_days = 0
+        for k in range(t_idx, min(t_idx + window_n, len(df))):
+            chg = (df.loc[k, '收盘'] / df.loc[k-1, '收盘'] - 1) * 100
+            daily_returns.append(chg)
+            if chg < 0:
+                drawdown_days += 1
+                
+        single_day_drawdown = min(daily_returns) if daily_returns else 0.0
+        
+        # 构建传给公式引擎的 raw_metrics
+        raw_metrics = {
+            "cumulative_return": rally_features["rally_cum_gain"],
+            "daily_avg": rally_features["rally_daily_avg"],
+            "single_day_drawdown": single_day_drawdown,
+            "drawdown_days": drawdown_days
+        }
+        
+        # 调用公式引擎进行评级
+        final_grade = evaluate_rally_grades(raw_metrics, p)
+        ctx["features"]["rally_A"] = final_grade
                     
     if t_idx is None:
-        mark_failed("T02_06_主升浪", "未找到达标主升浪（可能仅为震荡上行）")
-        return _build_result(pipeline_status, ctx)
-    
-    pipeline_status["T02_06_主升浪"] = {
-        "status": "passed", 
-        "reason": f"通过主升浪校验 (3日累涨: {ctx['features']['rally_cum_gain']}%)"
-    }
+        pipeline_status["T02_06_主升浪"] = {"status": "failed", "reason": "未找到达标主升浪"}
+        ctx["features"]["rally_A"] = "未达标"
+        t_idx = d3_idx # 兜底
+    else:
+        pipeline_status["T02_06_主升浪"] = {
+            "status": "passed", 
+            "reason": f"主升浪评级: {ctx['features'].get('rally_A', '未达标')}"
+        }
 
     # T02_07 最佳买点
     buy_idx = t_idx - 1
