@@ -42,10 +42,12 @@ def execute_pipeline_task(task_id: str, req: TaskRequest):
     TASKS_DB[task_id]["status"] = "running"
     try:
         # 🚨 核心：把所有活都扔给 runner，网关绝对不参与计算和文件落盘
+        print(f"\n🚨 [API 网关] 接收到前端参数: {req.dict()}")
         result = runner.execute_task(
             task_type="run_single_stock", 
             params=req.dict()
         )
+        print(f"🚨 [API 网关] Runner 跑完后的 features 里的 rally_A: {result.get('features', {}).get('rally_A')}")
         
         if not result.get("success", False) and result.get("status") == "error":
             raise Exception(result.get("msg"))

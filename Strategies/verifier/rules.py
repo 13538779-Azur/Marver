@@ -13,3 +13,11 @@ def verify_d3(df, d0x_idx, d3_idx, d0x_low):
     if df.loc[d0x_idx:d3_idx, '最低'].min() < d0x_low:
         return {"status": "failed", "reason": "D3期间跌破D0x"}
     return {"status": "passed", "reason": "D3防线未破"}
+
+
+def verify_rally_threshold(gain: float, p: dict) -> bool:
+    """验证该段涨幅是否满足主升浪的最低门槛"""
+    min_gain = float(p.get("rally_min_cum_gain", 25.0))
+    if gain is not None and gain >= min_gain:
+        return True
+    return False

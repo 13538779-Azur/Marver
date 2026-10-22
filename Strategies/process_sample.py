@@ -19,10 +19,10 @@ if ROOT_DIR not in sys.path:
 from infrastructure.core import db_io
 from Strategies.params.params_control import get_sampleinput_params
 
-from Strategies.evaluator.evaluator import _calc_eval_axis
+from Strategies.evaluator.score import _calc_eval_axis
 from Strategies.contracts.adapter_qlib import train_decision_tree
-from Strategies.indicators.indicators import find_d0x, find_d1, find_d2, find_d3, find_rally_t, calc_phase_stats
-from Strategies.evaluator.verify import verify_d0x, verify_d3
+from Strategies.calculator.calculator import find_d0x, find_d1, find_d2, find_d3, find_all_rallies, calc_phase_stats, calc_cumulative_return
+from Strategies.verifier.rules import verify_d0x, verify_d3, verify_rally_threshold
 from Strategies.evaluator.rally import evaluate_rally_grades
 
 
@@ -121,6 +121,13 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     else:
         pipeline_status["T02_02_找拐点"] = {"status": "passed", "reason": f"找到 D1"}
     ctx.update({"D1_idx": d1_idx})
+    
+    # 记录阶段 1：D1 -> D0x 跌幅
+    ctx["features"]["cumulative_return_d1_to_d0x"] = calc_cumulative_return(df, d1_idx, d0x_idx)
+    
+    # 记录全局总涨幅：D0x -> 后续最高点
+    max_idx_after_d0x = df.loc[d0x_idx:, '收盘'].idxmax()
+    ctx["features"]["cumulative_return_total"] = calc_cumulative_return(df, d0x_idx, max_idx_after_d0x)
 
     # T02_03 找地量 D2
     d2_idx = find_d2(df, d1_idx, d0x_idx)
@@ -198,49 +205,62 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     else:
         pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3"}
     ctx.update({"D3_idx": d3_idx})
+    
+    # 记录阶段 2：D0x -> D3
+    ctx["features"]["cumulative_return_d0x_to_d3"] = calc_cumulative_return(df, d0x_idx, d3_idx)
 
     # T02_05 Verify D3
     pipeline_status["T02_05_Verify_D3"] = verify_d3(df, d0x_idx, d3_idx, d0x_low)
 
-    # T02_06 主升浪 T
-    t_idx, rally_features = find_rally_t(df, d3_idx, p)
-    if t_idx is not None:
+    # T02_06 主升浪 T (多浪扫描)
+    all_scanned_rallies = find_all_rallies(df, p)
+    # 使用 verifier 过滤出真主升浪 (>=25%)
+    rallies = [r for r in all_scanned_rallies if verify_rally_threshold(r["gain"], p)]
+    
+    if not rallies:
+        pipeline_status["T02_06_主升浪"] = {"status": "failed", "reason": "未找到达标主升浪 (均为震荡)"}
+        ctx["features"]["rally_A"] = "未达标"
+        t_idx = d3_idx # 兜底
+    else:
+        pipeline_status["T02_06_主升浪"] = {
+            "status": "passed", 
+            "reason": f"发现 {len(rallies)} 段主升浪"
+        }
+        # 默认取涨幅最大的一浪作为前端KPI展示代表
+        best_rally = max(rallies, key=lambda x: x["gain"])
+        t_idx = best_rally["t_idx"]
+        buy_idx = best_rally["buy_idx"]
+        max_close_idx = best_rally["top_idx"]
+        
         ctx["T_idx"] = t_idx
-        ctx["features"].update(rally_features)
         
-        buy_idx = t_idx - 1
+        # 核心指标
+        ctx["features"]["rally_cum_gain"] = best_rally["gain"]
+        ctx["features"]["rally_daily_avg"] = best_rally["daily_avg"]
+        ctx["features"]["rally_days"] = best_rally["days"]
+        
+        # 记录阶段 4：买点 -> 主升浪顶
+        ctx["features"]["cumulative_return_buy_to_top"] = calc_cumulative_return(df, buy_idx, max_close_idx)
+        
+        # 把所有的浪都存下来供 Qlib 使用 (用 JSON 字符串存储)
+        import json
+        ctx["features"]["all_rallies_json"] = json.dumps(rallies, ensure_ascii=False)
+        
+        # 【兼容旧逻辑】计算 D0x 到全局最高点的总累积涨幅
         d0x_close = float(df.loc[d0x_idx, '收盘'])
-        buy_close = float(df.loc[buy_idx, '收盘'])
-        
-        # 【修正】累积涨幅 = 该阶段最高收盘价 / D0x收盘价
         max_close_after_d0x = float(df.loc[d0x_idx:, '收盘'].max())
         cumulative_return = (max_close_after_d0x / d0x_close - 1) * 100
         ctx["features"]["cumulative_return"] = round(cumulative_return, 2)
         
-        # 【修正】主升浪涨幅 = 最高收盘价 / 最佳买入日收盘价
-        sub_after_buy = df.loc[buy_idx:]
-        max_close_after_buy = float(sub_after_buy['收盘'].max())
-        max_close_idx = sub_after_buy['收盘'].idxmax()
-        
-        rally_gain = (max_close_after_buy / buy_close - 1) * 100
-        ctx["features"]["rally_cum_gain"] = round(rally_gain, 2)
-        
-        # 【彻底修正】计算真实的复利日均涨幅
-        days_in_rally = max_close_idx - buy_idx + 1
-        if days_in_rally > 1:
-            # 复利日均：(末值/初值)^(1/天数) - 1
-            daily_avg = ((max_close_after_buy / buy_close) ** (1 / days_in_rally) - 1) * 100
-        else:
-            daily_avg = rally_gain
-        # 强制覆盖掉 rally_features 里的旧日均数据
-        ctx["features"]["rally_daily_avg"] = round(daily_avg, 2)
-        
-        # 【新增】计算主升浪区间（买入日 -> 最高点）的绝对最大回撤
+        # 计算主升浪区间（买入日 -> 最高点）的绝对最大回撤
         sub_peak_period = df.loc[buy_idx:max_close_idx, '收盘']
-        rolling_max = sub_peak_period.cummax()
-        drawdown_series = (sub_peak_period / rolling_max - 1) * 100
-        max_dd = drawdown_series.min() if not drawdown_series.empty else 0.0
-        ctx["features"]["max_dd"] = round(max_dd, 2)
+        if not sub_peak_period.empty:
+            rolling_max = sub_peak_period.cummax()
+            drawdown_series = (sub_peak_period / rolling_max - 1) * 100
+            max_dd = drawdown_series.min()
+        else:
+            max_dd = 0.0
+        ctx["features"]["max_dd"] = round(float(max_dd), 2)
         
         # 计算单日最大回撤和回撤天数 (在主升浪窗口内)
         window_n = int(p.get("rally_window_n", 3))
@@ -254,10 +274,10 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
                 
         single_day_drawdown = min(daily_returns) if daily_returns else 0.0
         
-        # 构建传给公式引擎的 raw_metrics (使用真实算出来的 daily_avg)
+        # 构建传给公式引擎的 raw_metrics
         raw_metrics = {
-            "cumulative_return": cumulative_return,
-            "daily_avg": daily_avg,
+            "cumulative_return": best_rally["gain"], # 用主升浪最大涨幅去撞评级
+            "daily_avg": best_rally["daily_avg"],
             "single_day_drawdown": single_day_drawdown,
             "drawdown_days": drawdown_days
         }
@@ -265,20 +285,13 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         # 调用公式引擎进行评级
         final_grade = evaluate_rally_grades(raw_metrics, p)
         ctx["features"]["rally_A"] = final_grade
-                    
-    if t_idx is None:
-        pipeline_status["T02_06_主升浪"] = {"status": "failed", "reason": "未找到达标主升浪"}
-        ctx["features"]["rally_A"] = "未达标"
-        t_idx = d3_idx # 兜底
-    else:
-        pipeline_status["T02_06_主升浪"] = {
-            "status": "passed", 
-            "reason": f"主升浪评级: {ctx['features'].get('rally_A', '未达标')}"
-        }
+        pipeline_status["T02_06_主升浪"]["reason"] = f"最强主升浪评级: {final_grade} (共{len(rallies)}浪)"
 
     # T02_07 最佳买点
     buy_idx = t_idx - 1
     ctx["buy_idx"] = buy_idx
+    # 记录阶段 3：D3 -> 买点
+    ctx["features"]["cumulative_return_d3_to_buy"] = calc_cumulative_return(df, d3_idx, buy_idx)
     pipeline_status["T02_07_最佳买点"] = {"status": "passed", "reason": f"确认 T-1 买点"}
 
     # ================= 列4：滚动统计 (T03) =================

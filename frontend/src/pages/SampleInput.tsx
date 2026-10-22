@@ -375,7 +375,7 @@ export function SampleInput() {
               cumGain: data.features?.cum_return !== undefined ? `${data.features.cum_return > 0 ? '+' : ''}${data.features.cum_return}%` : (data.features?.rally_cum_gain ? `${data.features.rally_cum_gain}%` : "xxx"),
               dailyGain: data.features?.daily_avg !== undefined ? `${data.features.daily_avg}%` : (data.features?.rally_daily_avg ? `${data.features.rally_daily_avg}%` : "xxx"),
               maxDd: data.features?.max_dd !== undefined ? `${data.features.max_dd}%` : "xxx",
-              grade: data.features?.rally_grade || "未达标" 
+              grade: data.features?.rally_A || "未达标" 
             }
           });
           clearInterval(interval);

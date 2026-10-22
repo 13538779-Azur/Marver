@@ -74,23 +74,24 @@ export function GlobalParams() {
             { key: "stage_A", label: "累积涨幅 A级下限 (%)" },
             { key: "stage_B", label: "累积涨幅 B级下限 (%)" },
             { key: "stage_C", label: "累积涨幅 C级下限 (%)" },
+            { key: "readonly_stage_D", label: "累积涨幅 D级上限", type: "text_only" },
             { key: "daily_S", label: "日均涨幅 S级下限 (%)" },
             { key: "daily_A", label: "日均涨幅 A级下限 (%)" },
             { key: "daily_B", label: "日均涨幅 B级下限 (%)" },
             { key: "daily_C", label: "日均涨幅 C级下限 (%)" },
-            { key: "single_day_drawdown_s_H", label: "单日回撤 S级下限 (%)" },
-            { key: "single_day_drawdown_a_H", label: "单日回撤 A级下限 (%)" },
-            { key: "daily_drawdown_H", label: "日均回撤下限 (%)" },
+            { key: "daily_drawdown_b_H", label: "日均回撤 -B级下限 (%)" },
+            { key: "daily_drawdown_a_H", label: "日均回撤 -A级下限 (%)" },
+            { key: "daily_drawdown_s_H", label: "日均回撤 -S级下限 (%)" },
             { key: "stage_max_dd", label: "阶段最大回撤红线 (%)" },
           ]
         },
         {
-          title: "2.2 主升浪评价规则 (组合条件)",
-          type: "rally_groups",
-          fields: []
+          title: "2.2 主升浪评价 (自定义规则)",
+          fields: [],
+          type: "rally_editor"
         }
       ]
-    },
+    },,
     {
       title: "3. 资金效率",
       sections: [
@@ -140,10 +141,31 @@ export function GlobalParams() {
   }));
 
   const getReadonlyText = (key: string) => {
+    // 继承自 2.1 的参数值
+    const sCum = formData.stage_S ?? 75;
+    const aCum = formData.stage_A ?? 50;
+    const bCum = formData.stage_B ?? 25;
+    const sDaily = formData.daily_S ?? 7.5;
+    const aDaily = formData.daily_A ?? 5;
+    const bDaily = formData.daily_B ?? 2.5;
+
+    if (key === "readonly_stage_D") return `${formData.stage_C ?? 0}`;
     if (key === "readonly_limit_up") return `涨跌幅 > ${formData.day_S ?? 9.8}%，且最高=收盘`;
     if (key === "readonly_limit_down") return `涨跌幅 < ${formData.day_G ?? -9.8}%，且最低=收盘`;
     if (key === "readonly_touch_up") return `最高 > ${formData.day_S ?? 9.8}%，且最高>收盘`;
     if (key === "readonly_touch_down") return `最低 < ${formData.day_G ?? -9.8}%，且最低<收盘`;
+    
+    // 主升浪 9 种评级
+    if (key === "rally_s_plus") return `累积涨幅 ≥ ${sCum}% AND 日均涨幅 ≥ ${sDaily}%`;
+    if (key === "rally_s") return `累积涨幅 ≥ ${sCum}% AND 日均涨幅 ≥ ${aDaily}%`;
+    if (key === "rally_s_minus") return `累积涨幅 ≥ ${sCum}% AND 日均涨幅 ≥ ${bDaily}%`;
+    if (key === "rally_a_plus") return `累积涨幅 ≥ ${aCum}% AND 日均涨幅 ≥ ${sDaily}%`;
+    if (key === "rally_a") return `累积涨幅 ≥ ${aCum}% AND 日均涨幅 ≥ ${aDaily}%`;
+    if (key === "rally_a_minus") return `累积涨幅 ≥ ${aCum}% AND 日均涨幅 ≥ ${bDaily}%`;
+    if (key === "rally_b_plus") return `累积涨幅 ≥ ${bCum}% AND 日均涨幅 ≥ ${sDaily}%`;
+    if (key === "rally_b") return `累积涨幅 ≥ ${bCum}% AND 日均涨幅 ≥ ${aDaily}%`;
+    if (key === "rally_b_minus") return `累积涨幅 ≥ ${bCum}% AND 日均涨幅 ≥ ${bDaily}%`;
+    
     return "";
   };
 
@@ -271,7 +293,48 @@ export function GlobalParams() {
                   {section.title}
                 </h3>
                 
-                {section.type === "rally_groups" ? (
+                {section.type === "rally_editor" ? (
+                  <div className="space-y-3">
+                    {Array.from({ length: 9 }).map((_, i) => {
+                      const idx = i + 1;
+                      return (
+                        <div key={idx} className="flex items-center gap-4 w-full pl-8">
+                          <span className="w-[100px] text-sm text-muted-foreground shrink-0 font-medium">主升浪{String(idx).padStart(2, '0')}</span>
+                          
+                          <div className="flex items-center gap-2 flex-1">
+                            <select 
+                              value={formData[`rally_rule_${idx}_cum_H`] || "stage_S"} 
+                              onChange={(e) => handleChange(`rally_rule_${idx}_cum_H`, e.target.value)} 
+                              className="h-9 px-3 bg-background border border-input rounded-md text-sm w-[140px]"
+                            >
+                              <option value="stage_S">累积涨幅 S级</option>
+                              <option value="stage_A">累积涨幅 A级</option>
+                              <option value="stage_B">累积涨幅 B级</option>
+                            </select>
+                            <span className="text-sm font-bold text-muted-foreground px-2">AND</span>
+                            <select 
+                              value={formData[`rally_rule_${idx}_daily_H`] || "daily_S"} 
+                              onChange={(e) => handleChange(`rally_rule_${idx}_daily_H`, e.target.value)} 
+                              className="h-9 px-3 bg-background border border-input rounded-md text-sm w-[140px]"
+                            >
+                              <option value="daily_S">日均涨幅 S级</option>
+                              <option value="daily_A">日均涨幅 A级</option>
+                              <option value="daily_B">日均涨幅 B级</option>
+                            </select>
+                            <span className="text-sm font-bold text-muted-foreground px-2">评级：</span>
+                            <input 
+                              type="text" 
+                              value={formData[`rally_rule_${idx}_grade_H`] ?? ""} 
+                              onChange={(e) => handleChange(`rally_rule_${idx}_grade_H`, e.target.value)} 
+                              className="h-9 px-3 bg-background border border-input rounded-md text-sm w-[100px] text-center font-mono" 
+                              placeholder="如 S+"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : section.type === "rally_groups" ? (
                   <div className="space-y-4">
                     {Array.from({ length: 16 }).map((_, i) => {
                       const idx = i + 1;

@@ -28,6 +28,9 @@ DEFAULT_GLOBAL = {
     "single_day_drawdown_s_H": -5.0,  # 单日回撤 S级下限 (%)
     "single_day_drawdown_a_H": -8.0,  # 单日回撤 A级下限 (%)
     "daily_drawdown_H": -3.0,         # 日均回撤下限 (%)
+    "daily_drawdown_b_H": -10.0,     # 日均回撤 B级下限 (%)
+    "daily_drawdown_a_H": -15.0,     # 日均回撤 A级下限 (%)
+    "daily_drawdown_s_H": -20.0,     # 日均回撤 S级下限 (%)
     "stage_max_dd": -15.0,   # 阶段最大回撤红线 (%)
     
     # 布尔关系占位
@@ -197,4 +200,33 @@ DEFAULT_GLOBAL = {
     "rally_group_16_cond_c_H": "daily_drawdown_max",
     "rally_group_16_op3_H": "AND",
     "rally_group_16_cond_d_H": "drawdown_days_max",
+
+    # --- 2.2 主升浪 9 种交叉评价规则 ---
+    "rally_rule_1_cum_H": "stage_S",
+    "rally_rule_1_daily_H": "daily_S",
+    "rally_rule_1_grade_H": "S+",
+    "rally_rule_2_cum_H": "stage_S",
+    "rally_rule_2_daily_H": "daily_S",
+    "rally_rule_2_grade_H": "S+",
+    "rally_rule_3_cum_H": "stage_S",
+    "rally_rule_3_daily_H": "daily_S",
+    "rally_rule_3_grade_H": "S+",
+    "rally_rule_4_cum_H": "stage_S",
+    "rally_rule_4_daily_H": "daily_S",
+    "rally_rule_4_grade_H": "S+",
+    "rally_rule_5_cum_H": "stage_S",
+    "rally_rule_5_daily_H": "daily_S",
+    "rally_rule_5_grade_H": "S+",
+    "rally_rule_6_cum_H": "stage_S",
+    "rally_rule_6_daily_H": "daily_S",
+    "rally_rule_6_grade_H": "S+",
+    "rally_rule_7_cum_H": "stage_S",
+    "rally_rule_7_daily_H": "daily_S",
+    "rally_rule_7_grade_H": "S+",
+    "rally_rule_8_cum_H": "stage_S",
+    "rally_rule_8_daily_H": "daily_S",
+    "rally_rule_8_grade_H": "S+",
+    "rally_rule_9_cum_H": "stage_S",
+    "rally_rule_9_daily_H": "daily_S",
+    "rally_rule_9_grade_H": "S+",
 }
