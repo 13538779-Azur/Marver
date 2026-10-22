@@ -35,6 +35,7 @@ TABLES = {
 
 
 import json
+from infrastructure.core.param_schema import get_db_type
 import warnings
 import pandas as pd
 import pymysql
@@ -113,46 +114,12 @@ def execute(sql, params=None, many=False):
 
 # ── 3. 参数读写 (params 表) ──
 
-def set_param(profile, group, key, value, dtype='str', descr=None):
-    """写参数（追加式，每次 INSERT 一行）。"""
-    if dtype == 'str':
-        vs, vn, vd = value, None, None
-    elif dtype == 'int':
-        vs, vn, vd = None, int(value), None
-    elif dtype == 'float':
-        vs, vn, vd = None, float(value), None
-    elif dtype == 'date':
-        vs, vn, vd = None, None, value
-    else:
-        raise ValueError(f'未知 dtype: {dtype}')
-
     execute("""
         INSERT INTO params
             (profile, group_name, key_name,
              value_str, value_num, value_date, dtype, descr)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
     """, (profile, group, key, vs, vn, vd, dtype, descr))
-
-def load_params(profile):
-    """读一个 profile 下所有参数的最新值。"""
-    rows = query("""
-        SELECT p.key_name, p.value_str, p.value_num, p.value_date, p.dtype
-        FROM params p
-        JOIN (
-            SELECT key_name, MAX(id) AS max_id
-            FROM params
-            WHERE profile=%s
-            GROUP BY key_name
-        ) t ON p.id = t.max_id
-    """, (profile,))
-    
-    out = {}
-    for k, vs, vn, vd, dt in rows:
-        if dt == 'str': out[k] = vs
-        elif dt == 'int': out[k] = int(vn) if vn is not None else None
-        elif dt == 'float': out[k] = round(float(vn), 2) if vn is not None else None
-        elif dt == 'date': out[k] = vd
-    return out
 
 # ── 4. 宽表更新 ──
 
@@ -315,34 +282,81 @@ def remove_case_stock(code, tag="default"):
     sql = "DELETE FROM case_stocks WHERE code = %s AND tag = %s"
     return execute(sql, (code, tag))
 
-def set_params_batch(profile, group, params_dict):
-    """批量写入参数（大幅提升速度），并根据值的类型自动判断 dtype"""
+
+# ============================================================
+# 参数读写 (宽表模式：一行一个版本，自动扩列)
+# ============================================================
+
+def ensure_param_columns(params_dict):
+    """核心机制：自动检查参数表结构，遇到不存在的参数列则根据 Schema 图纸自动 ALTER TABLE 追加"""
+    desc = query("DESCRIBE params")
+    existing_cols = {r[0] for r in desc}
+    reserved = {"id", "profile", "group_name", "run_id", "updated_at"}
+    
+    for k, v in params_dict.items():
+        if k in existing_cols or k in reserved:
+            continue
+            
+        # 从 param_schema.py 获取物理类型，如果没登记则根据当前值的类型兜底推断
+        col_type = get_db_type(k, v)
+        
+        # 动态加列
+        sql = f"ALTER TABLE params ADD COLUMN `{k}` {col_type} NULL"
+        execute(sql)
+        print(f"  [DB] 自动追加参数列: {k} ({col_type})")
+
+
+def load_params(profile):
+    """读取最新一版参数（宽表模式）"""
+    rows = query("SELECT * FROM params WHERE profile = %s ORDER BY id DESC LIMIT 1", (profile,), as_df=True)
+    if rows is None or len(rows) == 0:
+        return {}
+    
+    res = rows.iloc[0].to_dict()
+    import math
+    clean_res = {}
+    for k, v in res.items():
+        if k in ["id", "profile", "group_name", "run_id", "updated_at"]:
+            continue
+        if v is None or (isinstance(v, float) and math.isnan(v)):
+            continue
+        clean_res[k] = v
+    return clean_res
+
+
+def set_param(profile, group, key, value, dtype='str', descr=None):
+    """单参数兼容写入"""
+    set_params_batch(profile, group, {key: value})
+
+
+def set_params_batch(profile, group, params_dict, run_id=None):
+    """批量保存参数（宽表插入一行）"""
     if not params_dict:
         return
         
-    sql = """
-        INSERT INTO params (profile, group_name, key_name, value_str, value_num, value_date, dtype)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-    """
-    rows = []
+    # 1. 自动扩列
+    ensure_param_columns(params_dict)
+    
+    # 2. 组装插入数据
+    insert_data = {"profile": profile, "group_name": group, "run_id": run_id or ""}
     for k, v in params_dict.items():
-        # 清洗类型
-        if v is None or v == "" or v == "None":
-            rows.append((profile, group, k, "None", None, None, 'str'))
+        # 🚨 核心修复：拦截空字符串，统一转为 None (即数据库的 NULL)
+        if v == "" or v == "None" or v is None:
+            insert_data[k] = None
         elif isinstance(v, bool):
-            rows.append((profile, group, k, None, int(v), None, 'int'))
+            insert_data[k] = int(v)
+        elif isinstance(v, (int, float)):
+            insert_data[k] = v
+        elif isinstance(v, str) and v.replace('.', '', 1).replace('-', '', 1).isdigit():
+            # 数字字符串强转浮点
+            insert_data[k] = float(v)
         else:
-            # 尝试把字符串转成 float
-            try:
-                fv = float(v)
-                if fv.is_integer() and '.' not in str(v):
-                    rows.append((profile, group, k, None, int(fv), None, 'int'))
-                else:
-                    # 统一保留 2 位小数
-                    rows.append((profile, group, k, None, round(fv, 2), None, 'float'))
-            except (ValueError, TypeError):
-                # 确实不是数字，存为字符串
-                rows.append((profile, group, k, str(v), None, None, 'str'))
-                
-    execute(sql, rows, many=True)
-
+            insert_data[k] = str(v)
+            
+    cols = list(insert_data.keys())
+    vals = list(insert_data.values())
+    col_str = ", ".join([f"`{c}`" for c in cols])
+    placeholders = ", ".join(["%s"] * len(cols))
+    
+    sql = f"INSERT INTO params ({col_str}) VALUES ({placeholders})"
+    execute(sql, tuple(vals))

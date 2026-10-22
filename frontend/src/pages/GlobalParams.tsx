@@ -34,6 +34,8 @@ export function GlobalParams() {
             { key: "day_D", label: "微跌 (D) 阈值 (%)" },
             { key: "day_F", label: "大跌 (F) 阈值 (%)" },
             { key: "day_G", label: "跌停 (G) 阈值 (%)" },
+            { key: "hit_limit_up_H", label: "启用触及涨停", type: "select", options: ["true", "false"] },
+            { key: "hit_limit_down_H", label: "启用触及跌停", type: "select", options: ["true", "false"] },
           ]
         },
         {
@@ -202,6 +204,7 @@ export function GlobalParams() {
   };
 
   const handleSave = async () => {
+    console.log('🔥 [DEBUG] 前端即将提交的参数:', formData);
     setSaving(true);
     try {
       const res = await fetch(`/api/params/Global_Eval`, {
@@ -210,16 +213,18 @@ export function GlobalParams() {
         body: JSON.stringify(formData),
       });
       const data = await res.json();
+      
       if (data.status === "success") {
         setIsDirty(false);
-        alert("✅ 参数已保存！");
+        alert(`✅ 参数已保存！
+版本号(快照): ${data.run_id || "未知"}`);
       } else {
         alert("❌ 保存失败：" + data.msg);
       }
-    } catch (err) {
-      console.error(err);
-      alert("保存请求异常");
+    } catch (err: any) {
+      alert("请求异常: " + (err.message || "网络错误"));
     } finally {
+      // 核心修复：无论成功还是失败，必须在 finally 里解除 loading 状态
       setSaving(false);
     }
   };
