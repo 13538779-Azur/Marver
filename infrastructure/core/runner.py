@@ -5,6 +5,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import pandas as pd
+import threading
 
 from infrastructure.core import db_io
 from infrastructure.core import dataflow
@@ -50,6 +51,8 @@ def save_run_changes(run_id, changes):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(changes, f, ensure_ascii=False, indent=2)
 
+PARQUET_LOCK = threading.Lock()
+
 def run_single_stock_task(codes, start_date, end_date, strategy_id="single_down_v1", **kwargs):
     """【新增核心】：跑单股逻辑并双轨落盘"""
     from Strategies.process_sample import run_single_stock_logic
@@ -80,6 +83,47 @@ def run_single_stock_task(codes, start_date, end_date, strategy_id="single_down_
     
     # 统一落盘到正式档案区
     _save_persist_data(persist_data, run_dir)
+    
+    # 🚨 核心新增：将特征追加至 Parquet 数据池
+    try:
+        from infrastructure.core.paths import DATA_DIR
+        import os
+        parquet_path = os.path.join(DATA_DIR, "case_samples.parquet")
+        
+        # 组装 DataFrame 行
+        row_data = {
+            "code": codes[0] if codes else "unknown",
+            "run_id": run_id,
+            "work_order": strategy_id
+        }
+        # 把 features 里的数值全部展开
+        for k, v in all_features.items():
+            # 过滤掉 JSON 字符串或非标量值，只保留数字和布尔
+            if isinstance(v, (int, float, bool)) or (isinstance(v, str) and not v.startswith('{')):
+                row_data[k] = v
+                
+        # 🚨 核心新增：根据评级打上机器学习标签 (Label)
+        # 假设 S+ 到 A- 为正样本(1)，B+ 及以下为负样本(0)
+        grade = all_features.get("rally_A", "未达标")
+        if grade in ["S+", "S", "S-", "A+", "A", "A-"]:
+            row_data["label"] = 1
+        else:
+            row_data["label"] = 0
+                
+        df_new = pd.DataFrame([row_data])
+        
+        # 🚨 核心修复：加线程锁，防止并发写文件死锁
+        with PARQUET_LOCK:
+            if os.path.exists(parquet_path):
+                df_existing = pd.read_parquet(parquet_path)
+                df_combined = pd.concat([df_existing, df_new], ignore_index=True)
+                df_combined.to_parquet(parquet_path, index=False)
+                print(f"  [Parquet] 数据池追加成功，当前总行数: {len(df_combined)}")
+            else:
+                df_new.to_parquet(parquet_path, index=False)
+                print(f"  [Parquet] 数据池创建成功，当前总行数: 1")
+    except Exception as e:
+        print(f"  ⚠️ Parquet 数据池落盘失败: {e}")
     
     return {
         "run_id": run_id,

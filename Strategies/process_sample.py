@@ -325,14 +325,18 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 import numpy as np
 
 def _convert_to_serializable(obj):
-    """递归将 Numpy 类型转换为原生 Python 类型，防止 JSON 序列化失败"""
+    """递归将 Numpy / NaN 类型转换为原生 Python 类型，防止 JSON 序列化失败"""
     if isinstance(obj, dict):
         return {k: _convert_to_serializable(v) for k, v in obj.items()}
     elif isinstance(obj, list):
         return [_convert_to_serializable(v) for v in obj]
-    elif isinstance(obj, np.float64) or isinstance(obj, np.float32):
+    elif isinstance(obj, (np.float64, np.float32, float)):
+        # 🚨 核心修复：拦截 NaN 和 Infinity
+        import math
+        if math.isnan(obj) or math.isinf(obj):
+            return None
         return float(obj)
-    elif isinstance(obj, np.int64) or isinstance(obj, np.int32):
+    elif isinstance(obj, (np.int64, np.int32)):
         return int(obj)
     return obj
 

@@ -50,7 +50,12 @@ def find_all_rallies(df: pd.DataFrame, p: dict) -> list:
     limit_up_ratio = float(p.get("limit_up_ratio_H", 9.8))
     
     start_idx = 0
+    loop_count = 0  # 🚨 安全阀
     while start_idx < len(df) - 2:
+        loop_count += 1
+        if loop_count > 500:  # 强制跳出，防止死循环
+            print("[Calculator] 多浪扫描超过 500 次，强制终止。")
+            break
         t_idx = None
         # 找首板 T
         for i in range(start_idx, len(df)):
