@@ -31,6 +31,7 @@ export function WorkOrderEditor() {
     verify_days_Sample_H: 5,
     a_chg_ratio_Sample_H: 4.5,
     b_chg_3d_ratio_Sample_H: 7.5,
+    qlib_features_list: "x_ratio,y_change",
     strict_mode_S04_H: false,
   });
 
@@ -177,6 +178,10 @@ export function WorkOrderEditor() {
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">B类3日涨幅 (%)</label>
               <input type="number" value={formData.b_chg_3d_ratio_Sample_H} onChange={(e) => handleChange("b_chg_3d_ratio_Sample_H", parseFloat(e.target.value))} className="w-full p-2 bg-background border border-input rounded-md text-sm" />
+            </div>
+            <div className="md:col-span-3">
+              <label className="text-sm text-muted-foreground mb-1 block">Qlib 特征列表 (逗号分隔)</label>
+              <input type="text" value={formData.qlib_features_list} onChange={(e) => handleChange("qlib_features_list", e.target.value)} className="w-full p-2 bg-background border border-input rounded-md text-sm font-mono" placeholder="x_ratio,y_change" />
             </div>
           </div>
           <div className="mt-4">

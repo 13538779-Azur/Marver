@@ -17,16 +17,30 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from infrastructure.core import db_io
-from Strategies.params_control import get_sampleinput_params
-from Strategies.pipeline.sample_input_evaluate import evaluate_basic
-from Strategies.evaluator.core import _calc_eval_axis
-from Strategies.evaluator.adapter_qlib import train_decision_tree
-from Strategies.indicators.core import find_d0x, find_d1, find_d2, find_d3, find_rally_t, calc_phase_stats
+from Strategies.params.params_control import get_sampleinput_params
+
+from Strategies.evaluator.evaluator import _calc_eval_axis
+from Strategies.contracts.adapter_qlib import train_decision_tree
+from Strategies.indicators.indicators import find_d0x, find_d1, find_d2, find_d3, find_rally_t, calc_phase_stats
 from Strategies.evaluator.verify import verify_d0x, verify_d3
 from Strategies.evaluator.rally import evaluate_rally_grades
 
 
 
+
+
+def evaluate_basic(df: pd.DataFrame, d0x_idx: int, share_cap: float) -> dict:
+    """计算基础指标：流通股本、阶段低价、流通市值 (原 sample_input_evaluate 内联)"""
+    results = {}
+    results["share_cap_value"] = round(share_cap, 2)
+    if d0x_idx is not None and d0x_idx < len(df):
+        results["stage_low_value"] = round(float(df.loc[d0x_idx, '最低']), 2)
+        d0x_close = float(df.loc[d0x_idx, '收盘'])
+    else:
+        results["stage_low_value"] = 0.0
+        d0x_close = 0.0
+    results["mkt_cap_value"] = round(share_cap * d0x_close, 2)
+    return results
 
 def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="2026-10-19", strategy_id="single_down_v1", rules=None):
     # 1. 初始化状态机与特征上下文
@@ -67,10 +81,10 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
             df[c] = pd.to_numeric(df[c], errors='coerce')
     df['日期'] = pd.to_datetime(df['日期'])
     df = df.reset_index(drop=True)
-    df['x_ratio'] = (df['换手率TR'] / df['TA5']).round(2)
+    df['x_ratio'] = (df['换手率TR'] / df['TA5'].replace(0, np.nan)).round(2).fillna(0)
     df['y_change'] = (df['收盘'].pct_change() * 100).round(2)
     p = get_sampleinput_params(strategy_id)
-    df['TA20'] = df['换手率TR'].rolling(p["ta_window"]).mean()
+    df['TA20'] = df['换手率TR'].rolling(p.get("ta_window", 20)).mean()
     
     pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础数据加载成功"}
 
@@ -85,6 +99,11 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         
     # T02_01 寻底 D0x
     d0x_idx = find_d0x(df_scope)
+    if d0x_idx is None:
+        if p.get("strict_mode_S01_H", False):
+            mark_failed("T02_01_寻底", "严格模式：未找到区间最低点，中断")
+            return _build_result(pipeline_status, ctx)
+        d0x_idx = df_scope.index[-1]  # 兜底使用区间最后一天
     d0x_low = df.loc[d0x_idx, '最低']
     ctx.update({"D0x_idx": d0x_idx, "D0x_low": d0x_low})
     pipeline_status["T02_01_寻底"] = {"status": "passed", "reason": f"找到 D0x"}
@@ -93,6 +112,9 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     d1_idx = find_d1(df, d0x_idx)
     ctx["features"]["has_d1"] = (d1_idx is not None)
     if d1_idx is None:
+        if p.get("strict_mode_S02_H", False):
+            mark_failed("T02_02_找拐点", "严格模式：未找到 MA60 拐点，中断")
+            return _build_result(pipeline_status, ctx)
         # 宽容模式：D1没找到，用D0x兜底，继续往下跑
         d1_idx = d0x_idx
         pipeline_status["T02_02_找拐点"] = {"status": "failed", "reason": "未找到 MA60 拐点，降级使用 D0x"}
@@ -102,8 +124,15 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # T02_03 找地量 D2
     d2_idx = find_d2(df, d1_idx, d0x_idx)
+    if d2_idx is None:
+        if p.get("strict_mode_S03_H", False):
+            mark_failed("T02_03_找地量", "严格模式：地量期数据不足，中断")
+            return _build_result(pipeline_status, ctx)
+        d2_idx = d1_idx
+        pipeline_status["T02_03_找地量"] = {"status": "failed", "reason": "地量期数据不足，降级使用 D1"}
+    else:
+        pipeline_status["T02_03_找地量"] = {"status": "passed", "reason": f"找到 D2"}
     ctx.update({"D2_idx": d2_idx})
-    pipeline_status["T02_03_找地量"] = {"status": "passed", "reason": f"找到 D2"}
 
     # T02_04 阶段切分
     n_pd2 = p["pd2_length"] 
@@ -112,8 +141,6 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     pipeline_status["T02_04_阶段切分"] = {"status": "passed", "reason": "PD1/PD2/PD3 区间划定"}
 
     # ================= 列2：回写动作（T01 基础评估） =================
-    p = get_sampleinput_params(strategy_id)
-    
     # 1. 获取真实流通股本 (从 DB)
     share_info = db_io.query(f"SELECT share FROM User_base WHERE code = '{code}' LIMIT 1")
     real_share_cap = float(share_info[0][0]) if share_info else 0.0
@@ -153,7 +180,8 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     
     # ================= 列3：防伪检查 =================
     # T02_04 Verify D0x (用D0x后5天验证)
-    pipeline_status["T02_04_Verify_D0x"] = verify_d0x(df, d0x_idx, d0x_low, x_days=5)
+    x_days_val = int(p.get("verify_days_Sample_H", 5))
+    pipeline_status["T02_04_Verify_D0x"] = verify_d0x(df, d0x_idx, d0x_low, x_days=x_days_val)
 
     # ================= 列1：主流程 (续) =================
     # T02_05 找异动 D3
@@ -161,7 +189,10 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
                 
     ctx["features"]["has_d3"] = (d3_idx is not None)
     if d3_idx is None:
-        # 如果没有信号，用最后一个交易日兜底，继续算后续特征
+        if p.get("strict_mode_S04_H", False):
+            mark_failed("T02_05_找异动", "严格模式：未触发异动信号，中断")
+            return _build_result(pipeline_status, ctx)
+        # 宽容模式：用最后一个交易日兜底，继续算后续特征
         d3_idx = len(df) - 1
         pipeline_status["T02_05_找异动"] = {"status": "failed", "reason": "未触发D3信号，使用最后一天兜底"}
     else:
@@ -253,15 +284,21 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # ================= 列4：滚动统计 (T03) =================
 
 
-    pd1_stats = calc_phase_stats(df, d1_idx, pd2_start-1)
-    pd2_stats = calc_phase_stats(df, pd2_start, d2_idx)
-    pd3_stats = calc_phase_stats(df, d2_idx+1, d0x_idx)
+    pd1_stats = calc_phase_stats(df, d1_idx, max(d1_idx, pd2_start-1))
+    pd2_stats = calc_phase_stats(df, pd2_start, max(pd2_start, d2_idx))
+    pd3_stats = calc_phase_stats(df, d2_idx+1, max(d2_idx+1, d0x_idx))
     ctx["features"].update({"PD1": pd1_stats, "PD2": pd2_stats, "PD3": pd3_stats})
     pipeline_status["T03_Roll_01_阶段特征"] = {"status": "passed", "reason": "阶段特征提取完成"}
 
-    # 决策树规则生成
-    df_ml = df.loc[d1_idx:, ['日期', 'x_ratio', 'y_change']].dropna()
-    rules = train_decision_tree(df_ml, buy_idx)
+    # 决策树规则生成 (动态读取特征列表)
+    qlib_features_str = p.get("qlib_features_list", "x_ratio,y_change")
+    qlib_features = [f.strip() for f in qlib_features_str.split(",") if f.strip()]
+    cols_to_select = ['日期'] + [f for f in qlib_features if f != '日期']
+    
+    # 确保所选特征都在 df 中，避免 KeyError
+    valid_cols = ['日期'] + [c for c in qlib_features if c in df.columns]
+    df_ml = df.loc[d1_idx:, valid_cols].dropna()
+    rules = train_decision_tree(df_ml, buy_idx, feature_names=qlib_features)
     ctx["rules_text"] = rules
 
     return _build_result(pipeline_status, ctx)

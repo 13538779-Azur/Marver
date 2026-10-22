@@ -52,7 +52,7 @@ def save_run_changes(run_id, changes):
 
 def run_single_stock_task(codes, start_date, end_date, strategy_id="single_down_v1", **kwargs):
     """【新增核心】：跑单股逻辑并双轨落盘"""
-    from Strategies.pipeline.process_sample import run_single_stock_logic
+    from Strategies.process_sample import run_single_stock_logic
     
     run_id = gen_run_id("T")
     run_dir, dev_dir = create_run_dirs(run_id)

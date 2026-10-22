@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from infrastructure.core import db_io
-from .common.global_params import DEFAULT_GLOBAL
-from .pipeline.sample_input_params import DEFAULT_SAMPLEINPUT
+from Strategies.params.global_params import DEFAULT_GLOBAL
+from Strategies.params.sample_input_params import DEFAULT_SAMPLEINPUT
 
 def _merge_params(defaults: dict, table_name: str) -> dict:
     params = defaults.copy()
