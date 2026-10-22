@@ -128,6 +128,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # 记录全局总涨幅：D0x -> 后续最高点
     max_idx_after_d0x = df.loc[d0x_idx:, '收盘'].idxmax()
     ctx["features"]["cumulative_return_total"] = calc_cumulative_return(df, d0x_idx, max_idx_after_d0x)
+    ctx["features"]["total_gain_days"] = int(max_idx_after_d0x - d0x_idx + 1)
 
     # T02_03 找地量 D2
     d2_idx = find_d2(df, d1_idx, d0x_idx)
@@ -214,8 +215,10 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # T02_06 主升浪 T (多浪扫描)
     all_scanned_rallies = find_all_rallies(df, p)
+    # 🚨 核心修复：主升浪必须发生在 D0x 之后，否则可能取到历史的浪
+    valid_rallies = [r for r in all_scanned_rallies if r["t_idx"] > d0x_idx]
     # 使用 verifier 过滤出真主升浪 (>=25%)
-    rallies = [r for r in all_scanned_rallies if verify_rally_threshold(r["gain"], p)]
+    rallies = [r for r in valid_rallies if verify_rally_threshold(r["gain"], p)]
     
     if not rallies:
         pipeline_status["T02_06_主升浪"] = {"status": "failed", "reason": "未找到达标主升浪 (均为震荡)"}
