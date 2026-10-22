@@ -150,7 +150,7 @@ def load_params(profile):
     for k, vs, vn, vd, dt in rows:
         if dt == 'str': out[k] = vs
         elif dt == 'int': out[k] = int(vn) if vn is not None else None
-        elif dt == 'float': out[k] = float(vn) if vn is not None else None
+        elif dt == 'float': out[k] = round(float(vn), 2) if vn is not None else None
         elif dt == 'date': out[k] = vd
     return out
 
@@ -314,3 +314,35 @@ def remove_case_stock(code, tag="default"):
     """从案例池中移除某只股票"""
     sql = "DELETE FROM case_stocks WHERE code = %s AND tag = %s"
     return execute(sql, (code, tag))
+
+def set_params_batch(profile, group, params_dict):
+    """批量写入参数（大幅提升速度），并根据值的类型自动判断 dtype"""
+    if not params_dict:
+        return
+        
+    sql = """
+        INSERT INTO params (profile, group_name, key_name, value_str, value_num, value_date, dtype)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+    """
+    rows = []
+    for k, v in params_dict.items():
+        # 清洗类型
+        if v is None or v == "" or v == "None":
+            rows.append((profile, group, k, "None", None, None, 'str'))
+        elif isinstance(v, bool):
+            rows.append((profile, group, k, None, int(v), None, 'int'))
+        else:
+            # 尝试把字符串转成 float
+            try:
+                fv = float(v)
+                if fv.is_integer() and '.' not in str(v):
+                    rows.append((profile, group, k, None, int(fv), None, 'int'))
+                else:
+                    # 统一保留 2 位小数
+                    rows.append((profile, group, k, None, round(fv, 2), None, 'float'))
+            except (ValueError, TypeError):
+                # 确实不是数字，存为字符串
+                rows.append((profile, group, k, str(v), None, None, 'str'))
+                
+    execute(sql, rows, many=True)
+

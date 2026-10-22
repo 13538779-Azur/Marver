@@ -96,18 +96,9 @@ async def get_params(profile: str):
 async def save_params(profile: str, payload: dict):
     from infrastructure.core import db_io
     try:
-        for k, v in payload.items():
-            if v is None or v == "" or v == "None":
-                db_io.set_param(profile, "eval", k, "None", dtype='str')
-            elif isinstance(v, bool):
-                db_io.set_param(profile, "eval", k, int(v), dtype='int')
-            elif isinstance(v, int):
-                db_io.set_param(profile, "eval", k, v, dtype='int')
-            elif isinstance(v, float):
-                db_io.set_param(profile, "eval", k, v, dtype='float')
-            else:
-                db_io.set_param(profile, "eval", k, str(v), dtype='str')
-        return {"status": "success", "msg": "参数已保存"}
+        # 调用批量写入，速度起飞
+        db_io.set_params_batch(profile, "eval", payload)
+        return {"status": "success", "msg": "参数已批量保存"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
