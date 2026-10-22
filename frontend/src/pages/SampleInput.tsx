@@ -372,9 +372,12 @@ export function SampleInput() {
             features: data.features || {},
             params: {}, 
             metrics: {
-              cumGain: data.features?.cum_return !== undefined ? `${data.features.cum_return > 0 ? '+' : ''}${data.features.cum_return}%` : (data.features?.rally_cum_gain ? `${data.features.rally_cum_gain}%` : "xxx"),
-              dailyGain: data.features?.daily_avg !== undefined ? `${data.features.daily_avg}%` : (data.features?.rally_daily_avg ? `${data.features.rally_daily_avg}%` : "xxx"),
+              cumGain: data.features?.cumulative_return_total !== undefined ? `${data.features.cumulative_return_total}%` : "xxx",
+              cumDays: data.features?.total_gain_days || 0,
+              rallyGain: data.features?.rally_cum_gain !== undefined ? `${data.features.rally_cum_gain}%` : "xxx",
+              dailyGain: data.features?.rally_daily_avg !== undefined ? `${data.features.rally_daily_avg}%` : "xxx",
               maxDd: data.features?.max_dd !== undefined ? `${data.features.max_dd}%` : "xxx",
+              ddDays: data.features?.drawdown_days !== undefined ? data.features.drawdown_days : 0,
               grade: data.features?.rally_A || "未达标" 
             }
           });
@@ -441,14 +444,42 @@ export function SampleInput() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "主升浪涨幅", value: taskStatus === "success" ? resultData.metrics.cumGain : "xxx", color: "text-red-400" },
-              { label: "日均涨幅", value: taskStatus === "success" ? resultData.metrics.dailyGain : "xxx, n", color: "text-red-400" },
-              { label: "最大回撤", value: taskStatus === "success" ? resultData.metrics.maxDd : "xxx", color: "text-green-400" },
-              { label: "综合评级", value: taskStatus === "success" ? resultData.metrics.grade : "xxx", color: "text-primary" }
+              { 
+                labelL: "累计涨幅", labelR: "累计天数", 
+                valueL: taskStatus === "success" ? resultData.metrics.cumGain : "xxx", 
+                valueR: taskStatus === "success" ? `${resultData.metrics.cumDays}天` : "xxx",
+                colorL: "text-red-400", colorR: "text-white"
+              },
+              { 
+                labelL: "主升浪涨幅", labelR: "日均涨幅", 
+                valueL: taskStatus === "success" ? resultData.metrics.rallyGain : "xxx", 
+                valueR: taskStatus === "success" ? resultData.metrics.dailyGain : "xxx",
+                colorL: "text-red-400", colorR: "text-red-400"
+              },
+              { 
+                labelL: "最大回撤", labelR: "<-5%回测天数", 
+                valueL: taskStatus === "success" ? resultData.metrics.maxDd : "xxx", 
+                valueR: taskStatus === "success" ? `${resultData.metrics.ddDays}天` : "xxx",
+                colorL: "text-green-400", colorR: "text-white"
+              },
+              { 
+                labelL: "评价", labelR: "", 
+                valueL: taskStatus === "success" ? resultData.metrics.grade : "xxx", 
+                valueR: "",
+                colorL: "text-primary", colorR: ""
+              }
             ].map((item, idx) => (
-              <div key={idx} className="p-4 rounded-lg border border-border bg-card transition-colors">
-                <div className="text-xs text-muted-foreground mb-2">{item.label}</div>
-                <div className={`text-xl font-bold ${item.color}`}>{item.value}</div>
+              <div key={idx} className="p-4 rounded-lg border border-border bg-card transition-colors flex flex-col justify-between">
+                {/* 标题行：两端对齐 */}
+                <div className="flex justify-between w-full text-xs text-muted-foreground mb-2">
+                  <span>{item.labelL}</span>
+                  <span>{item.labelR}</span>
+                </div>
+                {/* 数值行：两端对齐，全部大字 */}
+                <div className="flex justify-between w-full items-baseline">
+                  <span className={`text-xl font-bold ${item.colorL}`}>{item.valueL}</span>
+                  <span className={`text-xl font-bold ${item.colorR}`}>{item.valueR}</span>
+                </div>
               </div>
             ))}
           </div>

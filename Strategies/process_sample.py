@@ -262,15 +262,18 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
             max_dd = 0.0
         ctx["features"]["max_dd"] = round(float(max_dd), 2)
         
-        # 计算单日最大回撤和回撤天数 (在主升浪窗口内)
-        window_n = int(p.get("rally_window_n", 3))
+        # 计算主升浪窗口内，<-5% 的暴跌天数
+        window_n = best_rally["days"] # 直接使用整段主升浪的天数
         daily_returns = []
         drawdown_days = 0
         for k in range(t_idx, min(t_idx + window_n, len(df))):
             chg = (df.loc[k, '收盘'] / df.loc[k-1, '收盘'] - 1) * 100
             daily_returns.append(chg)
-            if chg < 0:
+            if chg < -5.0:  # 用户要求的 < -5% 回撤天数
                 drawdown_days += 1
+                
+        ctx["features"]["drawdown_days"] = drawdown_days
+        ctx["features"]["rally_days"] = window_n
                 
         single_day_drawdown = min(daily_returns) if daily_returns else 0.0
         
