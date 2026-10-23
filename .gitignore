@@ -14,7 +14,9 @@ envs/
 venv/
 
 # Data (忽略所有数据文件和生成的样本)
-data/
+data/*
+!data/work_orders/
+!data/work_orders/*.json
 factory/data/
 !data/.gitkeep
 
@@ -28,11 +30,16 @@ factory/data/
 *.log
 
 # 忽略 Qlib 源码（本地通过 pip install -e 安装即可）
-middleware/qlib_src/
 
 # 忽略前端 node_modules
 frontend/node_modules/
 
 # 忽略临时测试脚本
 build_dataset.py
-middleware/learning/train_qlib.py
+
+# 根目录 node_modules 与运行产物
+node_modules/
+output/
+
+# 历史备份（保留本地，不跟踪新文件）
+deprecated_bak/
