@@ -21,7 +21,7 @@ from Strategies.params.params_control import get_sampleinput_params
 
 from Strategies.evaluator.score import _calc_eval_axis
 from Strategies.contracts.adapter_qlib import train_decision_tree
-from Strategies.calculator.calculator import find_d0x, find_d1, find_d2, find_d3, find_all_rallies, calc_phase_stats, calc_cumulative_return
+from Strategies.calculator.calculator import find_d0x, find_d1, find_d2, find_d3, find_all_rallies, calc_phase_stats, calc_cumulative_return, scan_false_signals, calc_refine_features
 from Strategies.verifier.rules import verify_d0x, verify_d3, verify_rally_threshold
 from Strategies.evaluator.rally import evaluate_rally_grades
 
@@ -108,6 +108,18 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     ctx.update({"D0x_idx": d0x_idx, "D0x_low": d0x_low})
     pipeline_status["T02_01_寻底"] = {"status": "passed", "reason": f"找到 D0x"}
 
+    # T02_04 Verify D0x：初验唯一阻断（创新低判定）
+    lookback_val = int(p.get("n_back_low", 60))
+    verify_result = verify_d0x(df, d0x_idx, lookback=lookback_val)
+    ctx["features"]["verify_d0x"] = verify_result
+    if verify_result["status_A"] == "passed":
+        pipeline_status["T02_04_Verify_D0x"] = {"status": "passed", "reason": verify_result["reason_A"]}
+        ctx["features"]["main_strategy_name_H"] = p.get("main_strategy_name_H", "v_reversal_base")
+    else:
+        ctx["features"]["main_strategy_name_H"] = "to_be_research"
+        mark_failed("T02_04_Verify_D0x", f"D0x 初验不通过：{verify_result['reason_A']} → to_be_research")
+        return _build_result(pipeline_status, ctx)
+
     # T02_02 找拐点 D1
     d1_idx = find_d1(df, d0x_idx)
     ctx["features"]["has_d1"] = (d1_idx is not None)
@@ -122,6 +134,20 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         pipeline_status["T02_02_找拐点"] = {"status": "passed", "reason": f"找到 D1"}
     ctx.update({"D1_idx": d1_idx})
     
+    # T02_02 下行天数与 regime 划分
+    drop_days_A = int(d0x_idx - d1_idx)
+    ctx["features"]["drop_days_A"] = drop_days_A
+    
+    regime_min = int(p.get("regime_main_min_H", 30))
+    regime_max = int(p.get("regime_main_max_H", 150))
+    if drop_days_A < regime_min:
+        regime_A = "Xshort_drop"
+    elif drop_days_A > regime_max:
+        regime_A = "Xlong_drop"
+    else:
+        regime_A = "main"
+    ctx["features"]["regime_A"] = regime_A
+    
     # 记录阶段 1：D1 -> D0x 跌幅
     ctx["features"]["cumulative_return_d1_to_d0x"] = calc_cumulative_return(df, d1_idx, d0x_idx)
     
@@ -130,20 +156,26 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     ctx["features"]["cumulative_return_total"] = calc_cumulative_return(df, d0x_idx, max_idx_after_d0x)
     ctx["features"]["total_gain_days"] = int(max_idx_after_d0x - d0x_idx + 1)
 
-    # T02_03 找地量 D2
-    d2_idx = find_d2(df, d1_idx, d0x_idx)
-    if d2_idx is None:
+    # T02_03 找地量 D2 (A 规则主锚点 + B 规则 offset)
+    d2_res = find_d2(df, d1_idx, d0x_idx, drop_days_A, p)
+    if d2_res is None:
         if p.get("strict_mode_S03_H", False):
             mark_failed("T02_03_找地量", "严格模式：地量期数据不足，中断")
             return _build_result(pipeline_status, ctx)
         d2_idx = d1_idx
+        d2_res = {"D2_idx": d2_idx, "pd2_length": 0, "n_used": 0, "pd3_length": 0, "D2_offset": None}
         pipeline_status["T02_03_找地量"] = {"status": "failed", "reason": "地量期数据不足，降级使用 D1"}
     else:
+        d2_idx = d2_res["D2_idx"]
         pipeline_status["T02_03_找地量"] = {"status": "passed", "reason": f"找到 D2"}
+    
     ctx.update({"D2_idx": d2_idx})
+    for k, v in d2_res.items():
+        if k != "D2_idx":
+            ctx["features"][k] = v
 
     # T02_04 阶段切分
-    n_pd2 = p["pd2_length"] 
+    n_pd2 = d2_res["pd2_length"]
     pd2_start = max(d1_idx, d2_idx - n_pd2 + 1)
     ctx["pd2_start"] = pd2_start
     pipeline_status["T02_04_阶段切分"] = {"status": "passed", "reason": "PD1/PD2/PD3 区间划定"}
@@ -187,31 +219,41 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     pipeline_status["T02_04_Backwrite_市值"] = {"status": "passed", "reason": f"市值回写 T01: {ctx['mkt_cap']:.2f}"}
     
     # ================= 列3：防伪检查 =================
-    # T02_04 Verify D0x (用D0x后5天验证)
-    x_days_val = int(p.get("verify_days_Sample_H", 5))
-    pipeline_status["T02_04_Verify_D0x"] = verify_d0x(df, d0x_idx, d0x_low, x_days=x_days_val)
 
     # ================= 列1：主流程 (续) =================
-    # T02_05 找异动 D3
-    d3_idx = find_d3(df, d0x_idx, p)
-                
+    # T02_05 找异动 D3 (正向) + 反例回扫
+    d3_idx, trigger_type = find_d3(df, d0x_idx, p)
+    
     ctx["features"]["has_d3"] = (d3_idx is not None)
+    ctx["features"]["d3_trigger_type"] = trigger_type
+    
     if d3_idx is None:
-        if p.get("strict_mode_S04_H", False):
-            mark_failed("T02_05_找异动", "严格模式：未触发异动信号，中断")
-            return _build_result(pipeline_status, ctx)
-        # 宽容模式：用最后一个交易日兜底，继续算后续特征
-        d3_idx = len(df) - 1
-        pipeline_status["T02_05_找异动"] = {"status": "failed", "reason": "未触发D3信号，使用最后一天兜底"}
+        pipeline_status["T02_05_找异动"] = {"status": "failed", "reason": "rule_not_found"}
     else:
-        pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3"}
+        pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3，类型: {trigger_type}"}
     ctx.update({"D3_idx": d3_idx})
     
     # 记录阶段 2：D0x -> D3
-    ctx["features"]["cumulative_return_d0x_to_d3"] = calc_cumulative_return(df, d0x_idx, d3_idx)
+    if d3_idx is not None:
+        ctx["features"]["cumulative_return_d0x_to_d3"] = calc_cumulative_return(df, d0x_idx, d3_idx)
+    else:
+        ctx["features"]["cumulative_return_d0x_to_d3"] = None
 
-    # T02_05 Verify D3
-    pipeline_status["T02_05_Verify_D3"] = verify_d3(df, d0x_idx, d3_idx, d0x_low)
+    # 反向扫描反例
+    false_signals = scan_false_signals(df, d1_idx, d0x_idx, p)
+    import json
+    ctx["features"]["false_signals_json"] = json.dumps(false_signals, ensure_ascii=False, default=_json_serial)
+
+    # 16 精验：回扫 [D1, D3] 逐日特征
+    refine_features = calc_refine_features(df, d1_idx, d3_idx, p)
+    ctx["features"]["refine_features_json"] = json.dumps(refine_features, ensure_ascii=False, default=_json_serial)
+
+    # T02_05 Verify D3 (保留原防线回查，后续交由 Round 3)
+    if d3_idx is not None:
+        pipeline_status["T02_05_Verify_D3"] = verify_d3(df, d0x_idx, d3_idx, d0x_low)
+    else:
+        pipeline_status["T02_05_Verify_D3"] = {"status": "skipped", "reason": "D3 未找到"}
+
 
     # T02_06 主升浪 T (多浪扫描)
     all_scanned_rallies = find_all_rallies(df, p)
@@ -247,7 +289,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         
         # 把所有的浪都存下来供 Qlib 使用 (用 JSON 字符串存储)
         import json
-        ctx["features"]["all_rallies_json"] = json.dumps(rallies, ensure_ascii=False)
+        ctx["features"]["all_rallies_json"] = json.dumps(rallies, ensure_ascii=False, default=_json_serial)
         
         # 【兼容旧逻辑】计算 D0x 到全局最高点的总累积涨幅
         d0x_close = float(df.loc[d0x_idx, '收盘'])
@@ -293,12 +335,33 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         ctx["features"]["rally_A"] = final_grade
         pipeline_status["T02_06_主升浪"]["reason"] = f"最强主升浪评级: {final_grade} (共{len(rallies)}浪)"
 
-    # T02_07 最佳买点
-    buy_idx = t_idx - 1
-    ctx["buy_idx"] = buy_idx
-    # 记录阶段 3：D3 -> 买点
-    ctx["features"]["cumulative_return_d3_to_buy"] = calc_cumulative_return(df, d3_idx, buy_idx)
-    pipeline_status["T02_07_最佳买点"] = {"status": "passed", "reason": f"确认 T-1 买点"}
+    # T02_07 最佳买点 (D4 = T - 1)
+    if d3_idx is None:
+        # D3 为空，跳过 D4 找点，仅保留 T 的信息
+        ctx["buy_idx"] = None
+        ctx["features"]["D4_idx"] = None
+        ctx["features"]["d3_to_d4_days"] = None
+        ctx["features"]["D4_offset"] = None
+        ctx["features"]["cumulative_return_d3_to_buy"] = None
+        pipeline_status["T02_07_最佳买点"] = {"status": "skipped", "reason": "D3 为空，跳过 D4 寻找"}
+    elif t_idx is None:
+        # 理论上不会发生，主升浪没扫到，但 D3 存在
+        ctx["buy_idx"] = None
+        ctx["features"]["D4_idx"] = None
+        ctx["features"]["d3_to_d4_days"] = None
+        ctx["features"]["D4_offset"] = None
+        ctx["features"]["cumulative_return_d3_to_buy"] = None
+        pipeline_status["T02_07_最佳买点"] = {"status": "failed", "reason": "无主升浪，无法确定 T 日"}
+    else:
+        buy_idx = t_idx - 1
+        ctx["buy_idx"] = buy_idx
+        ctx["features"]["D4_idx"] = buy_idx
+        
+        d3_to_d4_days = buy_idx - d3_idx
+        ctx["features"]["d3_to_d4_days"] = d3_to_d4_days
+        ctx["features"]["D4_offset"] = max(0, d3_to_d4_days - 1)
+        ctx["features"]["cumulative_return_d3_to_buy"] = calc_cumulative_return(df, d3_idx, buy_idx)
+        pipeline_status["T02_07_最佳买点"] = {"status": "passed", "reason": f"确认 D4 买点 (T-1)"}
 
     # ================= 列4：滚动统计 (T03) =================
 
@@ -324,6 +387,22 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
 import numpy as np
 
+import numpy as np
+import json
+
+def _json_serial(obj):
+    """JSON 序列化 numpy 类型兜底"""
+    if isinstance(obj, (np.bool_, bool)):
+        return bool(obj)
+    if isinstance(obj, (np.integer, np.int64, np.int32)):
+        return int(obj)
+    if isinstance(obj, (np.floating, np.float64, np.float32)):
+        return float(obj)
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    return str(obj)
+
+
 def _convert_to_serializable(obj):
     """递归将 Numpy / NaN 类型转换为原生 Python 类型，防止 JSON 序列化失败"""
     if isinstance(obj, dict):
@@ -338,6 +417,8 @@ def _convert_to_serializable(obj):
         return float(obj)
     elif isinstance(obj, (np.int64, np.int32)):
         return int(obj)
+    elif isinstance(obj, (np.bool_, bool)):
+        return bool(obj)
     return obj
 
 def _build_result(pipeline_status, ctx):

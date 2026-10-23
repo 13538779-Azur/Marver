@@ -204,6 +204,19 @@ PARAM_SCHEMA = {
     "mkt_cap_ref_high": {'db_type': 'DECIMAL(15,2)', 'default': 60.0},
     "rally_min_cum_gain": {'db_type': 'DECIMAL(8,2)', 'default': 20.0},
     "rally_window_n": {'db_type': 'INT', 'default': 3},
+    "main_strategy_name_H": {'db_type': 'VARCHAR(255)', 'default': 'v_reversal_base'},
+    "regime_main_min_H": {'db_type': 'INT', 'default': 30},
+    "regime_main_max_H": {'db_type': 'INT', 'default': 150},
+    "d2_rule_A_seg_H": {'db_type': 'INT', 'default': 30},
+    "d2_rule_A_step_H": {'db_type': 'INT', 'default': 5},
+    "d2_rule_A_n_min_H": {'db_type': 'INT', 'default': 10},
+    "d2_rule_A_n_max_H": {'db_type': 'INT', 'default': 30},
+    "d2_rule_B_seg_H": {'db_type': 'INT', 'default': 15},
+    "d2_rule_B_step_H": {'db_type': 'INT', 'default': 3},
+    "d2_rule_B_n_min_H": {'db_type': 'INT', 'default': 9},
+    "d2_rule_B_n_max_H": {'db_type': 'INT', 'default': 33},
+    "n_back_low_H": {'db_type': 'INT', 'default': 60},
+    "defense_window_H": {'db_type': 'INT', 'default': 5},
 }
 
 

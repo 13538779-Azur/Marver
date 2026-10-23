@@ -14,26 +14,57 @@ def find_d1(df, d0x_idx):
                 return i
     return None
 
-def find_d2(df, d1_idx, d0x_idx):
-    """找地量 D2"""
-    seg = df.loc[d1_idx:d0x_idx, 'TA20'].dropna()
-    if seg.empty:
+def find_d2(df, d1_idx, d0x_idx, drop_days, p):
+    """找地量 D2（A 规则定主锚点，B 规则算 offset）"""
+    if d1_idx is None or d0x_idx is None or d1_idx > d0x_idx:
         return None
-    return seg.idxmin()
 
-def find_d3(df, d0x_idx, p):
-    """找异动信号 D3"""
-    for i in range(d0x_idx + 1, len(df)):
-        chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
-        ratio = df.loc[i, '换手率TR'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-        if chg > p["a_chg"] and p["a_ratio_lo"] < ratio < p["a_ratio_hi"]:
-            return i
-        if i - 3 >= 0:
-            chg_3d = (df.loc[i, '收盘'] / df.loc[i-3, '收盘'] - 1) * 100
-            ratio_b = df.loc[i, 'TA3'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-            if chg_3d > p["b_chg_3d"] and p["b_ratio_lo"] < ratio_b < p["b_ratio_hi"]:
-                return i
-    return None
+    # 获取 A/B 规则参数
+    seg_A = int(p.get("d2_rule_A_seg_H", 30))
+    step_A = int(p.get("d2_rule_A_step_H", 5))
+    n_min_A = int(p.get("d2_rule_A_n_min_H", 10))
+    n_max_A = int(p.get("d2_rule_A_n_max_H", 30))
+    
+    seg_B = int(p.get("d2_rule_B_seg_H", 15))
+    step_B = int(p.get("d2_rule_B_step_H", 3))
+    n_min_B = int(p.get("d2_rule_B_n_min_H", 9))
+    n_max_B = int(p.get("d2_rule_B_n_max_H", 33))
+
+    def get_n_back(seg, step, n_min, n_max):
+        if seg <= 0:
+            return n_min
+        blocks = drop_days // seg
+        n = n_min + step * blocks
+        return min(max(n, n_min), n_max)
+
+    n_back_A = get_n_back(seg_A, step_A, n_min_A, n_max_A)
+    n_back_B = get_n_back(seg_B, step_B, n_min_B, n_max_B)
+
+    def find_min_idx(n):
+        if '换手率TR' not in df.columns:
+            return None
+        ta_n = df['换手率TR'].rolling(n).mean()
+        seg = ta_n.loc[d1_idx:d0x_idx].dropna()
+        if seg.empty:
+            return None
+        return seg.idxmin()
+
+    d2_idx_A = find_min_idx(n_back_A)
+    if d2_idx_A is None:
+        return None
+
+    d2_idx_B = find_min_idx(n_back_B)
+    d2_offset = abs(d2_idx_A - d2_idx_B) if d2_idx_B is not None else None
+    pd3_length = int(d0x_idx - d2_idx_A)
+
+    return {
+        "D2_idx": d2_idx_A,
+        "pd2_length": n_back_A,
+        "n_used": n_back_A,
+        "pd3_length": pd3_length,
+        "D2_offset": d2_offset
+    }
+
 
 def calc_phase_stats(df, start_i, end_i):
     """计算阶段统计特征"""
@@ -128,3 +159,150 @@ def calc_cumulative_return(df: pd.DataFrame, start_idx: int, end_idx: int) -> fl
     if start_close == 0:
         return None
     return round((end_close / start_close - 1) * 100, 2)
+
+
+def is_d0x_feature(df, i, p):
+    """判定第 i 日是否具备 D0x 特征（L1 创新低 + L2 防线不破）"""
+    lookback = int(p.get("n_back_low_H", 60))
+    window = int(p.get("defense_window_H", 5))
+
+    if i is None or i < lookback:
+        return {"is_L1": False, "is_L2": False}
+
+    low_i = df.loc[i, '最低']
+    prev_low = df.loc[i - lookback: i - 1, '最低'].min()
+    is_L1 = low_i < prev_low
+
+    if not is_L1:
+        return {"is_L1": False, "is_L2": False}
+
+    end_idx = min(i + window, len(df) - 1)
+    if end_idx <= i:
+        is_L2 = False
+    else:
+        min_low_after = df.loc[i + 1: end_idx, '最低'].min()
+        is_L2 = min_low_after >= low_i
+
+    return {"is_L1": is_L1, "is_L2": is_L2}
+
+
+def check_signal(df, i, p):
+    """判定第 i 日是否触发 A/B 起涨信号"""
+    if i is None or i <= 0 or i >= len(df):
+        return None
+
+    chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
+    ratio = df.loc[i, '换手率TR'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
+    a_chg = float(p.get("a_chg", 4.5))
+    a_lo = float(p.get("a_ratio_lo", 0.8))
+    a_hi = float(p.get("a_ratio_hi", 2.0))
+
+    if chg > a_chg and a_lo < ratio < a_hi:
+        return "A"
+
+    if i - 3 >= 0:
+        chg_3d = (df.loc[i, '收盘'] / df.loc[i-3, '收盘'] - 1) * 100
+        ratio_b = df.loc[i, 'TA3'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
+        b_chg_3d = float(p.get("b_chg_3d", 7.5))
+        b_lo = float(p.get("b_ratio_lo", 1.0))
+        b_hi = float(p.get("b_ratio_hi", 1.5))
+
+        if chg_3d > b_chg_3d and b_lo < ratio_b < b_hi:
+            return "B"
+
+    return None
+
+
+def scan_false_signals(df, d1_idx, d0x_idx, p):
+    """回测 [D1+1, D0x] 的反例窗口"""
+    false_signals = []
+    for i in range(d1_idx + 1, d0x_idx + 1):
+        d0x_feat = is_d0x_feature(df, i, p)
+        sig = check_signal(df, i, p)
+
+        if d0x_feat["is_L1"] or sig:
+            days_to_d0x = d0x_idx - i
+            drawdown = (df.loc[d0x_idx, '收盘'] / df.loc[i, '收盘'] - 1) * 100 if df.loc[i, '收盘'] > 0 else 0
+
+            jt = "none"
+            if d0x_feat["is_L2"] and sig:
+                jt = "coincide"
+            elif d0x_feat["is_L2"]:
+                jt = "d0x_only"
+            elif sig:
+                jt = "signal_only"
+
+            false_signals.append({
+                "idx": int(i),
+                "has_d0x_L1": bool(d0x_feat["is_L1"]),
+                "has_d0x_L2": bool(d0x_feat["is_L2"]),
+                "signal": sig,
+                "joint_type": jt,
+                "days_to_d0x": int(days_to_d0x),
+                "drawdown_to_d0x": float(round(drawdown, 2))
+            })
+    return false_signals
+
+
+def find_d3(df, d0x_idx, p):
+    """正向找 D3 (使用 check_signal)"""
+    for i in range(d0x_idx + 1, len(df)):
+        sig = check_signal(df, i, p)
+        if sig:
+            return i, sig
+    return None, "rule_not_found"
+
+
+def calc_refine_features(df, d1_idx, d3_idx, p):
+    """16 精验：回扫 [D1, D3] 的逐日特征（复用 is_d0x_feature）"""
+    if d1_idx is None:
+        return []
+        
+    end_idx = d3_idx if d3_idx is not None else len(df) - 1
+    refine_list = []
+    
+    for i in range(d1_idx, end_idx + 1):
+        feat = is_d0x_feature(df, i, p)
+        if not feat["is_L1"]:
+            continue  # 只精验具备 L1 创新的的日子
+            
+        low_i = df.loc[i, '最低']
+        break_day = None
+        for j in range(i + 1, len(df)):
+            if df.loc[j, '最低'] < low_i:
+                break_day = j - i
+                break
+                
+        if break_day is None:
+            break_day = len(df) - 1 - i
+            
+        days_to_d3 = (d3_idx - i) if d3_idx is not None else None
+        
+        seq_end = min(i + break_day, len(df) - 1)
+        vol_price_seq = []
+        for j in range(i + 1, seq_end + 1):
+            chg = (df.loc[j, '收盘'] / df.loc[j-1, '收盘'] - 1) * 100
+            tr = df.loc[j, '换手率TR']
+            ta5 = df.loc[j, 'TA5']
+            ratio = tr / ta5 if ta5 > 0 else 0
+            vol_price_seq.append({
+                "d": int(j - i),
+                "chg": float(round(chg, 2)),
+                "ratio": float(round(ratio, 2))
+            })
+            
+        date_val = df.loc[i, '日期']
+        date_str = str(date_val.date()) if hasattr(date_val, 'date') else str(date_val)
+        
+        refine_list.append({
+            "idx": i,
+            "date": date_str,
+            "is_L1": feat["is_L1"],
+            "is_L2": feat["is_L2"],
+            "is_L3": None,
+            "days_to_break_Di": break_day,
+            "days_to_D3": days_to_d3,
+            "vol_price_sequence": vol_price_seq
+        })
+        
+    return refine_list
