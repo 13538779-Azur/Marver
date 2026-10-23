@@ -43,3 +43,6 @@ output/
 
 # 历史备份（保留本地，不跟踪新文件）
 deprecated_bak/
+
+# 临时 qlib 训练验证脚本（依赖本地 case_samples.parquet，不进库）
+test_qlib_train.py
