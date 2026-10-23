@@ -1,134 +1,25 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Save, Settings, Layers, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Save, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter } from "lucide-react";
+import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
 
-// ==========================================
-// 1. 核心配置区
-// ==========================================
-const STAGES_CONFIG = [
-  {
-    title: "1 基本评估",
-    steps: [{ id: "T01_fill", label: "01 基础指标与市值" }]
-  },
-  {
-    title: "2 形态拆解",
-    steps: [
-      { id: "S01", label: "02 S01 寻底与初验 (D0x)" },
-      { id: "S02", label: "03 S02 拐点与下行天数 (D1)" },
-      { id: "S03", label: "04 S03 地量核心配置 (D2)" },
-      { id: "S04", label: "05 S04 信号日与反例 (D3)" },
-      { id: "S05", label: "06 S05 最佳买点标记 (D4)" }
-    ]
-  },
-  {
-    title: "3 校验与输出",
-    steps: [
-      { id: "verify", label: "07 16 精验防线" },
-      { id: "output", label: "08 全局输出管理" }
-    ]
-  }
-];
-
-const PARAMS_CONFIG: Record<string, any> = {
-  T01_fill: { desc: "依赖 S01 找到的 D0x 坐标，自动计算股本、市值等基础指标，并回填至 T01 区域。无需手动配置阈值。" },
-  S01: {
-    sections: [{
-      title: "S01 初验配置",
-      fields: [{ key: "n_back_low_H", label: "跌破 N 天新低 (天)", type: "number" }],
-      strictKey: "strict_mode_S01_H"
-    }]
-  },
-  S02: {
-    sections: [{
-      title: "S02 MA60拐点与形态划分",
-      fields: [
-        { key: "regime_main_min_H", label: "Main 形态下限 (天)", type: "number" },
-        { key: "regime_main_max_H", label: "Main 形态上限 (天)", type: "number" }
-      ],
-      strictKey: "strict_mode_S02_H"
-    }]
-  },
-  S03: {
-    sections: [{
-      title: "S03 找地量日 D2 配置",
-      cols: [
-        {
-          title: "A 规则 (主锚点)",
-          fields: [
-            { key: "d2_rule_A_seg_H", label: "段长 (天)" },
-            { key: "d2_rule_A_step_H", label: "步长 (+n)" },
-            { key: "d2_rule_A_n_min_H", label: "下限 N" },
-            { key: "d2_rule_A_n_max_H", label: "上限 N" }
-          ]
-        },
-        {
-          title: "B 规则 (对照)",
-          fields: [
-            { key: "d2_rule_B_seg_H", label: "段长 (天)" },
-            { key: "d2_rule_B_step_H", label: "步长 (+n)" },
-            { key: "d2_rule_B_n_min_H", label: "下限 N" },
-            { key: "d2_rule_B_n_max_H", label: "上限 N" }
-          ]
-        }
-      ],
-      strictKey: "strict_mode_S03_H"
-    }]
-  },
-  S04: {
-    sections: [{
-      title: "S04 找信号日 D3 配置",
-      cols: [
-        {
-          title: "A 类单日异动",
-          fields: [
-            { key: "a_chg", label: "涨幅 (%)", type: "float" },
-            { key: "a_ratio_lo", label: "量比下限", type: "float" },
-            { key: "a_ratio_hi", label: "量比上限", type: "float" }
-          ]
-        },
-        {
-          title: "B 类三日异动",
-          fields: [
-            { key: "b_chg_3d", label: "3日涨幅 (%)", type: "float" },
-            { key: "b_ratio_lo", label: "量比下限", type: "float" },
-            { key: "b_ratio_hi", label: "量比上限", type: "float" }
-          ]
-        }
-      ],
-      extraFields: [{ key: "defense_window_H", label: "防线观察窗口 (天)", type: "number" }],
-      strictKey: "strict_mode_S04_H"
-    }]
-  },
-  S05: { desc: "基于研究视角的 T-1 自动标记最佳买入日，并计算与 D3 的偏移天数（D4_offset）。无需手动配置阈值。" },
-  verify: { desc: "回扫历史反例与精验特征，防线观察窗口已在 S04 中配置。" },
-  output: {
-    sections: [{
-      title: "传给 Qlib 的特征列",
-      fields: [{ key: "qlib_features_list", label: "特征列表", type: "text" }]
-    }]
-  }
-};
-
-// ==========================================
-// 2. 页面主组件
-// ==========================================
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
-  const [activeNode, setActiveNode] = useState("S01");
-  const [activeRound, setActiveRound] = useState("round1");
+  const [activeNode, setActiveNode] = useState("S01_05");
+  const [activeRound, setActiveRound] = useState<"round1" | "round2" | "round3">("round1");
 
-  // 状态默认值
   const [formData, setFormData] = useState<any>({
     order_name: "单边下跌_新策略",
     description: "测试编排功能",
-    n_back_low_H: 60, strict_mode_S01_H: false,
-    regime_main_min_H: 30, regime_main_max_H: 150, strict_mode_S02_H: false,
-    d2_rule_A_seg_H: 30, d2_rule_A_step_H: 5, d2_rule_A_n_min_H: 10, d2_rule_A_n_max_H: 30,
-    d2_rule_B_seg_H: 15, d2_rule_B_step_H: 3, d2_rule_B_n_min_H: 9, d2_rule_B_n_max_H: 33,
-    strict_mode_S03_H: false,
-    a_chg: 4.5, a_ratio_lo: 0.8, a_ratio_hi: 2.0,
-    b_chg_3d: 7.5, b_ratio_lo: 1.0, b_ratio_hi: 1.5,
-    defense_window_H: 5, strict_mode_S04_H: false,
-    qlib_features_list: "x_ratio,y_change"
+    // 全局默认值
+    n_back_low_H: 60, defense_window_H: 5,
+    regime_main_min_H: 30, regime_main_max_H: 150,
+    d2_rule_A_seg_H: 30, d2_rule_A_step_H: 5,
+    d2_rule_B_seg_H: 15, d2_rule_B_step_H: 3,
+    a_chg: 4.5, a_ratio_lo: 0.8, b_chg_3d: 7.5, b_ratio_lo: 1.0,
+    qlib_features_list: "x_ratio,y_change",
+    // 输出控制配置
+    show_in_list: "D0x,D3,D4,rally_A",
+    show_in_detail: "D2_offset,false_signals_json,refine_features_json"
   });
 
   const handleChange = (key: string, value: any) => {
@@ -172,10 +63,11 @@ export function WorkOrderEditor() {
   };
 
   const currentConfig = PARAMS_CONFIG[activeNode];
+  const currentSteps = ROUNDS_CONFIG[activeRound];
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
-      {/* 顶部信息栏 */}
+      {/* 顶部栏 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6">
         <div className="flex items-center gap-4">
           <button onClick={() => window.history.back()} className="p-2 hover:bg-muted rounded-full">
@@ -185,7 +77,7 @@ export function WorkOrderEditor() {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Settings className="w-6 h-6 text-primary" /> 策略工作单
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">编排业务顺序，配置核心算法参数。</p>
+            <p className="text-sm text-muted-foreground mt-1">按单行步骤配置参数，并设定对抗样本边界。</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -196,32 +88,31 @@ export function WorkOrderEditor() {
         </div>
       </div>
 
-      {/* 顶部 Tabs (Round 切换) */}
-      <div className="flex gap-2">
+      {/* Round 切换标签 */}
+      <div className="flex gap-2 border-b border-border/50 pb-2">
         {["round1", "round2", "round3"].map(r => (
           <button
             key={r}
-            onClick={() => setActiveRound(r)}
-            disabled={r !== "round1"}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeRound === r ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground disabled:opacity-50"}`}
+            onClick={() => setActiveRound(r as any)}
+            className={`px-4 py-2 text-sm font-medium rounded-t-md transition-colors ${activeRound === r ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:bg-muted"}`}
           >
             {r.toUpperCase()}
           </button>
         ))}
       </div>
 
-      {/* 主体布局 */}
+      {/* 主体 */}
       <div className="flex gap-8 border border-border/50 rounded-xl bg-card shadow-sm p-6 min-h-[600px]">
-        {/* 左侧树状导航 */}
+        {/* 左侧菜单 */}
         <div className="w-[280px] shrink-0 border-r border-border/50 pr-6">
           <div className="space-y-6">
-            {STAGES_CONFIG.map(stage => (
+            {currentSteps.map((stage: any) => (
               <div key={stage.title}>
                 <h3 className="flex items-center gap-2 text-sm font-bold mb-3 text-muted-foreground">
                   <Layers className="w-4 h-4" /> {stage.title}
                 </h3>
                 <div className="space-y-1">
-                  {stage.steps.map(step => (
+                  {stage.steps.map((step: any) => (
                     <button
                       key={step.id}
                       onClick={() => setActiveNode(step.id)}
@@ -236,58 +127,89 @@ export function WorkOrderEditor() {
           </div>
         </div>
 
-        {/* 右侧配置面板 */}
+        {/* 右侧配置区 */}
         <div className="flex-1 min-w-0">
           <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
             <CheckCircle2 className="w-5 h-5 text-primary" /> 步骤配置
           </h2>
           
-          {currentConfig?.desc ? (
-            <p className="text-sm text-muted-foreground bg-muted/10 p-4 rounded-md border border-border/30">{currentConfig.desc}</p>
-          ) : (
-            <div className="space-y-6">
-              {currentConfig?.sections?.map((section: any, idx: number) => (
-                <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5">
-                  <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
-                  
-                  {/* 普通字段 */}
-                  {section.fields?.map(renderField)}
-                  
-                  {/* 左右双栏字段 */}
-                  {section.cols && (
-                    <div className="grid grid-cols-2 gap-8 border-b border-border/50 pb-4 mb-4">
-                      {section.cols.map((col: any, cIdx: number) => (
-                        <div key={cIdx}>
-                          <h5 className="text-xs font-bold text-muted-foreground mb-3">{col.title}</h5>
-                          {col.fields.map(renderField)}
-                        </div>
-                      ))}
+          {currentConfig?.isBlocker && (
+            <div className="p-4 mb-6 border border-red-500/30 bg-red-500/10 rounded-lg flex items-center gap-3 text-red-500">
+              <ShieldAlert className="w-5 h-5 shrink-0" />
+              <span className="text-sm font-bold">全局唯一阻断点：不满足此条件，流程将直接中断并标记为 to_be_research！</span>
+            </div>
+          )}
+          
+          {currentConfig?.desc && (
+            <p className="text-sm text-muted-foreground bg-muted/10 p-4 rounded-md border border-border/30 mb-6">
+              {currentConfig.desc}
+            </p>
+          )}
+
+          <div className="space-y-6">
+            {/* 参数栏 */}
+            {currentConfig?.sections?.map((section: any, idx: number) => (
+              <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5">
+                <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
+                
+                {section.fields?.map(renderField)}
+                
+                {section.cols && (
+                  <div className="grid grid-cols-2 gap-8 pb-2">
+                    {section.cols.map((col: any, cIdx: number) => (
+                      <div key={cIdx}>
+                        <h5 className="text-xs font-bold text-muted-foreground mb-3">{col.title}</h5>
+                        {col.fields.map(renderField)}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* 边界配置 (对抗样本) */}
+            {currentConfig?.boundaryConfig && (
+              <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5">
+                <h4 className="text-sm font-bold mb-4 text-orange-500 flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4" /> 对抗样本边界控制
+                </h4>
+                <p className="text-xs text-muted-foreground mb-4">超出设定边界的数据将被单独标记为对抗样本，不进入主形态统计。</p>
+                <div className="flex gap-6">
+                  {currentConfig.boundaryConfig.minKey && (
+                    <div className="flex items-center gap-3">
+                      <label className="text-sm text-muted-foreground">{currentConfig.boundaryConfig.label} (Min)</label>
+                      <input type="number" value={formData[currentConfig.boundaryConfig.minKey] ?? ""} onChange={(e) => handleChange(currentConfig.boundaryConfig.minKey, parseFloat(e.target.value))} className="w-[100px] h-9 px-3 bg-background border border-input rounded-md text-sm" />
                     </div>
                   )}
-
-                  {/* 额外独占字段 */}
-                  {section.extraFields?.map(renderField)}
-                  
-                  {/* 阻断控制 */}
-                  {section.strictKey && (
-                    <div className="mt-6 pt-4 border-t border-border/50">
-                      <label className="w-40 text-sm text-muted-foreground shrink-0 block mb-3">超出上下限控制</label>
-                      <div className="flex gap-6">
-                        <label className="flex items-center gap-2 cursor-pointer text-sm">
-                          <input type="radio" checked={!formData[section.strictKey]} onChange={() => handleChange(section.strictKey, false)} className="w-4 h-4 text-primary focus:ring-primary" />
-                          继续下一步
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer text-sm">
-                          <input type="radio" checked={!!formData[section.strictKey]} onChange={() => handleChange(section.strictKey, true)} className="w-4 h-4 text-primary focus:ring-primary" />
-                          终止任务
-                        </label>
-                      </div>
+                  {currentConfig.boundaryConfig.maxKey && (
+                    <div className="flex items-center gap-3">
+                      <label className="text-sm text-muted-foreground">{currentConfig.boundaryConfig.label} (Max)</label>
+                      <input type="number" value={formData[currentConfig.boundaryConfig.maxKey] ?? ""} onChange={(e) => handleChange(currentConfig.boundaryConfig.maxKey, parseFloat(e.target.value))} className="w-[100px] h-9 px-3 bg-background border border-input rounded-md text-sm" />
                     </div>
                   )}
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            )}
+
+            {/* 输出管理 */}
+            {currentConfig?.outputConfig && (
+              <div className="p-5 border border-blue-500/20 rounded-lg bg-blue-500/5">
+                <h4 className="text-sm font-bold mb-4 text-blue-500 flex items-center gap-2">
+                  <ListFilter className="w-4 h-4" /> 前端展示与输出管理
+                </h4>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm text-muted-foreground block mb-2">列表页必显字段 (逗号分隔)</label>
+                    <input type="text" value={formData.show_in_list} onChange={(e) => handleChange("show_in_list", e.target.value)} className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm" />
+                  </div>
+                  <div>
+                    <label className="text-sm text-muted-foreground block mb-2">详情页可展开查看 (逗号分隔)</label>
+                    <input type="text" value={formData.show_in_detail} onChange={(e) => handleChange("show_in_detail", e.target.value)} className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm" />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
