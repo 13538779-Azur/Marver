@@ -6,7 +6,6 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
   const maxCore = Number(formData[config.maxCoreKey]) || 100;
   const maxEdge = Number(formData[config.maxEdgeKey]) || 100;
   
-  // 计算百分比（主轴固定占中间 80%，即 10% ~ 90%）
   const getPct = (val: number) => {
     const range = maxEdge - minEdge;
     if (range <= 0) return 50;
@@ -16,37 +15,48 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
   const minCorePct = getPct(minCore);
   const maxCorePct = getPct(maxCore);
 
+  const renderInput = (key: string) => (
+    <input 
+      type="number" 
+      value={formData[key] ?? ""} 
+      onChange={(e) => handleChange(key, parseFloat(e.target.value))} 
+      className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm text-center focus:ring-1 focus:ring-primary outline-none" 
+    />
+  );
+
   return (
     <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5 mb-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-5">
         <h4 className="text-sm font-bold text-orange-500 flex items-center gap-2">
           <ShieldAlert className="w-4 h-4" /> 对抗样本边界控制: {config.label}
         </h4>
       </div>
       
-      {/* 参数输入区 (2x2 栅格) */}
-      <div className="grid grid-cols-2 gap-4 mb-8 max-w-[400px]">
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-muted-foreground shrink-0 w-16">Min Edge</label>
-          <input type="number" value={formData[config.minEdgeKey] ?? ""} onChange={(e) => handleChange(config.minEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+      {/* 标准双列参数表单 */}
+      <div className="grid grid-cols-2 gap-x-8 gap-y-4 mb-8">
+        {/* 第一行：核心区 */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground w-16 text-right shrink-0">核心下限</span>
+          {renderInput(config.minCoreKey)}
         </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-muted-foreground shrink-0 w-16">Min Core</label>
-          <input type="number" value={formData[config.minCoreKey] ?? ""} onChange={(e) => handleChange(config.minCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground w-16 text-right shrink-0">核心上限</span>
+          {renderInput(config.maxCoreKey)}
         </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-muted-foreground shrink-0 w-16">Max Core</label>
-          <input type="number" value={formData[config.maxCoreKey] ?? ""} onChange={(e) => handleChange(config.maxCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+
+        {/* 第二行：边缘区 */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground w-16 text-right shrink-0">边缘下限</span>
+          {renderInput(config.minEdgeKey)}
         </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-muted-foreground shrink-0 w-16">Max Edge</label>
-          <input type="number" value={formData[config.maxEdgeKey] ?? ""} onChange={(e) => handleChange(config.maxEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground w-16 text-right shrink-0">边缘上限</span>
+          {renderInput(config.maxEdgeKey)}
         </div>
       </div>
 
-      {/* 5段式数轴 */}
+      {/* 5段式数轴 (纯视觉反馈) */}
       <div className="relative mt-2">
-        {/* 刻度文字 */}
         <div className="relative text-[10px] text-muted-foreground font-mono h-4 mb-1 w-full">
           <span className="absolute text-gray-500 font-bold" style={{ left: `10%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
           <span className="absolute text-green-500/70" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
@@ -54,21 +64,11 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
           <span className="absolute text-gray-500 font-bold" style={{ left: `90%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
         </div>
         
-        {/* 轴体 */}
         <div className="relative h-2 w-full flex rounded-full overflow-hidden bg-muted/30">
-          {/* 1. 左侧对抗区 (0~10%) */}
           <div className="absolute h-full bg-gray-500/30" style={{ left: '0%', width: '10%' }} />
-          
-          {/* 2. 左侧边缘区 (10% ~ MinCore) */}
           <div className="absolute h-full bg-blue-500/50" style={{ left: '10%', width: `${minCorePct - 10}%` }} />
-          
-          {/* 3. 核心区 (MinCore ~ MaxCore) */}
           <div className="absolute h-full bg-green-500" style={{ left: `${minCorePct}%`, width: `${maxCorePct - minCorePct}%` }} />
-          
-          {/* 4. 右侧边缘区 (MaxCore ~ 90%) */}
           <div className="absolute h-full bg-blue-500/50" style={{ left: `${maxCorePct}%`, width: `${90 - maxCorePct}%` }} />
-          
-          {/* 5. 右侧对抗区 (90~100%) */}
           <div className="absolute h-full bg-gray-500/30" style={{ left: '90%', width: '10%' }} />
         </div>
       </div>
