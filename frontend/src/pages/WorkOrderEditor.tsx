@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { ArrowLeft, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Circle, Database } from "lucide-react";
 import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
 import { SaveButton } from "../components/common/SaveButton";
 import { SaveStatusToast } from "../components/common/SaveStatusToast";
 import { EvalAxis } from "../components/common/EvalAxis";
-
 
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
@@ -21,7 +20,9 @@ export function WorkOrderEditor() {
     mkt_cap_min_edge_H: 0.5, mkt_cap_min_core_H: 0.75, mkt_cap_max_core_H: 240.0, mkt_cap_max_edge_H: 300.0,
     n_back_low_H: 60, defense_window_H: 5,
     regime_main_min_edge_H: 20, regime_main_min_core_H: 30, regime_main_max_core_H: 150, regime_main_max_edge_H: 160,
-    d2_rule_A_seg_H: 30, d2_rule_A_step_H: 5, d2_rule_B_seg_H: 15, d2_rule_B_step_H: 3,
+    d2_rule_A_seg_H: 30, d2_rule_A_step_H: 5, d2_rule_A_seg_H: 60, d2_rule_A_step_H: 5,
+    d2_rule_B_seg_H: 30, d2_rule_B_step_H: 5,
+    d2_rule_C_seg_H: 15, d2_rule_C_step_H: 3,
     a_chg: 4.5, a_ratio_lo: 0.8, a_ratio_hi: 2.0, b_chg_3d: 7.5, b_ratio_lo: 1.0, b_ratio_hi: 1.5,
     d2_offset_min_edge_H: 0, d2_offset_min_core_H: 0, d2_offset_max_core_H: 10, d2_offset_max_edge_H: 15,
     d4_offset_min_edge_H: 0, d4_offset_min_core_H: 0, d4_offset_max_core_H: 3, d4_offset_max_edge_H: 5,
@@ -288,6 +289,103 @@ export function WorkOrderEditor() {
               </div>
             )}
 
+            {!parentNodeObj && currentConfig?.boundaryConfig && (
+              <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
+            )}
+
+            {!parentNodeObj && currentConfig?.customRule && (
+              <div className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6 space-y-4">
+                <h4 className="text-sm font-bold text-primary">{currentConfig.customRule.title}</h4>
+                
+                {/* 公式 */}
+                <div className="font-mono text-xs text-primary bg-primary/10 p-3 rounded-md border border-primary/20">
+                  {currentConfig.customRule.formula}
+                </div>
+
+                {/* 参数输入 */}
+                <div className="space-y-3 max-w-[280px]">
+                  {currentConfig.customRule.fields.map((f: any) => {
+                    const val = formData[f.key] ?? "";
+                    return (
+                      <div key={f.key} className="flex items-center justify-between gap-4">
+                        <label className="text-xs text-muted-foreground shrink-0 w-24">{f.label}</label>
+                        <input type="number" value={val} onChange={(e) => handleChange(f.key, parseInt(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* 实时结果预览表 */}
+                {currentConfig.customRule.previewTable && (
+                  <div className="mt-6 border-t border-border/50 pt-4">
+                    <h5 className="text-xs font-bold text-muted-foreground mb-3">天数分段结果预览</h5>
+                    <div className="grid grid-cols-4 gap-y-2 text-sm text-muted-foreground font-mono">
+                      {/* 表头 */}
+                      <div className="font-bold text-foreground border-b border-border/30 pb-1">天数分段</div>
+                      <div className="font-bold text-foreground border-b border-border/30 pb-1">A 规则</div>
+                      <div className="font-bold text-foreground border-b border-border/30 pb-1">B 规则</div>
+                      <div className="font-bold text-foreground border-b border-border/30 pb-1">C 规则</div>
+
+                      {/* 动态计算行 */}
+                      {(() => {
+                        const segA = Number(formData.d2_rule_A_seg_H) || 60;
+                        const stepA = Number(formData.d2_rule_A_step_H) || 5;
+                        const segB = Number(formData.d2_rule_B_seg_H) || 30;
+                        const stepB = Number(formData.d2_rule_B_step_H) || 5;
+                        const segC = Number(formData.d2_rule_C_seg_H) || 15;
+                        const stepC = Number(formData.d2_rule_C_step_H) || 3;
+                        
+                        // 固定 n_min (用于对齐表格)
+                        const nA_min = 15;
+                        const nB_min = 10;
+                        const nC_min = 9;
+
+                        const getN = (days: number, seg: number, step: number, n_min: number) => {
+                          if (seg <= 0) return n_min;
+                          const blocks = Math.floor(days / seg);
+                          return n_min + step * blocks;
+                        };
+
+                        // 联动 S02：获取 S02 设置的形态上下边界 (Edge)
+                        const s02MinEdge = Number(formData.regime_main_min_edge_H) || 15;
+                        const s02MaxEdge = Number(formData.regime_main_max_edge_H) || 150;
+                        
+                        const ranges = [];
+                        const stepDisplay = 15; // 预览表的固定步长
+                        
+                        // 第一行：对抗区下限
+                        ranges.push({ label: `<${s02MinEdge}`, val: s02MinEdge - 1 });
+                        
+                        // 中间行：正常计算区 (按 15 递增)
+                        let current = s02MinEdge + stepDisplay;
+                        while (current <= s02MaxEdge) {
+                            ranges.push({ label: `<${current}`, val: current - 1 });
+                            current += stepDisplay;
+                        }
+                        
+                        // 如果最后一段没正好落在 maxEdge 上，补一行
+                        if (current - stepDisplay < s02MaxEdge) {
+                             ranges.push({ label: `<${s02MaxEdge}`, val: s02MaxEdge - 1 });
+                        }
+                        
+                        // 最后一行：对抗区上限
+                        ranges.push({ label: `>${s02MaxEdge}`, val: s02MaxEdge });
+
+                        return ranges.map(r => (
+                          <React.Fragment key={r.label}>
+                            <div>{r.label}</div>
+                            <div className="text-green-500">{getN(r.val, segA, stepA, nA_min)}</div>
+                            <div className="text-primary">{getN(r.val, segB, stepB, nB_min)}</div>
+                            <div className="text-blue-500">{getN(r.val, segC, stepC, nC_min)}</div>
+                          </React.Fragment>
+                        ));
+                      })()}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {!parentNodeObj && currentConfig?.sections?.map((section: any, idx: number) => (
               <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6">
                 <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
@@ -313,9 +411,6 @@ export function WorkOrderEditor() {
               </div>
             ))}
 
-            {!parentNodeObj && currentConfig?.boundaryConfig && (
-              <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
-            )}
           </div>
         </div>
 

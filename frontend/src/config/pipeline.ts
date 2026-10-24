@@ -77,9 +77,20 @@ export const PARAMS_CONFIG: Record<string, any> = {
   },
   S03: {
     desc: "根据下行天数动态计算观察周期 n_back，确定地量日。",
-    note: "n_back = min(max(n_min + step × ⌊drop_days / seg⌋, n_min), n_max)",
-    sections: [{ title: "A/B 规则参数", cols: [{ title: "A 规则", fields: [{ key: "d2_rule_A_seg_H", label: "段长 (天)" }, { key: "d2_rule_A_step_H", label: "步长 (+n)" }] }, { title: "B 规则", fields: [{ key: "d2_rule_B_seg_H", label: "段长 (天)" }, { key: "d2_rule_B_step_H", label: "步长 (+n)" }] }] }],
-    boundaryConfig: { label: "Offset 偏移边界", minEdgeKey: "d2_offset_min_edge_H", minCoreKey: "d2_offset_min_core_H", maxCoreKey: "d2_offset_max_core_H", maxEdgeKey: "d2_offset_max_edge_H" }
+    boundaryConfig: { label: "D2 Offset 边界", minEdgeKey: "d2_offset_min_edge_H", minCoreKey: "d2_offset_min_core_H", maxCoreKey: "d2_offset_max_core_H", maxEdgeKey: "d2_offset_max_edge_H" },
+    customRule: {
+      title: "TAn，n的算法规则",
+      formula: "n_back = n_min + step × ⌊drop_days / seg⌋",
+      fields: [
+        { key: "d2_rule_A_seg_H", label: "A规则 段长" },
+        { key: "d2_rule_A_step_H", label: "A规则 步长" },
+        { key: "d2_rule_B_seg_H", label: "B规则 段长" },
+        { key: "d2_rule_B_step_H", label: "B规则 步长" },
+        { key: "d2_rule_C_seg_H", label: "C规则 段长" },
+        { key: "d2_rule_C_step_H", label: "C规则 步长" }
+      ],
+      previewTable: true
+    }
   },
   S04: {
     desc: "涨幅是核心特征；量比划定合理区间。",
