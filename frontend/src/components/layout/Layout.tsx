@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { Activity, Settings, Layers, Star, ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 export function Layout({ children }: { children?: React.ReactNode }) {
   const location = useLocation();
@@ -10,10 +11,8 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   const navItems = [
     {
       group: "策略中心",
-      icon: Star, // 一级菜单图标
-      items: [
-        { to: "/strategy/sample-input", label: "前测研究" }, // 二级菜单无图标
-      ]
+      icon: Star,
+      items: [{ to: "/strategy/sample-input", label: "前测研究" }]
     },
     {
       group: "参数配置",
@@ -27,19 +26,20 @@ export function Layout({ children }: { children?: React.ReactNode }) {
     {
       group: "系统设置",
       icon: Settings,
-      items: [
-        { to: "/settings", label: "系统设置" },
-      ]
+      items: [{ to: "/settings", label: "系统设置" }]
     }
   ];
 
   return (
     <div className={`flex h-screen bg-background text-foreground transition-all duration-300 ${isDark ? "dark" : ""}`}>
-      {/* 侧边栏 */}
-      <div className={`${collapsed ? "w-[70px]" : "w-[240px]"} border-r border-border/50 bg-card flex flex-col hidden md:flex transition-all duration-300 relative`}>
+      {/* 侧边栏：宽度 192px (w-48)，折叠时收窄 */}
+      <div className={cn(
+        "border-r border-border/50 bg-card flex flex-col hidden md:flex transition-all duration-200 relative shrink-0",
+        collapsed ? "w-[60px]" : "w-48"
+      )}>
         
-        {/* Logo 区域 (基准: 16px) */}
-        <div className={`h-16 flex items-center border-b border-border/50 ${collapsed ? "justify-center" : "px-6"}`}>
+        {/* Logo 区域 */}
+        <div className={cn("h-16 flex items-center border-b border-border/50", collapsed ? "justify-center" : "px-5")}>
           <span className="font-bold text-[16px] text-foreground flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-blue-500 flex items-center justify-center shrink-0">
                <Activity className="w-4 h-4 text-white" />
@@ -48,18 +48,21 @@ export function Layout({ children }: { children?: React.ReactNode }) {
           </span>
         </div>
 
-        {/* 菜单区域 */}
+        {/* 菜单滚动区 */}
         <div className="flex-1 overflow-y-auto py-6 px-3 space-y-8">
           {navItems.map(group => (
-            <div key={group.group}>
+            <div key={group.group} className="w-full">
+              
+              {/* 一级菜单：左对齐，白色，字号 15px */}
               {!collapsed && (
-                <h3 className="text-[18px] font-bold text-white mb-3 tracking-wide flex items-center justify-center gap-2">
-                  {/* 图标在一级菜单文字之前 */}
-                  <group.icon className="w-4 h-4 text-white" />
-                  {group.group}
+                <h3 className="text-[15px] font-bold text-white mb-2 flex items-center gap-3 px-2">
+                  <group.icon className="w-[18px] h-[18px] text-white shrink-0" />
+                  <span>{group.group}</span>
                 </h3>
               )}
-              <div className="space-y-1">
+              
+              {/* 二级菜单：行距用 space-y-1 控制 */}
+              <div className="flex flex-col space-y-1">
                 {group.items.map(item => {
                   const active = location.pathname.startsWith(item.to);
                   return (
@@ -67,19 +70,16 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       key={item.to} 
                       to={item.to} 
                       title={collapsed ? item.label : undefined}
-                      className={`flex items-center justify-center py-2.5 rounded-md text-[16px] transition-colors ${
+                      className={cn(
+                        "flex items-center py-2 px-2 rounded-md text-[14px] transition-colors",
                         active 
                           ? "bg-primary/10 text-primary font-medium" 
                           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                      } ${collapsed ? "justify-center" : ""}`}
+                      )}
                     >
-                      {/* 二级菜单去掉图标，只保留文字 */}
                       {!collapsed && (
-                        <div className="flex items-center gap-2">
-                           {/* 占位符：宽度 16px 高度 16px，与图标一致，gap-2 保持间距一致 */}
-                           <div className="w-4 h-4 opacity-0 shrink-0" /> 
-                           <span>{item.label}</span>
-                        </div>
+                        /* 缩进 26px 对齐一级菜单文字 (18px图标 + 8px间距) */
+                        <span className="pl-[30px]">{item.label}</span>
                       )}
                     </Link>
                   );
