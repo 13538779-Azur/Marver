@@ -4,6 +4,7 @@ import { SaveButton } from "../common/SaveButton";
 import React, { useState } from "react";
 
 export function ParamPanel({ currentConfig, formData, handleChange, isDirty, saving, handleSave, parentNodeObj }: any) {
+  const [isAxisEditing, setIsAxisEditing] = useState(false);
   // 用于控制 S04 的 A/B/U 特征 Tab 切换
   const [activeTab, setActiveTab] = useState(0);
 
@@ -63,15 +64,15 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
             {/* 优先渲染全局对抗边界（例如 S04 的天数边界） */}
             {currentConfig?.boundaryConfig && (
               <div className="shrink-0 mb-6">
-                <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
+                <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} onEditingChange={setIsAxisEditing} />
               </div>
             )}
 
             {/* S03 专属：自定义规则与预览表 */}
             {currentConfig?.customRule && (
-              <div className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6 space-y-4 shrink-0">
-                <h4 className="text-[14px] font-bold text-foreground">{currentConfig.customRule.title}</h4>
-                <div className="font-mono text-xs text-primary bg-primary/10 p-3 rounded-md border border-primary/20">
+              <div className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6 shrink-0">
+                <h4 className="text-sm font-bold text-foreground mb-4">{currentConfig.customRule.title}</h4>
+                <div className="font-mono text-xs text-muted-foreground bg-background border border-border/50 p-3 rounded-md">
                   {currentConfig.customRule.formula}
                 </div>
                 <div className="space-y-4 max-w-[360px]">
