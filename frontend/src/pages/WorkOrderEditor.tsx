@@ -295,36 +295,42 @@ export function WorkOrderEditor() {
 
             {!parentNodeObj && currentConfig?.customRule && (
               <div className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6 space-y-4">
-                <h4 className="text-sm font-bold text-primary">{currentConfig.customRule.title}</h4>
+                <h4 className="text-[14px] font-bold text-foreground">{currentConfig.customRule.title}</h4>
                 
                 {/* 公式 */}
                 <div className="font-mono text-xs text-primary bg-primary/10 p-3 rounded-md border border-primary/20">
                   {currentConfig.customRule.formula}
                 </div>
 
-                {/* 参数输入 */}
-                <div className="space-y-3 max-w-[280px]">
-                  {currentConfig.customRule.fields.map((f: any) => {
-                    const val = formData[f.key] ?? "";
-                    return (
-                      <div key={f.key} className="flex items-center justify-between gap-4">
-                        <label className="text-xs text-muted-foreground shrink-0 w-24">{f.label}</label>
-                        <input type="number" value={val} onChange={(e) => handleChange(f.key, parseInt(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+                {/* 参数输入 (分组紧凑) */}
+                <div className="space-y-4 max-w-[360px]">
+                  {currentConfig.customRule.rules.map((rule: any) => (
+                    <div key={rule.name} className="p-3 border border-border/50 rounded-md bg-background/30">
+                      <div className="text-[14px] font-bold text-muted-foreground mb-3">{rule.name}</div>
+                      <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-2">
+                          <label className="text-xs text-muted-foreground">段长</label>
+                          <input type="number" value={formData[rule.segKey] ?? ""} onChange={(e) => handleChange(rule.segKey, parseInt(e.target.value))} className="w-[80px] h-8 px-2 bg-background border border-input rounded-md text-sm" />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <label className="text-xs text-muted-foreground">步长</label>
+                          <input type="number" value={formData[rule.stepKey] ?? ""} onChange={(e) => handleChange(rule.stepKey, parseInt(e.target.value))} className="w-[80px] h-8 px-2 bg-background border border-input rounded-md text-sm" />
+                        </div>
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
 
                 {/* 实时结果预览表 */}
                 {currentConfig.customRule.previewTable && (
                   <div className="mt-6 border-t border-border/50 pt-4">
-                    <h5 className="text-xs font-bold text-muted-foreground mb-3">天数分段结果预览</h5>
-                    <div className="grid grid-cols-4 gap-y-2 text-sm text-muted-foreground font-mono">
+                    <h5 className="text-[14px] font-bold text-foreground mb-3">天数分段结果预览</h5>
+                    <div className="grid grid-cols-4 gap-y-2 text-[12px] text-muted-foreground font-mono">
                       {/* 表头 */}
-                      <div className="font-bold text-foreground border-b border-border/30 pb-1">天数分段</div>
-                      <div className="font-bold text-foreground border-b border-border/30 pb-1">A 规则</div>
-                      <div className="font-bold text-foreground border-b border-border/30 pb-1">B 规则</div>
-                      <div className="font-bold text-foreground border-b border-border/30 pb-1">C 规则</div>
+                      <div className="font-bold text-muted-foreground border-b border-border/30 pb-1">天数分段</div>
+                      <div className="font-bold text-muted-foreground border-b border-border/30 pb-1">A 规则</div>
+                      <div className="font-bold text-muted-foreground border-b border-border/30 pb-1">B 规则</div>
+                      <div className="font-bold text-muted-foreground border-b border-border/30 pb-1">C 规则</div>
 
                       {/* 动态计算行 */}
                       {(() => {
@@ -450,7 +456,10 @@ export function WorkOrderEditor() {
                         {out.label}
                       </span>
                     </div>
-                    {out.key && out.key !== "无" && (
+                    {out.keys && out.keys.map((k: string) => (
+                      <code key={k} className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5 mb-1 block">{k}</code>
+                    ))}
+                    {out.key && !out.keys && out.key !== "无" && (
                       <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5">{out.key}</code>
                     )}
                   </li>

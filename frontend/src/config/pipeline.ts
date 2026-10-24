@@ -39,12 +39,11 @@ export const ROUNDS_CONFIG = {
         { 
           id: "S03", 
           label: "Step03 地量日 D2", 
-          configOutputs: [{ label: "判定: 地量偏移", key: "D2_offset" }],
+          configOutputs: [{ label: "判定: TAn，n的取值", key: "n_back_used_A" }],
           mainOutput: { label: "D2 日期", key: "D2_date_A" },
           children: [
-            { id: "S03_sub1", label: "预留" },
-            { id: "S03_sub2", label: "预留" },
-            { id: "S03_sub3", label: "预留" }
+            { id: "S03_sub1", label: "D2日期_B规则, offset", keys: ["D2_date_B", "D2_offset_B"], type: "aux" },
+            { id: "S03_sub2", label: "D2日期_C规则, offset", keys: ["D2_date_C", "D2_offset_C"], type: "aux" }
           ] 
         },
         { id: "S04", label: "Step04 信号日 D3", mainOutput: { label: "D3 日期", key: "D3_date_A" }, children: [{ id: "S04_sub1", label: "预留" }] },
@@ -61,12 +60,10 @@ export const ROUNDS_CONFIG = {
 };
 
 export const PARAMS_CONFIG: Record<string, any> = {
-  // === R1 参数与边界 ===
   T01_01: { boundaryConfig: { label: "股本合理边界", minEdgeKey: "share_cap_min_edge_H", minCoreKey: "share_cap_min_core_H", maxCoreKey: "share_cap_max_core_H", maxEdgeKey: "share_cap_max_edge_H" } },
   T01_02: { boundaryConfig: { label: "低价合理边界", minEdgeKey: "stage_low_min_edge_H", minCoreKey: "stage_low_min_core_H", maxCoreKey: "stage_low_max_core_H", maxEdgeKey: "stage_low_max_edge_H" } },
   T01_03: { boundaryConfig: { label: "市值合理边界", minEdgeKey: "mkt_cap_min_edge_H", minCoreKey: "mkt_cap_min_core_H", maxCoreKey: "mkt_cap_max_core_H", maxEdgeKey: "mkt_cap_max_edge_H" } },
   
-  // === R2 参数与边界 ===
   S01: {
     isBlocker: true,
     sections: [{ title: "初验唯一阻断（不满足直接中断）", fields: [{ key: "n_back_low_H", label: "N天新低 n_back=", type: "number" }] }]
@@ -81,13 +78,10 @@ export const PARAMS_CONFIG: Record<string, any> = {
     customRule: {
       title: "TAn，n的算法规则",
       formula: "n_back = n_min + step × ⌊drop_days / seg⌋",
-      fields: [
-        { key: "d2_rule_A_seg_H", label: "A规则 段长" },
-        { key: "d2_rule_A_step_H", label: "A规则 步长" },
-        { key: "d2_rule_B_seg_H", label: "B规则 段长" },
-        { key: "d2_rule_B_step_H", label: "B规则 步长" },
-        { key: "d2_rule_C_seg_H", label: "C规则 段长" },
-        { key: "d2_rule_C_step_H", label: "C规则 步长" }
+      rules: [
+        { name: "A 规则", segKey: "d2_rule_A_seg_H", stepKey: "d2_rule_A_step_H" },
+        { name: "B 规则", segKey: "d2_rule_B_seg_H", stepKey: "d2_rule_B_step_H" },
+        { name: "C 规则", segKey: "d2_rule_C_seg_H", stepKey: "d2_rule_C_step_H" }
       ],
       previewTable: true
     }
