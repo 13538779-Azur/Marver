@@ -114,7 +114,7 @@ export const PARAMS_CONFIG: Record<string, any> = {
     }
   },
   S04: {
-    desc: "涨幅是核心特征；量比划定合理区间。",
+    desc: "根据量价特征寻找信号日，并反向修正特征。",
     sections: [{ title: "特征 A/B", cols: [{ title: "A 类", fields: [{ key: "a_chg", label: "涨幅 > (%)", type: "float" }], boundaryFields: [{ key: "a_ratio_lo", label: "量比下限" }, { key: "a_ratio_hi", label: "量比上限" }] }, { title: "B 类", fields: [{ key: "b_chg_3d", label: "3日涨幅 > (%)", type: "float" }], boundaryFields: [{ key: "b_ratio_lo", label: "量比下限" }, { key: "b_ratio_hi", label: "量比上限" }] }] }]
   },
   S05: {

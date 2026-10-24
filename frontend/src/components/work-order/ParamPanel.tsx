@@ -8,7 +8,7 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
     const step = field.type === "float" ? 0.1 : 1;
     const parser = field.type === "float" ? parseFloat : parseInt;
     return (
-      <div key={field.key} className="flex items-center gap-3 mb-3">
+      <div key={field.key} className="flex items-center gap-3 mb-2">
         <label className="w-40 text-sm text-muted-foreground shrink-0">{field.label}</label>
         <input
           type={field.type === "text" ? "text" : "number"}
@@ -27,7 +27,6 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
         <h2 className="text-[16px] font-bold flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-primary" /> 参数与边界配置
         </h2>
-        {/* 限制 SaveButton 的高度，使其不会把边框撑下去 */}
         <div className="scale-90 origin-right">
            <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存当前修改" />
         </div>
@@ -54,6 +53,7 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
               </div>
             )}
 
+            {/* S03 专属：自定义规则与预览表 */}
             {currentConfig?.customRule && (
               <div className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6 space-y-4">
                 <h4 className="text-[14px] font-bold text-foreground">{currentConfig.customRule.title}</h4>
@@ -127,10 +127,25 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
               </div>
             )}
 
+            {/* 通用 sections (支持 S04 的 A/B/U 规则) */}
             {currentConfig?.sections?.map((section: any, idx: number) => (
               <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6">
-                <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
-                {section.fields?.map(renderField)}
+                <h4 className="text-sm font-bold mb-3 text-primary">{section.title}</h4>
+                
+                {/* 卡片内的说明文字 */}
+                {section.desc && (
+                  <p className="text-xs text-muted-foreground whitespace-pre-wrap mb-4 leading-relaxed bg-background/50 p-2 rounded border border-border/30">
+                    {section.desc}
+                  </p>
+                )}
+
+                {/* 参数输入框 */}
+                {section.fields && (
+                  <div className="space-y-1 mt-2">
+                    {section.fields.map(renderField)}
+                  </div>
+                )}
+
                 {section.cols && (
                   <div className="space-y-4 pb-2">
                     {section.cols.map((col: any, cIdx: number) => (
@@ -152,6 +167,7 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
               </div>
             ))}
 
+            {/* 底部独立的边界数轴 */}
             {currentConfig?.boundaryConfig && (
               <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
             )}
