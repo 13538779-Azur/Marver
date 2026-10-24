@@ -186,6 +186,9 @@ export function WorkOrderEditor() {
       <div className="flex border border-border/50 rounded-xl bg-card shadow-sm min-h-[700px] overflow-hidden">
         {/* 左 1/4：树状导航 */}
         <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
+          <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
+            <Layers className="w-5 h-5 text-primary" /> 标准步骤
+          </h2>
           <div className="space-y-6">
             {currentSteps.map((group: any) => (
               <div key={group.title} className="flex flex-col relative">
@@ -201,7 +204,7 @@ export function WorkOrderEditor() {
                     <div key={idx} className="flex flex-col relative">
                       <div 
                         onClick={() => setActiveNode(sub.id)}
-                        className={`flex items-center relative min-h-[36px] cursor-pointer group rounded-r-md transition-colors ${activeNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
+                        className={`flex items-center relative min-h-[40px] cursor-pointer group rounded-r-md transition-colors ${activeNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                       >
                         <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                         <div className="flex items-center gap-2 pl-3 w-full overflow-hidden pr-2">
@@ -213,10 +216,10 @@ export function WorkOrderEditor() {
                       {sub.children && (
                         <div className="pl-6 mt-1 mb-2 space-y-1 border-l border-border/30 ml-1">
                           {sub.children.map((child: string, cIdx: number) => (
-                            <div key={cIdx} className="flex items-center gap-2 relative min-h-[24px]">
+                            <div key={cIdx} className="flex items-center gap-2 relative min-h-[28px]">
                               <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
                               <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
-                              <span className="text-xs text-muted-foreground/60">{child}</span>
+                              <span className="text-[13px] text-muted-foreground/80">{child}</span>
                             </div>
                           ))}
                         </div>
