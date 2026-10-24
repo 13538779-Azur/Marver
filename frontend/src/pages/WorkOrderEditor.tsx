@@ -75,6 +75,12 @@ export function WorkOrderEditor() {
     }
   }
 
+  // 特殊处理：如果父节点只是个纯分组（没有参数），而当前子节点有参数，则把当前节点视为独立节点
+  if (parentNodeObj && !PARAMS_CONFIG[parentNodeObj.id] && PARAMS_CONFIG[activeNode]) {
+    parentNodeObj = null;
+    parentNodeId = activeNode;
+  }
+
   const currentConfig = PARAMS_CONFIG[parentNodeId] || {};
   let displayOutputs = parentNodeObj ? parentNodeObj.children : (currentNodeObj?.children || []);
   const mainOut = parentNodeObj ? parentNodeObj.mainOutput : currentNodeObj?.mainOutput;
