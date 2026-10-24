@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Save, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Circle } from "lucide-react";
+import { ArrowLeft, Save, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Circle, Database } from "lucide-react";
 import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
 
 // 内联数轴组件
@@ -21,28 +21,27 @@ function EvalAxisEditor({ formData, handleChange, config }: { formData: any, han
   const maxEdgePct = getPct(maxEdge);
 
   return (
-    <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5">
+    <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5 mb-6">
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-sm font-bold text-orange-500 flex items-center gap-2">
           <ShieldAlert className="w-4 h-4" /> 对抗样本边界控制: {config.label}
         </h4>
-        <span className="text-xs text-muted-foreground">绿=Core / 蓝=Edge / 灰=Adversarial</span>
       </div>
       
-      <div className="flex gap-4 mb-6">
-        <div className="flex items-center gap-2 flex-1">
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="flex items-center gap-2">
           <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Min Edge</label>
           <input type="number" value={formData[config.minEdgeKey] ?? ""} onChange={(e) => handleChange(config.minEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
-        <div className="flex items-center gap-2 flex-1">
+        <div className="flex items-center gap-2">
           <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Min Core</label>
           <input type="number" value={formData[config.minCoreKey] ?? ""} onChange={(e) => handleChange(config.minCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
-        <div className="flex items-center gap-2 flex-1">
+        <div className="flex items-center gap-2">
           <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Max Core</label>
           <input type="number" value={formData[config.maxCoreKey] ?? ""} onChange={(e) => handleChange(config.maxCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
-        <div className="flex items-center gap-2 flex-1">
+        <div className="flex items-center gap-2">
           <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Max Edge</label>
           <input type="number" value={formData[config.maxEdgeKey] ?? ""} onChange={(e) => handleChange(config.maxEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
@@ -57,9 +56,7 @@ function EvalAxisEditor({ formData, handleChange, config }: { formData: any, han
         </div>
         
         <div className="relative h-2 bg-muted/30 rounded-full w-full">
-          {/* 蓝色边缘区 */}
           <div className="absolute h-full bg-blue-500/50" style={{ left: `${minEdgePct}%`, width: `${maxEdgePct - minEdgePct}%` }} />
-          {/* 绿色核心区 */}
           <div className="absolute h-full bg-green-500" style={{ left: `${minCorePct}%`, width: `${maxCorePct - minCorePct}%` }} />
         </div>
       </div>
@@ -75,11 +72,9 @@ export function WorkOrderEditor() {
   const [formData, setFormData] = useState<any>({
     order_name: "v_reversal_base",
     description: "测试编排功能",
-    // R1 边界
     share_cap_min_edge_H: 0.5, share_cap_min_core_H: 1.0, share_cap_max_core_H: 50.0, share_cap_max_edge_H: 60.0,
     stage_low_min_edge_H: 0.5, stage_low_min_core_H: 1.0, stage_low_max_core_H: 50.0, stage_low_max_edge_H: 60.0,
     mkt_cap_min_edge_H: 0.5, mkt_cap_min_core_H: 0.75, mkt_cap_max_core_H: 240.0, mkt_cap_max_edge_H: 300.0,
-    // R2
     n_back_low_H: 60, defense_window_H: 5,
     regime_main_min_edge_H: 20, regime_main_min_core_H: 30, regime_main_max_core_H: 150, regime_main_max_edge_H: 160,
     d2_rule_A_seg_H: 30, d2_rule_A_step_H: 5,
@@ -134,7 +129,7 @@ export function WorkOrderEditor() {
   const currentSteps = ROUNDS_CONFIG[activeRound] || [];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-[1400px] mx-auto space-y-6">
       {/* 顶部信息栏 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6">
         <div className="flex items-center gap-4">
@@ -145,7 +140,7 @@ export function WorkOrderEditor() {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Settings className="w-6 h-6 text-primary" /> 工单配置
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">按单行步骤配置参数，并设定对抗样本边界。</p>
+            <p className="text-sm text-muted-foreground mt-1">左：步骤导航 / 中：参数与边界 / 右：输出管理</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -187,10 +182,10 @@ export function WorkOrderEditor() {
         </button>
       </div>
 
-      {/* 主体两栏布局 */}
-      <div className="flex gap-8 border border-border/50 rounded-xl bg-card shadow-sm p-6 min-h-[600px]">
-        {/* 左侧树状导航 */}
-        <div className="w-[300px] shrink-0 border-r border-border/50 pr-4 py-2">
+      {/* 主体三栏布局 */}
+      <div className="flex border border-border/50 rounded-xl bg-card shadow-sm min-h-[700px] overflow-hidden">
+        {/* 左 1/4：树状导航 */}
+        <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
           <div className="space-y-6">
             {currentSteps.map((group: any) => (
               <div key={group.title} className="flex flex-col relative">
@@ -206,7 +201,7 @@ export function WorkOrderEditor() {
                     <div key={idx} className="flex flex-col relative">
                       <div 
                         onClick={() => setActiveNode(sub.id)}
-                        className={`flex items-center relative min-h-[36px] cursor-pointer group rounded-r-md transition-colors ${activeNode === sub.id ? "bg-primary/10" : "hover:bg-muted/30"}`}
+                        className={`flex items-center relative min-h-[36px] cursor-pointer group rounded-r-md transition-colors ${activeNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                       >
                         <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                         <div className="flex items-center gap-2 pl-3 w-full overflow-hidden pr-2">
@@ -234,10 +229,10 @@ export function WorkOrderEditor() {
           </div>
         </div>
 
-        {/* 右侧配置区 */}
-        <div className="flex-1 min-w-0">
+        {/* 中 1/2：算法参数与边界 */}
+        <div className="flex-1 p-6 border-r border-border/50 overflow-y-auto">
           <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
-            <CheckCircle2 className="w-5 h-5 text-primary" /> 步骤配置
+            <CheckCircle2 className="w-5 h-5 text-primary" /> 参数与边界配置
           </h2>
           
           <div className="space-y-6">
@@ -259,8 +254,9 @@ export function WorkOrderEditor() {
               </div>
             )}
 
+            {/* 特征参数 */}
             {currentConfig?.sections?.map((section: any, idx: number) => (
-              <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5">
+              <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6">
                 <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
                 
                 {section.fields?.map(renderField)}
@@ -294,9 +290,33 @@ export function WorkOrderEditor() {
               </div>
             ))}
 
+            {/* 对抗边界数轴 */}
             {currentConfig?.boundaryConfig && (
               <EvalAxisEditor formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
             )}
+          </div>
+        </div>
+
+        {/* 右 1/4：输出管理 */}
+        <div className="w-[300px] shrink-0 bg-muted/5 p-6 flex flex-col">
+          <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
+            <Database className="w-5 h-5 text-blue-500" /> 输出管理
+          </h2>
+          
+          <div className="flex-1 space-y-4">
+            <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5">
+              <h4 className="text-sm font-bold text-blue-500 mb-2">当前节点输出</h4>
+              <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-4">
+                <li>标记字段: <code className="text-xs bg-muted px-1 py-0.5 rounded text-primary">is_{activeNode}</code></li>
+                {activeNode === "T01_01" && <li>值字段: <code className="text-xs">share_cap_value</code></li>}
+                {activeNode === "S02" && <li>值字段: <code className="text-xs">drop_days_A, regime_A</code></li>}
+                {activeNode === "S03" && <li>值字段: <code className="text-xs">pd2_length, D2_offset</code></li>}
+                {activeNode === "S04" && <li>值字段: <code className="text-xs">d3_trigger_type, false_signals_json</code></li>}
+                <li>Zone 标签: <code className="text-xs bg-orange-500/10 text-orange-500 px-1 py-0.5 rounded">xxx_zone_A</code></li>
+              </ul>
+            </div>
+
+
           </div>
         </div>
       </div>
