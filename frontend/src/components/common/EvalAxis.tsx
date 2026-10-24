@@ -39,21 +39,21 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
         </h4>
       </div>
       
-      {/* 输入区 (2x2 栅格，防止溢出) */}
-      <div className="grid grid-cols-2 gap-4 mb-8">
-        <div className="flex items-center gap-2">
+      {/* 输入区 (4 行纵向排列) */}
+      <div className="flex flex-col space-y-3 mb-8 max-w-[240px]">
+        <div className="flex items-center justify-between gap-4">
           <label className="text-xs text-muted-foreground shrink-0 w-16">Min Edge</label>
           <input type="number" value={formData[config.minEdgeKey] ?? ""} onChange={(e) => handleChange(config.minEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-4">
           <label className="text-xs text-muted-foreground shrink-0 w-16">Min Core</label>
           <input type="number" value={formData[config.minCoreKey] ?? ""} onChange={(e) => handleChange(config.minCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-4">
           <label className="text-xs text-muted-foreground shrink-0 w-16">Max Core</label>
           <input type="number" value={formData[config.maxCoreKey] ?? ""} onChange={(e) => handleChange(config.maxCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-4">
           <label className="text-xs text-muted-foreground shrink-0 w-16">Max Edge</label>
           <input type="number" value={formData[config.maxEdgeKey] ?? ""} onChange={(e) => handleChange(config.maxEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
         </div>
