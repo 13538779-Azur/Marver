@@ -149,7 +149,7 @@ export function WorkOrderEditor() {
           step={field.type === "text" ? undefined : step}
           value={formData[field.key] ?? ""}
           onChange={(e) => handleChange(field.key, field.type === "text" ? e.target.value : parser(e.target.value))}
-          className="w-[180px] h-9 px-3 bg-background border border-input rounded-md text-sm focus:ring-1 focus:ring-primary outline-none"
+          className="w-full max-w-[240px] flex-1 h-9 px-3 bg-background border border-input rounded-md text-sm focus:ring-1 focus:ring-primary outline-none min-w-0"
         />
       </div>
     );
