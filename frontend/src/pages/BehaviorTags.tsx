@@ -34,7 +34,7 @@ export function BehaviorTags() {
       {/* 顶部标题 */}
       <div className="flex items-center justify-between border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-[18px]  font-bold flex items-center gap-2">
             <Tags className="w-6 h-6 text-primary" /> 标签管理
           </h1>
           <p className="text-sm text-muted-foreground mt-1">

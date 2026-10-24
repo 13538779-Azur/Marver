@@ -88,7 +88,7 @@ export function SampleInputParams() {
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold mb-2 flex items-center gap-2">
+        <h1 className="text-[18px]  font-semibold mb-2 flex items-center gap-2">
           <Settings className="w-6 h-6 text-primary" /> 样本参数 (Sample_Input_Params)
         </h1>
         <p className="text-sm text-muted-foreground">管理基础流程与形态的专属参数。</p>

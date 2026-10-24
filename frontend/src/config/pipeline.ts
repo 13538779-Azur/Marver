@@ -46,11 +46,35 @@ export const ROUNDS_CONFIG = {
             { id: "S03_sub2", label: "D2日期_C规则, offset", keys: ["D2_date_C", "D2_offset_C"], type: "aux" }
           ] 
         },
-        { id: "S04", label: "Step04 信号日 D3", mainOutput: { label: "D3 日期", key: "D3_date_A" }, children: [{ id: "S04_sub1", label: "预留" }] },
-        { id: "S05", label: "Step05 买入日 D4", mainOutput: { label: "D4 日期", key: "D4_date_A" }, children: [{ id: "S05_sub1", label: "预留" }] },
-        { id: "S06", label: "Step06 启动日 D5（待开发）", children: [] },
-        { id: "S07", label: "Step07 浪顶日 D6（待开发）", children: [] },
-        { id: "S08", label: "Step08 D7（待开发）", children: [] }
+        { 
+          id: "S04", 
+          label: "Step04 信号日 D3", 
+          configOutputs: [{ label: "判定: D3 触发状态", key: "d3_trigger_type_A" }],
+          mainOutput: { label: "D3 日期", key: "D3_date_A" },
+          children: [
+            { id: "S04_sub1", label: "触发时涨幅", key: "d3_chg_A", type: "aux" },
+            { id: "S04_sub2", label: "触发时量比", key: "d3_ratio_A", type: "aux" }
+          ] 
+        },
+        { 
+          id: "S05", 
+          label: "Step05 防线与反例回测", 
+          configOutputs: [{ label: "判定: 防线状态", key: "d0x_defense_status" }],
+          mainOutput: { label: "反例池数量", key: "false_signals_count" },
+          children: [] 
+        },
+        { 
+          id: "S06", 
+          label: "Step06 买入日 D4", 
+          configOutputs: [{ label: "判定: D4 偏移", key: "D4_offset_zone" }],
+          mainOutput: { label: "D4 日期", key: "D4_date_A" },
+          children: [
+            { id: "S06_sub1", label: "买入偏移天数", key: "D4_offset", type: "aux" }
+          ] 
+        },
+        { id: "S07", label: "Step07 启动日 D5（待开发）", children: [] },
+        { id: "S08", label: "Step08 浪顶日 D6（待开发）", children: [] },
+        { id: "S09", label: "Step09 D7（待开发）", children: [] }
       ]
     }
   ],
@@ -90,7 +114,11 @@ export const PARAMS_CONFIG: Record<string, any> = {
     desc: "涨幅是核心特征；量比划定合理区间。",
     sections: [{ title: "特征 A/B", cols: [{ title: "A 类", fields: [{ key: "a_chg", label: "涨幅 > (%)", type: "float" }], boundaryFields: [{ key: "a_ratio_lo", label: "量比下限" }, { key: "a_ratio_hi", label: "量比上限" }] }, { title: "B 类", fields: [{ key: "b_chg_3d", label: "3日涨幅 > (%)", type: "float" }], boundaryFields: [{ key: "b_ratio_lo", label: "量比下限" }, { key: "b_ratio_hi", label: "量比上限" }] }] }]
   },
-  S05: { 
+  S05: {
+    desc: "检查 D0x 的防线是否被跌破，并在历史区间中回测假突破（反例池）。",
+    sections: [{ title: "防线观察窗口", fields: [{ key: "defense_window_H", label: "N 天内不跌破 D0x", type: "number" }] }]
+  },
+  S06: { 
     desc: "研究视角标记最佳买入日。", 
     boundaryConfig: { label: "买入偏移边界", minEdgeKey: "d4_offset_min_edge_H", minCoreKey: "d4_offset_min_core_H", maxCoreKey: "d4_offset_max_core_H", maxEdgeKey: "d4_offset_max_edge_H" } 
   }

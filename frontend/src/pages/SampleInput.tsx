@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Layers, Star } from "lucide-react";
+import { ROUNDS_CONFIG } from "../config/pipeline";
 
 // ==========================================
 // 自定义交易日历弹窗组件
@@ -398,7 +399,7 @@ export function SampleInput() {
     <div className="p-6 max-w-7xl mx-auto space-y-8">
       
       <div>
-        <h1 className="text-2xl font-semibold mb-2 flex items-center gap-2 text-foreground">
+        <h1 className="text-[18px]  font-semibold mb-2 flex items-center gap-2 text-foreground">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
             <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
           </svg>
@@ -477,8 +478,8 @@ export function SampleInput() {
                 </div>
                 {/* 数值行：两端对齐，全部大字 */}
                 <div className="flex justify-between w-full items-baseline">
-                  <span className={`text-xl font-bold ${item.colorL}`}>{item.valueL}</span>
-                  <span className={`text-xl font-bold ${item.colorR}`}>{item.valueR}</span>
+                  <span className={`text-[16px] font-bold ${item.colorL}`}>{item.valueL}</span>
+                  <span className={`text-[16px] font-bold ${item.colorR}`}>{item.valueR}</span>
                 </div>
               </div>
             ))}
@@ -540,86 +541,82 @@ export function SampleInput() {
                 <div className="absolute top-0 bottom-0 w-px bg-border/30 z-0" style={{ left: '260px' }}></div>
 
                 {(() => {
-                  const stepGroups = [
-                    {
-                      title: "1  基本评估 Basic_Evaluate",
-                      subSteps: [
-                        { label: "流通股本", evalKey: "share_cap_eval" },
-                        { label: "阶段低价", evalKey: "stage_low_eval" },
-                        { label: "流通市值", evalKey: "mkt_cap_eval" }
-                      ]
-                    },
-                    {
-                      title: "2  形态拆解 Shape_Classify",
-                      subSteps: [
-                        { label: "S01 找锚点日 D0x", result: "2026-06-29" },
-                        { label: "S02 MA60拐点日 D1", result: "2026-01-20", children: ["下行天数，n="] },
-                        { label: "S03 找地量日 D2", result: "2026-04-13", children: ["底部震荡比，r="] },
-                        { label: "S04 找信号日 D3", result: "2026-07-16", children: ["特征A", "特征B", "特征U"] },
-                        { label: "S05 找买入日 D_best", result: "2026-07-30", children: ["特征A", "特征B", "特征U"] },
-                        { label: "S06-启动形态", result: "未触发", children: ["特征A", "特征B", "特征U"] },
-                        { label: "S07-高点形态", result: "-", children: ["特征A", "特征B", "特征U"] }
-                      ]
-                    },
-                    {
-                      title: "3  阶段划分 Stage_Division",
-                      subSteps: [ { label: "待补充..." }, { label: "待补充..." }, { label: "待补充..." } ]
-                    },
-                    {
-                      title: "4  升维分析 Dimension_Lift",
-                      subSteps: [ { label: "待补充..." }, { label: "待补充..." }, { label: "待补充..." } ]
-                    }
+                  // 获取当前策略的树状配置 (这里默认取 round1 + round2)
+                  const round1Steps = ROUNDS_CONFIG.round1[0]?.steps.flatMap(s => s.children || []) || [];
+                  const round2Steps = ROUNDS_CONFIG.round2[0]?.steps || [];
+                  
+                  const displayGroups = [
+                    { title: "1 基本面评估 Basic_Evaluate", steps: round1Steps },
+                    { title: "2 特征日与校验 Shape_Classify", steps: round2Steps }
                   ];
 
-                  return stepGroups.map((group) => (
-                    <div key={group.title} className="flex flex-col relative z-10 mb-4">
-                      
-                      {/* 大标题行 */}
+                  return displayGroups.map((group) => (
+                    <div key={group.title} className="flex flex-col relative z-10 mb-6">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-4 flex justify-center shrink-0">
                           <Layers className="w-4 h-4 text-primary/70 shrink-0" />
                         </div>
-                        <span className="text-sm font-bold text-muted-foreground truncate w-[200px]">{group.title}</span>
+                        <span className="text-sm font-bold text-muted-foreground truncate">{group.title}</span>
                       </div>
                       
-                      {/* 树状主干 */}
                       <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
-                        {group.subSteps.map((sub, idx) => (
-                          <div key={idx} className="flex flex-col relative">
-                            
-                            {/* 单行：强制水平居中，行高 32px */}
-                            <div className="flex items-center relative min-h-[32px]">
-                              
-                              {/* 横向短线：位于正中心 */}
-                              <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
-                              
-                              {/* 左侧文字 */}
-                              <div className="flex items-center gap-2 w-[200px] shrink-0 overflow-hidden pr-2">
-                                <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
-                                <span className="text-sm text-foreground/80 truncate">{sub.label}</span>
+                        {group.steps.map((sub: any, idx: number) => {
+                          // 从真实结果中获取主输出
+                          const mainVal = sub.mainOutput ? resultData.features?.[sub.mainOutput.key] : null;
+                          const displayMainVal = typeof mainVal === 'string' && mainVal.includes('2026') 
+                                                  ? mainVal.substring(0, 10) 
+                                                  : (mainVal !== undefined && mainVal !== null ? mainVal : "-");
+
+                          return (
+                            <div key={idx} className="flex flex-col relative">
+                              {/* 主节点 */}
+                              <div className="flex items-center relative min-h-[36px]">
+                                <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
+                                <div className="flex items-center gap-2 w-[220px] shrink-0 overflow-hidden pr-2">
+                                  <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+                                  <span className="text-sm text-foreground/80 truncate">{sub.label}</span>
+                                </div>
+                                {/* 主输出的值 */}
+                                <div className="flex-1 flex items-center pl-4">
+                                  <span className="text-sm font-medium text-primary">{displayMainVal}</span>
+                                </div>
                               </div>
 
-                              {/* 右侧内容：pl-12 越过竖线 */}
-                              <div className="flex-1 flex items-center pl-12 max-w-[450px]">
-                                {(sub as any).evalKey && <EvalAxis data={resultData.features?.[(sub as any).evalKey]} evalKey={(sub as any).evalKey} params={resultData.params || {}} />}
-                                {(sub as any).result && <EvalResult status={(sub as any).result === "未触发" ? "failed" : "passed"} result={(sub as any).result} />}
-                              </div>
+                              {/* 辅助输出子节点 */}
+                              {sub.children && sub.children.length > 0 && (
+                                <div className="pl-6 mt-1 mb-2 space-y-1 border-l border-border/30 ml-1">
+                                  {sub.children.map((child: any, cIdx: number) => {
+                                    let childVal = resultData.features?.[child.key];
+                                    
+                                    // 如果未取到值，且是预留节点，直接显示短横线
+                                    if (child.label === "预留" || childVal === undefined) {
+                                      childVal = "-";
+                                    }
+
+                                    return (
+                                      <div key={cIdx} className="flex flex-col relative">
+                                        <div className="flex items-center gap-2 relative min-h-[28px]">
+                                          <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
+                                          <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
+                                          <span className="text-xs text-muted-foreground/60 w-[180px] shrink-0">{child.label}</span>
+                                          
+                                          {/* 在这里渲染具体结果，如果有 evalKey 就渲染数值轴 */}
+                                          <div className="flex-1 pl-2">
+                                            {child.evalKey ? (
+                                              <EvalAxis data={resultData.features?.[child.evalKey]} evalKey={child.evalKey} params={resultData.params || {}} />
+                                            ) : (
+                                              <span className="text-xs text-foreground/80">{String(childVal)}</span>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
                             </div>
-
-                            {/* 子节点 */}
-                            {sub.children && (
-                              <div className="pl-6 mt-1 space-y-1 border-l border-border/30 ml-1">
-                                {sub.children.map((child, cIdx) => (
-                                  <div key={cIdx} className="flex items-center gap-2 relative min-h-[24px]">
-                                    <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
-                                    <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
-                                    <span className="text-xs text-muted-foreground/60">{child}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   ));

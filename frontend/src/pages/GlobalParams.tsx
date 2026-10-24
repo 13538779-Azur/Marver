@@ -255,7 +255,7 @@ export function GlobalParams() {
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       {/* 页面标题 */}
       <div>
-        <h1 className="text-2xl font-semibold mb-2 flex items-center gap-2">
+        <h1 className="text-[18px]  font-semibold mb-2 flex items-center gap-2">
           <Settings className="w-6 h-6 text-primary" />
           通用规则 (Global_Eval)
         </h1>
