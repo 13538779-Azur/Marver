@@ -96,8 +96,46 @@ export function WorkOrderEditor() {
     );
   };
 
-  const currentConfig = PARAMS_CONFIG[activeNode];
+  // 向上寻找父节点（因为子节点本身没有参数配置）
+  let parentNodeId = activeNode;
+  let currentNodeObj: any = null;
+  let parentNodeObj: any = null;
+  
   const currentSteps = ROUNDS_CONFIG[activeRound] || [];
+  
+  // 遍历树找出当前节点和它的父节点
+  for (const group of currentSteps) {
+    for (const step of group.steps) {
+      if (step.id === activeNode) {
+        currentNodeObj = step;
+        parentNodeId = step.id;
+        break;
+      }
+      if (step.children) {
+        const child = step.children.find((c: any) => c.id === activeNode);
+        if (child) {
+          currentNodeObj = child;
+          parentNodeObj = step;
+          parentNodeId = step.id;
+          break;
+        }
+      }
+    }
+  }
+
+  // 参数配置始终绑定在父节点上
+  const currentConfig = PARAMS_CONFIG[parentNodeId] || {};
+  
+  // 右侧 Process 输出：主输出 + 子节点（辅助输出）
+  let displayOutputs = parentNodeObj ? parentNodeObj.children : (currentNodeObj?.children || []);
+  const mainOut = parentNodeObj ? parentNodeObj.mainOutput : currentNodeObj?.mainOutput;
+  if (mainOut) {
+    displayOutputs = [{ ...mainOut, type: "main" }, ...displayOutputs];
+  }
+  // 右侧 工单配置输出：只展示 configOutputs
+  const displayConfigOutputs = parentNodeObj 
+    ? (parentNodeObj.configOutputs || [])
+    : (currentNodeObj?.configOutputs || []);
 
   return (
     <div className="p-6 max-w-[1400px] mx-auto space-y-6">
@@ -190,8 +228,10 @@ export function WorkOrderEditor() {
                         </div>
                       </div>
 
-                      {sub.children && sub.children.length > 0 && (
+                      {((sub.children && sub.children.length > 0) || sub.mainOutput) && (
                         <div className="pl-6 mt-1 mb-2 space-y-1 border-l border-border/30 ml-1">
+                          {/* 在主输出不作为节点显示的前提下，左侧只需渲染 children */}
+                          {/* 如果未来要在左侧显示主输出的数据，可以在这里加 */}
                           {sub.children.map((child: any, cIdx: number) => (
                             <div 
                               key={cIdx} 
@@ -282,8 +322,8 @@ export function WorkOrderEditor() {
             <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5">
               <h4 className="text-sm font-bold text-blue-500 mb-4">1. 工单配置输出</h4>
               <ul className="text-sm text-muted-foreground space-y-3">
-                {currentConfig?.outputs?.filter((o: any) => o.type === "config").map((out: any, idx: number) => (
-                  <li key={idx} className="flex flex-col gap-1">
+                {displayConfigOutputs.map((out: any, idx: number) => (
+                  <li key={idx} className="flex flex-col gap-1 p-2 -mx-2">
                     <div className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span>
                       <span>{out.label}</span>
@@ -291,7 +331,7 @@ export function WorkOrderEditor() {
                     <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5">{out.key}</code>
                   </li>
                 ))}
-                {(!currentConfig?.outputs || currentConfig.outputs.filter((o: any) => o.type === "config").length === 0) && (
+                {displayConfigOutputs.length === 0 && (
                   <span className="text-sm text-muted-foreground italic">无</span>
                 )}
               </ul>
@@ -300,16 +340,15 @@ export function WorkOrderEditor() {
             <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5">
               <h4 className="text-sm font-bold text-blue-500 mb-4">2. Process 数据输出</h4>
               <ul className="text-sm text-muted-foreground space-y-4">
-                {currentConfig?.outputs?.filter((o: any) => o.type === "main" || o.type === "aux").map((out: any, idx: number) => (
-                  <li key={idx} className="flex flex-col gap-1">
+                {displayOutputs.map((out: any, idx: number) => (
+                  <li key={idx} className={`flex flex-col gap-1 p-2 -mx-2 rounded-md transition-colors ${activeNode === out.id ? 'bg-blue-500/20 border border-blue-500/30' : ''}`}>
                     <div className="flex items-center gap-2">
                       <span className={`w-1.5 h-1.5 rounded-full ${out.type === 'main' ? 'bg-green-400' : 'bg-gray-400'} shrink-0`}></span>
                       <span className={out.type === 'main' ? 'text-foreground font-medium' : 'text-muted-foreground'}>
-                        {out.type === 'main' ? '主输出: ' : '辅助: '}
                         {out.label}
                       </span>
                     </div>
-                    {out.key !== "无" && (
+                    {out.key && out.key !== "无" && (
                       <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5">{out.key}</code>
                     )}
                   </li>
