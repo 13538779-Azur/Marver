@@ -3,67 +3,8 @@ import { ArrowLeft, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Cir
 import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
 import { SaveButton } from "../components/common/SaveButton";
 import { SaveStatusToast } from "../components/common/SaveStatusToast";
+import { EvalAxis } from "../components/common/EvalAxis";
 
-function EvalAxisEditor({ formData, handleChange, config }: { formData: any, handleChange: any, config: any }) {
-  const minEdge = Number(formData[config.minEdgeKey]) || 0;
-  const minCore = Number(formData[config.minCoreKey]) || 0;
-  const maxCore = Number(formData[config.maxCoreKey]) || 100;
-  const maxEdge = Number(formData[config.maxEdgeKey]) || 100;
-
-  const displayMin = Math.min(0, minEdge - (maxEdge - minEdge) * 0.1);
-  const displayMax = maxEdge + (maxEdge - minEdge) * 0.1;
-  const totalRange = displayMax - displayMin || 1;
-
-  const getPct = (val: number) => Math.max(0, Math.min(100, ((val - displayMin) / totalRange) * 100));
-
-  const minEdgePct = getPct(minEdge);
-  const minCorePct = getPct(minCore);
-  const maxCorePct = getPct(maxCore);
-  const maxEdgePct = getPct(maxEdge);
-
-  return (
-    <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5 mb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h4 className="text-sm font-bold text-orange-500 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4" /> 对抗样本边界控制: {config.label}
-        </h4>
-      </div>
-      
-      <div className="flex flex-col space-y-3 mb-6 max-w-[280px]">
-        <div className="flex items-center justify-between gap-4">
-          <label className="text-xs text-muted-foreground shrink-0 w-20">Min Edge</label>
-          <input type="number" value={formData[config.minEdgeKey] ?? ""} onChange={(e) => handleChange(config.minEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <label className="text-xs text-muted-foreground shrink-0 w-20">Min Core</label>
-          <input type="number" value={formData[config.minCoreKey] ?? ""} onChange={(e) => handleChange(config.minCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <label className="text-xs text-muted-foreground shrink-0 w-20">Max Core</label>
-          <input type="number" value={formData[config.maxCoreKey] ?? ""} onChange={(e) => handleChange(config.maxCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <label className="text-xs text-muted-foreground shrink-0 w-20">Max Edge</label>
-          <input type="number" value={formData[config.maxEdgeKey] ?? ""} onChange={(e) => handleChange(config.maxEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
-        </div>
-      </div>
-
-      <div className="relative mt-2">
-        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mb-1 w-full">
-          <span className="absolute text-gray-500" style={{ left: `${minEdgePct}%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
-          <span className="absolute text-green-500/70" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
-          <span className="absolute text-green-500/70" style={{ left: `${maxCorePct}%`, transform: 'translateX(-50%)' }}>{maxCore}</span>
-          <span className="absolute text-gray-500" style={{ left: `${maxEdgePct}%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
-        </div>
-        
-        <div className="relative h-2 bg-muted/30 rounded-full w-full">
-          <div className="absolute h-full bg-blue-500/50" style={{ left: `${minEdgePct}%`, width: `${maxEdgePct - minEdgePct}%` }} />
-          <div className="absolute h-full bg-green-500" style={{ left: `${minCorePct}%`, width: `${maxCorePct - minCorePct}%` }} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
@@ -326,7 +267,7 @@ export function WorkOrderEditor() {
             ))}
 
             {currentConfig?.boundaryConfig && (
-              <EvalAxisEditor formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
+              <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
             )}
           </div>
         </div>

@@ -47,3 +47,6 @@ deprecated_bak/
 # 临时 qlib 训练验证脚本（依赖本地 case_samples.parquet，不进库）
 test_qlib_train.py
 test_qlib_train.py
+
+# 忽略 snippets 备份文件
+docs/snippets/*.bak

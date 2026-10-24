@@ -24,11 +24,60 @@ export const ROUNDS_CONFIG = {
     {
       title: "特征日与校验 Shape_Classify",
       steps: [
-        { id: "S01", label: "（01）寻底 D0x 与初验", children: [{id: "S01_sub", label: "初验唯一阻断"}] },
-        { id: "S02", label: "（02）拐点 D1 与下行天数", children: [{id: "S02_sub", label: "drop_days"}] },
-        { id: "S03", label: "（03）地量 D2 与 Offset", children: [{id: "S03_sub", label: "pd2_length"}] },
-        { id: "S04", label: "（04）异动 D3 与防线", children: [{id: "S04_sub", label: "特征A"}] },
-        { id: "S05", label: "（05）买点 D4 标记", children: [{id: "S05_sub", label: "D4_offset"}] }
+        { id: "S01", label: "Step01 地价日 D0x", children: [] },
+        { 
+          id: "S02", 
+          label: "Step02 拐点日 D1", 
+          children: [
+            { id: "S02_sub1", label: "下行天数 drop_days" }
+          ] 
+        },
+        { 
+          id: "S03", 
+          label: "Step03 地量日 D2", 
+          children: [
+            { id: "S03_sub1", label: "预留" },
+            { id: "S03_sub2", label: "预留" },
+            { id: "S03_sub3", label: "预留" }
+          ] 
+        },
+        { 
+          id: "S04", 
+          label: "Step04 信号日 D3", 
+          children: [
+            { id: "S04_sub1", label: "预留" },
+            { id: "S04_sub2", label: "预留" },
+            { id: "S04_sub3", label: "预留" }
+          ] 
+        },
+        { 
+          id: "S05", 
+          label: "Step05 买入日 D4", 
+          children: [
+            { id: "S05_sub1", label: "预留" },
+            { id: "S05_sub2", label: "预留" },
+            { id: "S05_sub3", label: "预留" }
+          ] 
+        },
+        { 
+          id: "S06", 
+          label: "Step06 启动日 D5（待开发）", 
+          children: [
+            { id: "S06_sub1", label: "预留" },
+            { id: "S06_sub2", label: "预留" },
+            { id: "S06_sub3", label: "预留" }
+          ] 
+        },
+        { 
+          id: "S07", 
+          label: "Step07 浪顶日 D6（待开发）", 
+          children: [
+            { id: "S07_sub1", label: "预留" },
+            { id: "S07_sub2", label: "预留" },
+            { id: "S07_sub3", label: "预留" }
+          ] 
+        },
+        { id: "S08", label: "Step08 D7（待开发）", children: [] }
       ]
     }
   ],
@@ -96,7 +145,7 @@ export const PARAMS_CONFIG: Record<string, any> = {
   // R2
   S01: {
     isBlocker: true,
-    sections: [{ title: "初验唯一阻断（不满足直接中断）", fields: [{ key: "n_back_low_H", label: "跌破 N 天新低", type: "number" }] }],
+    sections: [{ title: "初验唯一阻断（不满足直接中断）", fields: [{ key: "n_back_low_H", label: "N天新低 n_back=", type: "number" }] }],
     outputs: [{ key: "verify_d0x", label: "初验状态 (status_A)" }]
   },
   S02: {
