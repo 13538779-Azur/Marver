@@ -58,10 +58,13 @@ export const ROUNDS_CONFIG = {
         },
         { 
           id: "S05", 
-          label: "Step05 防线与反例回测", 
+          label: "Step05 回溯校验", 
           configOutputs: [{ label: "判定: 防线状态", key: "d0x_defense_status" }],
           mainOutput: { label: "反例池数量", key: "false_signals_count" },
-          children: [] 
+          children: [
+            { id: "S05_sub1", label: "反例池明细", key: "false_signals_json", type: "aux" },
+            { id: "S05_sub2", label: "精验特征数据", key: "refine_features_json", type: "aux" }
+          ] 
         },
         { 
           id: "S06", 
@@ -115,8 +118,8 @@ export const PARAMS_CONFIG: Record<string, any> = {
     sections: [{ title: "特征 A/B", cols: [{ title: "A 类", fields: [{ key: "a_chg", label: "涨幅 > (%)", type: "float" }], boundaryFields: [{ key: "a_ratio_lo", label: "量比下限" }, { key: "a_ratio_hi", label: "量比上限" }] }, { title: "B 类", fields: [{ key: "b_chg_3d", label: "3日涨幅 > (%)", type: "float" }], boundaryFields: [{ key: "b_ratio_lo", label: "量比下限" }, { key: "b_ratio_hi", label: "量比上限" }] }] }]
   },
   S05: {
-    desc: "检查 D0x 的防线是否被跌破，并在历史区间中回测假突破（反例池）。",
-    sections: [{ title: "防线观察窗口", fields: [{ key: "defense_window_H", label: "N 天内不跌破 D0x", type: "number" }] }]
+    desc: "回溯 D3 信号前的防线是否破位，并扫描历史假突破形成反例池。",
+    sections: [{ title: "防线观察参数", fields: [{ key: "defense_window_H", label: "D0x 防线观察窗口 (天)", type: "number" }] }]
   },
   S06: { 
     desc: "研究视角标记最佳买入日。", 

@@ -23,11 +23,14 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
 
   return (
     <div className="flex-1 p-6 border-r border-border/50 overflow-y-auto flex flex-col">
-      <div className="flex items-center justify-between border-b border-border/50 pb-2 mb-6">
+      <div className="h-[44px] flex items-center justify-between mb-6 border-b border-border/50">
         <h2 className="text-[16px] font-bold flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-primary" /> 参数与边界配置
         </h2>
-        <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存当前修改" />
+        {/* 限制 SaveButton 的高度，使其不会把边框撑下去 */}
+        <div className="scale-90 origin-right">
+           <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存当前修改" />
+        </div>
       </div>
       
       <div className="space-y-6 flex-1">

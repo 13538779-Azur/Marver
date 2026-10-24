@@ -3,9 +3,11 @@ import { Database } from "lucide-react";
 export function OutputPanel({ displayOutputs, displayConfigOutputs, activeNode }: any) {
   return (
     <div className="w-[300px] shrink-0 bg-muted/5 p-6 flex flex-col">
-      <h2 className="text-[16px] font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
-        <Database className="w-5 h-5 text-blue-500" /> 输出管理
-      </h2>
+      <div className="h-[44px] flex items-center mb-6 border-b border-border/50">
+        <h2 className="text-[16px] font-bold flex items-center gap-2">
+          <Database className="w-5 h-5 text-blue-500" /> 输出管理
+        </h2>
+      </div>
       
       <div className="flex-1 space-y-6">
         <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5">

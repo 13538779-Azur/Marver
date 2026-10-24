@@ -3,9 +3,11 @@ import { Layers, Circle } from "lucide-react";
 export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentSteps: any[], activeNode: string, setActiveNode: (id: string) => void }) {
   return (
     <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
-      <h2 className="text-[16px] font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
-        <Layers className="w-5 h-5 text-primary" /> 标准步骤
-      </h2>
+      <div className="h-[44px] flex items-center mb-6 border-b border-border/50">
+        <h2 className="text-[16px] font-bold flex items-center gap-2">
+          <Layers className="w-5 h-5 text-primary" /> 标准步骤
+        </h2>
+      </div>
       <div className="space-y-6">
         {currentSteps.map((group: any) => (
           <div key={group.title} className="flex flex-col relative">
