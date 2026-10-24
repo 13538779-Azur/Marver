@@ -2,6 +2,71 @@ import { useState } from "react";
 import { ArrowLeft, Save, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Circle } from "lucide-react";
 import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
 
+// 内联数轴组件
+function EvalAxisEditor({ formData, handleChange, config }: { formData: any, handleChange: any, config: any }) {
+  const minEdge = Number(formData[config.minEdgeKey]) || 0;
+  const minCore = Number(formData[config.minCoreKey]) || 0;
+  const maxCore = Number(formData[config.maxCoreKey]) || 100;
+  const maxEdge = Number(formData[config.maxEdgeKey]) || 100;
+
+  const displayMin = Math.min(0, minEdge - (maxEdge - minEdge) * 0.1);
+  const displayMax = maxEdge + (maxEdge - minEdge) * 0.1;
+  const totalRange = displayMax - displayMin || 1;
+
+  const getPct = (val: number) => Math.max(0, Math.min(100, ((val - displayMin) / totalRange) * 100));
+
+  const minEdgePct = getPct(minEdge);
+  const minCorePct = getPct(minCore);
+  const maxCorePct = getPct(maxCore);
+  const maxEdgePct = getPct(maxEdge);
+
+  return (
+    <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5">
+      <div className="flex items-center justify-between mb-4">
+        <h4 className="text-sm font-bold text-orange-500 flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4" /> 对抗样本边界控制: {config.label}
+        </h4>
+        <span className="text-xs text-muted-foreground">绿=Core / 蓝=Edge / 灰=Adversarial</span>
+      </div>
+      
+      <div className="flex gap-4 mb-6">
+        <div className="flex items-center gap-2 flex-1">
+          <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Min Edge</label>
+          <input type="number" value={formData[config.minEdgeKey] ?? ""} onChange={(e) => handleChange(config.minEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+        </div>
+        <div className="flex items-center gap-2 flex-1">
+          <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Min Core</label>
+          <input type="number" value={formData[config.minCoreKey] ?? ""} onChange={(e) => handleChange(config.minCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+        </div>
+        <div className="flex items-center gap-2 flex-1">
+          <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Max Core</label>
+          <input type="number" value={formData[config.maxCoreKey] ?? ""} onChange={(e) => handleChange(config.maxCoreKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+        </div>
+        <div className="flex items-center gap-2 flex-1">
+          <label className="text-xs text-muted-foreground w-14 shrink-0 text-right">Max Edge</label>
+          <input type="number" value={formData[config.maxEdgeKey] ?? ""} onChange={(e) => handleChange(config.maxEdgeKey, parseFloat(e.target.value))} className="w-full h-8 px-2 bg-background border border-input rounded-md text-sm" />
+        </div>
+      </div>
+
+      <div className="relative mt-2">
+        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mb-1 w-full">
+          <span className="absolute text-gray-500" style={{ left: `${minEdgePct}%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
+          <span className="absolute text-green-500/70" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
+          <span className="absolute text-green-500/70" style={{ left: `${maxCorePct}%`, transform: 'translateX(-50%)' }}>{maxCore}</span>
+          <span className="absolute text-gray-500" style={{ left: `${maxEdgePct}%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
+        </div>
+        
+        <div className="relative h-2 bg-muted/30 rounded-full w-full">
+          {/* 蓝色边缘区 */}
+          <div className="absolute h-full bg-blue-500/50" style={{ left: `${minEdgePct}%`, width: `${maxEdgePct - minEdgePct}%` }} />
+          {/* 绿色核心区 */}
+          <div className="absolute h-full bg-green-500" style={{ left: `${minCorePct}%`, width: `${maxCorePct - minCorePct}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
   const [activeRound, setActiveRound] = useState<"round1"|"round2"|"round3"|"round4"|"round5">("round2");
@@ -10,19 +75,19 @@ export function WorkOrderEditor() {
   const [formData, setFormData] = useState<any>({
     order_name: "v_reversal_base",
     description: "测试编排功能",
-    // R1
-    share_cap_min_H: 1.0, share_cap_max_H: 50.0,
-    stage_low_min_H: 1.0, stage_low_max_H: 50.0,
-    mkt_cap_min_H: 0.75, mkt_cap_max_H: 240.0,
+    // R1 边界
+    share_cap_min_edge_H: 0.5, share_cap_min_core_H: 1.0, share_cap_max_core_H: 50.0, share_cap_max_edge_H: 60.0,
+    stage_low_min_edge_H: 0.5, stage_low_min_core_H: 1.0, stage_low_max_core_H: 50.0, stage_low_max_edge_H: 60.0,
+    mkt_cap_min_edge_H: 0.5, mkt_cap_min_core_H: 0.75, mkt_cap_max_core_H: 240.0, mkt_cap_max_edge_H: 300.0,
     // R2
     n_back_low_H: 60, defense_window_H: 5,
-    regime_main_min_H: 30, regime_main_max_H: 150,
+    regime_main_min_edge_H: 20, regime_main_min_core_H: 30, regime_main_max_core_H: 150, regime_main_max_edge_H: 160,
     d2_rule_A_seg_H: 30, d2_rule_A_step_H: 5,
     d2_rule_B_seg_H: 15, d2_rule_B_step_H: 3,
     a_chg: 4.5, a_ratio_lo: 0.8, a_ratio_hi: 2.0,
     b_chg_3d: 7.5, b_ratio_lo: 1.0, b_ratio_hi: 1.5,
-    d2_offset_min_H: 0, d2_offset_max_H: 10,
-    d4_offset_min_H: 0, d4_offset_max_H: 3,
+    d2_offset_min_edge_H: 0, d2_offset_min_core_H: 0, d2_offset_max_core_H: 10, d2_offset_max_edge_H: 15,
+    d4_offset_min_edge_H: 0, d4_offset_min_core_H: 0, d4_offset_max_core_H: 3, d4_offset_max_edge_H: 5,
   });
 
   const handleChange = (key: string, value: any) => {
@@ -78,7 +143,7 @@ export function WorkOrderEditor() {
           </button>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Settings className="w-6 h-6 text-primary" /> 策略工作单
+              <Settings className="w-6 h-6 text-primary" /> 工单配置
             </h1>
             <p className="text-sm text-muted-foreground mt-1">按单行步骤配置参数，并设定对抗样本边界。</p>
           </div>
@@ -230,26 +295,7 @@ export function WorkOrderEditor() {
             ))}
 
             {currentConfig?.boundaryConfig && (
-              <div className="p-5 border border-orange-500/20 rounded-lg bg-orange-500/5">
-                <h4 className="text-sm font-bold mb-4 text-orange-500 flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4" /> 对抗样本边界控制
-                </h4>
-                <p className="text-xs text-muted-foreground mb-4">超出设定边界的数据将被单独标记为对抗样本，不进入主形态统计。</p>
-                <div className="flex gap-6">
-                  {currentConfig.boundaryConfig.minKey && (
-                    <div className="flex items-center gap-3">
-                      <label className="text-sm text-muted-foreground">{currentConfig.boundaryConfig.label} (Min)</label>
-                      <input type="number" value={formData[currentConfig.boundaryConfig.minKey] ?? ""} onChange={(e) => handleChange(currentConfig.boundaryConfig.minKey, parseFloat(e.target.value))} className="w-[100px] h-9 px-3 bg-background border border-input rounded-md text-sm" />
-                    </div>
-                  )}
-                  {currentConfig.boundaryConfig.maxKey && (
-                    <div className="flex items-center gap-3">
-                      <label className="text-sm text-muted-foreground">{currentConfig.boundaryConfig.label} (Max)</label>
-                      <input type="number" value={formData[currentConfig.boundaryConfig.maxKey] ?? ""} onChange={(e) => handleChange(currentConfig.boundaryConfig.maxKey, parseFloat(e.target.value))} className="w-[100px] h-9 px-3 bg-background border border-input rounded-md text-sm" />
-                    </div>
-                  )}
-                </div>
-              </div>
+              <EvalAxisEditor formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
             )}
           </div>
         </div>
