@@ -72,7 +72,7 @@ export const PARAMS_CONFIG: Record<string, any> = {
     sections: [{ title: "初验唯一阻断（不满足直接中断）", fields: [{ key: "n_back_low_H", label: "N天新低 n_back=", type: "number" }] }]
   },
   S02: {
-    desc: "向前寻找 MA60 由跌转平的拐点 D1，并计算下行天数。",
+    desc: "n=D1-D0x+1",
     boundaryConfig: { label: "形态天数边界", minEdgeKey: "regime_main_min_edge_H", minCoreKey: "regime_main_min_core_H", maxCoreKey: "regime_main_max_core_H", maxEdgeKey: "regime_main_max_edge_H" }
   },
   S03: {

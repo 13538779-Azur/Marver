@@ -263,14 +263,21 @@ export function WorkOrderEditor() {
           </div>
           
           <div className="space-y-6 flex-1">
-            {currentConfig?.isBlocker && (
+            {parentNodeObj && (
+              <div className="p-8 text-center text-muted-foreground bg-muted/10 rounded-lg border border-border/50 border-dashed">
+                <p>当前选中为数据输出项，无参数配置。</p>
+                <p className="text-xs mt-2 opacity-70">返回左侧点击上方父节点可配置算法与边界。</p>
+              </div>
+            )}
+
+            {!parentNodeObj && currentConfig?.isBlocker && (
               <div className="p-4 mb-2 border border-red-500/30 bg-red-500/10 rounded-lg flex items-center gap-3 text-red-500">
                 <ShieldAlert className="w-5 h-5 shrink-0" />
                 <span className="text-sm font-bold">全局唯一阻断点：不满足此条件，流程将直接中断并标记为 to_be_research！</span>
               </div>
             )}
 
-            {(currentConfig?.desc || currentConfig?.note) && (
+            {!parentNodeObj && (currentConfig?.desc || currentConfig?.note) && (
               <div className="text-sm text-muted-foreground bg-muted/10 p-4 rounded-md border border-border/30 space-y-3">
                 {currentConfig.desc && <p>{currentConfig.desc}</p>}
                 {currentConfig.note && (
@@ -281,7 +288,7 @@ export function WorkOrderEditor() {
               </div>
             )}
 
-            {currentConfig?.sections?.map((section: any, idx: number) => (
+            {!parentNodeObj && currentConfig?.sections?.map((section: any, idx: number) => (
               <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6">
                 <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
                 {section.fields?.map(renderField)}
@@ -306,7 +313,7 @@ export function WorkOrderEditor() {
               </div>
             ))}
 
-            {currentConfig?.boundaryConfig && (
+            {!parentNodeObj && currentConfig?.boundaryConfig && (
               <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
             )}
           </div>
