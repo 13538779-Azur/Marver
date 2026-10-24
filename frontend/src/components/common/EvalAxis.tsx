@@ -1,10 +1,8 @@
 import { ShieldAlert, ChevronRight, ChevronLeft } from "lucide-react";
 import { useState } from "react";
 
-export function EvalAxis({ formData, handleChange, config }: { formData: any, handleChange: any, config: any }) {
+export function EvalAxis({ formData, handleChange, config, onSave, onEditingChange }: { formData: any, handleChange: any, config: any, onSave?: () => void, onEditingChange?: (isEditing: boolean) => void }) {
   const [isEditing, setIsEditing] = useState(false);
-  
-  // 本地暂存数据，点击“保存参数”才应用
   const [tempData, setTempData] = useState<any>({});
 
   const minEdge = Number(formData[config.minEdgeKey]) || 0;
@@ -22,7 +20,6 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
   const maxCorePct = getPct(maxCore);
 
   const handleEditClick = () => {
-    // 进入编辑态时，同步当前值
     setTempData({
       [config.minEdgeKey]: formData[config.minEdgeKey] ?? 0,
       [config.minCoreKey]: formData[config.minCoreKey] ?? 0,
@@ -30,28 +27,36 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
       [config.maxEdgeKey]: formData[config.maxEdgeKey] ?? 100,
     });
     setIsEditing(true);
+    if (onEditingChange) onEditingChange(true);
   };
 
-  const handleSave = () => {
-    // 批量保存本地暂存的数据
+  const handleApply = () => {
+    // 1. 写入本地 formData
     Object.keys(tempData).forEach(key => {
       handleChange(key, tempData[key]);
     });
+    // 2. 退出编辑态
     setIsEditing(false);
+    if (onEditingChange) onEditingChange(false);
+    // 3. 调用外部保存模块 (这里需要稍微异步一下，等 state 更新后触发全局保存)
+    setTimeout(() => {
+      if (onSave) onSave();
+    }, 100);
   };
 
   const handleCancel = () => {
     setIsEditing(false);
+    if (onEditingChange) onEditingChange(false);
   };
 
   return (
-    <div className={`border transition-colors duration-300 rounded-lg mb-6 ${isEditing ? "border-orange-500 bg-muted/5" : "border-border/50 bg-card"}`}>
+    <div className="border border-blue-500/30 bg-blue-500/5 rounded-lg mb-6">
       
-      {/* 折叠态（草图 1 & 3） */}
+      {/* 折叠态 (极简视图) */}
       {!isEditing ? (
         <div className="p-4">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2 text-[15px] font-bold text-foreground">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-blue-500">
               <ShieldAlert className="w-4 h-4" />
               {config.label}
             </div>
@@ -63,38 +68,42 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
             </button>
           </div>
           
-          {/* 数轴展示 */}
-          <div className="relative mt-2">
-            <div className="relative text-[12px] text-muted-foreground font-mono h-5 mb-1 w-full">
-              <span className="absolute text-gray-400 font-bold" style={{ left: `10%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
-              <span className="absolute text-green-500" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
-              <span className="absolute text-green-500" style={{ left: `${maxCorePct}%`, transform: 'translateX(-50%)' }}>{maxCore}</span>
-              <span className="absolute text-gray-400 font-bold" style={{ left: `90%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
+          {/* 数轴上移，高度减为 1.5 (约 6px，更精致) */}
+          <div className="relative mt-1">
+            <div className="relative text-[11px] text-muted-foreground font-mono h-4 mb-1 w-full">
+              <span className="absolute text-muted-foreground/60 font-bold" style={{ left: `10%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
+              <span className="absolute text-muted-foreground" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
+              <span className="absolute text-muted-foreground" style={{ left: `${maxCorePct}%`, transform: 'translateX(-50%)' }}>{maxCore}</span>
+              <span className="absolute text-muted-foreground/60 font-bold" style={{ left: `90%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
             </div>
             
-            <div className="relative h-2 w-full flex rounded-full overflow-hidden bg-muted/20">
-              <div className="absolute h-full bg-gray-500/20" style={{ left: '0%', width: '10%' }} />
+            <div className="relative h-1 w-full flex rounded-full overflow-hidden bg-muted/40">
+              <div className="absolute h-full bg-muted-foreground/20" style={{ left: '0%', width: '10%' }} />
               <div className="absolute h-full bg-blue-500/40" style={{ left: '10%', width: `${minCorePct - 10}%` }} />
-              <div className="absolute h-full bg-green-500" style={{ left: `${minCorePct}%`, width: `${maxCorePct - minCorePct}%` }} />
+              <div className="absolute h-full bg-green-500/90" style={{ left: `${minCorePct}%`, width: `${maxCorePct - minCorePct}%` }} />
               <div className="absolute h-full bg-blue-500/40" style={{ left: `${maxCorePct}%`, width: `${90 - maxCorePct}%` }} />
-              <div className="absolute h-full bg-gray-500/20" style={{ left: '90%', width: '10%' }} />
+              <div className="absolute h-full bg-muted-foreground/20" style={{ left: '90%', width: '10%' }} />
             </div>
           </div>
         </div>
       ) : (
         
-        /* 编辑态（草图 2） */
+        /* 展开态 (弹窗/内联卡片) - 保持同样的蓝色背景和边框 */
         <div className="p-5">
-          <div className="flex items-center mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-blue-500">
+              <ShieldAlert className="w-4 h-4" />
+              {config.label}
+            </div>
             <button 
               onClick={handleCancel}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              <ChevronLeft className="w-4 h-4" /> 返回
+              <ChevronLeft className="w-4 h-4" /> 取消
             </button>
           </div>
           
-          <div className="space-y-4 mb-6">
+          <div className="space-y-4 mb-6 mt-6">
             {[
               { label: "Min Edge", key: config.minEdgeKey },
               { label: "Min Core", key: config.minCoreKey },
@@ -107,7 +116,7 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
                   type="number" 
                   value={tempData[item.key] ?? ""} 
                   onChange={(e) => setTempData({ ...tempData, [item.key]: parseFloat(e.target.value) })}
-                  className="w-full h-9 px-3 bg-black/40 border border-border/50 rounded-md text-sm outline-none focus:border-primary transition-colors" 
+                  className="w-full h-9 px-3 bg-background border border-border/50 rounded-md text-foreground text-sm outline-none focus:border-primary/50 transition-colors" 
                 />
               </div>
             ))}
@@ -115,8 +124,8 @@ export function EvalAxis({ formData, handleChange, config }: { formData: any, ha
           
           <div className="flex justify-end mt-4">
             <button 
-              onClick={handleSave}
-              className="px-5 py-1.5 bg-blue-500 text-white text-sm font-medium rounded hover:bg-blue-600 transition-colors"
+              onClick={handleApply}
+              className="px-6 py-1.5 bg-blue-500 text-white text-sm font-medium rounded hover:bg-blue-600 transition-colors shadow-sm"
             >
               保存参数
             </button>

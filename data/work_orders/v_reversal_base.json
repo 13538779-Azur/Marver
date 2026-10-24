@@ -31,13 +31,17 @@
   "b_chg_3d": 7.5,
   "b_ratio_lo": 1,
   "b_ratio_hi": 1.5,
-  "d2_offset_min_edge_H": null,
-  "d2_offset_min_core_H": null,
-  "d2_offset_max_core_H": null,
-  "d2_offset_max_edge_H": null,
+  "d2_offset_min_edge_H": 0,
+  "d2_offset_min_core_H": 0,
+  "d2_offset_max_core_H": 3,
+  "d2_offset_max_edge_H": 20,
   "d4_offset_min_edge_H": 0,
   "d4_offset_min_core_H": 0,
   "d4_offset_max_core_H": 3,
   "d4_offset_max_edge_H": 5,
-  "_run_id": "S_261024_140915"
+  "_run_id": "S_261024_140915",
+  "d3_days_min_edge_H": 1,
+  "d3_days_min_core_H": 3,
+  "d3_days_max_core_H": 5,
+  "d3_days_max_edge_H": 7
 }

@@ -12,14 +12,14 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
     const step = field.type === "float" ? 0.1 : 1;
     const parser = field.type === "float" ? parseFloat : parseInt;
     return (
-      <div key={field.key} className="flex items-center justify-between gap-4 mb-3">
-        <label className="text-sm text-muted-foreground shrink-0">{field.label}</label>
+      <div key={field.key} className="flex items-center gap-4 mb-3">
+        <label className="w-40 text-sm text-muted-foreground shrink-0">{field.label}</label>
         <input
           type={field.type === "text" ? "text" : "number"}
           step={field.type === "text" ? undefined : step}
           value={formData[field.key] ?? ""}
           onChange={(e) => handleChange(field.key, field.type === "text" ? e.target.value : parser(e.target.value))}
-          className="w-[180px] h-9 px-3 bg-background border border-input rounded-md text-sm focus:ring-1 focus:ring-primary outline-none min-w-0 shrink-0"
+          className="w-full max-w-[240px] flex-1 h-9 px-3 bg-background border border-input rounded-md text-sm focus:ring-1 focus:ring-primary outline-none min-w-0"
         />
       </div>
     );
@@ -64,7 +64,7 @@ export function ParamPanel({ currentConfig, formData, handleChange, isDirty, sav
             {/* 优先渲染全局对抗边界（例如 S04 的天数边界） */}
             {currentConfig?.boundaryConfig && (
               <div className="shrink-0 mb-6">
-                <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} onEditingChange={setIsAxisEditing} />
+                <EvalAxis formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} onEditingChange={setIsAxisEditing} onSave={handleSave} />
               </div>
             )}
 
