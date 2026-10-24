@@ -20,6 +20,7 @@ const SampleInput = lazy(() => import("@/pages/SampleInput").then((m) => ({ defa
 const Predict = lazy(() => import("@/pages/Predict").then((m) => ({ default: m.Predict })));
 const Trade = lazy(() => import("@/pages/Trade").then((m) => ({ default: m.Trade })));
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then((m) => ({ default: m.GlobalParams })));
+const BehaviorTags = lazy(() => import("@/pages/BehaviorTags").then((m) => ({ default: m.BehaviorTags })));
 const PipelineParams = lazy(() => import("@/pages/PipelineParams").then((m) => ({ default: m.PipelineParams })));
 
 function PageLoader() {
@@ -53,7 +54,8 @@ export const router = createBrowserRouter([
 
       // 策略中心
       { path: "/pre_research", element: wrap(SampleInput) },
-      { path: "/strategy/work-order", element: wrap(WorkOrderEditor) },
+      { path: "/params/work-order", element: wrap(WorkOrderEditor) },
+      { path: "/params/behavior-tags", element: wrap(BehaviorTags) },
       { path: "/backtest", element: wrap(Backtest) },
       { path: "/predict", element: wrap(Predict) },
 

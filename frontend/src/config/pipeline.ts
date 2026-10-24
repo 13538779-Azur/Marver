@@ -68,17 +68,29 @@ export const PARAMS_CONFIG: Record<string, any> = {
   T01_01: { 
     desc: "自动计算流通股本。", 
     boundaryConfig: { label: "股本合理边界", minEdgeKey: "share_cap_min_edge_H", minCoreKey: "share_cap_min_core_H", maxCoreKey: "share_cap_max_core_H", maxEdgeKey: "share_cap_max_edge_H" },
-    outputs: [{ key: "share_cap_value", label: "流通股本值" }, { key: "share_cap_zone_A", label: "股本边界区域" }]
+    outputs: [
+      { key: "share_cap_zone_A", label: "股本边界 (判定)", type: "config" },
+      { key: "share_cap_value", label: "流通股本 (主输出)", type: "main" },
+      { key: "无", label: "本步无辅助输出", type: "aux" }
+    ]
   },
   T01_02: { 
     desc: "找区间最低价。", 
     boundaryConfig: { label: "低价合理边界", minEdgeKey: "stage_low_min_edge_H", minCoreKey: "stage_low_min_core_H", maxCoreKey: "stage_low_max_core_H", maxEdgeKey: "stage_low_max_edge_H" },
-    outputs: [{ key: "stage_low_value", label: "阶段低价" }, { key: "stage_low_zone_A", label: "低价边界区域" }]
+    outputs: [
+      { key: "stage_low_zone_A", label: "低价边界 (判定)", type: "config" },
+      { key: "stage_low_value", label: "阶段低价 (主输出)", type: "main" },
+      { key: "无", label: "本步无辅助输出", type: "aux" }
+    ]
   },
   T01_03: { 
     desc: "D0x收盘价 × 流通股本。", 
     boundaryConfig: { label: "市值合理边界", minEdgeKey: "mkt_cap_min_edge_H", minCoreKey: "mkt_cap_min_core_H", maxCoreKey: "mkt_cap_max_core_H", maxEdgeKey: "mkt_cap_max_edge_H" },
-    outputs: [{ key: "mkt_cap_value", label: "流通市值" }, { key: "mkt_cap_zone_A", label: "市值边界区域" }]
+    outputs: [
+      { key: "mkt_cap_zone_A", label: "市值边界 (判定)", type: "config" },
+      { key: "mkt_cap_value", label: "流通市值 (主输出)", type: "main" },
+      { key: "无", label: "本步无辅助输出", type: "aux" }
+    ]
   },
 
   // R2

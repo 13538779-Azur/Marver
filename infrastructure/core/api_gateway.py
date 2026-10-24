@@ -125,19 +125,31 @@ async def get_work_orders():
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
+@app.get("/api/work_orders/{name}")
+async def get_work_order_detail(name: str):
+    """获取指定工作单的完整参数"""
+    try:
+        from Strategies.work_orders import get_work_order_params
+        params = get_work_order_params(name)
+        if params is None:
+            return {"status": "error", "msg": "工作单不存在"}
+        return {"status": "success", "params": params}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
 @app.post("/api/work_orders")
-async def save_work_order(payload: dict):
-    """保存前端提交的工作单"""
+async def save_work_order_route(payload: dict):
     try:
         from Strategies.work_orders import save_work_order
         name = payload.get("order_name", "").strip()
         if not name:
             return {"status": "error", "msg": "工作单名称不能为空"}
         
-        # 直接保存整个 payload
-        save_work_order(name, payload)
-        return {"status": "success", "msg": "保存成功"}
+        result = save_work_order(name, payload)
+        return {"status": "success", **result}
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return {"status": "error", "msg": str(e)}
 
 

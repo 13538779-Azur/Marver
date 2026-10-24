@@ -33,13 +33,14 @@ export function Layout() {
     ]},
     { to: "/strategies", icon: Activity, label: "策略中心", children: [
       { to: "/pre_research", label: "前测研究" },
-      { to: "/strategy/work-order", label: "新建工作单" },
+      
       { to: "/backtest", label: "历史回测" },
       { to: "/predict", label: "未来预测" },
     ]},
     { to: "/params", icon: Layers, label: "参数配置", children: [
-      { to: "/params/global", label: "全局参数" },
-      { to: "/params/pipeline", label: "样本参数" },
+      { to: "/params/work-order", label: "工单配置" },
+      { to: "/params/behavior-tags", label: "标签管理" },
+      { to: "/params/global", label: "全局参数" }
     ]},
     { to: "/settings", icon: Settings, label: "系统设置", children: [
       { to: "/settings/rules", label: "规则命名" },

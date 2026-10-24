@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { ArrowLeft, Save, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Circle, Database } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowLeft, Settings, Layers, CheckCircle2, ShieldAlert, ListFilter, Circle, Database } from "lucide-react";
 import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
+import { SaveButton } from "../components/common/SaveButton";
+import { SaveStatusToast } from "../components/common/SaveStatusToast";
 
 function EvalAxisEditor({ formData, handleChange, config }: { formData: any, handleChange: any, config: any }) {
   const minEdge = Number(formData[config.minEdgeKey]) || 0;
@@ -27,7 +29,6 @@ function EvalAxisEditor({ formData, handleChange, config }: { formData: any, han
         </h4>
       </div>
       
-      {/* 垂直排列 4 个输入框，防止溢出 */}
       <div className="flex flex-col space-y-3 mb-6 max-w-[280px]">
         <div className="flex items-center justify-between gap-4">
           <label className="text-xs text-muted-foreground shrink-0 w-20">Min Edge</label>
@@ -66,8 +67,10 @@ function EvalAxisEditor({ formData, handleChange, config }: { formData: any, han
 
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
-  const [activeRound, setActiveRound] = useState<"round1"|"round2"|"round3"|"round4"|"round5">("round1"); // 默认切到 R1
-  const [activeNode, setActiveNode] = useState("T01_01"); // 默认选中 R1 的第一个子项
+  const [isDirty, setIsDirty] = useState(false);
+  const [toastData, setToastData] = useState<any>(null);
+  const [activeRound, setActiveRound] = useState<"round1"|"round2"|"round3"|"round4"|"round5">("round1");
+  const [activeNode, setActiveNode] = useState("T01_01");
 
   const [formData, setFormData] = useState<any>({
     order_name: "v_reversal_base",
@@ -83,8 +86,22 @@ export function WorkOrderEditor() {
     d4_offset_min_edge_H: 0, d4_offset_min_core_H: 0, d4_offset_max_core_H: 3, d4_offset_max_edge_H: 5,
   });
 
+  // 首次加载拉取参数
+  useEffect(() => {
+    fetch(`/api/work_orders/v_reversal_base`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success" && data.params) {
+          setFormData((prev: any) => ({ ...prev, ...data.params }));
+          setIsDirty(false);
+        }
+      })
+      .catch(err => console.error("拉取工单参数失败", err));
+  }, []);
+
   const handleChange = (key: string, value: any) => {
     setFormData((prev: any) => ({ ...prev, [key]: value }));
+    setIsDirty(true);
   };
 
   const handleSave = async () => {
@@ -96,11 +113,26 @@ export function WorkOrderEditor() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      const data = await res.json();
+      
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error(`后端返回异常 (HTTP ${res.status}): ${text.substring(0, 50)}`);
+      }
+      
       if (data.status === "error") throw new Error(data.msg || "保存失败");
-      alert("✅ 工作单已保存！");
+      
+      setIsDirty(false);
+      if (data.json_saved && data.db_saved) {
+        setToastData({ success: true, msg: "双写成功 (JSON + DB)" });
+      } else if (data.json_saved) {
+        setToastData({ success: true, msg: "仅写 JSON (DB 未写入)" });
+      }
+      
     } catch (err: any) {
-      alert(err.message || "保存失败");
+      setToastData({ success: false, msg: err.message });
     } finally {
       setSaving(false);
     }
@@ -146,13 +178,11 @@ export function WorkOrderEditor() {
             <label className="text-[10px] text-muted-foreground ml-1">策略大类</label>
             <input type="text" value={formData.order_name} onChange={(e) => handleChange("order_name", e.target.value)} className="h-8 px-3 font-semibold bg-muted/20 border-b border-border/50 focus:outline-none" />
           </div>
-          <button onClick={handleSave} disabled={saving} className="bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-2 rounded-md font-medium shadow-sm transition-all flex items-center gap-2 ml-4">
-            <Save className="w-4 h-4" /> {saving ? "保存中..." : "保存工作单"}
-          </button>
+          <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存工作单" />
         </div>
       </div>
 
-      {/* 顶部 Tabs 与 输出管理 */}
+      {/* 顶部 Tabs */}
       <div className="flex items-center justify-between border-b border-border/50 pb-2">
         <div className="flex flex-wrap gap-2">
           {[
@@ -208,7 +238,6 @@ export function WorkOrderEditor() {
                 <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
                   {group.steps.map((sub: any, idx: number) => (
                     <div key={idx} className="flex flex-col relative">
-                      {/* 二级节点 */}
                       <div 
                         onClick={() => setActiveNode(sub.id)}
                         className={`flex items-center relative min-h-[40px] cursor-pointer group rounded-r-md transition-colors ${activeNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
@@ -220,7 +249,6 @@ export function WorkOrderEditor() {
                         </div>
                       </div>
 
-                      {/* 三级子节点 */}
                       {sub.children && sub.children.length > 0 && (
                         <div className="pl-6 mt-1 mb-2 space-y-1 border-l border-border/30 ml-1">
                           {sub.children.map((child: any, cIdx: number) => (
@@ -245,12 +273,15 @@ export function WorkOrderEditor() {
         </div>
 
         {/* 中 1/2：算法参数与边界 */}
-        <div className="flex-1 p-6 border-r border-border/50 overflow-y-auto">
-          <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
-            <CheckCircle2 className="w-5 h-5 text-primary" /> 参数与边界配置
-          </h2>
+        <div className="flex-1 p-6 border-r border-border/50 overflow-y-auto flex flex-col">
+          <div className="flex items-center justify-between border-b border-border/50 pb-2 mb-6">
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-primary" /> 参数与边界配置
+            </h2>
+            <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存当前修改" />
+          </div>
           
-          <div className="space-y-6">
+          <div className="space-y-6 flex-1">
             {currentConfig?.isBlocker && (
               <div className="p-4 mb-2 border border-red-500/30 bg-red-500/10 rounded-lg flex items-center gap-3 text-red-500">
                 <ShieldAlert className="w-5 h-5 shrink-0" />
@@ -269,33 +300,22 @@ export function WorkOrderEditor() {
               </div>
             )}
 
-            {/* 特征参数 */}
             {currentConfig?.sections?.map((section: any, idx: number) => (
               <div key={idx} className="p-5 border border-border/50 rounded-lg bg-muted/5 mb-6">
                 <h4 className="text-sm font-bold mb-4 text-primary">{section.title}</h4>
-                
                 {section.fields?.map(renderField)}
-                
                 {section.cols && (
                   <div className="space-y-4 pb-2">
                     {section.cols.map((col: any, cIdx: number) => (
                       <div key={cIdx} className="p-4 rounded-md border border-border/50 bg-background/50">
                         <h5 className="text-sm font-bold text-primary mb-3">{col.title}</h5>
-                        
-                        {col.fields && (
-                          <div className="flex flex-wrap gap-x-8 gap-y-2">
-                            {col.fields.map(renderField)}
-                          </div>
-                        )}
-
+                        {col.fields && <div className="flex flex-wrap gap-x-8 gap-y-2">{col.fields.map(renderField)}</div>}
                         {col.boundaryFields && (
                           <div className="mt-4 pt-3 border-t border-orange-500/20">
                             <h6 className="text-xs font-bold text-orange-500 mb-2 flex items-center gap-1">
-                              <ShieldAlert className="w-3 h-3" /> 量比合理区间 (超出视为异常)
+                              <ShieldAlert className="w-3 h-3" /> 量比合理区间
                             </h6>
-                            <div className="flex flex-wrap gap-x-8 gap-y-2">
-                              {col.boundaryFields.map(renderField)}
-                            </div>
+                            <div className="flex flex-wrap gap-x-8 gap-y-2">{col.boundaryFields.map(renderField)}</div>
                           </div>
                         )}
                       </div>
@@ -305,7 +325,6 @@ export function WorkOrderEditor() {
               </div>
             ))}
 
-            {/* 对抗边界数轴 */}
             {currentConfig?.boundaryConfig && (
               <EvalAxisEditor formData={formData} handleChange={handleChange} config={currentConfig.boundaryConfig} />
             )}
@@ -318,35 +337,49 @@ export function WorkOrderEditor() {
             <Database className="w-5 h-5 text-blue-500" /> 输出管理
           </h2>
           
-          <div className="flex-1 space-y-4">
+          <div className="flex-1 space-y-6">
             <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5">
-              <h4 className="text-sm font-bold text-blue-500 mb-4">当前节点输出</h4>
-              
-              {currentConfig?.outputs && currentConfig.outputs.length > 0 ? (
-                <ul className="text-sm text-muted-foreground space-y-3">
-                  {currentConfig.outputs.map((out: any, idx: number) => (
-                    <li key={idx} className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span>
-                        <span>{out.label}</span>
-                      </div>
-                      <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5">{out.key}</code>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground italic">此步骤暂无特定输出项</p>
-              )}
+              <h4 className="text-sm font-bold text-blue-500 mb-4">1. 工单配置输出</h4>
+              <ul className="text-sm text-muted-foreground space-y-3">
+                {currentConfig?.outputs?.filter((o: any) => o.type === "config").map((out: any, idx: number) => (
+                  <li key={idx} className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span>
+                      <span>{out.label}</span>
+                    </div>
+                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5">{out.key}</code>
+                  </li>
+                ))}
+                {(!currentConfig?.outputs || currentConfig.outputs.filter((o: any) => o.type === "config").length === 0) && (
+                  <span className="text-sm text-muted-foreground italic">无</span>
+                )}
+              </ul>
             </div>
 
-            <div className="p-4 rounded-lg border border-border/50 bg-background/50">
-              <h4 className="text-sm font-bold text-foreground mb-2">全局基础打标</h4>
-              <p className="text-xs text-muted-foreground">所有通过初验的节点都会自动包含：</p>
-              <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 block mt-2 w-max">main_strategy_name_H</code>
+            <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5">
+              <h4 className="text-sm font-bold text-blue-500 mb-4">2. Process 数据输出</h4>
+              <ul className="text-sm text-muted-foreground space-y-4">
+                {currentConfig?.outputs?.filter((o: any) => o.type === "main" || o.type === "aux").map((out: any, idx: number) => (
+                  <li key={idx} className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-1.5 h-1.5 rounded-full ${out.type === 'main' ? 'bg-green-400' : 'bg-gray-400'} shrink-0`}></span>
+                      <span className={out.type === 'main' ? 'text-foreground font-medium' : 'text-muted-foreground'}>
+                        {out.type === 'main' ? '主输出: ' : '辅助: '}
+                        {out.label}
+                      </span>
+                    </div>
+                    {out.key !== "无" && (
+                      <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5">{out.key}</code>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </div>
+
+      <SaveStatusToast isOpen={!!toastData} onClose={() => setToastData(null)} data={toastData} />
     </div>
   );
 }
