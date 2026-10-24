@@ -167,7 +167,7 @@ export function WorkOrderEditor() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="text-[20px] font-bold flex items-center gap-2">
               <Settings className="w-6 h-6 text-primary" /> 工单配置
             </h1>
             <p className="text-sm text-muted-foreground mt-1">统一管理策略参数、边界控制与输出项</p>
@@ -206,7 +206,7 @@ export function WorkOrderEditor() {
                   }
                 }
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-t-md transition-colors ${activeRound === tab.id ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:bg-muted"}`}
+              className={`px-4 py-2 text-[16px] font-medium rounded-t-md transition-colors ${activeRound === tab.id ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:bg-muted"}`}
             >
               {tab.label}
             </button>
@@ -222,7 +222,7 @@ export function WorkOrderEditor() {
       <div className="flex border border-border/50 rounded-xl bg-card shadow-sm min-h-[700px] overflow-hidden">
         {/* 左 1/4：树状导航 */}
         <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
-          <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
+          <h2 className="text-[16px] font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
             <Layers className="w-5 h-5 text-primary" /> 标准步骤
           </h2>
           <div className="space-y-6">
@@ -275,7 +275,7 @@ export function WorkOrderEditor() {
         {/* 中 1/2：算法参数与边界 */}
         <div className="flex-1 p-6 border-r border-border/50 overflow-y-auto flex flex-col">
           <div className="flex items-center justify-between border-b border-border/50 pb-2 mb-6">
-            <h2 className="text-lg font-bold flex items-center gap-2">
+            <h2 className="text-[16px] font-bold flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-primary" /> 参数与边界配置
             </h2>
             <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存当前修改" />
@@ -333,7 +333,7 @@ export function WorkOrderEditor() {
 
         {/* 右 1/4：输出管理 */}
         <div className="w-[300px] shrink-0 bg-muted/5 p-6 flex flex-col">
-          <h2 className="text-lg font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
+          <h2 className="text-[16px] font-bold mb-6 flex items-center gap-2 border-b border-border/50 pb-2">
             <Database className="w-5 h-5 text-blue-500" /> 输出管理
           </h2>
           
