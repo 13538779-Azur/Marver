@@ -52,15 +52,17 @@ export const ROUNDS_CONFIG = {
           configOutputs: [{ label: "判定: 距底天数", key: "d3_days_from_d0x" }],
           children: [
             { id: "S04_sub1", label: "信号日日期, n_offset", keys: ["D3_date_A", "d3_days_from_d0x"], type: "aux" },
-            { id: "S04_sub2", label: "TR/TA5, 涨幅", keys: ["d3_trigger_ratio", "d3_trigger_chg"], type: "aux" }
+            { id: "S04_sub2", label: "TR/TA5, 涨幅, 累计涨幅(D0x起)", keys: ["d3_trigger_ratio", "d3_trigger_chg", "d3_cum_chg_from_d0x"], type: "aux" }
           ]
         },
         { 
           id: "S05", 
           label: "Step05 次低价日 D4", 
           configOutputs: [{ label: "判定: Dbest偏移", key: "D4_offset" }],
-          mainOutput: { label: "D4 日期", key: "D4_date_A" },
-          children: [] 
+          children: [
+            { id: "S05_sub1", label: "最佳买入日, n_offset", keys: ["D4_date_A", "D4_offset"], type: "aux" },
+            { id: "S05_sub2", label: "TR/TA5, 涨幅, 累计涨幅(D3起)", keys: ["d4_trigger_ratio", "d4_trigger_chg", "d4_cum_chg_from_d3"], type: "aux" }
+          ] 
         },
         { id: "S06", label: "Step06 启动日 D5（待开发）", children: [] },
         { id: "S07", label: "Step07 浪顶日 D6（待开发）", children: [] }

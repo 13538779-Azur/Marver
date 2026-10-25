@@ -278,6 +278,8 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         ctx["features"]["D3_date_A"] = df.loc[d3_idx, '日期'].strftime('%Y-%m-%d') if hasattr(df.loc[d3_idx, '日期'], 'strftime') else str(df.loc[d3_idx, '日期'])
         ctx["features"]["d3_trigger_chg"] = round(d3_chg, 2)
         ctx["features"]["d3_trigger_ratio"] = round(d3_ratio, 2)
+        # 相较于 D0x 的累计涨幅
+        ctx["features"]["d3_cum_chg_from_d0x"] = calc_cumulative_return(df, d0x_idx, d3_idx)
         
         pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3 (DH1)，距底: {d3_days}天"}
     ctx.update({"D3_idx": d3_idx})
