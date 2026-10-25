@@ -57,7 +57,7 @@ export const ROUNDS_CONFIG = {
         },
         { 
           id: "S05", 
-          label: "Step05 买入日 D4", 
+          label: "Step05 次低价日 D4", 
           configOutputs: [{ label: "判定: Dbest偏移", key: "D4_offset" }],
           mainOutput: { label: "D4 日期", key: "D4_date_A" },
           children: [] 
