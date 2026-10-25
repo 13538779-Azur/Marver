@@ -48,10 +48,12 @@ export const ROUNDS_CONFIG = {
         },
         { 
           id: "S04", 
-          label: "Step04 信号日 D3 (DH1)", 
+          label: "Step04 次高价日 D3", 
           configOutputs: [{ label: "判定: 距底天数", key: "d3_days_from_d0x" }],
-          mainOutput: { label: "D3 日期", key: "D3_date_A" },
-          children: [] 
+          children: [
+            { id: "S04_sub1", label: "信号日日期, n_offset", keys: ["D3_date_A", "d3_days_from_d0x"], type: "aux" },
+            { id: "S04_sub2", label: "TR/TA5, 涨幅", keys: ["d3_trigger_ratio", "d3_trigger_chg"], type: "aux" }
+          ]
         },
         { 
           id: "S05", 

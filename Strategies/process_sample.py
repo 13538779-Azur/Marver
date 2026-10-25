@@ -266,8 +266,19 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     ctx["features"]["d3_days_from_d0x"] = d3_days
     
     if d3_idx is None:
+        ctx["features"]["D3_date_A"] = None
+        ctx["features"]["d3_trigger_chg"] = None
+        ctx["features"]["d3_trigger_ratio"] = None
         pipeline_status["T02_05_找异动"] = {"status": "failed", "reason": "rule_not_found"}
     else:
+        # 补充计算 D3 当天的涨幅和量比
+        d3_chg = (df.loc[d3_idx, '收盘'] / df.loc[d3_idx-1, '收盘'] - 1) * 100
+        d3_ratio = df.loc[d3_idx, '换手率TR'] / df.loc[d3_idx, 'TA5'] if df.loc[d3_idx, 'TA5'] > 0 else 0
+        
+        ctx["features"]["D3_date_A"] = df.loc[d3_idx, '日期'].strftime('%Y-%m-%d') if hasattr(df.loc[d3_idx, '日期'], 'strftime') else str(df.loc[d3_idx, '日期'])
+        ctx["features"]["d3_trigger_chg"] = round(d3_chg, 2)
+        ctx["features"]["d3_trigger_ratio"] = round(d3_ratio, 2)
+        
         pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3 (DH1)，距底: {d3_days}天"}
     ctx.update({"D3_idx": d3_idx})
     

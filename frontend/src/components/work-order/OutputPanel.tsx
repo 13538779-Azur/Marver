@@ -39,9 +39,15 @@ export function OutputPanel({ displayOutputs, displayConfigOutputs, activeNode }
                     {out.label}
                   </span>
                 </div>
-                {out.keys && out.keys.map((k: string) => (
-                  <code key={k} className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max ml-3.5 mb-1 block">{k}</code>
-                ))}
+                {out.keys && (
+                  <div className="flex flex-wrap gap-1.5 ml-3.5 mt-1">
+                    {out.keys.map((k: string) => (
+                      <code key={k} className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 w-max">
+                        {k}
+                      </code>
+                    ))}
+                  </div>
+                )}
                 {out.key && !out.keys && out.key !== "无" && (
                   <code className="text-xs bg-muted px-1.5 py-0.5 rounded text-primary/80 ml-3.5">{out.key}</code>
                 )}
