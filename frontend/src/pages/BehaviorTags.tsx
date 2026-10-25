@@ -1,154 +1,220 @@
-import { useState } from "react";
-import { Tags, Plus, Trash2, Save, Layers, ShieldAlert } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Tags, Save, Loader2 } from "lucide-react";
 
 export function BehaviorTags() {
-  // 行为标签状态
-  const [tags, setTags] = useState<any[]>([
-    { id: 1, key: "X_false_breakout", name: "假突破尝试", polarity: -1, desc: "D1~D0x 之间未能站稳的向上突破" },
-    { id: 2, key: "X_deep_wash", name: "极深洗盘", polarity: 1, desc: "缩量极其夸张，洗盘极其彻底" }
-  ]);
-
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
 
-  const handleAdd = () => {
-    setTags([...tags, { id: Date.now(), key: "", name: "", polarity: 0, desc: "" }]);
+  // 扁平化存储，方便直接对接后端宽表
+  const [formData, setFormData] = useState<Record<string, any>>({
+    // 涨幅阈值分档
+    p_limit_up: 9.8,
+    p_up: 5.0,
+    p_flat_up: 2.0,
+    p_flat_down: -2.0,
+    p_down: -5.0,
+    p_limit_down: -9.8,
+    // 量比阈值分档
+    v_explode: 3.0,
+    v_expand: 1.5,
+    v_normal: 0.8,
+    // 振幅阈值分档
+    a_extreme: 9.0,
+    a_wide: 5.0,
+    a_normal: 2.0,
+  });
+
+  // 与全局参数页保持一致的布局结构
+  const tabs = [
+    {
+      title: "1. 涨跌幅分档",
+      sections: [
+        {
+          title: "1.1 日涨跌幅阈值 (%)",
+          fields: [
+            { key: "p_limit_up", label: "涨停 / 极端上限" },
+            { key: "p_up", label: "大涨 下限" },
+            { key: "p_flat_up", label: "微涨 下限" },
+            { key: "p_flat_down", label: "微跌 上限" },
+            { key: "p_down", label: "大跌 上限" },
+            { key: "p_limit_down", label: "跌停 / 极端下限" },
+          ]
+        }
+      ]
+    },
+    {
+      title: "2. 量比分档",
+      sections: [
+        {
+          title: "2.1 量比阈值",
+          fields: [
+            { key: "v_explode", label: "天量 下限" },
+            { key: "v_expand", label: "温和放量 下限" },
+            { key: "v_normal", label: "平量 下限" },
+          ]
+        }
+      ]
+    },
+    {
+      title: "3. 振幅分档",
+      sections: [
+        {
+          title: "3.1 振幅阈值 (%)",
+          fields: [
+            { key: "a_extreme", label: "极端宽幅 下限" },
+            { key: "a_wide", label: "宽幅震荡 下限" },
+            { key: "a_normal", label: "正常波动 下限" },
+          ]
+        }
+      ]
+    },
+    {
+      title: "4. 极值特征",
+      sections: [
+        {
+          title: "4.1 客观布尔标识",
+          fields: [
+            { key: "readonly_limit_up", label: "收盘封死涨停", type: "text_only", value: "收盘价 = 涨停价" },
+            { key: "readonly_hit_up", label: "触及涨停未封", type: "text_only", value: "最高价 >= 涨停价 且 收盘 < 涨停价" },
+            { key: "readonly_limit_down", label: "收盘封死跌停", type: "text_only", value: "收盘价 = 跌停价" },
+            { key: "readonly_hit_down", label: "触及跌停未封", type: "text_only", value: "最低价 <= 跌停价 且 收盘 > 跌停价" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const fetchParams = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/params/Probe_Tags`);
+      const data = await res.json();
+      if (data.status === "success" && data.params) {
+        setFormData(prev => ({ ...prev, ...data.params }));
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleRemove = (id: number) => {
-    setTags(tags.filter(t => t.id !== id));
-  };
+  useEffect(() => { fetchParams(); }, []);
 
-  const handleChange = (id: number, field: string, value: any) => {
-    setTags(tags.map(t => t.id === id ? { ...t, [field]: value } : t));
+  const handleChange = (key: string, value: any) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
+    setIsDirty(true);
   };
 
   const handleSave = async () => {
     setSaving(true);
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setSaving(false);
-    alert("✅ 标签配置已保存！");
+    try {
+      const res = await fetch(`/api/params/Probe_Tags`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        setIsDirty(false);
+        alert(`✅ 探针维度已保存！\n版本号: ${data.run_id || "未知"}`);
+      } else {
+        alert("❌ 保存失败：" + data.msg);
+      }
+    } catch (err: any) {
+      alert("请求异常: " + (err.message || "网络错误"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-8">
-      {/* 顶部标题 */}
-      <div className="flex items-center justify-between border-b border-border/50 pb-6">
-        <div>
-          <h1 className="text-[18px]  font-bold flex items-center gap-2">
-            <Tags className="w-6 h-6 text-primary" /> 标签管理
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            管理大类标签、细类标签以及微观行为标签的字典。
-          </p>
-        </div>
-        <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors">
-          <Save className="w-4 h-4" /> {saving ? "保存中..." : "保存配置"}
-        </button>
+    <div className="p-6 max-w-4xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2">
+          <Tags className="w-6 h-6 text-primary" />
+          探针基础维度 (Probe_Tags)
+        </h1>
+        <p className="text-sm text-muted-foreground">定义客观日线量价特征的阈值分割点。</p>
       </div>
 
-      {/* 表 1：大类标签 */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-lg font-bold">
-          <Layers className="w-5 h-5 text-blue-500" /> 1. 大类标签 (宏观样本)
-        </div>
-        <div className="border border-border/50 rounded-xl bg-card overflow-hidden">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-muted/20 border-b border-border/50 text-muted-foreground">
-              <tr>
-                <th className="py-3 px-4 font-medium w-[25%]">大类名称 (Key)</th>
-                <th className="py-3 px-4 font-medium w-[25%]">显示名称</th>
-                <th className="py-3 px-4 font-medium text-center">正例 (1)</th>
-                <th className="py-3 px-4 font-medium text-center">反例 (-1)</th>
-                <th className="py-3 px-4 font-medium text-center">边缘/不确定 (0)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-border/20">
-                <td className="py-3 px-4 font-mono text-xs">v_reversal_base</td>
-                <td className="py-3 px-4">V型反转基类</td>
-                <td className="py-3 px-4 text-center text-green-500">✔</td>
-                <td className="py-3 px-4 text-center text-red-500">✔</td>
-                <td className="py-3 px-4 text-center text-yellow-500">✔</td>
-              </tr>
-              <tr className="border-b border-border/20">
-                <td className="py-3 px-4 font-mono text-xs">to_be_research</td>
-                <td className="py-3 px-4">假底待研究</td>
-                <td className="py-3 px-4 text-center text-muted-foreground">-</td>
-                <td className="py-3 px-4 text-center text-green-500">✔</td>
-                <td className="py-3 px-4 text-center text-yellow-500">✔</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* 表 2：细类标签 */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-lg font-bold">
-          <Layers className="w-5 h-5 text-purple-500" /> 2. 细类标签 (子分类)
-        </div>
-        <div className="border border-border/50 border-dashed rounded-xl bg-muted/5 p-8 flex flex-col items-center justify-center text-muted-foreground">
-          <ShieldAlert className="w-8 h-8 mb-2 opacity-50" />
-          <p>细类标签体系待开发...</p>
-        </div>
-      </div>
-
-      {/* 表 3：行为标签 */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-lg font-bold">
-            <Tags className="w-5 h-5 text-orange-500" /> 3. 行为标签 (微观事件)
-          </div>
-          <button onClick={handleAdd} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-orange-500/10 text-orange-500 hover:bg-orange-500/20 rounded-md transition-colors border border-orange-500/20">
-            <Plus className="w-4 h-4" /> 新增行为标签
+      {/* 顶部标签栏 */}
+      <div className="flex border-b border-border mb-6">
+        {tabs.map((tab, idx) => (
+          <button
+            key={idx}
+            onClick={() => setActiveTab(idx)}
+            className={`px-6 py-3 font-medium text-sm transition-colors border-b-2 ${
+              activeTab === idx
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {tab.title}
           </button>
-        </div>
-        <div className="border border-border/50 rounded-xl bg-card overflow-hidden">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-muted/20 border-b border-border/50 text-muted-foreground">
-              <tr>
-                <th className="py-3 px-4 font-medium w-[20%]">标签 Key (英文)</th>
-                <th className="py-3 px-4 font-medium w-[20%]">显示名称</th>
-                <th className="py-3 px-4 font-medium w-[15%]">默认极性</th>
-                <th className="py-3 px-4 font-medium">说明</th>
-                <th className="py-3 px-4 font-medium w-[60px] text-center">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tags.map(t => (
-                <tr key={t.id} className="border-b border-border/20 hover:bg-muted/5">
-                  <td className="py-2 px-4">
-                    <input type="text" value={t.key} onChange={e => handleChange(t.id, "key", e.target.value)} className="w-full h-9 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded-md text-sm font-mono focus:bg-background outline-none transition-colors" placeholder="如: X_false_breakout" />
-                  </td>
-                  <td className="py-2 px-4">
-                    <input type="text" value={t.name} onChange={e => handleChange(t.id, "name", e.target.value)} className="w-full h-9 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded-md text-sm focus:bg-background outline-none transition-colors" placeholder="如: 假突破" />
-                  </td>
-                  <td className="py-2 px-4">
-                    <select value={t.polarity} onChange={e => handleChange(t.id, "polarity", parseInt(e.target.value))} className="w-full h-9 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded-md text-sm focus:bg-background outline-none transition-colors">
-                      <option value={1}>1 (正例)</option>
-                      <option value={-1}>-1 (反例)</option>
-                      <option value={0}>0 (边缘/待定)</option>
-                    </select>
-                  </td>
-                  <td className="py-2 px-4">
-                    <input type="text" value={t.desc} onChange={e => handleChange(t.id, "desc", e.target.value)} className="w-full h-9 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded-md text-sm focus:bg-background outline-none transition-colors" placeholder="描述该行为的具体表现..." />
-                  </td>
-                  <td className="py-2 px-4 text-center">
-                    <button onClick={() => handleRemove(t.id)} className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {tags.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                    暂无行为标签，点击右上角“新增行为标签”开始定义。
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        ))}
+      </div>
+
+      {/* 内容区 */}
+      <div className="bg-card p-6 rounded-lg border border-border min-h-[400px]">
+        {loading ? (
+          <div className="flex justify-center items-center h-40 text-muted-foreground">
+            <Loader2 className="w-6 h-6 animate-spin mr-2" /> 加载中...
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {tabs[activeTab].sections.map((section, sIdx) => (
+              <div key={sIdx} className={sIdx > 0 ? "pt-6 border-t border-border/50" : ""}>
+                <h3 className="text-base font-bold text-foreground mb-4 pb-2 border-b border-border/50">
+                  {section.title}
+                </h3>
+                
+                <div className="space-y-3">
+                  {section.fields.map((field: any) => (
+                    <div key={field.key} className="flex items-center gap-4 w-full">
+                      <label className="w-[160px] text-sm shrink-0 truncate text-muted-foreground" title={field.label}>
+                        {field.label}
+                      </label>
+                      
+                      <div className="w-[450px] shrink-0">
+                        {field.type === "text_only" ? (
+                          <div className="text-sm text-muted-foreground/70 h-9 flex items-center">
+                            {field.value}
+                          </div>
+                        ) : (
+                          <input
+                            type="number"
+                            step="any"
+                            value={formData[field.key] ?? ""}
+                            onChange={(e) => handleChange(field.key, e.target.value)}
+                            className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 保存按钮 */}
+        <div className="mt-8 flex justify-end border-t border-border/50 pt-6">
+          <button
+            onClick={handleSave}
+            disabled={saving || !isDirty}
+            className={`flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-md transition-all ${
+              (isDirty && !saving)
+                ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer" 
+                : "bg-muted text-muted-foreground/50 cursor-not-allowed"
+            }`}
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? "保存中..." : "保存参数"}
+          </button>
         </div>
       </div>
     </div>

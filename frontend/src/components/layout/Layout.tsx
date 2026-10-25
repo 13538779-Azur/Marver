@@ -19,14 +19,17 @@ export function Layout({ children }: { children?: React.ReactNode }) {
       icon: Layers,
       items: [
         { to: "/params/work-order", label: "工单配置" },
-        { to: "/params/behavior-tags", label: "标签管理" },
+        { to: "/params/probe-tags", label: "标签管理" },
+        { to: "/params/behavior-tags", label: "探针标签" },
         { to: "/params/global", label: "全局参数" },
       ]
     },
     {
       group: "系统设置",
       icon: Settings,
-      items: [{ to: "/settings", label: "系统设置" }]
+      items: [
+        { to: "/settings/sync", label: "数据导入" },
+      ]
     }
   ];
 
