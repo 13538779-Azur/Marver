@@ -19,9 +19,9 @@ export function Layout({ children }: { children?: React.ReactNode }) {
       icon: Layers,
       items: [
         { to: "/params/work-order", label: "工单配置" },
+        { to: "/params/global", label: "全局评价" },
         { to: "/params/probe-tags", label: "标签管理" },
-        { to: "/params/behavior-tags", label: "探针标签" },
-        { to: "/params/global", label: "全局参数" },
+        { to: "/params/behavior-tags", label: "基础评价" },
       ]
     },
     {
