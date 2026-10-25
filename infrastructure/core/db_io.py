@@ -298,7 +298,7 @@ def ensure_param_columns(params_dict):
             continue
             
         # 从 param_schema.py 获取物理类型，如果没登记则根据当前值的类型兜底推断
-        col_type = get_db_type(k, v)
+        col_type = 'TEXT' if v is not None and isinstance(v, str) and len(v) > 50 else get_db_type(k, v)
         
         # 动态加列
         sql = f"ALTER TABLE params ADD COLUMN `{k}` {col_type} NULL"

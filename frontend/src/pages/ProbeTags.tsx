@@ -1,173 +1,179 @@
-import { useState } from "react";
-import { Tags, Plus, Trash2, Save, Layers, ShieldAlert } from "lucide-react";
-
-// 模拟从 ProbeTags 读取的区间选项 (未来可改为从后端动态拉取)
-const PROBE_OPTIONS = {
-  p: ["任意", "暴跌(<-9.8)", "大跌(-9.8~-5)", "微跌(-5~-2)", "平盘(-2~2)", "微涨(2~5)", "大涨(5~9.8)", "涨停(>9.8)"],
-  v: ["任意", "极度缩量(<0.5)", "温和缩量(0.5~0.8)", "平量(0.8~1.5)", "温和放量(1.5~3)", "天量(>3)"],
-  a: ["任意", "极窄(<2)", "正常(2~5)", "宽幅(5~9)", "极端(>9)"]
-};
+import { useState, useEffect } from "react";
+import { Activity, Save, Loader2 } from "lucide-react";
+import { CodeTag } from "../components/common/CodeTag";
+import { NumberInput } from "../components/common/NumberInput";
 
 export function ProbeTags() {
-  // 行为标签状态，用 p_zone, v_zone, a_zone 替代自由文本
-  const [tags, setTags] = useState<any[]>([
-    { id: 1, key: "X_LockedLimitUp", name: "缩量一字板", p_zone: "涨停(>9.8)", v_zone: "极度缩量(<0.5)", a_zone: "极窄(<2)", desc: "极强锁仓" },
-    { id: 2, key: "X_ShrinkSurge", name: "缩量大涨", p_zone: "大涨(5~9.8)", v_zone: "极度缩量(<0.5)", a_zone: "任意", desc: "反常识强势" },
-    { id: 3, key: "X_ViolentWash", name: "暴力洗盘", p_zone: "大跌(-9.8~-5)", v_zone: "温和放量(1.5~3)", a_zone: "宽幅(5~9)", desc: "深水炸弹" }
-  ]);
-
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
 
-  const handleAdd = () => {
-    setTags([...tags, { id: Date.now(), key: "", name: "", p_zone: "任意", v_zone: "任意", a_zone: "任意", desc: "" }]);
+  const [formData, setFormData] = useState<Record<string, any>>({
+    p_limit_up: 9.8, p_big_up: 5.0, p_mid_up: 2.5, p_small_up: 0.0,
+    p_flat: 0.0, 
+    p_small_down: -2.5, p_mid_down: -5.0, p_big_down: -9.8, p_limit_down: -9.8,
+    v_extreme_expand: 3.0, v_expand: 2.0, v_mild_expand: 1.5, v_normal: 1.2, v_shrink: 0.8, v_extreme_shrink: 0.5,
+    a_extreme: 10.0, a_huge: 7.0, a_wide: 5.0, a_normal: 3.0, a_narrow: 1.5,
+  });
+
+  const tabs = [
+    {
+      title: "1. 涨跌幅 (P)",
+      sections: [{
+        fields: [
+          { key: "p_limit_up", ch: "涨停", symbol: ">" },
+          { key: "p_big_up", ch: "大涨", symbol: ">" },
+          { key: "p_mid_up", ch: "中涨", symbol: ">" },
+          { key: "p_small_up", ch: "微涨", symbol: ">" },
+          { key: "p_small_down", ch: "微跌", symbol: ">=" },
+          { key: "p_mid_down", ch: "中跌", symbol: ">=" },
+          { key: "p_big_down", ch: "大跌", symbol: ">=" },
+          { key: "p_limit_down", ch: "跌停", symbol: "<" },
+        ]
+      }]
+    },
+    {
+      title: "2. 量比 (V)",
+      sections: [{
+        fields: [
+          { key: "v_extreme_expand", ch: "天量", symbol: ">=" },
+          { key: "v_expand", ch: "明显放量", symbol: ">=" },
+          { key: "v_mild_expand", ch: "温和放量", symbol: ">=" },
+          { key: "v_normal", ch: "平量", symbol: ">=" },
+          { key: "v_shrink", ch: "明显缩量", symbol: ">=" },
+          { key: "v_extreme_shrink", ch: "极度缩量", symbol: "<" },
+        ]
+      }]
+    },
+    {
+      title: "3. 振幅 (A)",
+      sections: [{
+        fields: [
+          { key: "a_extreme", ch: "极端", symbol: ">=" },
+          { key: "a_huge", ch: "巨幅", symbol: ">=" },
+          { key: "a_wide", ch: "宽幅", symbol: ">=" },
+          { key: "a_normal", ch: "正常", symbol: ">=" },
+          { key: "a_narrow", ch: "极窄", symbol: "<" },
+        ]
+      }]
+    }
+  ];
+
+  const fetchParams = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/params/Probe_Tags`);
+      const data = await res.json();
+      if (data.status === "success" && data.params) setFormData(prev => ({ ...prev, ...data.params }));
+    } catch (err) { console.error(err); } finally { setLoading(false); }
   };
 
-  const handleRemove = (id: number) => {
-    setTags(tags.filter(t => t.id !== id));
-  };
+  useEffect(() => { fetchParams(); }, []);
 
-  const handleChange = (id: number, field: string, value: any) => {
-    setTags(tags.map(t => t.id === id ? { ...t, [field]: value } : t));
+  const handleChange = (key: string, value: any) => { 
+    setFormData(prev => ({ ...prev, [key]: value })); 
+    if (key === "p_small_up") setFormData(prev => ({ ...prev, p_flat: value }));
+    setIsDirty(true); 
   };
 
   const handleSave = async () => {
     setSaving(true);
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setSaving(false);
-    alert("✅ 行为标签字典已保存！");
+    try {
+      const res = await fetch(`/api/params/Probe_Tags`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formData) });
+      const data = await res.json();
+      if (data.status === "success") { setIsDirty(false); alert(`✅ 基础维度已保存！`); } else { alert("❌ 保存失败：" + data.msg); }
+    } catch (err: any) { alert("请求异常"); } finally { setSaving(false); }
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-8">
-      {/* 顶部标题 */}
-      <div className="flex items-center justify-between border-b border-border/50 pb-6">
-        <div>
-          <h1 className="text-[18px] font-bold flex items-center gap-2">
-            <Tags className="w-6 h-6 text-primary" /> 标签管理
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            基于底层探针维度，组合构建盘口语言字典。
-          </p>
-        </div>
-        <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors">
-          <Save className="w-4 h-4" /> {saving ? "保存中..." : "保存配置"}
-        </button>
+    <div className="p-6 max-w-6xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2">
+          <Activity className="w-6 h-6 text-primary" /> 基础评价
+        </h1>
+        <p className="text-sm text-muted-foreground">定义客观日线量价特征的纯数值分界点。由底层算法直接生成标签。</p>
       </div>
 
-      {/* 表 1：大类标签 */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-[16px] font-bold">
-          <Layers className="w-5 h-5 text-blue-500" /> 1. 大类标签 (顶层评价)
-        </div>
-        <div className="border border-border/50 rounded-xl bg-card overflow-hidden">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-muted/20 border-b border-border/50 text-muted-foreground">
-              <tr>
-                <th className="py-3 px-4 font-medium w-[25%]">大类名称 (Key)</th>
-                <th className="py-3 px-4 font-medium w-[25%]">显示名称</th>
-                <th className="py-3 px-4 font-medium text-center">正例 (1)</th>
-                <th className="py-3 px-4 font-medium text-center">反例 (-1)</th>
-                <th className="py-3 px-4 font-medium text-center">边缘 (0)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-border/20">
-                <td className="py-3 px-4 font-mono text-xs">v_reversal_base</td>
-                <td className="py-3 px-4">V型反转基类</td>
-                <td className="py-3 px-4 text-center text-green-500">✔</td>
-                <td className="py-3 px-4 text-center text-red-500">✔</td>
-                <td className="py-3 px-4 text-center text-yellow-500">✔</td>
-              </tr>
-              <tr className="border-b border-border/20">
-                <td className="py-3 px-4 font-mono text-xs">to_be_research</td>
-                <td className="py-3 px-4">假底待研究</td>
-                <td className="py-3 px-4 text-center text-muted-foreground">-</td>
-                <td className="py-3 px-4 text-center text-green-500">✔</td>
-                <td className="py-3 px-4 text-center text-yellow-500">✔</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* 表 2：细类标签 */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 text-[16px] font-bold">
-          <Layers className="w-5 h-5 text-purple-500" /> 2. 细类标签 (子分类)
-        </div>
-        <div className="border border-border/50 border-dashed rounded-xl bg-muted/5 p-8 flex flex-col items-center justify-center text-muted-foreground">
-          <ShieldAlert className="w-8 h-8 mb-2 opacity-50" />
-          <p>细类标签体系待开发...</p>
-        </div>
-      </div>
-
-      {/* 表 3：行为标签 (重点改造区) */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[16px] font-bold">
-            <Tags className="w-5 h-5 text-orange-500" /> 3. 行为/事件标签 (微观组合)
-          </div>
-          <button onClick={handleAdd} className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-orange-500/10 text-orange-500 hover:bg-orange-500/20 rounded-md transition-colors border border-orange-500/20">
-            <Plus className="w-4 h-4" /> 新增行为标签
+      <div className="flex border-b border-border mb-6">
+        {tabs.map((tab, idx) => (
+          <button key={idx} onClick={() => setActiveTab(idx)} className={`px-6 py-3 font-medium text-sm transition-colors border-b-2 ${activeTab === idx ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+            {tab.title}
           </button>
-        </div>
-        
-        <div className="border border-border/50 rounded-xl bg-card overflow-hidden">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-muted/20 border-b border-border/50 text-muted-foreground">
-              <tr>
-                <th className="py-3 px-4 font-medium w-[15%]">标签 Key</th>
-                <th className="py-3 px-4 font-medium w-[15%]">显示名称</th>
-                <th className="py-3 px-4 font-medium w-[12%]">涨幅 (P)</th>
-                <th className="py-3 px-4 font-medium w-[12%]">量比 (V)</th>
-                <th className="py-3 px-4 font-medium w-[12%]">振幅 (A)</th>
-                <th className="py-3 px-4 font-medium">备注说明</th>
-                <th className="py-3 px-4 font-medium w-[50px] text-center">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tags.map(t => (
-                <tr key={t.id} className="border-b border-border/20 hover:bg-muted/5">
-                  <td className="py-2 px-4">
-                    <input type="text" value={t.key} onChange={e => handleChange(t.id, "key", e.target.value)} className="w-full h-8 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded text-xs font-mono outline-none transition-colors" placeholder="X_LockedLimitUp" />
-                  </td>
-                  <td className="py-2 px-4">
-                    <input type="text" value={t.name} onChange={e => handleChange(t.id, "name", e.target.value)} className="w-full h-8 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded text-sm outline-none transition-colors" placeholder="缩量一字" />
-                  </td>
-                  <td className="py-2 px-4">
-                    <select value={t.p_zone} onChange={e => handleChange(t.id, "p_zone", e.target.value)} className="w-full h-8 px-1 bg-background border border-border/50 rounded text-xs focus:border-orange-500 outline-none">
-                      {PROBE_OPTIONS.p.map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </td>
-                  <td className="py-2 px-4">
-                    <select value={t.v_zone} onChange={e => handleChange(t.id, "v_zone", e.target.value)} className="w-full h-8 px-1 bg-background border border-border/50 rounded text-xs focus:border-orange-500 outline-none">
-                      {PROBE_OPTIONS.v.map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </td>
-                  <td className="py-2 px-4">
-                    <select value={t.a_zone} onChange={e => handleChange(t.id, "a_zone", e.target.value)} className="w-full h-8 px-1 bg-background border border-border/50 rounded text-xs focus:border-orange-500 outline-none">
-                      {PROBE_OPTIONS.a.map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </td>
-                  <td className="py-2 px-4">
-                    <input type="text" value={t.desc} onChange={e => handleChange(t.id, "desc", e.target.value)} className="w-full h-8 px-2 bg-transparent border border-transparent hover:border-border/50 focus:border-orange-500 rounded text-xs text-muted-foreground outline-none transition-colors" placeholder="描述该盘口..." />
-                  </td>
-                  <td className="py-2 px-4 text-center">
-                    <button onClick={() => handleRemove(t.id)} className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
+        ))}
+      </div>
+
+      <div className="bg-card p-6 rounded-lg border border-border min-h-[400px]">
+        {loading ? (
+          <div className="flex justify-center items-center h-40 text-muted-foreground"><Loader2 className="w-6 h-6 animate-spin mr-2" /> 加载中...</div>
+        ) : (
+          <div className="flex flex-col md:flex-row gap-8">
+            
+            {/* 左侧：阈值瀑布流 */}
+            <div className="flex-1 space-y-2">
+              <h3 className="text-base font-bold text-foreground mb-4">区间阈值</h3>
+              {tabs[activeTab].sections.map((section, sIdx) => (
+                <div key={sIdx} className="flex flex-col gap-1">
+                  {section.fields.map((field: any, idx: number) => (
+                    <div key={field.key} className="flex items-center gap-4 py-1.5 hover:bg-muted/5 transition-colors px-2 -mx-2 rounded-md">
+                      <div className="w-[80px] shrink-0">
+                        <span className="text-sm font-bold text-foreground">{field.ch}</span>
+                      </div>
+                      <div className="w-[200px] shrink-0 flex items-center gap-2">
+                        <span className="text-sm font-mono text-muted-foreground font-bold w-6 text-center">{field.symbol}</span>
+                        <NumberInput value={formData[field.key]} onChange={(val) => handleChange(field.key, val)} />
+                      </div>
+                      <div className="flex-1 flex items-center">
+                        <CodeTag>{field.key}</CodeTag>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ))}
-              {tags.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-muted-foreground">
-                    暂无行为标签，点击右上角“新增行为标签”开始定义。
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+            </div>
+
+            {/* 右侧：特殊/节点说明 */}
+            <div className="w-[320px] shrink-0 border-l border-border/50 pl-8 space-y-6">
+              <h3 className="text-base font-bold text-foreground mb-4">节点与形态说明</h3>
+              
+              <div className="space-y-4">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-sm font-bold text-foreground">平盘</span>
+                    <span className="text-xs text-muted-foreground">涨幅=0</span>
+                  </div>
+                  <CodeTag>p_flat</CodeTag>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-foreground">收盘涨停 (封板)</span>
+                  <CodeTag>is_close_limit_up</CodeTag>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-foreground">触及涨停 (炸板)</span>
+                  <CodeTag>hit_limit_up</CodeTag>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-foreground">收盘跌停 (封死)</span>
+                  <CodeTag>is_close_limit_down</CodeTag>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-foreground">触及跌停 (翘板)</span>
+                  <CodeTag>hit_limit_down</CodeTag>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        <div className="mt-8 flex justify-end pt-6 border-t border-border/50">
+          <button onClick={handleSave} disabled={saving || !isDirty} className={`flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-md transition-all ${(isDirty && !saving) ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-muted text-muted-foreground/50"}`}>
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {saving ? "保存中..." : "保存参数"}
+          </button>
         </div>
       </div>
     </div>

@@ -306,3 +306,81 @@ def calc_refine_features(df, d1_idx, d3_idx, p):
         })
         
     return refine_list
+
+
+def get_price_zone(p_change: float, p: dict) -> str:
+    """
+    根据日涨跌幅，返回对应的客观区间标签。
+    逻辑严格遵循自上而下的瀑布流 (MECE)，以 0 为中轴。
+    """
+    if p_change > float(p.get("p_limit_up", 9.8)):
+        return "p_limit_up"
+    elif p_change > float(p.get("p_sharp_up", 7.5)):
+        return "p_sharp_up"
+    elif p_change > float(p.get("p_big_up", 4.5)):
+        return "p_big_up"
+    elif p_change > 0:
+        return "p_small_up"
+    elif p_change == 0:
+        return "p_flat"
+    elif p_change >= float(p.get("p_small_down", -1.5)):
+        return "p_small_down"
+    elif p_change >= float(p.get("p_big_down", -4.5)):
+        return "p_big_down"
+    elif p_change >= float(p.get("p_sharp_down", -7.5)):
+        return "p_sharp_down"
+    else:
+        return "p_limit_down"
+
+
+
+def calc_daily_probes(df, p):
+    """
+    计算日线基础探针：布尔形态 + 涨跌幅瀑布流分档。
+    包含涨跌停的硬校验条件。
+    """
+    import pandas as pd
+    import numpy as np
+
+    if '收盘' not in df.columns:
+        return df
+
+    # 1. 计算涨跌幅 (基于前复权)
+    df['p_change'] = df['收盘'].pct_change() * 100
+
+    # 2. 计算涨停/跌停价 (基于参数或默认9.8%)
+    limit_up_pct = float(p.get("limit_up_pct", 9.8))
+    limit_down_pct = float(p.get("limit_down_pct", -9.8))
+    
+    prev_close = df['收盘'].shift(1)
+    # 使用 round(2) 防止浮点精度误差 (如 10.000001)
+    limit_up_price = (prev_close * (1 + limit_up_pct / 100)).round(2)
+    limit_down_price = (prev_close * (1 + limit_down_pct / 100)).round(2)
+
+    # 3. 布尔探针 (涨跌停条件)
+    # 收盘封死涨停
+    df['is_close_limit_up'] = df['收盘'] >= limit_up_price
+    # 触及涨停未封 (最高价达到，但收盘没到)
+    df['hit_limit_up'] = (df['最高'] >= limit_up_price) & (df['收盘'] < limit_up_price)
+    
+    # 收盘封死跌停
+    df['is_close_limit_down'] = df['收盘'] <= limit_down_price
+    # 触及跌停未封
+    df['hit_limit_down'] = (df['最低'] <= limit_down_price) & (df['收盘'] > limit_down_price)
+
+    # 4. 涨跌幅分档 (瀑布流逻辑，以 0 为中轴，确保 MECE)
+    def get_p_zone(change):
+        if pd.isna(change): return "p_flat"
+        if change > float(p.get("p_limit_up", 9.8)): return "p_limit_up"
+        elif change > float(p.get("p_big_up", 5.0)): return "p_big_up"
+        elif change > float(p.get("p_mid_up", 2.5)): return "p_mid_up"
+        elif change > 0: return "p_small_up"
+        elif change == 0: return "p_flat"
+        elif change >= float(p.get("p_small_down", -2.5)): return "p_small_down"
+        elif change >= float(p.get("p_mid_down", -5.0)): return "p_mid_down"
+        elif change >= float(p.get("p_limit_down", -9.8)): return "p_big_down"
+        else: return "p_limit_down"
+
+    df['p_zone'] = df['p_change'].apply(get_p_zone)
+
+    return df
