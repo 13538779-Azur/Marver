@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { ArrowLeft, Settings, ListFilter } from "lucide-react";
-import { ROUNDS_CONFIG, PARAMS_CONFIG } from "../config/pipeline";
+import { ROUNDS_CONFIG } from "../config/pipeline";
+import { PARAMS_CONFIG } from "../config/paramsConfig";
 import { SaveButton } from "../components/common/SaveButton";
 import { SaveStatusToast } from "../components/common/SaveStatusToast";
 import { StepTree } from "../components/work-order/StepTree";
