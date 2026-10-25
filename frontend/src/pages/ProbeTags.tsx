@@ -26,6 +26,7 @@ export function ProbeTags() {
           { key: "p_big_up", ch: "大涨", symbol: ">" },
           { key: "p_mid_up", ch: "中涨", symbol: ">" },
           { key: "p_small_up", ch: "微涨", symbol: ">" },
+          { key: "p_flat", ch: "平盘", symbol: "=" },
           { key: "p_small_down", ch: "微跌", symbol: ">=" },
           { key: "p_mid_down", ch: "中跌", symbol: ">=" },
           { key: "p_big_down", ch: "大跌", symbol: ">=" },
@@ -110,8 +111,8 @@ export function ProbeTags() {
           <div className="flex flex-col md:flex-row gap-8">
             
             {/* 左侧：阈值瀑布流 */}
-            <div className="flex-1 space-y-2">
-              <h3 className="text-base font-bold text-foreground mb-4">区间阈值</h3>
+            <div className="flex-1 space-y-1">
+              <h3 className="text-base font-bold text-foreground mb-3">区间阈值</h3>
               {tabs[activeTab].sections.map((section, sIdx) => (
                 <div key={sIdx} className="flex flex-col gap-1">
                   {section.fields.map((field: any, idx: number) => (
@@ -133,36 +134,40 @@ export function ProbeTags() {
             </div>
 
             {/* 右侧：特殊/节点说明 */}
-            <div className="w-[320px] shrink-0 border-l border-border/50 pl-8 space-y-6">
+            <div className="w-[340px] shrink-0 border-l border-border/50 pl-8 space-y-6">
               <h3 className="text-base font-bold text-foreground mb-4">节点与形态说明</h3>
               
-              <div className="space-y-4">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-sm font-bold text-foreground">平盘</span>
-                    <span className="text-xs text-muted-foreground">涨幅=0</span>
+              <div className="space-y-6">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">涨停</span>
+                    <CodeTag>is_close_limit_up</CodeTag>
                   </div>
-                  <CodeTag>p_flat</CodeTag>
+                  <span className="text-xs text-muted-foreground">涨跌幅 &gt; 9.8，且收盘 = 最高</span>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm font-bold text-foreground">收盘涨停 (封板)</span>
-                  <CodeTag>is_close_limit_up</CodeTag>
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">触及涨停 (炸板)</span>
+                    <CodeTag>hit_limit_up</CodeTag>
+                  </div>
+                  <span className="text-xs text-muted-foreground">最高 &gt; 9.8，且收盘 &lt; 最高</span>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm font-bold text-foreground">触及涨停 (炸板)</span>
-                  <CodeTag>hit_limit_up</CodeTag>
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">触及跌停 (翘板)</span>
+                    <CodeTag>hit_limit_down</CodeTag>
+                  </div>
+                  <span className="text-xs text-muted-foreground">最低 &lt; -9.8，且收盘 &gt; 最低</span>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm font-bold text-foreground">收盘跌停 (封死)</span>
-                  <CodeTag>is_close_limit_down</CodeTag>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm font-bold text-foreground">触及跌停 (翘板)</span>
-                  <CodeTag>hit_limit_down</CodeTag>
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">跌停</span>
+                    <CodeTag>is_close_limit_down</CodeTag>
+                  </div>
+                  <span className="text-xs text-muted-foreground">涨跌幅 &lt; -9.8，且收盘 = 最低</span>
                 </div>
               </div>
             </div>

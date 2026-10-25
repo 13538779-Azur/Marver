@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """indicators/core.py —— 局部纯算法 (单边下跌专属)"""
 import pandas as pd
+import numpy as np
 
 def find_d0x(df_scope):
     """找锚点 D0x：区间内最低价"""
@@ -19,7 +20,6 @@ def find_d2(df, d1_idx, d0x_idx, drop_days, p):
     if d1_idx is None or d0x_idx is None or d1_idx > d0x_idx:
         return None
 
-    # 获取 A/B 规则参数
     seg_A = int(p.get("d2_rule_A_seg_H", 30))
     step_A = int(p.get("d2_rule_A_step_H", 5))
     n_min_A = int(p.get("d2_rule_A_n_min_H", 10))
@@ -65,102 +65,6 @@ def find_d2(df, d1_idx, d0x_idx, drop_days, p):
         "D2_offset": d2_offset
     }
 
-
-def calc_phase_stats(df, start_i, end_i):
-    """计算阶段统计特征"""
-    if start_i > end_i: return {"len":0, "mean":0, "var":0}
-    sub = df.loc[start_i:end_i]
-    return {"len":len(sub), "mean":sub['换手率TR'].mean(), "var":sub['换手率TR'].var()}
-
-def find_all_rallies(df: pd.DataFrame, p: dict) -> list:
-    """
-    纯客观计算：找出所有以首板为起点、以动能衰竭为终点的波段，并计算其涨幅。
-    不进行 25% 的门槛过滤。
-    """
-    rallies = []
-    limit_up_ratio = float(p.get("limit_up_ratio_H", 9.8))
-    
-    start_idx = 0
-    loop_count = 0  # 🚨 安全阀
-    while start_idx < len(df) - 2:
-        loop_count += 1
-        if loop_count > 500:  # 强制跳出，防止死循环
-            print("[Calculator] 多浪扫描超过 500 次，强制终止。")
-            break
-        t_idx = None
-        # 找首板 T
-        for i in range(start_idx, len(df)):
-            if i == 0: continue
-            chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
-            is_limit_up = (chg >= limit_up_ratio) and (df.loc[i, '收盘'] == df.loc[i, '最高'])
-            if is_limit_up:
-                t_idx = i
-                break
-                
-        if t_idx is None:
-            break
-            
-        max_close = df.loc[t_idx, '收盘']
-        max_idx = t_idx
-        prev_close = df.loc[t_idx, '收盘']
-        
-        end_idx = None
-        for j in range(t_idx + 1, len(df)):
-            curr_close = df.loc[j, '收盘']
-            
-            if curr_close > max_close:
-                max_close = curr_close
-                max_idx = j
-                
-            cond_a = (curr_close / max_close - 1) * 100 <= -5.0
-            cond_b = (curr_close < max_close) and (prev_close < max_close)
-            
-            if cond_a or cond_b:
-                end_idx = j
-                break
-                
-            prev_close = curr_close
-            
-        buy_idx = t_idx - 1
-        buy_close = df.loc[buy_idx, '收盘']
-        top_close = max_close
-        gain = (top_close / buy_close - 1) * 100
-        
-        # 无论涨幅多少，全都记录下来
-        days = max_idx - buy_idx + 1
-        daily_avg = ((top_close / buy_close) ** (1 / days) - 1) * 100 if days > 1 else gain
-        
-        rallies.append({
-            "t_date": str(df.loc[t_idx, '日期'].date()) if hasattr(df.loc[t_idx, '日期'], 'date') else str(df.loc[t_idx, '日期']),
-            "buy_date": str(df.loc[buy_idx, '日期'].date()) if hasattr(df.loc[buy_idx, '日期'], 'date') else str(df.loc[buy_idx, '日期']),
-            "top_date": str(df.loc[max_idx, '日期'].date()) if hasattr(df.loc[max_idx, '日期'], 'date') else str(df.loc[max_idx, '日期']),
-            "gain": round(gain, 2),
-            "days": days,
-            "daily_avg": round(daily_avg, 2),
-            "t_idx": t_idx,
-            "buy_idx": buy_idx,
-            "top_idx": max_idx
-        })
-            
-        if end_idx is not None:
-            start_idx = end_idx + 1
-        else:
-            break
-            
-    return rallies
-
-
-def calc_cumulative_return(df: pd.DataFrame, start_idx: int, end_idx: int) -> float:
-    """唯一区间收益计算器：(终点收盘价 / 起点收盘价 - 1) * 100"""
-    if start_idx is None or end_idx is None or start_idx >= len(df) or end_idx >= len(df):
-        return None
-    start_close = float(df.loc[start_idx, '收盘'])
-    end_close = float(df.loc[end_idx, '收盘'])
-    if start_close == 0:
-        return None
-    return round((end_close / start_close - 1) * 100, 2)
-
-
 def is_d0x_feature(df, i, p):
     """判定第 i 日是否具备 D0x 特征（L1 创新低 + L2 防线不破）"""
     lookback = int(p.get("n_back_low_H", 60))
@@ -184,7 +88,6 @@ def is_d0x_feature(df, i, p):
         is_L2 = min_low_after >= low_i
 
     return {"is_L1": is_L1, "is_L2": is_L2}
-
 
 def check_signal(df, i, p):
     """判定第 i 日是否触发 A/B 起涨信号"""
@@ -211,7 +114,6 @@ def check_signal(df, i, p):
             return "B"
 
     return None
-
 
 def scan_false_signals(df, d1_idx, d0x_idx, p):
     """回测 [D1+1, D0x] 的反例窗口"""
@@ -243,7 +145,6 @@ def scan_false_signals(df, d1_idx, d0x_idx, p):
             })
     return false_signals
 
-
 def find_d3(df, d0x_idx, p):
     """正向找 D3 (使用 check_signal)"""
     for i in range(d0x_idx + 1, len(df)):
@@ -252,135 +153,135 @@ def find_d3(df, d0x_idx, p):
             return i, sig
     return None, "rule_not_found"
 
+def calc_phase_stats(df, start_i, end_i):
+    """计算阶段统计特征"""
+    if start_i > end_i: return {"len":0, "mean":0, "var":0}
+    sub = df.loc[start_i:end_i]
+    return {"len":len(sub), "mean":sub['换手率TR'].mean(), "var":sub['换手率TR'].var()}
 
-def calc_refine_features(df, d1_idx, d3_idx, p):
-    """16 精验：回扫 [D1, D3] 的逐日特征（复用 is_d0x_feature）"""
-    if d1_idx is None:
-        return []
-        
-    end_idx = d3_idx if d3_idx is not None else len(df) - 1
-    refine_list = []
+def find_all_rallies(df: pd.DataFrame, p: dict) -> list:
+    """纯客观计算：找出所有以首板为起点、以动能衰竭为终点的波段，并计算其涨幅。"""
+    rallies = []
+    limit_up_ratio = float(p.get("limit_up_ratio_H", 9.8))
     
-    for i in range(d1_idx, end_idx + 1):
-        feat = is_d0x_feature(df, i, p)
-        if not feat["is_L1"]:
-            continue  # 只精验具备 L1 创新的的日子
-            
-        low_i = df.loc[i, '最低']
-        break_day = None
-        for j in range(i + 1, len(df)):
-            if df.loc[j, '最低'] < low_i:
-                break_day = j - i
+    start_idx = 0
+    loop_count = 0
+    while start_idx < len(df) - 2:
+        loop_count += 1
+        if loop_count > 500:
+            break
+        t_idx = None
+        for i in range(start_idx, len(df)):
+            if i == 0: continue
+            chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
+            is_limit_up = (chg >= limit_up_ratio) and (df.loc[i, '收盘'] == df.loc[i, '最高'])
+            if is_limit_up:
+                t_idx = i
                 break
                 
-        if break_day is None:
-            break_day = len(df) - 1 - i
+        if t_idx is None:
+            break
             
-        days_to_d3 = (d3_idx - i) if d3_idx is not None else None
+        max_close = df.loc[t_idx, '收盘']
+        max_idx = t_idx
+        prev_close = df.loc[t_idx, '收盘']
         
-        seq_end = min(i + break_day, len(df) - 1)
-        vol_price_seq = []
-        for j in range(i + 1, seq_end + 1):
-            chg = (df.loc[j, '收盘'] / df.loc[j-1, '收盘'] - 1) * 100
-            tr = df.loc[j, '换手率TR']
-            ta5 = df.loc[j, 'TA5']
-            ratio = tr / ta5 if ta5 > 0 else 0
-            vol_price_seq.append({
-                "d": int(j - i),
-                "chg": float(round(chg, 2)),
-                "ratio": float(round(ratio, 2))
-            })
+        end_idx = None
+        for j in range(t_idx + 1, len(df)):
+            curr_close = df.loc[j, '收盘']
+            if curr_close > max_close:
+                max_close = curr_close
+                max_idx = j
+                
+            cond_a = (curr_close / max_close - 1) * 100 <= -5.0
+            cond_b = (curr_close < max_close) and (prev_close < max_close)
             
-        date_val = df.loc[i, '日期']
-        date_str = str(date_val.date()) if hasattr(date_val, 'date') else str(date_val)
+            if cond_a or cond_b:
+                end_idx = j
+                break
+            prev_close = curr_close
+            
+        buy_idx = t_idx - 1
+        buy_close = df.loc[buy_idx, '收盘']
+        top_close = max_close
+        gain = (top_close / buy_close - 1) * 100
         
-        refine_list.append({
-            "idx": i,
-            "date": date_str,
-            "is_L1": feat["is_L1"],
-            "is_L2": feat["is_L2"],
-            "is_L3": None,
-            "days_to_break_Di": break_day,
-            "days_to_D3": days_to_d3,
-            "vol_price_sequence": vol_price_seq
+        days = max_idx - buy_idx + 1
+        daily_avg = ((top_close / buy_close) ** (1 / days) - 1) * 100 if days > 1 else gain
+        
+        rallies.append({
+            "t_date": str(df.loc[t_idx, '日期'].date()) if hasattr(df.loc[t_idx, '日期'], 'date') else str(df.loc[t_idx, '日期']),
+            "buy_date": str(df.loc[buy_idx, '日期'].date()) if hasattr(df.loc[buy_idx, '日期'], 'date') else str(df.loc[buy_idx, '日期']),
+            "top_date": str(df.loc[max_idx, '日期'].date()) if hasattr(df.loc[max_idx, '日期'], 'date') else str(df.loc[max_idx, '日期']),
+            "gain": round(gain, 2),
+            "days": days,
+            "daily_avg": round(daily_avg, 2),
+            "t_idx": t_idx,
+            "buy_idx": buy_idx,
+            "top_idx": max_idx
         })
-        
-    return refine_list
+            
+        if end_idx is not None:
+            start_idx = end_idx + 1
+        else:
+            break
+            
+    return rallies
 
-
-def get_price_zone(p_change: float, p: dict) -> str:
-    """
-    根据日涨跌幅，返回对应的客观区间标签。
-    逻辑严格遵循自上而下的瀑布流 (MECE)，以 0 为中轴。
-    """
-    if p_change > float(p.get("p_limit_up", 9.8)):
-        return "p_limit_up"
-    elif p_change > float(p.get("p_sharp_up", 7.5)):
-        return "p_sharp_up"
-    elif p_change > float(p.get("p_big_up", 4.5)):
-        return "p_big_up"
-    elif p_change > 0:
-        return "p_small_up"
-    elif p_change == 0:
-        return "p_flat"
-    elif p_change >= float(p.get("p_small_down", -1.5)):
-        return "p_small_down"
-    elif p_change >= float(p.get("p_big_down", -4.5)):
-        return "p_big_down"
-    elif p_change >= float(p.get("p_sharp_down", -7.5)):
-        return "p_sharp_down"
-    else:
-        return "p_limit_down"
-
-
+def calc_cumulative_return(df: pd.DataFrame, start_idx: int, end_idx: int) -> float:
+    """唯一区间收益计算器"""
+    if start_idx is None or end_idx is None or start_idx >= len(df) or end_idx >= len(df):
+        return None
+    start_close = float(df.loc[start_idx, '收盘'])
+    end_close = float(df.loc[end_idx, '收盘'])
+    if start_close == 0:
+        return None
+    return round((end_close / start_close - 1) * 100, 2)
 
 def calc_daily_probes(df, p):
     """
     计算日线基础探针：布尔形态 + 涨跌幅瀑布流分档。
-    包含涨跌停的硬校验条件。
     """
-    import pandas as pd
-    import numpy as np
-
-    if '收盘' not in df.columns:
+    if '收盘' not in df.columns or len(df) < 2:
         return df
 
-    # 1. 计算涨跌幅 (基于前复权)
-    df['p_change'] = df['收盘'].pct_change() * 100
-
-    # 2. 计算涨停/跌停价 (基于参数或默认9.8%)
-    limit_up_pct = float(p.get("limit_up_pct", 9.8))
-    limit_down_pct = float(p.get("limit_down_pct", -9.8))
-    
+    # 1. 计算百分比，保留 2 位小数
     prev_close = df['收盘'].shift(1)
-    # 使用 round(2) 防止浮点精度误差 (如 10.000001)
-    limit_up_price = (prev_close * (1 + limit_up_pct / 100)).round(2)
-    limit_down_price = (prev_close * (1 + limit_down_pct / 100)).round(2)
+    df['p_change'] = ((df['收盘'] / prev_close - 1) * 100).round(2)
+    df['high_change'] = ((df['最高'] / prev_close - 1) * 100).round(2)
+    df['low_change'] = ((df['最低'] / prev_close - 1) * 100).round(2)
 
-    # 3. 布尔探针 (涨跌停条件)
-    # 收盘封死涨停
-    df['is_close_limit_up'] = df['收盘'] >= limit_up_price
-    # 触及涨停未封 (最高价达到，但收盘没到)
-    df['hit_limit_up'] = (df['最高'] >= limit_up_price) & (df['收盘'] < limit_up_price)
+    # 2. 获取阈值参数
+    limit_up = float(p.get("p_limit_up", 9.8))
+    limit_down = float(p.get("p_limit_down", -9.8))
     
-    # 收盘封死跌停
-    df['is_close_limit_down'] = df['收盘'] <= limit_down_price
-    # 触及跌停未封
-    df['hit_limit_down'] = (df['最低'] <= limit_down_price) & (df['收盘'] > limit_down_price)
+    p_big_up = float(p.get("p_big_up", 5.0))
+    p_mid_up = float(p.get("p_mid_up", 2.5))
+    p_small_up = float(p.get("p_small_up", 0.0))
+    p_flat = float(p.get("p_flat", 0.0))
+    p_small_down = float(p.get("p_small_down", -2.5))
+    p_mid_down = float(p.get("p_mid_down", -5.0))
+    p_big_down = float(p.get("p_big_down", -9.8))
 
-    # 4. 涨跌幅分档 (瀑布流逻辑，以 0 为中轴，确保 MECE)
+    # 3. 布尔探针 (严格按文字要求)
+    df['is_close_limit_up'] = (df['p_change'] > limit_up) & (df['收盘'] == df['最高'])
+    df['hit_limit_up'] = (df['high_change'] > limit_up) & (df['收盘'] < df['最高'])
+    df['is_close_limit_down'] = (df['p_change'] < limit_down) & (df['收盘'] == df['最低'])
+    df['hit_limit_down'] = (df['low_change'] < limit_down) & (df['收盘'] > df['最低'])
+
+    # 4. 涨跌幅瀑布流 (正轴上闭下开，负轴上开下闭)
     def get_p_zone(change):
         if pd.isna(change): return "p_flat"
-        if change > float(p.get("p_limit_up", 9.8)): return "p_limit_up"
-        elif change > float(p.get("p_big_up", 5.0)): return "p_big_up"
-        elif change > float(p.get("p_mid_up", 2.5)): return "p_mid_up"
-        elif change > 0: return "p_small_up"
-        elif change == 0: return "p_flat"
-        elif change >= float(p.get("p_small_down", -2.5)): return "p_small_down"
-        elif change >= float(p.get("p_mid_down", -5.0)): return "p_mid_down"
-        elif change >= float(p.get("p_limit_down", -9.8)): return "p_big_down"
+        
+        if change > limit_up: return "p_limit_up"
+        elif change > p_big_up: return "p_big_up"
+        elif change > p_mid_up: return "p_mid_up"
+        elif change > p_small_up: return "p_small_up"
+        elif change == p_flat: return "p_flat"
+        elif change >= p_small_down: return "p_small_down"
+        elif change >= p_mid_down: return "p_mid_down"
+        elif change >= p_big_down: return "p_big_down"
         else: return "p_limit_down"
 
     df['p_zone'] = df['p_change'].apply(get_p_zone)
-
     return df
