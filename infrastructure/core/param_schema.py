@@ -240,6 +240,10 @@ PARAM_SCHEMA = {
     "d2_rule_B_n_max_H": {'db_type': 'INT', 'default': 33},
     "n_back_low_H": {'db_type': 'INT', 'default': 60},
     "defense_window_H": {'db_type': 'INT', 'default': 5},
+    "d3_days_min_edge_H": {'db_type': 'INT', 'default': 0},
+    "d3_days_min_core_H": {'db_type': 'INT', 'default': 1},
+    "d3_days_max_core_H": {'db_type': 'INT', 'default': 5},
+    "d3_days_max_edge_H": {'db_type': 'INT', 'default': 7},
 }
 
 

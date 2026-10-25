@@ -21,7 +21,7 @@ from Strategies.params.params_control import get_sampleinput_params
 
 from Strategies.evaluator.score import _calc_eval_axis
 from Strategies.contracts.adapter_qlib import train_decision_tree
-from Strategies.calculator.calculator import find_d0x, find_d1, find_d2, find_d3, find_all_rallies, calc_phase_stats, calc_cumulative_return, scan_false_signals, calc_refine_features
+from Strategies.calculator.calculator import find_d0x, find_d1, find_d2, find_d3_as_dh1, find_all_rallies, calc_phase_stats, calc_cumulative_return, scan_false_signals, calc_daily_probes, calc_refine_features
 from Strategies.verifier.rules import verify_d0x, verify_d3, verify_rally_threshold
 
 def _get_zone(val, min_core, min_edge, max_core, max_edge):
@@ -93,6 +93,9 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     df['y_change'] = (df['收盘'].pct_change() * 100).round(2)
     p = get_sampleinput_params(strategy_id)
     df['TA20'] = df['换手率TR'].rolling(p.get("ta_window", 20)).mean()
+    
+    # 核心升级：数据加载后立刻调用字典生成器，为后续所有步骤提供 p_zone 和 v_dod_zone
+    df = calc_daily_probes(df, p)
     
     pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础数据加载成功"}
 
@@ -241,16 +244,31 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # ================= 列3：防伪检查 =================
 
     # ================= 列1：主流程 (续) =================
-    # T02_05 找异动 D3 (正向) + 反例回扫
-    d3_idx, trigger_type = find_d3(df, d0x_idx, p)
+    # 先扫描主升浪找到 T，以便定义 [D0x, T] 区间
+    all_scanned_rallies = find_all_rallies(df, p)
+    valid_rallies = [r for r in all_scanned_rallies if r["t_idx"] > d0x_idx]
+    rallies = [r for r in valid_rallies if verify_rally_threshold(r["gain"], p)]
+    
+    t_idx = None
+    if rallies:
+        best_rally = max(rallies, key=lambda x: x["gain"])
+        t_idx = best_rally["t_idx"]
+        ctx["T_idx"] = t_idx
+
+    # T02_05 找信号日 D3 (上帝视角：次高点 DH1)
+    if t_idx is not None:
+        d3_idx, trigger_type, d3_days = find_d3_as_dh1(df, d0x_idx, t_idx, p)
+    else:
+        d3_idx, trigger_type, d3_days = None, "rule_not_found", None
     
     ctx["features"]["has_d3"] = (d3_idx is not None)
     ctx["features"]["d3_trigger_type"] = trigger_type
+    ctx["features"]["d3_days_from_d0x"] = d3_days
     
     if d3_idx is None:
         pipeline_status["T02_05_找异动"] = {"status": "failed", "reason": "rule_not_found"}
     else:
-        pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3，类型: {trigger_type}"}
+        pipeline_status["T02_05_找异动"] = {"status": "passed", "reason": f"找到 D3 (DH1)，距底: {d3_days}天"}
     ctx.update({"D3_idx": d3_idx})
     
     # 记录阶段 2：D0x -> D3

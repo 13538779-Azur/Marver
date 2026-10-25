@@ -114,35 +114,9 @@ export const PARAMS_CONFIG: Record<string, any> = {
     }
   },
     S04: {
-    desc: "根据量价特征寻找信号日，并反向修正特征。",
+    desc: "D3 为 [D0x, T] 区间内的次高价日（DH1），属于客观极值，无需人工配置触发规则。",
     boundaryConfig: { label: "D3 距 D0x 天数边界", minEdgeKey: "d3_days_min_edge_H", minCoreKey: "d3_days_min_core_H", maxCoreKey: "d3_days_max_core_H", maxEdgeKey: "d3_days_max_edge_H" },
-    sections: [
-      {
-        title: "特征 A 规则（单日异动）",
-        fields: [
-          { key: "a_chg", label: "涨幅 > (%)", type: "float" },
-          { key: "a_ratio_lo", label: "量比下限", type: "float" },
-          { key: "a_ratio_hi", label: "量比上限", type: "float" }
-        ]
-      },
-      {
-        title: "特征 B 规则（三日异动）",
-        fields: [
-          { key: "b_chg_3d", label: "3日涨幅 > (%)", type: "float" },
-          { key: "b_ratio_lo", label: "量比下限", type: "float" },
-          { key: "b_ratio_hi", label: "量比上限", type: "float" }
-        ]
-      },
-      {
-        title: "特征 U 规则（伪特征探针）",
-        desc: "D4步回溯确认：在 [D0x, D4] 区间内，寻找最接近量价齐升的那天",
-        fields: [
-          { key: "u_ratio_min", label: "量比底线", type: "float" },
-          { key: "u_chg_min", label: "实体涨幅底线 (%)", type: "float" },
-          { key: "u_days_max", label: "窗口回溯天数上限", type: "number" }
-        ]
-      }
-    ]
+    sections: []
   },
   S05: {
     desc: "回溯 D3 信号前的防线是否破位，并扫描历史假突破形成反例池。",

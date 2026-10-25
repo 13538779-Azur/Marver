@@ -67,12 +67,22 @@ def is_d0x_feature(df, i, p):
 
 def check_signal(df, i, p):
     if i is None or i <= 0 or i >= len(df): return None
-    chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
-    ratio = df.loc[i, '换手率TR'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
-    a_chg = float(p.get("a_chg", 4.5))
-    a_lo = float(p.get("a_ratio_lo", 0.8))
-    a_hi = float(p.get("a_ratio_hi", 2.0))
-    if chg > a_chg and a_lo < ratio < a_hi: return "A"
+    
+    # A规则：严格读取基础评价生成的字典档位
+    pz = df.loc[i, 'p_zone']
+    vz = df.loc[i, 'v_dod_zone']
+    
+    p_order = ["p_limit_down", "p_big_down", "p_mid_down", "p_small_down", "p_flat", "p_small_up", "p_mid_up", "p_big_up", "p_limit_up"]
+    v_order = ["v_dod_extreme_shrink", "v_dod_mild_shrink", "v_dod_small_shrink", "v_dod_flat", "v_dod_small_surge", "v_dod_mild_surge", "v_dod_big_surge", "v_dod_huge_surge"]
+    
+    a_p = p.get("a_p_trigger", "p_big_up")
+    a_v = p.get("a_v_trigger", "v_dod_mild_surge")
+    
+    if pz in p_order and a_p in p_order and vz in v_order and a_v in v_order:
+        if p_order.index(pz) >= p_order.index(a_p) and v_order.index(vz) >= v_order.index(a_v):
+            return "A"
+            
+    # B规则（暂时保留原有的数值计算）
     if i - 3 >= 0:
         chg_3d = (df.loc[i, '收盘'] / df.loc[i-3, '收盘'] - 1) * 100
         ratio_b = df.loc[i, 'TA3'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
@@ -80,6 +90,7 @@ def check_signal(df, i, p):
         b_lo = float(p.get("b_ratio_lo", 1.0))
         b_hi = float(p.get("b_ratio_hi", 1.5))
         if chg_3d > b_chg_3d and b_lo < ratio_b < b_hi: return "B"
+        
     return None
 
 def scan_false_signals(df, d1_idx, d0x_idx, p):
@@ -100,11 +111,39 @@ def scan_false_signals(df, d1_idx, d0x_idx, p):
             })
     return false_signals
 
-def find_d3(df, d0x_idx, p):
-    for i in range(d0x_idx + 1, len(df)):
-        sig = check_signal(df, i, p)
-        if sig: return i, sig
-    return None, "rule_not_found"
+def find_d3_as_dh1(df, d0x_idx, t_idx, p):
+    """
+    上帝视角：D3 定义为 [D0x, T] 区间的次高价日。
+    先找区间最高点（通常是 T 之前），再找最高点之前的次高点。
+    """
+    if d0x_idx is None or t_idx is None or d0x_idx >= t_idx:
+        return None, "rule_not_found", None
+        
+    # 限制在 [D0x, T] 之间
+    search_df = df.loc[d0x_idx:t_idx]
+    if search_df.empty:
+        return None, "rule_not_found", None
+        
+    # 找区间最高点
+    max_high = search_df['最高'].max()
+    max_idx = search_df['最高'].idxmax()
+    
+    # 寻找次高点的逻辑：排除掉最高点之后，在最高点之前（或整个区间）找次高
+    # 通常次高点在最高点之前
+    pre_max_df = df.loc[d0x_idx:max_idx - 1] if max_idx > d0x_idx else pd.DataFrame()
+    
+    if not pre_max_df.empty:
+        second_max_idx = pre_max_df['最高'].idxmax()
+    else:
+        # 如果最高点就在 D0x，就没有次高了，或者直接取最高点之后的最高点
+        post_max_df = df.loc[max_idx + 1:t_idx]
+        if not post_max_df.empty:
+            second_max_idx = post_max_df['最高'].idxmax()
+        else:
+            return None, "rule_not_found", None
+
+    d3_days = second_max_idx - d0x_idx
+    return second_max_idx, "DH1", d3_days
 
 def calc_phase_stats(df, start_i, end_i):
     if start_i > end_i: return {"len":0, "mean":0, "var":0}
