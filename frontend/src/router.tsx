@@ -2,12 +2,12 @@ import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
 
-const WorkOrderEditor = lazy(() => import("@/pages/WorkOrderEditor").then(m => ({ default: m.WorkOrderEditor })));
-const SampleInput = lazy(() => import("@/pages/SampleInput").then(m => ({ default: m.SampleInput })));
-const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
-const BehaviorTags = lazy(() => import("@/pages/BehaviorTags").then(m => ({ default: m.BehaviorTags })));
-const ProbeTags = lazy(() => import("@/pages/ProbeTags").then(m => ({ default: m.ProbeTags })));
-const SyncData = lazy(() => import("@/pages/SyncData").then(m => ({ default: m.SyncData })));
+const WorkOrderEditor = lazy(() => import("@/pages/work_order_ui/index").then(m => ({ default: m.WorkOrderEditor })));
+const SampleInput = lazy(() => import("@/pages/sample_process_ui").then(m => ({ default: m.SampleInput })));
+const GlobalParams = lazy(() => import("@/pages/global_params_ui").then(m => ({ default: m.GlobalParams })));
+const BehaviorTags = lazy(() => import("@/pages/tags_ui/behavior_tags_ui").then(m => ({ default: m.BehaviorTags })));
+const ProbeTags = lazy(() => import("@/pages/tags_ui/macro_tags_ui").then(m => ({ default: m.ProbeTags })));
+const SyncData = lazy(() => import("@/pages/sync_ui").then(m => ({ default: m.SyncData })));
 
 const wrap = (Component: any) => (
   <Layout>

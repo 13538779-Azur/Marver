@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""factory/operators/features.py —— 纯特征计算"""
+import pandas as pd
+import numpy as np
+
+def calc_cumulative_return(df: pd.DataFrame, start_idx: int, end_idx: int) -> float:
+    """唯一区间收益计算器"""
+    if start_idx is None or end_idx is None or start_idx >= len(df) or end_idx >= len(df): return None
+    start_close = float(df.loc[start_idx, '收盘'])
+    end_close = float(df.loc[end_idx, '收盘'])
+    if start_close == 0: return None
+    return round((end_close / start_close - 1) * 100, 2)
+
+def calc_phase_stats(df, start_i, end_i):
+    """计算阶段统计特征"""
+    if start_i > end_i: return {"len":0, "mean":0, "var":0}
+    sub = df.loc[start_i:end_i]
+    return {"len":len(sub), "mean":sub['换手率TR'].mean(), "var":sub['换手率TR'].var()}
+
+def calc_daily_probes(df, p):
+    """量价字典与K线形态识别"""
+    if '收盘' not in df.columns or len(df) < 2: return df
+
+    prev_close = df['收盘'].shift(1)
+    df['p_change'] = ((df['收盘'] / prev_close - 1) * 100).round(2)
+    df['high_change'] = ((df['最高'] / prev_close - 1) * 100).round(2)
+    df['low_change'] = ((df['最低'] / prev_close - 1) * 100).round(2)
+    df['gap'] = ((df['开盘'] / prev_close - 1) * 100).round(2)
+    df['amplitude'] = ((df['最高'] - df['最低']) / prev_close * 100).round(2)
+    
+    df['v_dod'] = (df['换手率TR'] / df['换手率TR'].shift(1)).round(2)
+    df['v_ma'] = (df['换手率TR'] / df['TA5']).round(2) if 'TA5' in df.columns else 1.0
+
+    limit_up = float(p.get("p_limit_up", 9.8))
+    limit_down = float(p.get("p_limit_down", -9.8))
+    p_big_up = float(p.get("p_big_up", 5.0))
+    p_mid_up = float(p.get("p_mid_up", 2.5))
+    p_small_up = float(p.get("p_small_up", 0.0))
+    p_flat = float(p.get("p_flat", 0.0))
+    p_small_down = float(p.get("p_small_down", -2.5))
+    p_mid_down = float(p.get("p_mid_down", -5.0))
+    p_big_down = float(p.get("p_big_down", -9.8))
+
+    df['is_close_limit_up'] = (df['p_change'] > limit_up) & (df['收盘'] == df['最高'])
+    df['hit_limit_up'] = (df['high_change'] > limit_up) & (df['收盘'] < df['最高'])
+    df['is_close_limit_down'] = (df['p_change'] < limit_down) & (df['收盘'] == df['最低'])
+    df['hit_limit_down'] = (df['low_change'] < limit_down) & (df['收盘'] > df['最低'])
+
+    def get_p_zone(change):
+        if pd.isna(change): return "p_flat"
+        if change > limit_up: return "p_limit_up"
+        elif change > p_big_up: return "p_big_up"
+        elif change > p_mid_up: return "p_mid_up"
+        elif change > p_small_up: return "p_small_up"
+        elif change == p_flat: return "p_flat"
+        elif change >= p_small_down: return "p_small_down"
+        elif change >= p_mid_down: return "p_mid_down"
+        elif change >= p_big_down: return "p_big_down"
+        else: return "p_limit_down"
+    df['p_zone'] = df['p_change'].apply(get_p_zone)
+
+    def get_k_shape(row):
+        amp = row['最高'] - row['最低']
+        if amp == 0: return "k_flat"
+        
+        open_p, close_p, high_p, low_p = row['开盘'], row['收盘'], row['最高'], row['最低']
+        body = abs(close_p - open_p) / amp
+        upper = (high_p - max(open_p, close_p)) / amp
+        lower = (min(open_p, close_p) - low_p) / amp
+        
+        vals = sorted([body, upper, lower], reverse=True)
+        max_v, mid_v, min_v = vals[0], vals[1], vals[2]
+        
+        if min_v <= 1e-5 and mid_v <= 1e-5: return "k_marubozu"
+        marginality = min_v / (max_v + mid_v + 1e-5)
+        domination = max_v / (mid_v + min_v + 1e-5)
+        
+        if marginality <= 0.05: return "k_marubozu_near"
+        
+        if domination >= 2.0:
+            if body == max_v: return "k_body_dominant"
+            if upper == max_v: return "k_upper_dominant"
+            if lower == max_v: return "k_lower_dominant"
+            
+        if marginality <= 0.10:
+            if (body == max_v and upper == mid_v) or (upper == max_v and body == mid_v): return "k_upper_heavy"
+            if (body == max_v and lower == mid_v) or (lower == max_v and body == mid_v): return "k_lower_heavy"
+            if (upper == max_v and lower == mid_v) or (lower == max_v and upper == mid_v): return "k_long_legged"
+            
+        if p.get("w_output_normal", True): return "k_normal"
+        else: return None
+
+    df['k_shape_A'] = df.apply(get_k_shape, axis=1)
+    return df

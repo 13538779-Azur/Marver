@@ -50,3 +50,6 @@ test_qlib_train.py
 
 # 忽略 snippets 备份文件
 docs/snippets/*.bak
+anaconda_project/
+anaconda_projects/
+Alembic
