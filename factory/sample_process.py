@@ -20,38 +20,19 @@ from infra.core import db_io
 from factory.params.params_control import get_sample_process_params
 
 from factory.calc.eval_axis import _calc_eval_axis
+from factory.calc.round1_base_evaluation import get_zone, evaluate_basic
 from infra.contracts.adapter_qlib import train_decision_tree
-from factory.calc.anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1
+from factory.calc.round2_find_anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1
 from factory.calc.rallies import find_all_rallies
 from factory.calc.features import calc_phase_stats, calc_cumulative_return, calc_daily_probes, calc_refine_features
 from factory.tags.abu_tags import scan_false_signals
-from factory.calc.features import verify_d0x, verify_d3, verify_rally_threshold
-
-def _get_zone(val, min_core, min_edge, max_core, max_edge):
-    """判断数值属于 main / edge / adversarial"""
-    if val is None: return "adversarial"
-    if val < min_edge or val > max_edge: return "adversarial"
-    if val < min_core or val > max_core: return "edge"
-    return "main"
+from factory.calc.round4_verify_swing import verify_d0x, verify_d3, verify_rally_threshold
 
 from factory.calc.rally_evaluator import evaluate_rally_grades
 
 
 
 
-
-def evaluate_basic(df: pd.DataFrame, d0x_idx: int, share_cap: float) -> dict:
-    """计算基础指标：流通股本、阶段低价、流通市值 (原 sample_input_evaluate 内联)"""
-    results = {}
-    results["share_cap_value"] = round(share_cap, 2)
-    if d0x_idx is not None and d0x_idx < len(df):
-        results["stage_low_value"] = round(float(df.loc[d0x_idx, '最低']), 2)
-        d0x_close = float(df.loc[d0x_idx, '收盘'])
-    else:
-        results["stage_low_value"] = 0.0
-        d0x_close = 0.0
-    results["mkt_cap_value"] = round(share_cap * d0x_close, 2)
-    return results
 
 def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="2026-10-19", strategy_id="single_down_v1", rules=None):
     # 1. 初始化状态机与特征上下文
@@ -158,7 +139,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     r_max_core = int(p.get("regime_main_max_core_H", 150))
     r_max_edge = int(p.get("regime_main_max_edge_H", 160))
     
-    regime_A = _get_zone(drop_days_A, r_min_core, r_min_edge, r_max_core, r_max_edge)
+    regime_A = get_zone(drop_days_A, r_min_core, r_min_edge, r_max_core, r_max_edge)
     ctx["features"]["regime_A"] = regime_A
     if regime_A == "adversarial":
         ctx["features"]["adversarial_tags"].append("S02_regime")
@@ -192,7 +173,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # S03 对抗边界判定 (D2_offset)
     d2_offset_val = d2_res.get("D2_offset")
     if d2_offset_val is not None:
-        do_zone = _get_zone(d2_offset_val, int(p.get("d2_offset_min_core_H", 0)), int(p.get("d2_offset_min_edge_H", 0)), int(p.get("d2_offset_max_core_H", 10)), int(p.get("d2_offset_max_edge_H", 15)))
+        do_zone = get_zone(d2_offset_val, int(p.get("d2_offset_min_core_H", 0)), int(p.get("d2_offset_min_edge_H", 0)), int(p.get("d2_offset_max_core_H", 10)), int(p.get("d2_offset_max_edge_H", 15)))
         ctx["features"]["d2_offset_zone_A"] = do_zone
         if do_zone == "adversarial":
             ctx["features"]["adversarial_tags"].append("S03_D2_offset")
@@ -218,15 +199,15 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         return float(v) if v is not None and v != "None" else None
 
     # T01 基础指标评估（4态边界）
-    sc_zone = _get_zone(basic_raw["share_cap_value"], float(p.get("share_cap_min_edge_H", 0.5)), float(p.get("share_cap_min_core_H", 1.0)), float(p.get("share_cap_max_core_H", 50.0)), float(p.get("share_cap_max_edge_H", 60.0)))
+    sc_zone = get_zone(basic_raw["share_cap_value"], float(p.get("share_cap_min_edge_H", 0.5)), float(p.get("share_cap_min_core_H", 1.0)), float(p.get("share_cap_max_core_H", 50.0)), float(p.get("share_cap_max_edge_H", 60.0)))
     ctx["features"]["share_cap_zone_A"] = sc_zone
     if sc_zone == "adversarial": ctx["features"]["adversarial_tags"].append("T01_share_cap")
 
-    sl_zone = _get_zone(basic_raw["stage_low_value"], float(p.get("stage_low_min_edge_H", 0.5)), float(p.get("stage_low_min_core_H", 1.0)), float(p.get("stage_low_max_core_H", 50.0)), float(p.get("stage_low_max_edge_H", 60.0)))
+    sl_zone = get_zone(basic_raw["stage_low_value"], float(p.get("stage_low_min_edge_H", 0.5)), float(p.get("stage_low_min_core_H", 1.0)), float(p.get("stage_low_max_core_H", 50.0)), float(p.get("stage_low_max_edge_H", 60.0)))
     ctx["features"]["stage_low_zone_A"] = sl_zone
     if sl_zone == "adversarial": ctx["features"]["adversarial_tags"].append("T01_stage_low")
 
-    mc_zone = _get_zone(basic_raw["mkt_cap_value"], float(p.get("mkt_cap_min_edge_H", 0.5)), float(p.get("mkt_cap_min_core_H", 0.75)), float(p.get("mkt_cap_max_core_H", 240.0)), float(p.get("mkt_cap_max_edge_H", 300.0)))
+    mc_zone = get_zone(basic_raw["mkt_cap_value"], float(p.get("mkt_cap_min_edge_H", 0.5)), float(p.get("mkt_cap_min_core_H", 0.75)), float(p.get("mkt_cap_max_core_H", 240.0)), float(p.get("mkt_cap_max_edge_H", 300.0)))
     ctx["features"]["mkt_cap_zone_A"] = mc_zone
     if mc_zone == "adversarial": ctx["features"]["adversarial_tags"].append("T01_mkt_cap")
 
@@ -420,7 +401,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         # S05 对抗边界判定 (D4_offset)
         d4_off_val = ctx["features"].get("D4_offset")
         if d4_off_val is not None:
-            d4_zone = _get_zone(d4_off_val, int(p.get("d4_offset_min_core_H", 0)), int(p.get("d4_offset_min_edge_H", 0)), int(p.get("d4_offset_max_core_H", 3)), int(p.get("d4_offset_max_edge_H", 5)))
+            d4_zone = get_zone(d4_off_val, int(p.get("d4_offset_min_core_H", 0)), int(p.get("d4_offset_min_edge_H", 0)), int(p.get("d4_offset_max_core_H", 3)), int(p.get("d4_offset_max_edge_H", 5)))
             ctx["features"]["d4_offset_zone_A"] = d4_zone
             if d4_zone == "adversarial":
                 ctx["features"]["adversarial_tags"].append("S05_D4_offset")
