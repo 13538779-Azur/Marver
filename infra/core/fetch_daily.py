@@ -60,22 +60,10 @@ def run_download_and_save(progress_cb=None):
     trade_date = f0[30] # 格式 2026-10-27
     ipo_date = trade_date.replace('-', '')
 
-    # 2. 自动判断 日ID 并维护 交易日 表
+    # 2. 数据库准备 (日期公共日历标记)
     try:
-        res = db_io.query(f"SELECT 日ID FROM 交易日 WHERE 交易日期 = '{trade_date}'")
-        if res:
-            # 表里已有今天，直接取日ID
-            new_day_id = res[0][0]
-            log(f"✅ 交易日 {trade_date} 已存在，日ID = {new_day_id}")
-        else:
-            # 表里没今天，自增 MAX(日ID) + 1
-            res_max = db_io.query("SELECT MAX(日ID) FROM 交易日")
-            max_day_id = res_max[0][0] if res_max and res_max[0] and res_max[0][0] else 0
-            new_day_id = max_day_id + 1
-            
-            # 自动写入交易日表
-            db_io.execute(f"INSERT INTO 交易日 (交易日期, 日ID) VALUES ('{trade_date}', {new_day_id})")
-            log(f"🆕 发现新交易日 {trade_date}，自动分配日ID = {new_day_id} 并已写入 交易日 表")
+        date_logged = False
+
             
         # 从概要表获取白名单
         res_codes = db_io.query("SELECT scode FROM 概要")
@@ -146,11 +134,18 @@ def run_download_and_save(progress_cb=None):
                         
                         # --- 只写 日线 表 ---
                         if fields[8] != '0': # 有成交量才入库
+                            # 核心极简逻辑：每支股找各自最大的一个日线ID，+1
+                            res_self = db_io.query(f"SELECT 日线ID FROM 日线 WHERE 代码 = '{pure_code}' ORDER BY 日期 DESC LIMIT 1")
+                            if res_self and res_self[0][0]:
+                                new_seq = int(str(res_self[0][0])[-4:]) + 1
+                            else:
+                                new_seq = 1
+                                
                             # 拼接日线ID
                             if pure_code < '600000':
-                                daily_id = pure_code + str(new_day_id)
+                                daily_id = pure_code + str(new_seq)
                             else:
-                                daily_id = '1' + pure_code[1:6] + str(new_day_id)
+                                daily_id = '1' + pure_code[1:6] + str(new_seq)
                                 
                             sql = """
                                 INSERT IGNORE INTO 日线 (代码, 日期, 开盘, 最低, 最高, 收盘, 成交额, 成交量, 昨收, 日线ID) 
@@ -160,6 +155,11 @@ def run_download_and_save(progress_cb=None):
                             try:
                                 db_io.execute(sql, params)
                                 insert_count += 1
+                                
+                                # 顺便记录到公共日历（只插日期，日ID交给数据库自增）
+                                if not date_logged:
+                                    db_io.execute(f"INSERT IGNORE INTO 交易日 (交易日期) VALUES ('{trade_date}')")
+                                    date_logged = True
                             except Exception:
                                 pass
                                 
