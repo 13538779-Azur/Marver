@@ -27,6 +27,12 @@ DB_TO_EN = {
     "MA60": "price_ma60",
     "TA3": "turnover_ma3",
     "TA5": "turnover_ma5",
+    "CP": "vwap",
+    "TP": "typical_price",
+    "盘后异动": "post_market_anomaly",
+    "CP": "vwap",
+    "TP": "typical_price",
+    "盘后异动": "post_market_anomaly",
     
     # 日线天数
     "最低价60日": "price_min_60",

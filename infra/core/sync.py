@@ -102,7 +102,10 @@ def run_metrics_sync(progress_cb=None):
                     d.代码, d.日期, d.日线ID, d.开盘, d.最高, d.最低, d.收盘, 
                     d.成交量, d.盘后成交量, d.成交额, 
                     a.MA5, a.MA10, a.MA20, a.MA40, a.MA60, a.换手率TR,
-                    NULL, NULL, NULL, NULL, NULL
+                    a.三日换手率 AS TA3, a.五日换手率 AS TA5, 
+                    ROUND(d.成交额 / NULLIF(d.成交量, 0), 4) AS CP, 
+                    ROUND((d.最高 + d.最低 + d.收盘) / 3, 4) AS TP, 
+                    ROUND(IFNULL(d.盘后成交量, 0) / NULLIF(d.成交量 + IFNULL(d.盘后成交量, 0), 0), 2) AS 盘后异动
                 FROM 日线 d
                 JOIN 日均线 a ON d.日线ID = a.ID
                 WHERE d.日期 > '{max_ud_date}' AND d.代码 IN ('{codes_ud_str}')
