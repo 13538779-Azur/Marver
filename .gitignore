@@ -53,3 +53,4 @@ docs/snippets/*.bak
 anaconda_project/
 anaconda_projects/
 Alembic
+qlib_src/
