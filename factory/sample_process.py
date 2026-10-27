@@ -20,7 +20,7 @@ from Infra.core import db_io
 from Factory.params.params_control import get_sample_process_params
 
 from Factory.calc.eval_axis import _calc_eval_axis
-from Factory.calc.R1_Base_Evaluation.base_evaluation import get_zone, calc_basic_metrics
+from Factory.calc.R1_Base_Evaluation.base_evaluation import calc_basic_metrics, verify_basic_zones
 from Infra.contracts.adapter_qlib import train_decision_tree
 from Factory.calc.R2_Find_Anchors.find_anchors import calc_find_d0x, calc_find_d1, calc_find_d2, calc_find_d3_as_dh1
 from Factory.calc.R3_Stage_Classfy.rallies import calc_find_all_rallies
@@ -190,38 +190,29 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     real_share_cap = float(share_info[0][0]) if share_info else 0.0
     
     # 2. 调用解耦的 basic_evaluate 纯计算模块
-    basic_raw = calc_basic_metrics(df, d0x_idx, real_share_cap)
-    ctx["mkt_cap"] = basic_raw["mkt_cap_value"]
+    # 将取到的两个数放入 context
+    ctx["share_cap"] = real_share_cap
+    # 注意：d0x_close 已在前面寻底时存入 context，若未存，这里兜底
+    if "d0x_close" not in ctx and d0x_idx is not None:
+         ctx["d0x_close"] = float(df.loc[d0x_idx, '收盘'])
 
-    # 3. 组合参数与客观数值，生成最终状态
-    def _get_f(k):
-        v = p.get(k)
-        return float(v) if v is not None and v != "None" else None
+    # 1. 纯算 (calc)
+    ctx.update(calc_basic_metrics(ctx, p))
+    ctx["mkt_cap"] = ctx["features"]["mkt_cap_value"]
 
-    # T01 基础指标评估（4态边界）
-    sc_zone = get_zone(basic_raw["share_cap_value"], float(p.get("share_cap_min_edge_H", 0.5)), float(p.get("share_cap_min_core_H", 1.0)), float(p.get("share_cap_max_core_H", 50.0)), float(p.get("share_cap_max_edge_H", 60.0)))
-    ctx["features"]["share_cap_zone_A"] = sc_zone
-    if sc_zone == "adversarial": ctx["features"]["adversarial_tags"].append("T01_share_cap")
-
-    sl_zone = get_zone(basic_raw["stage_low_value"], float(p.get("stage_low_min_edge_H", 0.5)), float(p.get("stage_low_min_core_H", 1.0)), float(p.get("stage_low_max_core_H", 50.0)), float(p.get("stage_low_max_edge_H", 60.0)))
-    ctx["features"]["stage_low_zone_A"] = sl_zone
-    if sl_zone == "adversarial": ctx["features"]["adversarial_tags"].append("T01_stage_low")
-
-    mc_zone = get_zone(basic_raw["mkt_cap_value"], float(p.get("mkt_cap_min_edge_H", 0.5)), float(p.get("mkt_cap_min_core_H", 0.75)), float(p.get("mkt_cap_max_core_H", 240.0)), float(p.get("mkt_cap_max_edge_H", 300.0)))
-    ctx["features"]["mkt_cap_zone_A"] = mc_zone
-    if mc_zone == "adversarial": ctx["features"]["adversarial_tags"].append("T01_mkt_cap")
-
-    # 更新 T01 的状态（回写）
-    t01_failed = any([
-        ctx["features"].get("share_cap_zone_A") == "adversarial",
-        ctx["features"].get("stage_low_zone_A") == "adversarial",
-        ctx["features"].get("mkt_cap_zone_A") == "adversarial"
-    ])
+    # 2. 评价 (verify)
+    ctx.update(verify_basic_zones(ctx, p))
     
-    if t01_failed:
-        pipeline_status["T01_基础评估"] = {"status": "failed", "reason": "基础评估触及关卡"}
-    else:
-        pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础评估通过"}
+    # 3. 打事实标签（不阻断流程，只记录）
+    if ctx["features"].get("share_cap_zone") == "adversarial": 
+        ctx["features"]["adversarial_tags"].append("T01_share_cap")
+    if ctx["features"].get("d0x_close_zone") == "adversarial": 
+        ctx["features"]["adversarial_tags"].append("T01_d0x_close")
+    if ctx["features"].get("mkt_cap_zone") == "adversarial": 
+        ctx["features"]["adversarial_tags"].append("T01_mkt_cap")
+
+    # 由于不再阻断，T01 永远记录为 passed（事实采集完成）
+    pipeline_status["T01_基础评估"] = {"status": "passed", "reason": "基础评估完成（不阻断）"}
 
     pipeline_status["T02_04_Backwrite_市值"] = {"status": "passed", "reason": f"市值回写 T01: {ctx['mkt_cap']:.2f}"}
     
