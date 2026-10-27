@@ -60,13 +60,9 @@ def run_metrics_sync(progress_cb=None):
                 df = df.groupby('代码').tail(100).reset_index(drop=True)
                 df = df.merge(df_gaiyao, left_on='代码', right_on='pcode', how='left')
 
-                df['换手率TR'] = (df['成交量'] / df['总股本'].replace(0, np.nan)).round(3).fillna(0)
-                for n in [5, 10, 20, 40, 60]:
-                    df[f'MA{n}'] = df.groupby('代码')['收盘'].transform(lambda x: x.rolling(n, min_periods=1).mean()).round(4)
-                for n in [3, 5, 10, 20]:
-                    df[f'VA{n}'] = df.groupby('代码')['成交量'].transform(lambda x: x.rolling(n, min_periods=1).mean()).fillna(0).astype(int)
-                df['三日换手率'] = df.groupby('代码')['换手率TR'].transform(lambda x: x.rolling(3, min_periods=1).mean()).round(3)
-                df['五日换手率'] = df.groupby('代码')['换手率TR'].transform(lambda x: x.rolling(5, min_periods=1).mean()).round(3)
+                # 依赖底层纯计算工具进行加工
+                from infra.support.indicators import calc_daily_indicators
+                df = calc_daily_indicators(df)
 
                 # 只取比宽表日期大的新数据
                 df_insert = df[df['日期'] > max_ud_date] if max_ud_date else df
