@@ -19,10 +19,13 @@ if ROOT_DIR not in sys.path:
 from infra.core import db_io
 from factory.params.params_control import get_sample_process_params
 
-from factory.calc.rallies.score import _calc_eval_axis
+from factory.calc.eval_axis import _calc_eval_axis
 from infra.contracts.adapter_qlib import train_decision_tree
-from factory.calc.anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1, find_all_rallies, calc_phase_stats, calc_cumulative_return, scan_false_signals, calc_daily_probes, calc_refine_features
-from factory.calc.features.rules import verify_d0x, verify_d3, verify_rally_threshold
+from factory.calc.anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1
+from factory.calc.rallies import find_all_rallies
+from factory.calc.features import calc_phase_stats, calc_cumulative_return, calc_daily_probes, calc_refine_features
+from factory.tags.abu_tags import scan_false_signals
+from factory.calc.features import verify_d0x, verify_d3, verify_rally_threshold
 
 def _get_zone(val, min_core, min_edge, max_core, max_edge):
     """判断数值属于 main / edge / adversarial"""
@@ -31,7 +34,7 @@ def _get_zone(val, min_core, min_edge, max_core, max_edge):
     if val < min_core or val > max_core: return "edge"
     return "main"
 
-from factory.calc.rallies.rally import evaluate_rally_grades
+from factory.calc.rally_evaluator import evaluate_rally_grades
 
 
 

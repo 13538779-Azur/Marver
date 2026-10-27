@@ -92,3 +92,110 @@ def calc_daily_probes(df, p):
 
     df['k_shape_A'] = df.apply(get_k_shape, axis=1)
     return df
+
+
+def calc_refine_features(df, d1_idx, d3_idx, p):
+    """16 精验：回扫 [D1, D3] 的逐日特征（复用 is_d0x_feature）"""
+    if d1_idx is None:
+        return []
+        
+    end_idx = d3_idx if d3_idx is not None else len(df) - 1
+    refine_list = []
+    
+    for i in range(d1_idx, end_idx + 1):
+        feat = is_d0x_feature(df, i, p)
+        if not feat["is_L1"]:
+            continue  # 只精验具备 L1 创新的的日子
+            
+        low_i = df.loc[i, '最低']
+        break_day = None
+        for j in range(i + 1, len(df)):
+            if df.loc[j, '最低'] < low_i:
+                break_day = j - i
+                break
+                
+        if break_day is None:
+            break_day = len(df) - 1 - i
+            
+        days_to_d3 = (d3_idx - i) if d3_idx is not None else None
+        
+        seq_end = min(i + break_day, len(df) - 1)
+        vol_price_seq = []
+        for j in range(i + 1, seq_end + 1):
+            chg = (df.loc[j, '收盘'] / df.loc[j-1, '收盘'] - 1) * 100
+            tr = df.loc[j, '换手率TR']
+            ta5 = df.loc[j, 'TA5']
+            ratio = tr / ta5 if ta5 > 0 else 0
+            vol_price_seq.append({
+                "d": j - i,
+                "chg": round(chg, 2),
+                "ratio": round(ratio, 2)
+            })
+            
+        date_val = df.loc[i, '日期']
+        date_str = str(date_val.date()) if hasattr(date_val, 'date') else str(date_val)
+        
+        refine_list.append({
+            "idx": i,
+            "date": date_str,
+            "is_L1": feat["is_L1"],
+            "is_L2": feat["is_L2"],
+            "is_L3": None,
+            "days_to_break_Di": break_day,
+            "days_to_D3": days_to_d3,
+            "vol_price_sequence": vol_price_seq
+        })
+        
+    return refine_list
+
+
+# --- 从 deprecated_bak 恢复的验证规则 ---
+# -*- coding: utf-8 -*-
+"""evaluator/verify.py —— 局部形态评价 (单边下跌专属)"""
+
+def verify_d0x(df, d0x_idx, lookback=60):
+    """初验（唯一阻断）：D0x 候选最低价是否 < 前 lookback 天最低价
+
+    相等最低价取更早者：调用方在选 D0x 候选时处理，此处只判定。
+    返回 _A 后缀字段（算法结果）。
+    """
+    if d0x_idx is None or d0x_idx < lookback:
+        return {"status_A": "failed", "reason_A": "回看窗口不足", "lookback_A": lookback}
+
+    d0x_low = df.loc[d0x_idx, '最低']
+    prev_low = df.loc[d0x_idx - lookback: d0x_idx - 1, '最低'].min()
+
+    if d0x_low < prev_low:
+        return {"status_A": "passed", "reason_A": "创新低", "lookback_A": lookback}
+    return {"status_A": "failed", "reason_A": "未创新低", "lookback_A": lookback}
+
+
+def record_d0x_defense(df, d0x_idx, d0x_low, window=6):
+    """D0x 防线观察（只记录，不阻断）。归精验 16-2b。
+
+    从 D0x+1 起逐日观察，直到跌破或数据末端。
+    返回首次破位天数（1~n），未破为 None。
+    """
+    n = len(df)
+    for k in range(1, window + 1):
+        idx = d0x_idx + k
+        if idx >= n:
+            return {"defense_A": "held", "break_day_A": None}
+        if df.loc[idx, '最低'] < d0x_low:
+            return {"defense_A": "broken", "break_day_A": k}
+    return {"defense_A": "held", "break_day_A": None}
+
+
+def verify_d3(df, d0x_idx, d3_idx, d0x_low):
+    """防伪校验：D3 期间是否跌破 D0x 前低"""
+    if df.loc[d0x_idx:d3_idx, '最低'].min() < d0x_low:
+        return {"status": "failed", "reason": "D3期间跌破D0x"}
+    return {"status": "passed", "reason": "D3防线未破"}
+
+
+def verify_rally_threshold(gain: float, p: dict) -> bool:
+    """验证该段涨幅是否满足主升浪的最低门槛"""
+    min_gain = float(p.get("rally_min_cum_gain", 25.0))
+    if gain is not None and gain >= min_gain:
+        return True
+    return False
