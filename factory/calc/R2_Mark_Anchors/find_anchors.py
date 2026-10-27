@@ -5,8 +5,10 @@ from Factory.calc.registry import register_operator, register_outputs
 
 @register_operator("calc_find_d0x")
 @register_outputs(["d0x_idx", "d0x_low", "d0x_close", "has_d0x"])
+@register_operator("calc_find_d0x")
+@register_outputs(["d0x_idx", "d0x_close", "d0x_ma60", "has_d0x"])
 def calc_find_d0x(context: dict, params: dict) -> dict:
-    """优雅分段搜索找 D0x"""
+    """分段逆向搜索并验证 D0x (带 n_back 约束)"""
     df = context.get("df")
     if df is None or df.empty:
         return {"features": {"has_d0x": False}}
@@ -23,40 +25,46 @@ def calc_find_d0x(context: dict, params: dict) -> dict:
     step_days = 60
     current_end = base_idx
     current_start = max(0, current_end - 80)
-    window_A = df.loc[current_start:current_end]
-    if window_A.empty:
-        return {"features": {"has_d0x": False}}
-    min_A = window_A['最低'].min()
     
+    # 从参数中获取 n_back，默认 60
+    n_back = int(params.get("p_n_back", 60))
+
     while True:
-        prev_end = current_start - 1
-        if prev_end < 0:
+        window = df.loc[current_start:current_end]
+        if window.empty:
             break
-        prev_start = max(0, prev_end - step_days + 1)
-        window_B = df.loc[prev_start:prev_end]
-        if window_B.empty:
-            break
-        min_B = window_B['最低'].min()
-        if min_B < min_A:
-            current_end = prev_end
-            current_start = prev_start
-            min_A = min_B
+            
+        # 找当前窗口的最低价位置
+        candidate_idx = window['最低'].idxmin()
+        candidate_low = window.loc[candidate_idx, '最低']
+        
+        # Verify: 验证候选点是不是过去 n_back 天内的绝对低点
+        verify_start = max(0, candidate_idx - n_back + 1)
+        verify_window = df.loc[verify_start:candidate_idx]
+        
+        if candidate_low == verify_window['最低'].min():
+            # 验证通过，确实是新低
+            d0x_idx = candidate_idx
+            # 强制转 float，避免 Decimal 影响全市场计算速度
+            d0x_close = float(df.loc[d0x_idx, '收盘'])
+            d0x_ma60 = float(df.loc[d0x_idx, 'MA60']) if 'MA60' in df.columns else None
+            
+            return {
+                "features": {
+                    "d0x_idx": d0x_idx,
+                    "d0x_close": d0x_close,
+                    "d0x_ma60": d0x_ma60,
+                    "has_d0x": True
+                }
+            }
         else:
-            break
+            # 验证未通过，说明真正的低点还在更前面
+            current_end = current_start - 1
+            current_start = max(0, current_end - step_days)
+            if current_end <= 0:
+                break
 
-    final_window = df.loc[current_start:current_end]
-    d0x_idx = final_window['最低'].idxmin()
-    d0x_low = final_window.loc[d0x_idx, '最低']
-    d0x_close = final_window.loc[d0x_idx, '收盘']
-
-    return {
-        "features": {
-            "d0x_idx": d0x_idx,
-            "d0x_low": d0x_low,
-            "d0x_close": d0x_close,
-            "has_d0x": True
-        }
-    }
+    return {"features": {"has_d0x": False}}
 
 def calc_find_d1(df, d0x_idx):
     """找 MA60 拐点 D1"""

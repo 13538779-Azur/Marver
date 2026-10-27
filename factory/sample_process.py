@@ -20,9 +20,9 @@ from Infra.core import db_io
 from Factory.params.params_control import get_sample_process_params
 
 from Factory.calc.eval_axis import _calc_eval_axis
-from Factory.calc.R1_Base_Evaluation.base_evaluation import calc_basic_metrics, verify_basic_zones
+from Factory.calc.R1_Base_Evaluation.base_evaluation import get_zone, calc_basic_metrics, verify_basic_zones
 from Infra.contracts.adapter_qlib import train_decision_tree
-from Factory.calc.R2_Find_Anchors.find_anchors import calc_find_d0x, calc_find_d1, calc_find_d2, calc_find_d3_as_dh1
+from Factory.calc.R2_Mark_Anchors.find_anchors import calc_find_d0x, calc_find_d1, calc_find_d2, calc_find_d3_as_dh1
 from Factory.calc.R3_Stage_Classfy.rallies import calc_find_all_rallies
 from Factory.calc.features import calc_phase_stats, calc_cumulative_return, calc_daily_probes, calc_refine_features
 from Factory.tags.abu_tags import scan_false_signals
@@ -60,14 +60,26 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
             if pipeline_status[k]["status"] == "pending":
                 pipeline_status[k] = {"status": "skipped", "reason": "前序失败或未执行"}
 
-    # ================= 加载数据 =================
-    sql = f"SELECT * FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC"
-    df = db_io.query(sql, as_df=True)
-    if df.empty:
+    # ================= 加载数据 (合规改造：走 get_field 四级缓存) =================
+    start_date = start_date or "2000-01-01"
+    end_date = end_date or "2099-12-31"
+    
+    # 明确声明需要的字段，绝不全表拉取
+    load_fields = ['开盘', '最高', '最低', '收盘', '成交量', '成交额', 'CP', 'TP', '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA60']
+    
+    df = db_io.get_field(
+        ctx=ctx,
+        fields=load_fields,
+        codes=[code],
+        start=start_date,
+        end=end_date
+    )
+    
+    if df is None or df.empty:
         mark_failed("T01_基础评估", "未找到数据")
         return _build_result(pipeline_status, ctx)
     
-    numeric_cols = ['开盘', '最高', '最低', '收盘', '日成交量', '日成交额', 'CP', 'TP', '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA45', 'MA60']
+    numeric_cols = ['开盘', '最高', '最低', '收盘', '日成交量', '日成交额', 'CP', 'TP', '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA60']
     for c in numeric_cols:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors='coerce')
@@ -92,13 +104,24 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         mark_failed("T02_01_寻底", "区间内无数据")
         return _build_result(pipeline_status, ctx)
         
-    # T02_01 寻底 D0x
-    d0x_idx = calc_find_d0x(df_scope)
+    # T02_01 寻底 D0x (标准单元调用)
+    # 将结束日期作为基准日传入 params，让算子自己往前找
+    p["base_date"] = end_date 
+    
+    # 传入全局 context 和参数
+    ctx["df"] = df
+    res_d0x = calc_find_d0x(ctx, p)
+    ctx.update(res_d0x)
+    
+    d0x_idx = ctx["features"].get("d0x_idx")
     if d0x_idx is None:
-        if p.get("strict_mode_S01_H", False):
-            mark_failed("T02_01_寻底", "严格模式：未找到区间最低点，中断")
-            return _build_result(pipeline_status, ctx)
-        d0x_idx = df_scope.index[-1]  # 兜底使用区间最后一天
+        # 不阻断，用最新一天兜底（防止下游崩溃）
+        d0x_idx = df_scope.index[-1]
+        ctx["features"]["has_d0x"] = False
+        pipeline_status["T02_01_寻底"] = {"status": "failed", "reason": "未找到 D0x (兜底)"}
+    else:
+        pipeline_status["T02_01_寻底"] = {"status": "passed", "reason": "找到 D0x"}
+        
     d0x_low = df.loc[d0x_idx, '最低']
     ctx.update({"D0x_idx": d0x_idx, "D0x_low": d0x_low})
     pipeline_status["T02_01_寻底"] = {"status": "passed", "reason": f"找到 D0x"}
@@ -142,7 +165,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     regime_A = get_zone(drop_days_A, r_min_core, r_min_edge, r_max_core, r_max_edge)
     ctx["features"]["regime_A"] = regime_A
     if regime_A == "adversarial":
-        ctx["features"]["adversarial_tags"].append("S02_regime")
+        ctx["features"].setdefault("adversarial_tags", []).append("S02_regime")
     
     # 记录阶段 1：D1 -> D0x 跌幅
     ctx["features"]["cumulative_return_d1_to_d0x"] = calc_cumulative_return(df, d1_idx, d0x_idx)
@@ -186,7 +209,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # ================= 列2：回写动作（T01 基础评估） =================
     # 1. 获取真实流通股本 (从 DB)
-    share_info = db_io.query(f"SELECT share FROM User_base WHERE code = '{code}' LIMIT 1")
+    share_info = db_io.query(f"SELECT 流通股本 FROM User_base WHERE 代码 = '{code}' LIMIT 1")
     real_share_cap = float(share_info[0][0]) if share_info else 0.0
     
     # 2. 调用解耦的 basic_evaluate 纯计算模块
@@ -196,12 +219,20 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     if "d0x_close" not in ctx and d0x_idx is not None:
          ctx["d0x_close"] = float(df.loc[d0x_idx, '收盘'])
 
+    # 安全合并字典的方法（防止覆盖掉已有的 features）
+    def deep_update_features(ctx, new_res):
+        if "features" in new_res:
+            ctx.setdefault("features", {}).update(new_res.pop("features"))
+        ctx.update(new_res)
+
     # 1. 纯算 (calc)
-    ctx.update(calc_basic_metrics(ctx, p))
+    res_calc = calc_basic_metrics(ctx, p)
+    deep_update_features(ctx, res_calc)
     ctx["mkt_cap"] = ctx["features"]["mkt_cap_value"]
 
     # 2. 评价 (verify)
-    ctx.update(verify_basic_zones(ctx, p))
+    res_verify = verify_basic_zones(ctx, p)
+    deep_update_features(ctx, res_verify)
     
     # 3. 打事实标签（不阻断流程，只记录）
     if ctx["features"].get("share_cap_zone") == "adversarial": 
@@ -414,7 +445,13 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # 确保所选特征都在 df 中，避免 KeyError
     valid_cols = ['日期'] + [c for c in qlib_features if c in df.columns]
     df_ml = df.loc[d1_idx:, valid_cols].dropna()
-    rules = train_decision_tree(df_ml, buy_idx, feature_names=qlib_features)
+    
+    # 安全提取 buy_idx，防止因未找到 D3/T 导致局部变量未赋值
+    safe_buy_idx = ctx.get("buy_idx", d1_idx)
+    if safe_buy_idx is None:
+        safe_buy_idx = d1_idx
+        
+    rules = train_decision_tree(df_ml, safe_buy_idx, feature_names=qlib_features)
     ctx["rules_text"] = rules
 
     return _build_result(pipeline_status, ctx)

@@ -201,17 +201,17 @@ def get_field(ctx, fields, codes=None, start=None, end=None,
     if all(f in ctx for f in fields):
         merged = ctx[fields[0]]
         for f in fields[1:]:
-            merged = merged.merge(ctx[f], on="code", how="outer")
+            merged = merged.merge(ctx[f], on="代码", how="outer")
         return merged
 
     # ② User_base
     if all(_has_column("User_base", f) for f in fields):
         cols = ", ".join(f"`{f}`" for f in fields)
-        sql = f"SELECT code, {cols} FROM `User_base` WHERE 1=1"
+        sql = f"SELECT 代码, {cols} FROM `User_base` WHERE 1=1"
         params = []
         if codes:
             ph = ",".join(["%s"] * len(codes))
-            sql += f" AND code IN ({ph})"
+            sql += f" AND 代码 IN ({ph})"
             params += list(codes)
         not_null = " OR ".join(f"`{f}` IS NOT NULL" for f in fields)
         sql += f" AND ({not_null})"
@@ -222,11 +222,11 @@ def get_field(ctx, fields, codes=None, start=None, end=None,
     # ③ User_daily
     if all(_has_column("User_daily", f) for f in fields):
         cols = ", ".join(f"`{f}`" for f in fields)
-        sql = f"SELECT code, 日期, {cols} FROM `User_daily` WHERE 1=1"
+        sql = f"SELECT 代码, 日期, {cols} FROM `User_daily` WHERE 1=1"
         params = []
         if codes:
             ph = ",".join(["%s"] * len(codes))
-            sql += f" AND code IN ({ph})"
+            sql += f" AND 代码 IN ({ph})"
             params += list(codes)
         if start:
             sql += " AND 日期 >= %s"
