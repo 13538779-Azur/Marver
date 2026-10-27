@@ -10,11 +10,6 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 
   const navItems = [
     {
-      group: "策略中心",
-      icon: Star,
-      items: [{ to: "/strategy/sample-input", label: "前测研究" }]
-    },
-    {
       group: "参数配置",
       icon: Layers,
       items: [
