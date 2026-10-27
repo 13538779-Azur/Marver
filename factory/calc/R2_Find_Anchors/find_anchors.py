@@ -1,10 +1,62 @@
 # -*- coding: utf-8 -*-
 """factory/operators/anchors.py —— 纯锚点定位 (无阻断逻辑)"""
 import pandas as pd
+from Factory.calc.registry import register_operator, register_outputs
 
-def calc_find_d0x(df_scope):
-    """找锚点 D0x：区间内最低价"""
-    return df_scope['最低'].idxmin()
+@register_operator("calc_find_d0x")
+@register_outputs(["d0x_idx", "d0x_low", "d0x_close", "has_d0x"])
+def calc_find_d0x(context: dict, params: dict) -> dict:
+    """优雅分段搜索找 D0x"""
+    df = context.get("df")
+    if df is None or df.empty:
+        return {"features": {"has_d0x": False}}
+
+    base_date = params.get("base_date", df['日期'].max())
+    import pandas as pd
+    base_date = pd.to_datetime(base_date)
+    
+    base_idxs = df.index[df['日期'] <= base_date].tolist()
+    if not base_idxs:
+        return {"features": {"has_d0x": False}}
+    base_idx = base_idxs[-1]
+
+    step_days = 60
+    current_end = base_idx
+    current_start = max(0, current_end - 80)
+    window_A = df.loc[current_start:current_end]
+    if window_A.empty:
+        return {"features": {"has_d0x": False}}
+    min_A = window_A['最低'].min()
+    
+    while True:
+        prev_end = current_start - 1
+        if prev_end < 0:
+            break
+        prev_start = max(0, prev_end - step_days + 1)
+        window_B = df.loc[prev_start:prev_end]
+        if window_B.empty:
+            break
+        min_B = window_B['最低'].min()
+        if min_B < min_A:
+            current_end = prev_end
+            current_start = prev_start
+            min_A = min_B
+        else:
+            break
+
+    final_window = df.loc[current_start:current_end]
+    d0x_idx = final_window['最低'].idxmin()
+    d0x_low = final_window.loc[d0x_idx, '最低']
+    d0x_close = final_window.loc[d0x_idx, '收盘']
+
+    return {
+        "features": {
+            "d0x_idx": d0x_idx,
+            "d0x_low": d0x_low,
+            "d0x_close": d0x_close,
+            "has_d0x": True
+        }
+    }
 
 def calc_find_d1(df, d0x_idx):
     """找 MA60 拐点 D1"""
