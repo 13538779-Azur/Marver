@@ -4,7 +4,7 @@
 职责：读取代码默认值、MySQL 参数、本地工单，按优先级合并后返回。
 """
 from factory.params.global_params import DEFAULT_GLOBAL
-from factory.params.sample_input_params import DEFAULT_SAMPLEINPUT
+from factory.params.sample_process_params import DEFAULT_SAMPLE_PROCESS
 from infra.core import db_io
 from factory.work_order import get_work_order_params
 
@@ -35,10 +35,10 @@ def get_global_params() -> dict:
         print(f"[params_control] 读取 Global_Eval 失败: {e}")
     return params
 
-def get_sampleinput_params(strategy_id: str = "V型反转基类") -> dict:
+def get_sample_process_params(strategy_id: str = "V型反转基类") -> dict:
     """获取样本输入参数（优先级：工作单 JSON > MySQL 全局参数 > 代码默认值）"""
     # 1. 先合并代码里的全局默认值和样本默认值
-    params = {**DEFAULT_GLOBAL, **DEFAULT_SAMPLEINPUT}
+    params = {**DEFAULT_GLOBAL, **DEFAULT_SAMPLE_PROCESS}
     
     # 2. 用 MySQL 里的全局参数覆盖
     try:
@@ -56,4 +56,4 @@ def get_sampleinput_params(strategy_id: str = "V型反转基类") -> dict:
 
 def get_all_params() -> dict:
     """获取全量合并参数 (给流水线引擎用)"""
-    return {**get_global_params(), **get_sampleinput_params()}
+    return {**get_global_params(), **get_sample_process_params()}

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """样本输入参数默认值 (对应 DB: params_SampleInput)"""
 
-DEFAULT_SAMPLEINPUT = {
+DEFAULT_SAMPLE_PROCESS = {
     # 形态与阶段
     "n_back_low": 60, "min_d1_gap": 30, "ta_window": 20, "pd2_length": 20, "x_days": 5,
     # 异动信号

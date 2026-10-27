@@ -17,7 +17,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from infra.core import db_io
-from factory.params.params_control import get_sampleinput_params
+from factory.params.params_control import get_sample_process_params
 
 from factory.calc.rallies.score import _calc_eval_axis
 from infra.contracts.adapter_qlib import train_decision_tree
@@ -91,7 +91,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     df = df.reset_index(drop=True)
     df['x_ratio'] = (df['换手率TR'] / df['TA5'].replace(0, np.nan)).round(2).fillna(0)
     df['y_change'] = (df['收盘'].pct_change() * 100).round(2)
-    p = get_sampleinput_params(strategy_id)
+    p = get_sample_process_params(strategy_id)
     df['TA20'] = df['换手率TR'].rolling(p.get("ta_window", 20)).mean()
     
     # 核心升级：数据加载后立刻调用字典生成器，为后续所有步骤提供 p_zone 和 v_dod_zone
