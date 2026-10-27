@@ -199,3 +199,18 @@ def verify_rally_threshold(gain: float, p: dict) -> bool:
     if gain is not None and gain >= min_gain:
         return True
     return False
+
+
+# --- 从备份恢复的特征判定函数 ---
+def is_d0x_feature(df, i, p):
+    lookback = int(p.get("n_back_low_H", 60))
+    window = int(p.get("defense_window_H", 5))
+    if i is None or i < lookback: return {"is_L1": False, "is_L2": False}
+    low_i = df.loc[i, '最低']
+    prev_low = df.loc[i - lookback: i - 1, '最低'].min()
+    is_L1 = low_i < prev_low
+    if not is_L1: return {"is_L1": False, "is_L2": False}
+    end_idx = min(i + window, len(df) - 1)
+    if end_idx <= i: is_L2 = False
+    else: is_L2 = df.loc[i + 1: end_idx, '最低'].min() >= low_i
+    return {"is_L1": is_L1, "is_L2": is_L2}

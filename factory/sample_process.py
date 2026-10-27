@@ -80,7 +80,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
                 pipeline_status[k] = {"status": "skipped", "reason": "前序失败或未执行"}
 
     # ================= 加载数据 =================
-    sql = f"SELECT * FROM User_daily WHERE code = '{code}' ORDER BY 日期 ASC"
+    sql = f"SELECT * FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC"
     df = db_io.query(sql, as_df=True)
     if df.empty:
         mark_failed("T01_基础评估", "未找到数据")
@@ -232,9 +232,9 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # 更新 T01 的状态（回写）
     t01_failed = any([
-        ctx["features"]["share_cap_eval"]["status"] == "failed",
-        ctx["features"]["stage_low_eval"]["status"] == "failed",
-        ctx["features"]["mkt_cap_eval"]["status"] == "failed"
+        ctx["features"].get("share_cap_zone_A") == "adversarial",
+        ctx["features"].get("stage_low_zone_A") == "adversarial",
+        ctx["features"].get("mkt_cap_zone_A") == "adversarial"
     ])
     
     if t01_failed:
