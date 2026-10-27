@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Activity, Settings, Layers, Star, ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
+import { Activity, Settings, Layers, ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
