@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Activity, Settings, Layers, ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
+import { Activity, Settings, Layers, ChevronLeft, ChevronRight, Moon, Sun, Play } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,11 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   const [isDark, setIsDark] = useState(true);
 
   const navItems = [
+    {
+      group: "运行中心",
+      icon: Play,
+      items: [{ to: "/sample_process", label: "前测研究" }]
+    },
     {
       group: "参数配置",
       icon: Layers,

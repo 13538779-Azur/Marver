@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Layers, Star } from "lucide-react";
+import { MetricsGrid } from "../components/MetricsGrid";
+import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
 
 // ==========================================
@@ -79,106 +81,8 @@ function DateGridPicker({ value, onChange, disabled }: { value: string, onChange
 // ==========================================
 // 组件：数值轴 (高度锁死32px，完美紧凑)
 // ==========================================
-function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, params: any }) {
-  const prefix = evalKey.replace("_eval", "");
 
-  const fallbackParams: any = {
-    "share_cap_min_limit": 1.0, "share_cap_max_limit": 50.0, "share_cap_ref_low": 2.0, "share_cap_ref_high": 20.0,
-    "stage_low_min_limit": 1.0, "stage_low_max_limit": 50.0, "stage_low_ref_low": 2.5, "stage_low_ref_high": 25.0,
-    "mkt_cap_min_limit": 0.75, "mkt_cap_max_limit": 240.0, "mkt_cap_ref_low": 10.0, "mkt_cap_ref_high": 60.0
-  };
-  const p = (params && params[`${prefix}_min_limit`] !== undefined) ? params : fallbackParams;
-  
-  const min_limit = p[`${prefix}_min_limit`];
-  const max_limit = p[`${prefix}_max_limit`];
-  const ref_low = p[`${prefix}_ref_low`];
-  const ref_high = p[`${prefix}_ref_high`];
-  
-  const value = data?.value ?? 0;
-
-  const hasMin = min_limit !== undefined && min_limit !== null;
-  const hasMax = max_limit !== undefined && max_limit !== null;
-  const hasRefLow = ref_low !== undefined && ref_low !== null;
-  const hasRefHigh = ref_high !== undefined && ref_high !== null;
-  const hasBothRefs = hasRefLow && hasRefHigh;
-
-  const isOver = hasMax && value > max_limit;
-  const isUnder = hasMin && value < min_limit;
-  const isInGreen = hasBothRefs && value >= ref_low && value <= ref_high;
-  const isInBlue = !isOver && !isUnder && !isInGreen;
-
-  const allVals = [min_limit, max_limit, ref_low, ref_high, value].filter(v => v !== undefined && v !== null) as number[];
-  let actualMin = hasMin ? min_limit : Math.min(...allVals);
-  let actualMax = hasMax ? max_limit : Math.max(...allVals);
-  if (actualMin === actualMax) actualMax = actualMin + 1;
-
-  const range = actualMax - actualMin;
-  const displayMin = actualMin - (hasMin ? range * 0.2 : range * 0.1);
-  const displayMax = actualMax + (hasMax ? range * 0.2 : range * 0.1);
-  const displayTotal = displayMax - displayMin;
-
-  const getPct = (val: number) => Math.max(0, Math.min(100, ((val - displayMin) / displayTotal) * 100));
-  
-  const minPct = hasMin ? getPct(min_limit) : 0;
-  const maxPct = hasMax ? getPct(max_limit) : 100;
-  const refLowPct = hasRefLow ? getPct(ref_low) : 0;
-  const refHighPct = hasRefHigh ? getPct(ref_high) : 100;
-  
-  const displayPct = getPct(value);
-  const cursorColor = isOver || isUnder ? "bg-red-500" : "bg-foreground";
-
-  let StatusIcon = Circle;
-  let iconColor = "text-muted-foreground/50";
-  if (isOver || isUnder) { StatusIcon = AlertCircle; iconColor = "text-muted-foreground"; }
-  else if (isInGreen) { StatusIcon = CheckCircle2; iconColor = "text-green-500"; }
-  else if (isInBlue) { StatusIcon = CheckCircle2; iconColor = "text-blue-500"; }
-
-  return (
-    <div className="flex items-center gap-3 w-full max-w-[340px]">
-      {/* 图标和文字都在中心线上 */}
-      <StatusIcon className={`w-4 h-4 shrink-0 ${iconColor}`} />
-      
-      <div className="flex flex-col w-full min-w-0">
-        {/* 顶部数字 */}
-        <div className="flex justify-between items-center h-4 mb-0.5">
-          <span className={`text-xs font-mono flex items-center gap-1 ${isOver || isUnder ? 'text-red-500' : isInGreen ? 'text-green-500' : 'text-blue-500'}`}>
-            {value.toFixed(2)}
-            {isOver && <span className="text-[10px] font-bold">↑</span>}
-            {isUnder && <span className="text-[10px] font-bold">↓</span>}
-          </span>
-        </div>
-        
-        {/* 进度条 */}
-        <div className="relative h-1.5 bg-muted/30 rounded-full w-full my-[2px]">
-          {hasMin && <div className="absolute h-full bg-muted-foreground/30 rounded-l-full" style={{ left: `0%`, width: `${minPct}%` }} />}
-          <div className="absolute h-full bg-blue-500/50" style={{ left: `${minPct}%`, width: `${maxPct - minPct}%` }} />
-          
-          {hasBothRefs ? (
-            <div className="absolute h-full bg-green-500" style={{ left: `${refLowPct}%`, width: `${refHighPct - refLowPct}%` }} />
-          ) : (
-            <>
-              {hasRefLow && <div className="absolute w-0.5 h-2 bg-green-500 -top-[1px]" style={{ left: `${refLowPct}%` }} />}
-              {hasRefHigh && <div className="absolute w-0.5 h-2 bg-green-500 -top-[1px]" style={{ left: `${refHighPct}%` }} />}
-            </>
-          )}
-
-          {hasMax && <div className="absolute h-full bg-muted-foreground/30 rounded-r-full" style={{ left: `${maxPct}%`, width: `${100 - maxPct}%` }} />}
-          <div className={`absolute h-3 w-1 rounded-sm -top-[3px] shadow z-10 ${cursorColor}`} style={{ left: `calc(${displayPct}% - 2px)` }} />
-        </div>
-
-        {/* 底部数字 (单行排布，死守高度 12px) */}
-        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5 w-full">
-          {hasMin && <span className="absolute left-0">{min_limit}</span>}
-          {hasMax && <span className="absolute right-0">{max_limit}</span>}
-          {hasRefLow && <span className="absolute text-green-500/70" style={{ left: `${refLowPct}%`, transform: 'translateX(-50%)' }}>{ref_low}</span>}
-          {hasRefHigh && <span className="absolute text-green-500/70" style={{ left: `${refHighPct}%`, transform: 'translateX(-50%)' }}>{ref_high}</span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function SampleInput() {
+export function SampleProcess() {
   const [strategyId, setStrategyId] = useState("");
   const [stockName, setStockName] = useState("-");
   const [isCollected, setIsCollected] = useState(false);
@@ -392,7 +296,7 @@ export function SampleInput() {
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
             <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
           </svg>
-          案例输入 Sample Input
+          前测研究 Sample Process
         </h1>
         <p className="text-sm text-muted-foreground">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
@@ -432,47 +336,8 @@ export function SampleInput() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { 
-                labelL: "累计涨幅", labelR: "累计天数", 
-                valueL: taskStatus === "success" ? resultData.metrics.cumGain : "xxx", 
-                valueR: taskStatus === "success" ? `${resultData.metrics.cumDays}天` : "xxx",
-                colorL: "text-red-400", colorR: "text-white"
-              },
-              { 
-                labelL: "主升浪涨幅", labelR: "日均涨幅", 
-                valueL: taskStatus === "success" ? resultData.metrics.rallyGain : "xxx", 
-                valueR: taskStatus === "success" ? resultData.metrics.dailyGain : "xxx",
-                colorL: "text-red-400", colorR: "text-red-400"
-              },
-              { 
-                labelL: "最大回撤", labelR: "<-5%回测天数", 
-                valueL: taskStatus === "success" ? resultData.metrics.maxDd : "xxx", 
-                valueR: taskStatus === "success" ? `${resultData.metrics.ddDays}天` : "xxx",
-                colorL: "text-green-400", colorR: "text-white"
-              },
-              { 
-                labelL: "评价", labelR: "", 
-                valueL: taskStatus === "success" ? resultData.metrics.grade : "xxx", 
-                valueR: "",
-                colorL: "text-primary", colorR: ""
-              }
-            ].map((item, idx) => (
-              <div key={idx} className="p-4 rounded-lg border border-border bg-card transition-colors flex flex-col justify-between">
-                {/* 标题行：两端对齐 */}
-                <div className="flex justify-between w-full text-xs text-muted-foreground mb-2">
-                  <span>{item.labelL}</span>
-                  <span>{item.labelR}</span>
-                </div>
-                {/* 数值行：两端对齐，全部大字 */}
-                <div className="flex justify-between w-full items-baseline">
-                  <span className={`text-[16px] font-bold ${item.colorL}`}>{item.valueL}</span>
-                  <span className={`text-[16px] font-bold ${item.colorR}`}>{item.valueR}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <MetricsGrid taskStatus={taskStatus} resultData={resultData} />
+
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
             <div>

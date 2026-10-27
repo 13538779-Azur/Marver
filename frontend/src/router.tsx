@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
 
+const SampleProcess = lazy(() => import("@/pages/SampleProcess").then(m => ({ default: m.SampleProcess })));
 const WorkOrderEditor = lazy(() => import("@/pages/work_order_ui/index").then(m => ({ default: m.WorkOrderEditor })));
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const BehaviorTags = lazy(() => import("@/pages/tags_ui/BehaviorTags").then(m => ({ default: m.BehaviorTags })));
@@ -18,6 +19,10 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <Navigate to="/params/work-order" replace />,
+  },
+  {
+    path: "/sample_process",
+    element: wrap(SampleProcess),
   },
   {
     path: "/settings",
