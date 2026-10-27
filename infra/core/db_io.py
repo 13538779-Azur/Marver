@@ -35,7 +35,7 @@ TABLES = {
 
 
 import json
-from infra.core.param_schema import get_db_type
+from infra.support.param_schema import get_db_type
 import warnings
 import pandas as pd
 import pymysql

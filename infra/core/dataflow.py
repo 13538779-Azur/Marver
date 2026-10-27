@@ -12,7 +12,7 @@ from pathlib import Path
 
 from infra.core import db_io
 from infra.core.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
-from infra.core.column_mapping import translate_df_columns
+from infra.support.column_mapping import translate_df_columns
 
 # 确保目录存在 (兼容 str 和 Path)
 os.makedirs(DATA_QLIB_CSV, exist_ok=True)
