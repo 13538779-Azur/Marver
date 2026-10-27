@@ -285,29 +285,6 @@ def run_sync_task(task_id: str, file_path: str):
             os.remove(file_path)
 
 
-@app.post("/api/sync/upload")
-async def upload_sync_file(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
-    if not file.filename.endswith(".sql"):
-        return {"status": "error", "msg": "仅支持 .sql 文件"}
-        
-    task_id = str(uuid.uuid4())[:8]
-    
-    # 确保保存目录存在
-    upload_dir = os.path.join(ROOT_DIR, "data", "uploads")
-    os.makedirs(upload_dir, exist_ok=True)
-    file_path = os.path.join(upload_dir, f"{task_id}_{file.filename}")
-    
-    # 写入本地文件
-    with open(file_path, "wb") as buffer:
-        content = await file.read()
-        buffer.write(content)
-        
-    # 注册任务并启动后台
-    TASKS_DB[task_id] = {"status": "pending", "msg": "文件已接收，排队中..."}
-    background_tasks.add_task(run_sync_task, task_id, file_path)
-    
-    return {"status": "success", "task_id": task_id}
-
 # ==========================================
 # 独立功能：本地 SQL 文件导入与数据同步
 # ==========================================

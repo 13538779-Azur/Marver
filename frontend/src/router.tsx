@@ -5,7 +5,7 @@ import { Layout } from "./components/layout/Layout";
 const WorkOrderEditor = lazy(() => import("@/pages/work_order_ui/index").then(m => ({ default: m.WorkOrderEditor })));
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const BehaviorTags = lazy(() => import("@/pages/tags_ui/BehaviorTags").then(m => ({ default: m.BehaviorTags })));
-const ProbeTags = lazy(() => import("@/pages/tags_ui/MacroTags").then(m => ({ default: m.ProbeTags })));
+const MacroTags = lazy(() => import("@/pages/tags_ui/MacroTags").then(m => ({ default: m.MacroTags })));
 const SyncData = lazy(() => import("@/pages/SyncData").then(m => ({ default: m.SyncData })));
 
 const wrap = (Component: any) => (
@@ -30,7 +30,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "work-order", element: wrap(WorkOrderEditor) },
       { path: "behavior-tags", element: wrap(BehaviorTags) },
-      { path: "probe-tags", element: wrap(ProbeTags) },
+      { path: "macro-tags", element: wrap(MacroTags) },
       { path: "global", element: wrap(GlobalParams) },
     ]
   }

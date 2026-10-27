@@ -16,7 +16,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
         { to: "/params/work-order", label: "工单配置" },
         { to: "/params/global", label: "全局评价" },
         { to: "/params/behavior-tags", label: "标签管理" },
-        { to: "/params/probe-tags", label: "基础评价" },
+        { to: "/params/macro-tags", label: "基础评价" },
       ]
     },
     {

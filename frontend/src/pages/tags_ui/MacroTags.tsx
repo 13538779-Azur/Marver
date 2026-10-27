@@ -4,7 +4,7 @@ import { CodeTag } from "../../components/CodeTag";
 import { NumberInput } from "../../components/NumberInput";
 import { SaveStatusToast } from "../../components/SaveStatusToast";
 
-export function ProbeTags() {
+export function MacroTags() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
