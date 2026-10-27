@@ -14,7 +14,7 @@ root_dir = os.path.dirname(os.path.dirname(current_dir))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from infra.core import db_io
+from Infra.core import db_io
 
 def run_patch():
     print("🚀 开始执行 User_daily 宽表字段补丁...")

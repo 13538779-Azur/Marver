@@ -10,9 +10,9 @@ import subprocess
 import pandas as pd
 from pathlib import Path
 
-from infra.core import db_io
-from infra.core.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
-from infra.support.column_mapping import translate_df_columns
+from Infra.core import db_io
+from Infra.core.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
+from Infra.support.column_mapping import translate_df_columns
 
 # 确保目录存在 (兼容 str 和 Path)
 os.makedirs(DATA_QLIB_CSV, exist_ok=True)
@@ -64,7 +64,7 @@ def dump_csv_to_bin():
     """调用 Qlib 脚本，把 CSV 转成 .bin 格式。"""
     print("[dataflow] 开始转换 CSV 为 Qlib Bin 格式...")
     
-    script_path = BASE_DIR / "Strategies" / "qlib_src" / "scripts" / "dump_bin.py"
+    script_path = BASE_DIR / "Qlib_src" / "scripts" / "dump_bin.py"
     if not script_path.exists():
         print(f"[dataflow] 找不到 dump_bin 脚本: {script_path}")
         return False

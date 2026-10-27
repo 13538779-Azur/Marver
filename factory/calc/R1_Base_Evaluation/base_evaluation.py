@@ -4,7 +4,7 @@ round1_base_evaluation.py —— Round 1 基础评估
 职责：计算流通股本、阶段低价、流通市值，并判断数值区间。
 """
 import pandas as pd
-from factory.calc.registry import register_operator
+from Factory.calc.registry import register_operator
 
 def get_zone(val, min_core, min_edge, max_core, max_edge):
     """判断数值属于 main / edge / adversarial"""

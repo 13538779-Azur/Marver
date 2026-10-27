@@ -5,7 +5,7 @@ import time
 import pandas as pd
 import numpy as np
 sys.path.insert(0, os.path.expanduser("~/Desktop/Marver"))
-from infra.core import db_io
+from Infra.core import db_io
 
 def run_metrics_sync(progress_cb=None):
     def log(msg):
@@ -61,7 +61,7 @@ def run_metrics_sync(progress_cb=None):
                 df = df.merge(df_gaiyao, left_on='代码', right_on='pcode', how='left')
 
                 # 依赖底层纯计算工具进行加工
-                from infra.support.indicators import calc_daily_indicators
+                from Infra.support.indicators import calc_daily_indicators
                 df = calc_daily_indicators(df)
 
                 # 只取比宽表日期大的新数据
