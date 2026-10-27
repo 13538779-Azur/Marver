@@ -2,11 +2,11 @@
 """factory/operators/anchors.py —— 纯锚点定位 (无阻断逻辑)"""
 import pandas as pd
 
-def find_d0x(df_scope):
+def calc_find_d0x(df_scope):
     """找锚点 D0x：区间内最低价"""
     return df_scope['最低'].idxmin()
 
-def find_d1(df, d0x_idx):
+def calc_find_d1(df, d0x_idx):
     """找 MA60 拐点 D1"""
     for i in range(d0x_idx, 0, -1):
         if pd.notna(df.loc[i, 'MA60']) and pd.notna(df.loc[i-1, 'MA60']):
@@ -14,7 +14,7 @@ def find_d1(df, d0x_idx):
                 return i
     return None
 
-def find_d2(df, d1_idx, d0x_idx, drop_days, p):
+def calc_find_d2(df, d1_idx, d0x_idx, drop_days, p):
     """找地量 D2（A 规则定主锚点，B 规则算 offset）"""
     if d1_idx is None or d0x_idx is None or d1_idx > d0x_idx:
         return None
@@ -60,7 +60,7 @@ def find_d2(df, d1_idx, d0x_idx, drop_days, p):
         "D2_offset": d2_offset
     }
 
-def find_d3_as_dh1(df, d0x_idx, t_idx, p):
+def calc_find_d3_as_dh1(df, d0x_idx, t_idx, p):
     """上帝视角：D3 = [D0x, T] 区间的次高价日"""
     if d0x_idx is None or t_idx is None or d0x_idx >= t_idx:
         return None, "rule_not_found", None

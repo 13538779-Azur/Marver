@@ -2,7 +2,7 @@
 """factory/operators/rallies.py —— 纯主升浪波段扫描"""
 import pandas as pd
 
-def find_all_rallies(df: pd.DataFrame, p: dict) -> list:
+def calc_find_all_rallies(df: pd.DataFrame, p: dict) -> list:
     rallies = []
     limit_up_ratio = float(p.get("limit_up_ratio_H", 9.8))
     

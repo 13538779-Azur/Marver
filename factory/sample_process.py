@@ -22,8 +22,8 @@ from Factory.params.params_control import get_sample_process_params
 from Factory.calc.eval_axis import _calc_eval_axis
 from Factory.calc.R1_Base_Evaluation.base_evaluation import get_zone, calc_basic_metrics
 from Infra.contracts.adapter_qlib import train_decision_tree
-from Factory.calc.R2_Find_Anchors.find_anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1
-from Factory.calc.R3_Stage_Classfy.rallies import find_all_rallies
+from Factory.calc.R2_Find_Anchors.find_anchors import calc_find_d0x, calc_find_d1, calc_find_d2, calc_find_d3_as_dh1
+from Factory.calc.R3_Stage_Classfy.rallies import calc_find_all_rallies
 from Factory.calc.features import calc_phase_stats, calc_cumulative_return, calc_daily_probes, calc_refine_features
 from Factory.tags.abu_tags import scan_false_signals
 from Factory.calc.R4_Verify_Swing.verify_swing import verify_d0x, verify_d3, verify_rally_threshold
@@ -93,7 +93,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         return _build_result(pipeline_status, ctx)
         
     # T02_01 寻底 D0x
-    d0x_idx = find_d0x(df_scope)
+    d0x_idx = calc_find_d0x(df_scope)
     if d0x_idx is None:
         if p.get("strict_mode_S01_H", False):
             mark_failed("T02_01_寻底", "严格模式：未找到区间最低点，中断")
@@ -117,7 +117,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
         return _build_result(pipeline_status, ctx)
 
     # T02_02 找拐点 D1
-    d1_idx = find_d1(df, d0x_idx)
+    d1_idx = calc_find_d1(df, d0x_idx)
     ctx["features"]["has_d1"] = (d1_idx is not None)
     if d1_idx is None:
         if p.get("strict_mode_S02_H", False):
@@ -153,7 +153,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     ctx["features"]["total_gain_days"] = int(max_idx_after_d0x - d0x_idx + 1)
 
     # T02_03 找地量 D2 (A 规则主锚点 + B 规则 offset)
-    d2_res = find_d2(df, d1_idx, d0x_idx, drop_days_A, p)
+    d2_res = calc_find_d2(df, d1_idx, d0x_idx, drop_days_A, p)
     if d2_res is None:
         if p.get("strict_mode_S03_H", False):
             mark_failed("T02_03_找地量", "严格模式：地量期数据不足，中断")
@@ -229,7 +229,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # ================= 列1：主流程 (续) =================
     # 先扫描主升浪找到 T，以便定义 [D0x, T] 区间
-    all_scanned_rallies = find_all_rallies(df, p)
+    all_scanned_rallies = calc_find_all_rallies(df, p)
     valid_rallies = [r for r in all_scanned_rallies if r["t_idx"] > d0x_idx]
     rallies = [r for r in valid_rallies if verify_rally_threshold(r["gain"], p)]
     
@@ -241,7 +241,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # T02_05 找信号日 D3 (上帝视角：次高点 DH1)
     if t_idx is not None:
-        d3_idx, trigger_type, d3_days = find_d3_as_dh1(df, d0x_idx, t_idx, p)
+        d3_idx, trigger_type, d3_days = calc_find_d3_as_dh1(df, d0x_idx, t_idx, p)
     else:
         d3_idx, trigger_type, d3_days = None, "rule_not_found", None
     
@@ -291,7 +291,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
 
     # T02_06 主升浪 T (多浪扫描)
-    all_scanned_rallies = find_all_rallies(df, p)
+    all_scanned_rallies = calc_find_all_rallies(df, p)
     # 🚨 核心修复：主升浪必须发生在 D0x 之后，否则可能取到历史的浪
     valid_rallies = [r for r in all_scanned_rallies if r["t_idx"] > d0x_idx]
     # 使用 verifier 过滤出真主升浪 (>=25%)
