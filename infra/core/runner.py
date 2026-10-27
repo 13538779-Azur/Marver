@@ -9,7 +9,7 @@ import threading
 
 from infra.core import db_io
 from infra.core import dataflow
-from infra.core.paths import DATA_RUNS, OUTPUT_DIR
+from infra.core.paths import DATA_RUNS
 
 def gen_run_id(run_type="T"):
     """生成精确到分钟的 run_id"""
@@ -21,11 +21,8 @@ def create_run_dirs(run_id):
     run_dir = os.path.join(DATA_RUNS, run_id)
     os.makedirs(run_dir, exist_ok=True)
     
-    today_str = datetime.now().strftime('%y%m%d')
-    dev_dir = os.path.join(OUTPUT_DIR, today_str, run_id)
-    os.makedirs(dev_dir, exist_ok=True)
-    
-    return run_dir, dev_dir
+    # 统一返回同一个目录，废弃双轨制
+    return run_dir, run_dir
 
 def _save_persist_data(persist_dict, target_dir):
     """统一落盘逻辑"""
