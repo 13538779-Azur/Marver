@@ -20,15 +20,15 @@ from infra.core import db_io
 from factory.params.params_control import get_sample_process_params
 
 from factory.calc.eval_axis import _calc_eval_axis
-from factory.calc.round1_base_evaluation import get_zone, evaluate_basic
+from factory.calc.R1_Base_Evaluation.base_evaluation import get_zone, calc_basic_metrics
 from infra.contracts.adapter_qlib import train_decision_tree
-from factory.calc.round2_find_anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1
-from factory.calc.rallies import find_all_rallies
+from factory.calc.R2_Find_Anchors.find_anchors import find_d0x, find_d1, find_d2, find_d3_as_dh1
+from factory.calc.R3_Stage_Classfy.rallies import find_all_rallies
 from factory.calc.features import calc_phase_stats, calc_cumulative_return, calc_daily_probes, calc_refine_features
 from factory.tags.abu_tags import scan_false_signals
-from factory.calc.round4_verify_swing import verify_d0x, verify_d3, verify_rally_threshold
+from factory.calc.R4_Verify_Swing.verify_swing import verify_d0x, verify_d3, verify_rally_threshold
 
-from factory.calc.rally_evaluator import evaluate_rally_grades
+from factory.calc.R3_Stage_Classfy.rally_evaluator import evaluate_rally_grades
 
 
 
@@ -190,7 +190,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     real_share_cap = float(share_info[0][0]) if share_info else 0.0
     
     # 2. 调用解耦的 basic_evaluate 纯计算模块
-    basic_raw = evaluate_basic(df, d0x_idx, real_share_cap)
+    basic_raw = calc_basic_metrics(df, d0x_idx, real_share_cap)
     ctx["mkt_cap"] = basic_raw["mkt_cap_value"]
 
     # 3. 组合参数与客观数值，生成最终状态

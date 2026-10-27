@@ -13,8 +13,8 @@ def get_zone(val, min_core, min_edge, max_core, max_edge):
     if val < min_core or val > max_core: return "edge"
     return "main"
 
-@register_operator("evaluate_basic")
-def evaluate_basic(context: dict, params: dict) -> dict:
+@register_operator("calc_basic_metrics")
+def calc_basic_metrics(context: dict, params: dict) -> dict:
     """
     统一签名：从 context 拿原料，从 params 拿配置，结果塞回 features。
     """
