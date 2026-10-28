@@ -36,7 +36,10 @@ def run_metrics_sync(progress_cb=None):
     # 第五步：更新交易日
     log("[5/9] 更新交易日...")
     inserted_t = db_io.execute("INSERT IGNORE INTO 交易日 (交易日期) SELECT DISTINCT 日期 FROM 日线")
-    log(f"      ✅ 交易日新增: {inserted_t} 天。")
+    if inserted_t > 0:
+        log(f"      ✅ 交易日新增: {inserted_t} 天。")
+    else:
+        log("      ✅ 交易日已就绪 (0 天新增，可能已由抓取引擎提前写入)。")
 
     # 第六步：算日均线
     log("[6/9] 计算并追加日均线...")
