@@ -2,10 +2,11 @@
 """step02_find_d1.py —— 前测模式专属：寻找 D1 + 形态分类"""
 import pandas as pd
 from Infra.support.registry import register_operator, register_outputs
+from Infra.support.registry import OPERATOR_REGISTRY
 from Factory.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step02_find_d1")
-@register_outputs(["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "has_d1"])
+@register_outputs(["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"])
 def step02_find_d1(context: dict, params: dict) -> dict:
     # 1. 模式守卫
     if CURRENT_MODE != BusinessMode.PREV_TEST:
@@ -80,6 +81,15 @@ def step02_find_d1(context: dict, params: dict) -> dict:
             "d1_ma60": float(df.loc[d1_idx, 'MA60']),
             "d1_d0_days": drop_days,
             "main_class": main_class,
+            "d0_d1_gain": _op_cum_gain(context, {"start_key": "d1_idx", "end_key": "d0_idx"}),
             "has_d1": True
         }
     }
+
+
+def _op_cum_gain(context, params):
+    """调用注册中心 calc_cum_gain 算子，返回单值。"""
+    import Infra.support.base_calculators  # noqa: F401 触发注册
+    from Infra.support.registry import OPERATOR_REGISTRY
+    res = OPERATOR_REGISTRY["calc_cum_gain"](context, params)
+    return res["features"].get("cum_gain")

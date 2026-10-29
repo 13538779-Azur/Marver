@@ -1,10 +1,20 @@
 # -*- coding: utf-8 -*-
-"""core/db_io.py —— 数据底座（唯一碰 MySQL 的地方）
+"""core/db_io.py —— 数据底座（全局唯一读写 MySQL 的地方）
 职责：
   1. 建立连接、执行纯 SQL（查询、写入、更新）。
   2. 参数读写（params 表的存取）。
   3. 宽表结果更新。
 严禁：在文件内写业务调度逻辑、不包含文件读写。
+# 编码规则&日期契约
+# 1. query 内部自动识别二维参数仅做兼容，业务批量写入【禁止依赖此自动猜测逻辑】
+# 2. 业务表(params / user_base / user_daily)批量写入唯一正规入口：db_io.execute(..., many=True)，由调用方显式声明many=True
+# 3. 源数据5张事实表：稳定优先，不在底层擅自改变驱动返回对象类型；时间类型适配放在业务调用层
+# 日期契约
+# 1.业务时序计算、K线回溯优先使用【日线ID】，date仅作为日期标签，不用于时间偏移运算。
+# 2.as_df=False返回元组：透传原生 datetime.date，供交易日历、run_id时间戳直接格式化使用；
+#   若需要与pandas datetime64[ns]做比较，由调用方自行转为pd.Timestamp。
+# 3.as_df=True返回DataFrame：日期列统一为datetime64[ns]，为pandas运算场景服务。
+
 """
 
 
@@ -80,8 +90,7 @@ def query(sql, params=None, as_df=False):
         cur = conn.cursor()
         if params is None:
             cur.execute(sql)
-        elif isinstance(params, (list, tuple)) and len(params) > 0 \
-                and isinstance(params[0], (list, tuple)):
+        elif params and isinstance(params[0], (list, tuple)):
             cur.executemany(sql, params)
         else:
             cur.execute(sql, params)
@@ -89,7 +98,11 @@ def query(sql, params=None, as_df=False):
         cols = [d[0] for d in cur.description] if cur.description else []
         cur.close()
         if as_df:
-            return pd.DataFrame(rows, columns=cols)
+            df = pd.DataFrame(rows, columns=cols)
+            for c in df.columns:
+                if c == "日期" or "日期" in c or str(c).lower() == "date":
+                    df[c] = pd.to_datetime(df[c])
+            return df
         return rows
     finally:
         conn.close()

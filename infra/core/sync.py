@@ -11,6 +11,12 @@ def run_metrics_sync(progress_cb=None):
     def log(msg):
         print(msg)
         if progress_cb: progress_cb(msg)
+        
+    def to_ts(val):
+        """业务层适配db_io裸查询(as_df=False)返回的date对象；底座db_io不改动原生返回类型"""
+        if val is None:
+            return None
+        return pd.Timestamp(val)
 
     start_time = time.time()
     log("⏱️ 开始执行同步任务...")
@@ -23,7 +29,8 @@ def run_metrics_sync(progress_cb=None):
     # 第二步：查源表最后一天（用日期卡边界）
     log("[2/9] 查源表最后一天...")
     res_max_date = db_io.query("SELECT MAX(日期) FROM 日线")
-    max_daily_date = res_max_date[0][0] if res_max_date and res_max_date[0] else None
+    raw_max_daily = res_max_date[0][0] if res_max_date and res_max_date[0] else None
+    max_daily_date = to_ts(raw_max_daily)
     log(f"      当前源表最后一天: {max_daily_date}")
 
     # 第三步：查字段映射
@@ -46,13 +53,14 @@ def run_metrics_sync(progress_cb=None):
     try:
         # 查宽表最后一天
         res_ud = db_io.query("SELECT MAX(日期) FROM User_daily")
-        max_ud_date = res_ud[0][0] if res_ud and res_ud[0] else None
-        
+        raw_max_ud = res_ud[0][0] if res_ud and res_ud[0] else None
+        max_ud_date = to_ts(raw_max_ud)
+     
         if not max_daily_date or (max_ud_date and max_daily_date <= max_ud_date):
             log("      ✅ 无新数据，跳过均线计算。")
         else:
             # 用日期找需要算的新股票
-            date_filter = f"AND 日期 > '{max_ud_date}'" if max_ud_date else ""
+            date_filter = f"AND 日期 > '{max_ud_date.date()}'" if max_ud_date else ""
             new_stocks_query = f"SELECT DISTINCT 代码 FROM 日线 WHERE 1=1 {date_filter}"
             new_codes = [r[0] for r in db_io.query(new_stocks_query)]
             
@@ -111,7 +119,7 @@ def run_metrics_sync(progress_cb=None):
                     ROUND(IFNULL(d.盘后成交量, 0) / NULLIF(d.成交量 + IFNULL(d.盘后成交量, 0), 0), 2) AS 盘后异动
                 FROM 日线 d
                 JOIN 日均线 a ON d.日线ID = a.ID
-                WHERE d.日期 > '{max_ud_date}' AND d.代码 IN ('{codes_ud_str}')
+                WHERE d.日期 > '{max_ud_date.date()}' AND d.代码 IN ('{codes_ud_str}')
             """
             inserted = db_io.execute(sql_sync)
             log(f"      ✅ 宽表追加成功: {inserted} 行。")

@@ -16,7 +16,6 @@ def step01_find_d0(context: dict, params: dict) -> dict:
         return {"features": {"has_d0": False}}
 
     df = df.copy()
-    df['日期'] = pd.to_datetime(df['日期'])
     
     end_pos = len(df) - 1
 
