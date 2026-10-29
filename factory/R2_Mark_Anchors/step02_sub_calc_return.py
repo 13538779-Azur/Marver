@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """step02_sub_calc_return.py —— 前测模式专属：计算 D0 之后的收益"""
 import pandas as pd
-from Factory.calc.registry import register_operator, register_outputs
+from Infra.support.registry import register_operator, register_outputs
 from Factory.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step02_sub_calc_return")

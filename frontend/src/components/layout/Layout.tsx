@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Activity, Settings, Layers, ChevronLeft, ChevronRight, Moon, Sun, Play } from "lucide-react";
+import { Activity, Settings, Layers, ChevronLeft, ChevronRight, Moon, Sun, Play, Network } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,13 @@ export function Layout({ children }: { children?: React.ReactNode }) {
         { to: "/params/global", label: "全局评价" },
         { to: "/params/behavior-tags", label: "标签管理" },
         { to: "/params/macro-tags", label: "基础评价" },
+      ]
+    },
+    {
+      group: "知识图谱",
+      icon: Network,
+      items: [
+        { to: "/graph_test", label: "图谱测试" },
       ]
     },
     {

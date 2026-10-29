@@ -7,6 +7,7 @@ const WorkOrderEditor = lazy(() => import("@/pages/work_order_ui/index").then(m 
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const BehaviorTags = lazy(() => import("@/pages/tags_ui/BehaviorTags").then(m => ({ default: m.BehaviorTags })));
 const MacroTags = lazy(() => import("@/pages/tags_ui/MacroTags").then(m => ({ default: m.MacroTags })));
+const GraphTest = lazy(() => import("@/pages/GraphTest").then(m => ({ default: m.GraphTest })));
 const SyncData = lazy(() => import("@/pages/SyncData").then(m => ({ default: m.SyncData })));
 
 const wrap = (Component: any) => (
@@ -23,6 +24,10 @@ export const router = createBrowserRouter([
   {
     path: "/sample_process",
     element: wrap(SampleProcess),
+  },
+  {
+    path: "/graph_test",
+    element: wrap(GraphTest),
   },
   {
     path: "/settings",

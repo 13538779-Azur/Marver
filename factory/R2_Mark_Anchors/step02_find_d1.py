@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """step02_find_d1.py —— 前测模式专属：寻找 D1 + 形态分类"""
 import pandas as pd
-from Factory.calc.registry import register_operator, register_outputs
+from Infra.support.registry import register_operator, register_outputs
 from Factory.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step02_find_d1")

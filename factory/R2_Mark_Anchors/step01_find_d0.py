@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """step01_find_d0.py —— 前测模式专属：寻找 D0"""
 import pandas as pd
-from Factory.calc.registry import register_operator, register_outputs
+from Infra.support.registry import register_operator, register_outputs
 from Factory.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step01_find_d0")
@@ -18,22 +18,23 @@ def step01_find_d0(context: dict, params: dict) -> dict:
     df = df.copy()
     df['日期'] = pd.to_datetime(df['日期'])
     
-    # 2. 当年最低价
-    current_year = df['日期'].max().year
-    df_year = df[df['日期'].dt.year == current_year]
-    idx_year = df_year['最低'].idxmin()
-    val_year = float(df.loc[idx_year, '最低'])
-    
-    # 3. 近60日最低价
-    df_60 = df.tail(60)
-    idx_60 = df_60['最低'].idxmin()
-    val_60 = float(df.loc[idx_60, '最低'])
-    
-    # 4. 取更低者（相等取更早）
-    if val_year <= val_60:
-        final_idx = idx_year
+    end_pos = len(df) - 1
+
+    # 2. 区间1：[end-59, end] 共 60 天
+    seg1 = df.iloc[max(0, end_pos - 59): end_pos + 1]
+    idx1 = seg1['最低'].idxmin()
+    val1 = float(df.loc[idx1, '最低'])
+
+    # 3. 区间2：[end-179, end-60] 共 120 天
+    seg2 = df.iloc[max(0, end_pos - 179): end_pos - 59]
+    idx2 = seg2['最低'].idxmin()
+    val2 = float(df.loc[idx2, '最低'])
+
+    # 4. 取更低者，相等取更早（区间2更早）
+    if val2 <= val1:
+        final_idx = idx2
     else:
-        final_idx = idx_60
+        final_idx = idx1
         
     return {
         "features": {

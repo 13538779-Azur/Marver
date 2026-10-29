@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from Factory.calc.registry import register_operator, register_outputs
+from Infra.support.registry import register_operator, register_outputs
 
 def get_zone(val, min_core, min_edge, max_core, max_edge):
     """底层判断：比较数值和阈值区间（带防呆，防止参数为None报错）"""
