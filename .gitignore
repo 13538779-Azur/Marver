@@ -21,7 +21,7 @@ anaconda_projects/
 Alembic
 
 # ===== 数据产物（Data=运行时目录；data 小写段含 work_orders 白名单，勿动）=====
-Data/
+Data/*
 data/*
 !data/work_orders/
 !data/work_orders/*.json
