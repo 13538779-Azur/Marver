@@ -36,12 +36,3 @@ def calc_daily_indicators(df: pd.DataFrame) -> pd.DataFrame:
 
         
     return df
-
-
-def calc_cum_gain(df: pd.DataFrame, start_idx, end_idx):
-    """计算 start_idx → end_idx 的累积涨跌幅(%)，保留2位。"""
-    if start_idx is None or end_idx is None or end_idx == start_idx:
-        return None
-    start_close = float(df.loc[start_idx, '收盘'])
-    end_close = float(df.loc[end_idx, '收盘'])
-    return round((end_close / start_close - 1) * 100, 2)

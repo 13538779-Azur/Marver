@@ -1,50 +1,75 @@
 # -*- coding: utf-8 -*-
-"""step02_sub_calc_return.py —— 前测模式专属：计算 D0 之后的收益"""
+"""verify02_rally_shape.py
+职责：V_reversal锚点形态评价 + D0后上涨收益统计
+依赖底层：Infra.base_calculators.calc_cum_gain（复用已有累积涨幅计算）
+输入契约：
+    d0_idx：必须非空
+    d5_idx：允许为None（合法：D0为本股最后交易日，向后无K线）
+    main_class：必须等于 "V_reversal"
+仅限：PREV_TEST前测模式才执行收益统计；生产模式仅做形态标签
+统一输出字段约定：
+    cum_gain_pct, rally_trade_days, avg_daily_gain_pct, has_rally_stat
+    rally_peak_idx, rally_peak_date
+"""
 import pandas as pd
 from Infra.support.registry import register_operator, register_outputs
 from Factory.business_mode import CURRENT_MODE, BusinessMode
+from Infra.base_calculators import calc_cum_gain
 
-@register_operator("step02_sub_calc_return")
-@register_outputs(["t_idx", "t_date", "cum_gain", "rally_days", "avg_daily_gain", "has_return"])
-def step02_sub_calc_return(context: dict, params: dict) -> dict:
-    # 1. 模式守卫
-    if CURRENT_MODE != BusinessMode.PREV_TEST:
-        raise ValueError(f"❌ step02_sub_calc_return 仅限前测(Retrospect)模式，当前: {CURRENT_MODE}")
 
+@register_operator("verify_rally_shape")
+@register_outputs([
+    "rally_shape", "has_rally_shape",
+    "rally_peak_idx", "rally_peak_date",
+    "cum_gain_pct", "rally_trade_days", "avg_daily_gain_pct", "has_rally_stat"
+])
+def verify_rally_shape(context: dict, params: dict) -> dict:
     df = context.get("df")
-    d0_idx = context.get("features", {}).get("d0_idx")
-    
+    features_in = context.get("features", {})
+    d0_idx = features_in.get("d0_idx")
+    d5_idx = features_in.get("d5_idx")
+    main_class = features_in.get("main_class")
+
+    # ---------- 基础数据守卫 ----------
     if df is None or df.empty or d0_idx is None:
-        return {"features": {"has_return": False}}
+        raise ValueError("❌ verify_rally_shape：df为空或d0_idx未就绪")
+    if main_class != "V_reversal":
+        raise ValueError(f"❌ verify_rally_shape：仅支持V_reversal，main_class={main_class}")
 
-    df = df.copy()
-    
-    # 2. 限定在 D0 到 终点 之间
-    df_scope = df.loc[d0_idx:]
-    if df_scope.empty:
-        return {"features": {"has_return": False}}
-        
-    # 3. 找最高收盘价日
-    t_idx = df_scope['收盘'].idxmax()
-    
-    if t_idx <= d0_idx:
-        return {"features": {"has_return": False}}
-
-    # 4. 计算累积涨幅、上涨天数、日均涨幅
-    d0_close = float(df.loc[d0_idx, '收盘'])
-    t_close = float(df.loc[t_idx, '收盘'])
-    
-    cum_gain = round((t_close / d0_close - 1) * 100, 2)
-    rally_days = int(t_idx - d0_idx)
-    avg_daily_gain = round(cum_gain / rally_days, 2)
-
-    return {
-        "features": {
-            "t_idx": t_idx,
-            "t_date": str(df.loc[t_idx, '日期'].date()),
-            "cum_gain": cum_gain,
-            "rally_days": rally_days,
-            "avg_daily_gain": avg_daily_gain,
-            "has_return": True
-        }
+    out_features = {
+        "rally_shape": "unknown",
+        "has_rally_shape": False,
+        "has_rally_stat": False
     }
+
+    # ---------- 前测模式：D0后收益统计，复用底层calc_cum_gain函数 ----------
+    if CURRENT_MODE == BusinessMode.PREV_TEST:
+        df = df.copy()
+        df_scope = df.loc[d0_idx + 1:]
+        if df_scope.empty:
+            print("    d0=end")
+            # has_rally_stat 保持 False
+            pass
+        else:
+            rally_peak_idx = df_scope["收盘"].idxmax()
+            # 复用已存在的底层计算函数，start=D0，end=区间高点
+            cum_gain_pct = calc_cum_gain(df, start_idx=d0_idx, end_idx=rally_peak_idx)
+            rally_trade_days = int(rally_peak_idx - d0_idx)
+            avg_daily_gain_pct = round(cum_gain_pct / rally_trade_days, 2)
+
+            out_features.update({
+                "rally_peak_idx": rally_peak_idx,
+                "rally_peak_date": str(df.loc[rally_peak_idx, "日期"].date()),
+                "cum_gain_pct": cum_gain_pct,
+                "rally_trade_days": rally_trade_days,
+                "avg_daily_gain_pct": avg_daily_gain_pct,
+                "has_rally_stat": True
+            })
+
+    # ---------- 主升浪形态判定（TODO逻辑待补） ----------
+    # 枚举候选值："consecutive_board","box_oscillation","slow_bull","unknown"
+    rally_shape = "unknown"
+    out_features["rally_shape"] = rally_shape
+    out_features["has_rally_shape"] = rally_shape != "unknown"
+
+    return {"features": out_features}
