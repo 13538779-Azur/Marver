@@ -11,14 +11,14 @@ from fastapi import FastAPI, BackgroundTasks, UploadFile, File, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import subprocess
-from Infra.core import sync, db_io
+from Infra.core import sync, loader
 
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(os.path.dirname(_current_dir))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from Infra.core import runner
+    from Infra.coordinate import runner
 
 app = FastAPI(title="Marver API Gateway")
 
@@ -89,7 +89,7 @@ async def get_task_status(task_id: str):
 
 @app.get("/api/params/{profile}")
 async def get_params(profile: str):
-    from Infra.core import db_io
+    from Infra.core import loader
     try:
         params = db_io.load_params(profile)
         return {"status": "success", "profile": profile, "params": params}
@@ -98,7 +98,8 @@ async def get_params(profile: str):
 
 @app.post("/api/params/{profile}")
 async def save_params(profile: str, payload: dict):
-    from Infra.core import db_io, runner
+    from Infra.core import loader
+    from Infra.coordinate import runner
     import json
     try:
         # 1. 生成留痕 run_id 并建目录
@@ -158,7 +159,7 @@ async def save_work_order_route(payload: dict):
 @app.get("/api/stock_name/{code}")
 async def get_stock_name(code: str):
     """根据股票代码获取名称"""
-    from Infra.core import db_io
+    from Infra.core import loader
     try:
         res = db_io.query("SELECT name FROM User_base WHERE code = %s LIMIT 1", (code,))
         if res:
@@ -170,7 +171,7 @@ async def get_stock_name(code: str):
 @app.get("/api/latest_date")
 async def get_latest_date():
     """获取 User_daily 中最新的一天交易日"""
-    from Infra.core import db_io
+    from Infra.core import loader
     try:
         res = db_io.query("SELECT MAX(日期) FROM User_daily")
         if res and res[0][0]:
@@ -192,7 +193,7 @@ class CaseStockRequest(BaseModel):
 @app.post("/api/case_stocks")
 async def add_case(payload: CaseStockRequest):
     """添加或更新案例股票"""
-    from Infra.core import db_io
+    from Infra.core import loader
     try:
         db_io.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
         return {"status": "success", "msg": "已加入案例池"}
@@ -202,7 +203,7 @@ async def add_case(payload: CaseStockRequest):
 @app.get("/api/case_stocks")
 async def list_cases(tag: str = None):
     """获取案例池列表"""
-    from Infra.core import db_io
+    from Infra.core import loader
     try:
         df = db_io.list_case_stocks(tag)
         if df is None:
@@ -214,7 +215,7 @@ async def list_cases(tag: str = None):
 @app.delete("/api/case_stocks/{code}")
 async def remove_case(code: str, tag: str = "default"):
     """从案例池中移除股票"""
-    from Infra.core import db_io
+    from Infra.core import loader
     try:
         db_io.remove_case_stock(code, tag)
         return {"status": "success", "msg": "已移出案例池"}
