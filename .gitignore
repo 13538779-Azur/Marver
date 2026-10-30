@@ -1,57 +1,17 @@
-# Python
+# 外部源码树（本地运行时依赖，不入库）
+qlib_src/
+
+# Python 运行时
 __pycache__/
-*.py[cod]
-*.so
-.Python
-env/
-build/
-dist/
-*.egg-info/
+*.pyc
 
-# Environments
-envs/
-.venv/
-venv/
+# 运行时产物
+Infra/coordinate/ctx_store/
 
-# Data (忽略所有数据文件和生成的样本)
-data/*
-!data/work_orders/
-!data/work_orders/*.json
-factory/data/
-!data/.gitkeep
+# 备份：留盘不入库
+*.bak
+*.bak.py
+*_bak.py
 
-# Streamlit
-.streamlit/secrets.toml
-
-# macOS
-.DS_Store
-
-# Logs
-*.log
-
-# 忽略 Qlib 源码（本地通过 pip install -e 安装即可）
-
-# 忽略前端 node_modules
-frontend/node_modules/
-
-# 忽略临时测试脚本
-build_dataset.py
-
-# 根目录 node_modules 与运行产物
-node_modules/
-output/
-
-# 历史备份（保留本地，不跟踪新文件）
-deprecated_bak/
-
-# 临时 qlib 训练验证脚本（依赖本地 case_samples.parquet，不进库）
-test_qlib_train.py
-test_qlib_train.py
-
-# 忽略 snippets 备份文件
-docs/snippets/*.bak
-anaconda_project/
-anaconda_projects/
-Alembic
-qlib_src/
-qlib_src/
+# 误建双后缀
+*.py.py
