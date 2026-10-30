@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""core/db_io.py —— 数据底座（全局唯一读写 MySQL 的地方）
+"""core/loader.py 原db_io.py改名 
+—— 数据底座（全局唯一读写 MySQL 的地方）
 职责：
   1. 建立连接、执行纯 SQL（查询、写入、更新）。
   2. 参数读写（params 表的存取）。
