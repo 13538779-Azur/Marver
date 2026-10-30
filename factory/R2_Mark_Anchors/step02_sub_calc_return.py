@@ -13,7 +13,7 @@
 """
 import pandas as pd
 from Infra.support.registry import register_operator, register_outputs
-from Factory.business_mode import CURRENT_MODE, BusinessMode
+from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
 from Infra.base_calculators import calc_cum_gain
 
 

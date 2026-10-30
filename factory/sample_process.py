@@ -21,7 +21,7 @@ from Factory.params.params_control import get_sample_process_params
 
 from Factory.eval_axis import _calc_eval_axis
 from Factory.R1_Base_Evaluation.base_evaluation import get_zone, calc_basic_metrics, verify_basic_zones
-from Infra.contracts.adapter_qlib import train_decision_tree
+from Infra.coordinate.adapter_qlib import train_decision_tree
 from Factory.calc.R2_Mark_Anchors.find_anchors import calc_find_d0x, calc_find_d1, calc_find_d2, calc_find_d3_as_dh1
 from Factory.calc.R3_Stage_Classfy.rallies import calc_find_all_rallies
 from Factory.features import calc_phase_stats, calc_cumulative_return, calc_daily_probes, calc_refine_features

@@ -2,7 +2,7 @@
 """verify03_rally_shape.py —— 主升浪形态评价（归类为 tags 标签）"""
 import pandas as pd
 from Infra.support.registry import register_operator, register_outputs
-from Factory.business_mode import CURRENT_MODE, BusinessMode
+from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("verify_rally_shape")
 @register_outputs(["rally_shape", "has_rally_shape"])

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Factory/business_mode.py —— 业务模式定义"""
+"""Infra/coordinate/business_mode.py —— 业务模式定义"""
 
 class BusinessMode:
     PREV_TEST = "prev_test"     # 前测（回溯视角，打标签）
