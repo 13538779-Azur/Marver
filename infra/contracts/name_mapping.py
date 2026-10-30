@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-infrastructure/core/column_mapping.py —— 数据库列名映射字典
+Infra/contracts/name_mapping.py —— 数据库列名映射字典
 职责：将 MySQL 源表的中文列名，统一映射为标准的英文字段名（用于 Qlib 和 Pandas）。
 规则：任何新加的源表字段，必须在此处登记，否则一律不认。
 """

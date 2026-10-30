@@ -10,9 +10,9 @@ import subprocess
 import pandas as pd
 from pathlib import Path
 
-from Infra.core import db_io
-from Infra.core.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
-from Infra.support.column_mapping import translate_df_columns
+from Infra.core import loader
+from Infra.coordinate.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
+from Infra.contracts.name_mapping import translate_df_columns
 
 # 确保目录存在 (兼容 str 和 Path)
 os.makedirs(DATA_QLIB_CSV, exist_ok=True)
@@ -24,12 +24,12 @@ def export_mysql_to_csv(table_name="日线"):
     
     # 1. 依赖 db_io 拉取基础数据
     sql = f"SELECT * FROM `{table_name}`"
-    df = db_io.query(sql, as_df=True)
+    df = loader.query(sql, as_df=True)
     if df is None or len(df) == 0:
         print("[dataflow] 查询为空，导出取消。")
         return False
         
-    # 2. 依赖 column_mapping 统一清洗列名
+    # 2. 依赖 name_mapping 统一清洗列名
     df = translate_df_columns(df)
     
     # 3. 确保符合 Qlib 的最低要求
