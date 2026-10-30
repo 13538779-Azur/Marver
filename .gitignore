@@ -1,17 +1,50 @@
-# 外部源码树（本地运行时依赖，不入库）
-qlib_src/
+# ===== macOS =====
+.DS_Store
 
-# Python 运行时
+# ===== Python 产物 =====
 __pycache__/
-*.pyc
+*.py[cod]
+*.so
+.Python
+*.egg-info/
+build/
+dist/
 
-# 运行时产物
-Infra/coordinate/ctx_store/
+# ===== 环境与密钥 =====
+env/
+envs/
+.venv/
+venv/
+.streamlit/secrets.toml
+anaconda_project/
+anaconda_projects/
+Alembic
 
-# 备份：留盘不入库
+# ===== 数据产物（Data=运行时目录；data 小写段含 work_orders 白名单，勿动）=====
+Data/
+data/*
+!data/work_orders/
+!data/work_orders/*.json
+factory/data/
+!data/.gitkeep
+output/
+*.log
+
+# ===== 外部源码树 / 本地依赖 =====
+qlib_src/
+node_modules/
+frontend/node_modules/
+
+# ===== 备份（留盘不入库）=====
 *.bak
 *.bak.py
 *_bak.py
-
-# 误建双后缀
 *.py.py
+docs/snippets/*.bak
+deprecated_bak/
+
+# ===== 过程备忘 / 临时脚本 =====
+Docs/Process/
+Infra/coordinate/ctx_store/
+build_dataset.py
+test_qlib_train.py
