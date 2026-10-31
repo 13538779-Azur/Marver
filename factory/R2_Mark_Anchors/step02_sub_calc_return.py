@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """verify02_rally_shape.py
 职责：V_reversal锚点形态评价 + D0后上涨收益统计
-依赖底层：Infra.base_calculators.calc_cum_gain（复用已有累积涨幅计算）
+依赖底层：Infra.support.base_calculators.calc_cum_gain（复用已有累积涨幅计算）
 输入契约：
     d0_idx：必须非空
     d5_idx：允许为None（合法：D0为本股最后交易日，向后无K线）
@@ -14,7 +14,7 @@
 import pandas as pd
 from Infra.support.registry import register_operator, register_outputs
 from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
-from Infra.base_calculators import calc_cum_gain
+from Infra.support.base_calculators import calc_cum_gain
 
 
 @register_operator("verify_rally_shape")
