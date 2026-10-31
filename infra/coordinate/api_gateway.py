@@ -91,7 +91,7 @@ async def get_task_status(task_id: str):
 async def get_params(profile: str):
     from Infra.core import loader
     try:
-        params = db_io.load_params(profile)
+        params = loader.load_params(profile)
         return {"status": "success", "profile": profile, "params": params}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -107,7 +107,7 @@ async def save_params(profile: str, payload: dict):
         run_dir, _ = runner.create_run_dirs(run_id)
         
         # 2. 写入数据库
-        db_io.set_params_batch(profile, "eval", payload, run_id=run_id)
+        loader.set_params_batch(profile, "eval", payload, run_id=run_id)
         
         # 3. 落盘参数快照
         snapshot_path = os.path.join(run_dir, f"params_H_{run_id}.json")
@@ -161,7 +161,7 @@ async def get_stock_name(code: str):
     """根据股票代码获取名称"""
     from Infra.core import loader
     try:
-        res = db_io.query("SELECT name FROM User_base WHERE code = %s LIMIT 1", (code,))
+        res = loader.query("SELECT name FROM User_base WHERE code = %s LIMIT 1", (code,))
         if res:
             return {"status": "success", "name": res[0][0]}
         return {"status": "error", "msg": "未找到股票"}
@@ -173,7 +173,7 @@ async def get_latest_date():
     """获取 User_daily 中最新的一天交易日"""
     from Infra.core import loader
     try:
-        res = db_io.query("SELECT MAX(日期) FROM User_daily")
+        res = loader.query("SELECT MAX(日期) FROM User_daily")
         if res and res[0][0]:
             return {"status": "success", "date": str(res[0][0])}
         return {"status": "error", "msg": "数据库为空"}
@@ -195,7 +195,7 @@ async def add_case(payload: CaseStockRequest):
     """添加或更新案例股票"""
     from Infra.core import loader
     try:
-        db_io.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
+        loader.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
         return {"status": "success", "msg": "已加入案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -205,7 +205,7 @@ async def list_cases(tag: str = None):
     """获取案例池列表"""
     from Infra.core import loader
     try:
-        df = db_io.list_case_stocks(tag)
+        df = loader.list_case_stocks(tag)
         if df is None:
             return {"status": "success", "data": []}
         return {"status": "success", "data": df.to_dict('records')}
@@ -217,7 +217,7 @@ async def remove_case(code: str, tag: str = "default"):
     """从案例池中移除股票"""
     from Infra.core import loader
     try:
-        db_io.remove_case_stock(code, tag)
+        loader.remove_case_stock(code, tag)
         return {"status": "success", "msg": "已移出案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -238,7 +238,7 @@ def run_sync_task(task_id: str, file_path: str):
             lines = f.readlines()
         total_lines = len(lines)
         
-        conn = db_io.get_conn()
+        conn = loader.get_conn()
         cur = conn.cursor()
         current_sql = ""
         
@@ -299,7 +299,7 @@ def run_sync_task(task_id: str, file_path: str):
             lines = f.readlines()
         total_lines = len(lines)
         
-        conn = db_io.get_conn()
+        conn = loader.get_conn()
         cur = conn.cursor()
         current_sql = ""
         

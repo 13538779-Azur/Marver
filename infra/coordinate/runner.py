@@ -184,7 +184,7 @@ def execute_task(task_type, params=None, run_id=None, **kwargs):
             sql = kwargs.get("sql")
             if not sql:
                 return {"status": "error", "msg": "SQL 不能为空"}
-            db_io.execute(sql)
+            loader.execute(sql)
             return {"status": "success", "msg": "SQL 执行成功！"}
 
         else:

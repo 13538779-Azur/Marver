@@ -12,7 +12,7 @@ root_dir = os.path.dirname(os.path.dirname(current_dir))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from Infra.core import db_io
+from Infra.core import loader
 
 def run_patch():
     print("🚀 开始执行 User_daily 宽表字段补丁...")
@@ -60,7 +60,7 @@ def run_patch():
         
         while True:
             try:
-                updated = db_io.execute(sql, (batch_size,))
+                updated = loader.execute(sql, (batch_size,))
                 field_count += updated
                 
                 if updated == 0:

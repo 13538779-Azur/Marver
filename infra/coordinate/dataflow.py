@@ -22,7 +22,7 @@ def export_mysql_to_csv(table_name="日线"):
     """从 MySQL 导出 Qlib 所需的 CSV 格式。"""
     print(f"[dataflow] 开始从 MySQL ({table_name}) 导出数据到 CSV...")
     
-    # 1. 依赖 db_io 拉取基础数据
+    # 1. 依赖 loader 拉取基础数据
     sql = f"SELECT * FROM `{table_name}`"
     df = loader.query(sql, as_df=True)
     if df is None or len(df) == 0:

@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import pandas as pd
 import namidb
-from Infra.core import db_io
+from Infra.core import loader
 
 # 引入各步骤算子 (注意 D1 还在 R3 里)
 from Factory.R2_Mark_Anchors.step01_find_d0 import step01_find_d0
@@ -13,7 +13,7 @@ code = '600721'
 print(f"=== 1. 正在计算 {code} 的锚点 ===")
 
 # 拉取数据
-df = db_io.query(f"SELECT 日期, 最高, 最低, 收盘, MA60, 换手率TR FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC", as_df=True)
+df = loader.query(f"SELECT 日期, 最高, 最低, 收盘, MA60, 换手率TR FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC", as_df=True)
 df['日期'] = pd.to_datetime(df['日期'])
 df = df.reset_index(drop=True)
 

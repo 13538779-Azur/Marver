@@ -16,7 +16,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(_current_dir))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from Infra.core import db_io
+from Infra.core import loader
 from Factory.params.params_control import get_sample_process_params
 
 from Factory.eval_axis import _calc_eval_axis
@@ -67,7 +67,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # 明确声明需要的字段，绝不全表拉取
     load_fields = ['开盘', '最高', '最低', '收盘', '成交量', '成交额', 'CP', 'TP', '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA60']
     
-    df = db_io.get_field(
+    df = loader.get_field(
         ctx=ctx,
         fields=load_fields,
         codes=[code],
@@ -209,7 +209,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
 
     # ================= 列2：回写动作（T01 基础评估） =================
     # 1. 获取真实流通股本 (从 DB)
-    share_info = db_io.query(f"SELECT 流通股本 FROM User_base WHERE 代码 = '{code}' LIMIT 1")
+    share_info = loader.query(f"SELECT 流通股本 FROM User_base WHERE 代码 = '{code}' LIMIT 1")
     real_share_cap = float(share_info[0][0]) if share_info else 0.0
     
     # 2. 调用解耦的 basic_evaluate 纯计算模块
