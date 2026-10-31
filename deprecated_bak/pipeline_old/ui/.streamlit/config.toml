@@ -1,6 +1,0 @@
-[theme]
-base = "dark"
-primaryColor = "#6096D5"
-
-[browser]
-gatherUsageStats = false

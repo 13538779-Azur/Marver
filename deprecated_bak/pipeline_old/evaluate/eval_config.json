@@ -1,8 +1,0 @@
-{
-    "macro_window": 20,
-    "macro_up_th": 30.0,
-    "macro_dn_th": -15.0,
-    "micro_window": 1,
-    "micro_up_th": 2.5,
-    "micro_dn_th": -2.5
-}
