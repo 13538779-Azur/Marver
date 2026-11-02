@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """step03_find_d2.py —— 前测模式专属：寻找 D2 (V_reversal主线)"""
 import pandas as pd
-from Infra.support.registry import register_operator, register_outputs
+from Factory.common.registry import register_operator, register_outputs
 from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step03_find_d2")

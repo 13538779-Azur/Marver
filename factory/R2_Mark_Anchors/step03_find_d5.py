@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """step05_find_d5.py —— 前测模式专属：寻找 D5 (D0 之后最高收盘价日)"""
 import pandas as pd
-from Infra.support.registry import register_operator, register_outputs
-from Infra.support.registry import OPERATOR_REGISTRY
+from Factory.common.registry import register_operator, register_outputs
+from Factory.common.registry import OPERATOR_REGISTRY
 from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step05_find_d5")
@@ -42,6 +42,6 @@ def step05_find_d5(context: dict, params: dict) -> dict:
 def _op_cum_return(context, params):
     """调用注册中心 calc_cum_return 算子，返回单值。"""
     import Infra.support.base_calculators  # noqa: F401 触发注册
-    from Infra.support.registry import OPERATOR_REGISTRY
+    from Factory.common.registry import OPERATOR_REGISTRY
     res = OPERATOR_REGISTRY["calc_cum_return"](context, params)
     return res["features"].get("cum_return")

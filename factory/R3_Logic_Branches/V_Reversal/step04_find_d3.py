@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """step04_find_d3.py —— 前测模式专属：寻找 D3 (V_reversal主线)"""
 import pandas as pd
-from Infra.support.registry import register_operator, register_outputs
+from Factory.common.registry import register_operator, register_outputs
 from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
 from Factory.tags.abu_tags import check_signal
 

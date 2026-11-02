@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """step02_find_d1.py —— 前测模式专属：寻找 D1 + 形态分类"""
 import pandas as pd
-from Infra.support.registry import register_operator, register_outputs
-from Infra.support.registry import OPERATOR_REGISTRY
+from Factory.common.registry import register_operator, register_outputs
+from Factory.common.registry import OPERATOR_REGISTRY
 from Infra.coordinate.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step02_find_d1")
@@ -90,6 +90,6 @@ def step02_find_d1(context: dict, params: dict) -> dict:
 def _op_cum_return(context, params):
     """调用注册中心 calc_cum_return 算子，返回单值。"""
     import Infra.support.base_calculators  # noqa: F401 触发注册
-    from Infra.support.registry import OPERATOR_REGISTRY
+    from Factory.common.registry import OPERATOR_REGISTRY
     res = OPERATOR_REGISTRY["calc_cum_return"](context, params)
     return res["features"].get("cum_return")
