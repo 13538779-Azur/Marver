@@ -5,7 +5,7 @@ import time
 import pandas as pd
 import numpy as np
 sys.path.insert(0, os.path.expanduser("~/Desktop/Marver"))
-from Infra.core import loader
+from Infra.core import db
 
 def run_metrics_sync(progress_cb=None):
     def log(msg):
@@ -23,12 +23,12 @@ def run_metrics_sync(progress_cb=None):
 
     # 第一步：查源表白名单
     log("[1/9] 查源表白名单 (日线)...")
-    source_whitelist = [r[0] for r in loader.query("SELECT DISTINCT 代码 FROM 日线")]
+    source_whitelist = [r[0] for r in db.query("SELECT DISTINCT 代码 FROM 日线")]
     log(f"      源表锁定股票: {len(source_whitelist)} 只。")
 
     # 第二步：查源表最后一天（用日期卡边界）
     log("[2/9] 查源表最后一天...")
-    res_max_date = loader.query("SELECT MAX(日期) FROM 日线")
+    res_max_date = db.query("SELECT MAX(日期) FROM 日线")
     raw_max_daily = res_max_date[0][0] if res_max_date and res_max_date[0] else None
     max_daily_date = to_ts(raw_max_daily)
     log(f"      当前源表最后一天: {max_daily_date}")
@@ -38,11 +38,11 @@ def run_metrics_sync(progress_cb=None):
 
     # 第四步：查概要
     log("[4/9] 查概要表...")
-    df_gaiyao = loader.query("SELECT pcode, 总股本 FROM 概要", as_df=True)
+    df_gaiyao = db.query("SELECT pcode, 总股本 FROM 概要", as_df=True)
 
     # 第五步：更新交易日
     log("[5/9] 更新交易日...")
-    inserted_t = loader.execute("INSERT IGNORE INTO 交易日 (交易日期) SELECT DISTINCT 日期 FROM 日线")
+    inserted_t = db.execute("INSERT IGNORE INTO 交易日 (交易日期) SELECT DISTINCT 日期 FROM 日线")
     if inserted_t > 0:
         log(f"      ✅ 交易日新增: {inserted_t} 天。")
     else:
@@ -52,7 +52,7 @@ def run_metrics_sync(progress_cb=None):
     log("[6/9] 计算并追加日均线...")
     try:
         # 查宽表最后一天
-        res_ud = loader.query("SELECT MAX(日期) FROM User_daily")
+        res_ud = db.query("SELECT MAX(日期) FROM User_daily")
         raw_max_ud = res_ud[0][0] if res_ud and res_ud[0] else None
         max_ud_date = to_ts(raw_max_ud)
      
@@ -62,26 +62,27 @@ def run_metrics_sync(progress_cb=None):
             # 用日期找需要算的新股票
             date_filter = f"AND 日期 > '{max_ud_date.date()}'" if max_ud_date else ""
             new_stocks_query = f"SELECT DISTINCT 代码 FROM 日线 WHERE 1=1 {date_filter}"
-            new_codes = [r[0] for r in loader.query(new_stocks_query)]
+            new_codes = [r[0] for r in db.query(new_stocks_query)]
             
             if new_codes:
                 codes_str = "','".join(new_codes)
                 # 提取涉及股票的数据算均线（近100条防脏数据）
-                df = loader.query(f"SELECT 日线ID, 代码, 日期, 收盘, 成交量 FROM 日线 WHERE 代码 IN ('{codes_str}') ORDER BY 代码, 日期 ASC", as_df=True)
+                df = db.query(f"SELECT 日线ID, 代码, 日期, 最高, 最低, 收盘, 成交量 FROM 日线 WHERE 代码 IN ('{codes_str}') ORDER BY 代码, 日期 ASC", as_df=True)
                 df = df.groupby('代码').tail(100).reset_index(drop=True)
                 df = df.merge(df_gaiyao, left_on='代码', right_on='pcode', how='left')
 
                 # 依赖底层纯计算工具进行加工
-                from Infra.support.indicators import calc_daily_indicators
+                from Infra.support.indicators import calc_daily_indicators, calc_mean_indicators
                 df = calc_daily_indicators(df)
+                df = calc_mean_indicators(df)
 
                 # 只取比宽表日期大的新数据
-                df_insert = df[df['日期'] > max_ud_date] if max_ud_date else df
+                df_insert = df[pd.to_datetime(df['日期']) > max_ud_date] if max_ud_date else df
                 
 
                 if not df_insert.empty:
-                    cols = ['日线ID', 'MA5', 'MA10', 'MA20', 'MA40', 'MA60', 'VA3', 'VA5', 'VA10', 'VA20', '换手率TR', '三日换手率', '五日换手率']
-                    loader.execute("INSERT IGNORE INTO 日均线 (ID, MA5, MA10, MA20, MA40, MA60, VA3, VA5, VA10, VA20, 换手率TR, 三日换手率, 五日换手率) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", df_insert[cols].values.tolist(), many=True)
+                    cols = ['日线ID', 'MA5', 'MA10', 'MA20', 'MA40', 'MA60', '换手率TR', '三日换手率', '五日换手率']
+                    db.execute("INSERT IGNORE INTO 日均线 (ID, MA5, MA10, MA20, MA40, MA60, 换手率TR, 三日换手率, 五日换手率) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)", df_insert[cols].values.tolist(), many=True)
                     log(f"      ✅ 日均线追加 {len(df_insert)} 行。")
     except Exception as e:
         log(f"      ❌ 日均线更新失败: {e}")
@@ -89,7 +90,7 @@ def run_metrics_sync(progress_cb=None):
 
     # 第七步：第二次白名单
     log("[7/9] 查用户表白名单 (User_daily)...")
-    user_whitelist = [r[0] for r in loader.query("SELECT DISTINCT 代码 FROM User_daily")]
+    user_whitelist = [r[0] for r in db.query("SELECT DISTINCT 代码 FROM User_daily")]
     codes_ud_str = "','".join(user_whitelist)
 
     # 第八步：准备拼装
@@ -121,10 +122,90 @@ def run_metrics_sync(progress_cb=None):
                 JOIN 日均线 a ON d.日线ID = a.ID
                 WHERE d.日期 > '{max_ud_date.date()}' AND d.代码 IN ('{codes_ud_str}')
             """
-            inserted = loader.execute(sql_sync)
+            inserted = db.execute(sql_sync)
             log(f"      ✅ 宽表追加成功: {inserted} 行。")
     except Exception as e:
         log(f"      ❌ 宽表追加失败: {e}")
+        return False
+        
+    # ============ 第十步：K线形态 9 列逐日补算（算法=patch_user_daily.py，喂窗口=增量） ============
+    from Infra.support.indicators import calc_kline_indicators
+    NINE_COLS = ['daily_return', 'amplitude', 'gap', 'upper_shadow', 'upper_shadow_ratio',
+                 'lower_shadow', 'lower_shadow_ratio', 'body_change', 'body_change_ratio']
+    try:
+        if not max_ud_date:
+            log("[10/10] 宽表无历史基准，跳过 9 列补算。")
+        else:
+            # 10.1 取数：新行（本次刚追加）+ 锚行（每股 日期≤边界 的最后一行，只当前收踏板，不算不写）
+            base = ['日线ID', '代码', '日期', '开盘', '最高', '最低', '收盘']
+            rows = db.query(
+                f"SELECT {', '.join(base)} FROM User_daily "
+                f"WHERE 日期 > '{max_ud_date.date()}'")
+            if not rows:
+                log("[10/10] 无新增行，跳过 9 列补算。")
+            else:
+                arows = db.query(
+                    f"SELECT u.日线ID, u.代码, u.日期, u.开盘, u.最高, u.最低, u.收盘 "
+                    f"FROM User_daily u "
+                    f"JOIN (SELECT MAX(日线ID) AS mid FROM User_daily "
+                    f"      WHERE 日期 <= '{max_ud_date.date()}' GROUP BY 代码) t "
+                    f"ON u.日线ID = t.mid")
+                adf = pd.DataFrame(arows, columns=base); adf['_new'] = 0
+                df = pd.DataFrame(rows, columns=base);  df['_new'] = 1
+                df = pd.concat([adf, df], ignore_index=True) \
+                       .sort_values(['代码', '日期'], kind='stable').reset_index(drop=True)
+                df['日线ID'] = df['日线ID'].astype(int)
+                for c in base[3:]:
+                    df[c] = pd.to_numeric(df[c], errors='coerce')
+                # 10.2 daily_return / amplitude（锚行已就位，新行首行 shift(1) 咬到前收）
+                prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+                rng = df['最高'] - df['最低']
+                df['daily_return'] = ((df['收盘'] / prev_close - 1) * 100).round(2)
+                df['amplitude'] = (rng / prev_close * 100).round(2)
+                # 10.3 K线 7 列：调算子（含一字板 safe_rng → 3 个 ratio 列置 0）
+                df = calc_kline_indicators(df, overwrite=True)
+                # 10.4 剥锚行，只留新行
+                df = df[df['_new'] == 1].drop(columns='_new').reset_index(drop=True)
+                # 10.5 异常值护栏：|值| > 999.99（decimal(5,2) 上限）→ 该格置 NULL 不写
+                LIMIT = 999.99
+                bad_cell = df[NINE_COLS].abs() > LIMIT
+                if bool(bad_cell.any(axis=1).any()):
+                    log(f" ⚠️ 异常值 {int(bad_cell.any(axis=1).sum())} 行 / {int(bad_cell.values.sum())} 格"
+                        f"（|值| 超 ±{LIMIT}，源=脏OHLC），跳过不写。")
+                    df[NINE_COLS] = df[NINE_COLS].mask(bad_cell)
+                # 10.6 批量写回：CASE 多行 UPDATE，500 行/语句，逐批 commit
+                todo = df[NINE_COLS].notna().any(axis=1)
+                sub = df.loc[todo, NINE_COLS + ['日线ID']]
+                n = len(sub)
+                if n == 0:
+                    log("[10/10] 9 列全为空，0 行写回。")
+                else:
+                    BATCH = 500
+                    ids = sub['日线ID'].astype(int).tolist()
+                    vals = {c: [round(v, 2) if pd.notna(v) else None for v in sub[c]]
+                            for c in NINE_COLS}
+                    done = 0
+                    for k in range(0, n, BATCH):
+                        chunk = ids[k:k + BATCH]
+                        m = len(chunk)
+                        set_expr = ", ".join(
+                            f"{c}=CASE 日线ID " + " ".join(["WHEN %s THEN %s"] * m) + f" ELSE {c} END"
+                            for c in NINE_COLS)
+                        sql = (f"UPDATE User_daily SET {set_expr} "
+                               f"WHERE 日线ID IN ({','.join(['%s'] * m)})")
+                        params = []
+                        for c in NINE_COLS:
+                            for i in range(m):
+                                params += [chunk[i], vals[c][k + i]]
+                        params += chunk
+                        db.execute(sql, tuple(params))
+                        if hasattr(loader, 'commit'):
+                            loader.commit()
+                        done += m
+                        log(f" ⏳ 9 列已写回 {done}/{n} ...")
+                    log(f" ✅ [10/10] 9 列补算完成，共 {n} 行。")
+    except Exception as e:
+        log(f" ❌ 9 列补算失败: {e}")
         return False
 
     log(f"🎉 同步完毕！总耗时: {time.time() - start_time:.2f} 秒。")

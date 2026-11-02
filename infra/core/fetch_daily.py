@@ -16,7 +16,7 @@ root_dir = os.path.dirname(os.path.dirname(current_dir))
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
-from Infra.core import loader
+from Infra.core import db
 
 HEADERS = {
     'Referer': 'https://finance.sina.com.cn/',
@@ -66,7 +66,7 @@ def run_download_and_save(progress_cb=None):
 
             
         # 从概要表获取白名单
-        res_codes = loader.query("SELECT scode FROM 概要")
+        res_codes = db.query("SELECT scode FROM 概要")
         whitelist = set(str(r[0]).strip().lower() for r in res_codes if r[0])
         log(f"✅ 白名单加载 {len(whitelist)} 只股票。")
     except Exception as e:
@@ -135,7 +135,7 @@ def run_download_and_save(progress_cb=None):
                         # --- 只写 日线 表 ---
                         if fields[8] != '0': # 有成交量才入库
                             # 核心极简逻辑：每支股找各自最大的一个日线ID，+1
-                            res_self = loader.query(f"SELECT 日线ID FROM 日线 WHERE 代码 = '{pure_code}' ORDER BY 日期 DESC LIMIT 1")
+                            res_self = db.query(f"SELECT 日线ID FROM 日线 WHERE 代码 = '{pure_code}' ORDER BY 日期 DESC LIMIT 1")
                             if res_self and res_self[0][0]:
                                 new_seq = int(str(res_self[0][0])[-4:]) + 1
                             else:
@@ -153,12 +153,12 @@ def run_download_and_save(progress_cb=None):
                             """
                             params = (pure_code, trade_date, fields[1], fields[5], fields[4], fields[3], fields[9], fields[8], fields[2], daily_id)
                             try:
-                                loader.execute(sql, params)
+                                db.execute(sql, params)
                                 insert_count += 1
                                 
                                 # 顺便记录到公共日历（只插日期，日ID交给数据库自增）
                                 if not date_logged:
-                                    loader.execute(f"INSERT IGNORE INTO 交易日 (交易日期) VALUES ('{trade_date}')")
+                                    db.execute(f"INSERT IGNORE INTO 交易日 (交易日期) VALUES ('{trade_date}')")
                                     date_logged = True
                             except Exception:
                                 pass

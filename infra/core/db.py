@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""core/loader.py —— 数据底座（全局唯一读写 MySQL 的地方）
+"""core/db.py —— 数据底座（全局唯一读写 MySQL 的地方）
 
 职责：
 1. 建立连接、执行纯 SQL（查询、写入、更新）。

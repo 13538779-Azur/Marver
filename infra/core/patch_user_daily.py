@@ -15,7 +15,7 @@ if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
 import pandas as pd
-from Infra.core import loader
+from Infra.core import db
 from Infra.support.indicators import calc_kline_indicators
 
 # 9 列 = 2（daily_return/amplitude）+ 7（K线形态）
@@ -43,7 +43,7 @@ def _do_patch() -> int:
     # ============ 1. 读白名单（2 个维度）============
     #   维度1: 白名单代码集合（源 = User_daily，不再读概要）
     #   维度2: 每股首行ID（该股 User_daily 最小 日线ID，用于定位合成行）
-    wl_rows = loader.query(
+    wl_rows = db.query(
         "SELECT 代码, MIN(日线ID) FROM User_daily GROUP BY 代码")
     if not wl_rows:
         print("❌ User_daily 为空，白名单无法固化，终止。")
@@ -53,7 +53,7 @@ def _do_patch() -> int:
     print(f"📋 白名单 {len(whitelist)} 只（源 = User_daily）| 首行ID {len(first_ids)} 条")
 
     # ============ 2. 取每股首行前一日收盘（日线ID-1 → 日线 等值命中）============
-    borrow_rows = loader.query("""
+    borrow_rows = db.query("""
         SELECT u.日线ID AS 首行ID, d.日线ID AS 借ID, d.日期 AS 借日, d.收盘 AS 前收
         FROM (SELECT 代码, MIN(日线ID) AS m FROM User_daily GROUP BY 代码) t
         JOIN User_daily u ON u.代码 = t.代码 AND u.日线ID = t.m
@@ -68,7 +68,7 @@ def _do_patch() -> int:
     # ============ 3. 调算子计算 9 列并写回 ============
     in_clause = ",".join(repr(c) for c in sorted(whitelist))
     cols_expr = ", ".join(NINE_COLS)
-    rows = loader.query(
+    rows = db.query(
         f"SELECT 日线ID, 代码, 日期, 开盘, 最高, 最低, 收盘, {cols_expr} "
         f"FROM User_daily WHERE 代码 IN ({in_clause}) ORDER BY 代码, 日期")
     base = ['日线ID', '代码', '日期', '开盘', '最高', '最低', '收盘']
@@ -151,7 +151,7 @@ def _do_patch() -> int:
             for i in range(m):
                 params += [chunk[i], vals[c][k + i]]
         params += chunk                           # IN 段参数
-        loader.execute(sql, tuple(params))
+        db.execute(sql, tuple(params))
         if hasattr(loader, 'commit'):
             loader.commit()
         done += m

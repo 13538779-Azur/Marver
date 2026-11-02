@@ -10,7 +10,7 @@ import subprocess
 import pandas as pd
 from pathlib import Path
 
-from Infra.core import loader
+from Infra.core import db
 from Infra.coordinate.paths import DATA_QLIB_CSV, DATA_QLIB_BIN, BASE_DIR
 from Infra.contracts.name_mapping import translate_df_columns
 
@@ -24,7 +24,7 @@ def export_mysql_to_csv(table_name="日线"):
     
     # 1. 依赖 loader 拉取基础数据
     sql = f"SELECT * FROM `{table_name}`"
-    df = loader.query(sql, as_df=True)
+    df = db.query(sql, as_df=True)
     if df is None or len(df) == 0:
         print("[dataflow] 查询为空，导出取消。")
         return False

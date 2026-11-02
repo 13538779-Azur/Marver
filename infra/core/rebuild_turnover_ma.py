@@ -15,7 +15,7 @@ import math
 
 import pandas as pd
 
-from Infra.core.loader import query, execute, _has_column
+from Infra.core.db import query, execute, _has_column
 
 # ── 原 TABLES 字典（全库零引用，判死留档；"⚠️盘中分笔全空"备注待并入 Name_Mapping.md）──
 TABLES = {

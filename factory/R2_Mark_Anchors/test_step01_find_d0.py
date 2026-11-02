@@ -2,13 +2,13 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import pandas as pd
-from Infra.core import loader
+from Infra.core import db
 from Factory.R2_Mark_Anchors.step01_find_d0 import step01_find_d0
 
 CODES = ["601086", "603823", "605179", "600127"]
 
 for c in CODES:
-    df = loader.query(
+    df = db.query(
         "SELECT `日期`,`开盘`,`最高`,`最低`,`收盘`,`MA60` FROM `User_daily` "
         "WHERE `代码`=%s ORDER BY `日期`", (c,), as_df=True)
     if df is None or df.empty:

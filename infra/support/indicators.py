@@ -56,9 +56,9 @@ def calc_ta3_ta5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 
 
 def calc_mean_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
-    """追加滚动均值家族：MA(5/10/20/40/60)、VA(3/5/10/20)、三日/五日换手率、TA3/TA5。
+    """追加滚动均值家族：MA(5/10/20/40/60)、三日/五日换手率、TA3/TA5。
     依赖 换手率TR 列——须先跑 calc_daily_indicators。"""
-    missing = {'代码', '收盘', '成交量', '换手率TR'} - set(df.columns)
+    missing = {'代码', '收盘',  '换手率TR'} - set(df.columns)
     if missing:
         raise KeyError(f'calc_mean_indicators 缺少源列: {missing}')
 
@@ -67,13 +67,6 @@ def calc_mean_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFr
         if overwrite or col not in df.columns:
             df[col] = (df.groupby('代码')['收盘']
                        .transform(lambda x: x.rolling(n, min_periods=1).mean()).round(4))
-
-    for n in [3, 5, 10, 20]:
-        col = f'VA{n}'
-        if overwrite or col not in df.columns:
-            df[col] = (df.groupby('代码')['成交量']
-                       .transform(lambda x: x.rolling(n, min_periods=1).mean())
-                       .round(0).fillna(0).astype(int))
 
     for n, col in [(3, '三日换手率'), (5, '五日换手率')]:
         if overwrite or col not in df.columns:

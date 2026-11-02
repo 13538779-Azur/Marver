@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import threading
 
-from Infra.core import loader
+from Infra.core import db
 from Infra.coordinate.paths import DATA_RUNS
 
 def gen_run_id(run_type="T"):
@@ -184,7 +184,7 @@ def execute_task(task_type, params=None, run_id=None, **kwargs):
             sql = kwargs.get("sql")
             if not sql:
                 return {"status": "error", "msg": "SQL 不能为空"}
-            loader.execute(sql)
+            db.execute(sql)
             return {"status": "success", "msg": "SQL 执行成功！"}
 
         else:

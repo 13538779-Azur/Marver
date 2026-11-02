@@ -14,7 +14,7 @@ from pathlib import Path
 from datetime import datetime
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-from Infra.core import loader
+from Infra.core import db
 from Infra.coordinate.paths import BASE_DIR, DATA_QLIB_CSV, DATA_QLIB_BIN
 from Infra.contracts.name_mapping import translate_df_columns
 
@@ -84,7 +84,7 @@ def export_csv_prep(runid: str, table_name="日线") -> bool:
     os.makedirs(DATA_QLIB_CSV, exist_ok=True)
     
     sql = f"SELECT * FROM `{table_name}`"
-    df = loader.query(sql, as_df=True)
+    df = db.query(sql, as_df=True)
     if df is None or len(df) == 0:
         print(f"[{runid}] [gen_csv] 查询为空，导出取消。")
         return False
