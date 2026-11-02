@@ -16,7 +16,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(_current_dir))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from Infra.core import loader
+from Infra.core import loader, temp
 from Factory.params.params_control import get_sample_process_params
 
 from Factory.eval_axis import _calc_eval_axis
@@ -67,7 +67,7 @@ def run_single_stock_logic(code="605179", start_date="2026-06-29", end_date="202
     # 明确声明需要的字段，绝不全表拉取
     load_fields = ['开盘', '最高', '最低', '收盘', '成交量', '成交额', 'CP', 'TP', '换手率TR', 'TA3', 'TA5', 'MA20', 'MA40', 'MA60']
     
-    df = loader.get_field(
+    df = temp.get_field(
         ctx=ctx,
         fields=load_fields,
         codes=[code],

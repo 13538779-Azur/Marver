@@ -33,15 +33,15 @@ def step05_find_d5(context: dict, params: dict) -> dict:
             "d5_idx": d5_idx,
             "d5_date": str(df.loc[d5_idx, '日期'].date()),
             "d5_close": float(df.loc[d5_idx, '收盘']),
-            "d0_d5_gain": _op_cum_gain(context, {"start_key": "d0_idx", "end_key": "d5_idx"}),
+            "d0_d5_gain": _op_cum_return(context, {"start_key": "d0_idx", "end_key": "d5_idx"}),
             "has_d5": True
         }
     }
 
 
-def _op_cum_gain(context, params):
-    """调用注册中心 calc_cum_gain 算子，返回单值。"""
+def _op_cum_return(context, params):
+    """调用注册中心 calc_cum_return 算子，返回单值。"""
     import Infra.support.base_calculators  # noqa: F401 触发注册
     from Infra.support.registry import OPERATOR_REGISTRY
-    res = OPERATOR_REGISTRY["calc_cum_gain"](context, params)
-    return res["features"].get("cum_gain")
+    res = OPERATOR_REGISTRY["calc_cum_return"](context, params)
+    return res["features"].get("cum_return")

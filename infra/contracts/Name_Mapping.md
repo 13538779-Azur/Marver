@@ -98,9 +98,11 @@
 | 映射名 (机器/Qlib) | 显示名 (前端 UI) | 类型 (dtype) | 精度 | 备注 / 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `open` | 开盘价 | `float` | 2 位 | |
+| `gap` | 跳空幅度 | `float` | 2 位 | (开盘/昨收−1)×100 |
 | `high` | 最高价 | `float` | 2 位 | |
 | `low` | 最低价 | `float` | 2 位 | |
 | `close` | 收盘价 | `float` | 2 位 | |
+| `daily_return` | 当日涨跌幅 | `float` | 2 位 | (今收/昨收−1)×100 |
 | `typical_price` | 典型价格 | `float` | 4 位 | TP，(H+L+C)/3 |
 | `vwap` | 筹码均价 | `float` | 4 位 | CP，当日总交易额/总交易量/100 |
 | `turnover_ratio` | 换手率 | `float` | 3 位 | |
@@ -153,31 +155,23 @@
 | `d1_idx` | d1Idx | D1索引 | `int` | - | 左侧拐点锚点索引 _A |
 | `d5_idx` | d5Idx | D5索引 | `int\|None` | - | D0向后高点索引；允许None(D0已是最后K线) _A |
 | `cum_ratio` | cumRatio | 阶段收益倍率 | `float` | 4 | peak_close / d0_close，不减1 _A |
-| `cum_ret` | cumRet | 阶段小数收益率 | `float` | 4 | 对齐qlib：cum_ratio‑1，正负兼容 _A |
-| `cum_ret_pct` | cumRetPct | 阶段收益率(%) | `float` | 2 | (cum_ratio‑1)*100，报表展示 _A |
-| `avg_daily_ret` | avgDailyRet | 日均小数收益率 | `float` |4 | cum_ret / rally_trade_days _A |
-| `avg_daily_ret_pct` | avgDailyRetPct | 日均收益率(%) | `float` |2 | cum_ret_pct / rally_trade_days _A |
 | `rally_peak_idx` | rallyPeakIdx | 主升高点索引 | `int` | - | (D0,END]区间最高收盘价日线id _A |
 | `rally_peak_date` | rallyPeakDate | 主升高点日期 | `str` | - | _A |
 | `rally_trade_days` | rallyTradeDays | 主升交易日数 | `int` | - | rally_peak_idx − d0_idx _A |
 | `has_rally_stat` | hasRallyStat | 是否存在主升统计 | `bool` | - | D0为最后一根K线=False _A |
 | `rally_shape` | rallyShape | 主升形态标签 | `str` | - | consecutive_board / box_oscillation / slow_bull / unknown _A |
 | `has_rally_shape` | hasRallyShape | 主升形态有效 | `bool` | - | _A |
+| `cum_return` | cumReturn | 阶段累计收益率 | `float` | 2 | **百分数**（5.2 = 5.2%）；对齐 qlib cum_ratio‑1 后 ×100；传 Qlib 前 /100 转小数 _A |
+| `cum_return_daily_avg` | cumReturnDailyAvg | 日均累计收益率 | `float` | 2 | **百分数**；cum_return / rally_trade_days _A |
 
 ### 📌 存量旧别名对照表（LEGACY_ALIAS，field_mapping.py）
 > 旧字段禁止新代码使用；仅用于兼容读取历史上下文/宽表，迁移完成后删除。
 
 | 旧字段(废弃) | 新标准字段 |
 |---|---|
-| cum_gain | cum_ret |
-| cum_gain_pct | cum_ret_pct |
-| cum_return | cum_ratio |
-| rally_days | rally_trade_days |
-| avg_daily_gain | avg_daily_ret |
-| avg_daily_gain_pct | avg_daily_ret_pct |
-| has_return | has_rally_stat |
-| t_idx | rally_peak_idx |
-| t_date | rally_peak_date |
+| `cum_gain` | `cum_return` |
+| `cum_gain_pct` | `cum_return` |
+| `avg_daily_gain_pct` | `cum_return_daily_avg` |
 
 > 兼容工具函数：`resolve_legacy_feature(features)`，输入旧features字典，自动生成标准key；**保留原始旧key不删除，过渡期共存**。
 

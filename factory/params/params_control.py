@@ -5,7 +5,7 @@
 """
 from Factory.params.global_params import DEFAULT_GLOBAL
 from Factory.params.sample_process_params import DEFAULT_SAMPLE_PROCESS
-from Infra.core import loader
+from Infra.core import loader, temp
 from Factory.work_order import get_work_order_params
 
 def _clean_merge(base_params: dict, override_params: dict) -> dict:
@@ -29,7 +29,7 @@ def get_global_params() -> dict:
     """获取全局参数 (供 common/ 使用)"""
     params = DEFAULT_GLOBAL.copy()
     try:
-        db_params = loader.load_params("Global_Eval")
+        db_params = temp.load_params("Global_Eval")
         _clean_merge(params, db_params)
     except Exception as e:
         print(f"[params_control] 读取 Global_Eval 失败: {e}")
@@ -42,7 +42,7 @@ def get_sample_process_params(strategy_id: str = "V型反转基类") -> dict:
     
     # 2. 用 MySQL 里的全局参数覆盖
     try:
-        db_params = loader.load_params("Global_Eval")
+        db_params = temp.load_params("Global_Eval")
         _clean_merge(params, db_params)
     except Exception as e:
         print(f"[params_control] 读取 MySQL Global_Eval 失败: {e}")
