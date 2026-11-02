@@ -82,6 +82,19 @@
 ---
 ## 二、 第一阶：基础客观事实（无后缀，人机通用 fact层）
 **说明**：由物理事实决定，算法从K线直接算出或直接读取数据库。可直接作为 Qlib 的 DataFrame 特征列名。
+
+顺序收到——第①步改为先注册算子，后动库。DB 三步（加列/回填/增量）在其后。
+追加内容（8 条 → indicators，Infra 算子注册；追加不触发任何计算）：
+#	算子	公式	dtype/精度	符号	NULL 条件	
+1	daily_return	(今收/昨收−1)×100	float/2	可负	无昨收	
+2	amplitude	(最高−最低)/昨收×100	float/2	≥0	无昨收	
+3	upper_shadow	(最高−max(开,收))/昨收×100	float/2	≥0	无昨收	
+4	upper_shadow_ratio	(最高−max(开,收))/(最高−最低)×100	float/2	≥0	无昨收 或 最高=最低	
+5	lower_shadow	(min(开,收)−最低)/昨收×100	float/2	≥0	无昨收	
+6	lower_shadow_ratio	(min(开,收)−最低)/(最高−最低)×100	float/2	≥0	无昨收 或 最高=最低	
+7	body_change	(收−开)/昨收×100	float/2	可负	无昨收	
+8	body_change_ratio	|收−开|/(最高−最低)×100	float/2	≥0	无昨收 或 最高=最低	
+
 | 映射名 (机器/Qlib) | 显示名 (前端 UI) | 类型 (dtype) | 精度 | 备注 / 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `open` | 开盘价 | `float` | 2 位 | |
@@ -93,14 +106,7 @@
 | `turnover_ratio` | 换手率 | `float` | 3 位 | |
 | `turnover_ma5` | 5日均换手 | `float` | 3 位 | TA5 |
 | `ma5` | 5日均线 | `float` | 4 位 | |
-| `price_change` | 当日涨跌幅 | `float` | 2 位 | (今收/昨收 - 1) * 100 |
-| `amplitude` | 当日振幅 | `float` | 2 位 | (最高-最低)/昨收 * 100 |
-| `upper_shadow` | 上影线幅度 | `float` | 2 位 | |
-| `upper_shadow_ratio` | 上影线占比 | `float` | 2 位 | 上影线 / 振幅 |
-|   | 下影线幅度 | `float` | 2 位 | |
-|   | 下影线占比 | `float` | 2 位 | 上影线 / 振幅 |
-| `body_change` | 实体涨跌幅 | `float` | 2 位 | (收-开)/昨收 * 100 |
-| `body_change_ratio` | 实体涨跌幅占比 | `float` | 2 位 | (收-开)/昨收 * 100 |
+
 | `hit_limit_up` | 触及涨停 | `bool` | - | 客观事实：最高价是否触及涨停 |
 | `hit_limit_down` | 触及跌停 | `bool` | - | 客观事实：最低价是否触及跌停 |
 

@@ -11,7 +11,7 @@ from fastapi import FastAPI, BackgroundTasks, UploadFile, File, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import subprocess
-from Infra.core import sync, loader
+from Infra.core import sync, loader, temp
 
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(os.path.dirname(_current_dir))
@@ -89,16 +89,16 @@ async def get_task_status(task_id: str):
 
 @app.get("/api/params/{profile}")
 async def get_params(profile: str):
-    from Infra.core import loader
+    from Infra.core import loader, temp
     try:
-        params = loader.load_params(profile)
+        params = temp.load_params(profile)
         return {"status": "success", "profile": profile, "params": params}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
 @app.post("/api/params/{profile}")
 async def save_params(profile: str, payload: dict):
-    from Infra.core import loader
+    from Infra.core import loader, temp
     from Infra.coordinate import runner
     import json
     try:
@@ -107,7 +107,7 @@ async def save_params(profile: str, payload: dict):
         run_dir, _ = runner.create_run_dirs(run_id)
         
         # 2. 写入数据库
-        loader.set_params_batch(profile, "eval", payload, run_id=run_id)
+        temp.set_params_batch(profile, "eval", payload, run_id=run_id)
         
         # 3. 落盘参数快照
         snapshot_path = os.path.join(run_dir, f"params_H_{run_id}.json")
@@ -159,7 +159,7 @@ async def save_work_order_route(payload: dict):
 @app.get("/api/stock_name/{code}")
 async def get_stock_name(code: str):
     """根据股票代码获取名称"""
-    from Infra.core import loader
+    from Infra.core import loader, temp
     try:
         res = loader.query("SELECT name FROM User_base WHERE code = %s LIMIT 1", (code,))
         if res:
@@ -171,7 +171,7 @@ async def get_stock_name(code: str):
 @app.get("/api/latest_date")
 async def get_latest_date():
     """获取 User_daily 中最新的一天交易日"""
-    from Infra.core import loader
+    from Infra.core import loader, temp
     try:
         res = loader.query("SELECT MAX(日期) FROM User_daily")
         if res and res[0][0]:
@@ -193,9 +193,9 @@ class CaseStockRequest(BaseModel):
 @app.post("/api/case_stocks")
 async def add_case(payload: CaseStockRequest):
     """添加或更新案例股票"""
-    from Infra.core import loader
+    from Infra.core import loader, temp
     try:
-        loader.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
+        temp.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
         return {"status": "success", "msg": "已加入案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -203,9 +203,9 @@ async def add_case(payload: CaseStockRequest):
 @app.get("/api/case_stocks")
 async def list_cases(tag: str = None):
     """获取案例池列表"""
-    from Infra.core import loader
+    from Infra.core import loader, temp
     try:
-        df = loader.list_case_stocks(tag)
+        df = temp.list_case_stocks(tag)
         if df is None:
             return {"status": "success", "data": []}
         return {"status": "success", "data": df.to_dict('records')}
@@ -215,9 +215,9 @@ async def list_cases(tag: str = None):
 @app.delete("/api/case_stocks/{code}")
 async def remove_case(code: str, tag: str = "default"):
     """从案例池中移除股票"""
-    from Infra.core import loader
+    from Infra.core import loader, temp
     try:
-        loader.remove_case_stock(code, tag)
+        temp.remove_case_stock(code, tag)
         return {"status": "success", "msg": "已移出案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
