@@ -6,7 +6,8 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, UploadFile, File
 
 from Factory.api.api_state import TASKS_DB
-from Infra.core import db, sync
+from Infra.core import db
+from Factory import sync
 
 router = APIRouter()
 
