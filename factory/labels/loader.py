@@ -1,51 +1,77 @@
 # -*- coding: utf-8 -*-
-"""loader.py —— 读标签定义表和参数表，组装后交给 label_registry
+"""loader.py —— 读 params 表，组装后交给 label_registry"""
+import json
 
-当前用内存 dict 模拟表，接库后替换 _read_defs / _read_params。
-"""
-
-# 模拟标签定义表（将来 SELECT * FROM labels WHERE def_version = ?）
-_MOCK_DEFS = {
-    "261103_1400": [
-        # 三级：涨跌组
-        {"key": "p_limit_up",    "group": "p_change",  "level": 3, "seq": 1,  "cmp": "gte", "value": "涨停",    "rule": None, "semantic_key": "price:limit_up"},
-        {"key": "p_sharp_up",    "group": "p_change",  "level": 3, "seq": 2,  "cmp": "gt",  "value": "强烈涨",  "rule": None, "semantic_key": "price:sharp_up"},
-        {"key": "p_flat",        "group": "p_change",  "level": 3, "seq": 6,  "cmp": "eq",  "value": "平",      "rule": None, "semantic_key": "price:flat"},
-        {"key": "p_limit_down",  "group": "p_change",  "level": 3, "seq": 11, "cmp": "lt",  "value": "跌停",    "rule": None, "semantic_key": "price:limit_down"},
-        # 三级：量能组
-        {"key": "v_extreme_shrink", "group": "volume", "level": 3, "seq": 11, "cmp": "lt", "value": "极端缩量", "rule": None, "semantic_key": "volume:extreme_shrink"},
-        # 二级：复合标签（示例）
-        {"key": "X_ShrinkSurge", "group": "price_volume", "level": 2, "seq": None, "cmp": None, "value": "缩量大涨", "rule": {"all": [{"left": "p_change", "eq": "p_sharp_up"}, {"left": "volume", "eq": "v_extreme_shrink"}]}, "semantic_key": "behavior:shrink_surge"},
-    ],
-}
-
-# 模拟参数表（将来 SELECT * FROM params WHERE def_version = ?）
-_MOCK_PARAMS = {
-    "261103_1400": {
-        "p_limit_up": 9.8, "p_sharp_up": 5.0, "p_flat": 0.0, "p_limit_down": -9.8,
-        "v_extreme_shrink": 0.56,
-    },
-}
+from Infra.core import db
 
 
 def load(def_version=None):
-    """读标签定义和参数，返回 {def_version, levels, rules, params}"""
+    """从 params 表读取定义，返回 {def_version, levels, rules, valids, params, display}
+
+    levels:  {group: [{"key", "cmp"}, ...]}          按 id 排序，即 seq
+    rules:   {key: {"rule", "semantic_key"}}          复合标签
+    valids:  {key: {"rule", "semantic_key", "group"}} valid 三段
+    params:  {group: {key: value}}                    band / threshold / param 的数值
+    display: {key: display_name}
+    """
     if def_version is None:
-        def_version = max(_MOCK_DEFS.keys())
-    defs = _MOCK_DEFS.get(def_version, [])
-    params = _MOCK_PARAMS.get(def_version, {})
+        r = db.query("SELECT MAX(def_version) AS v FROM params", as_df=True)
+        if r is None or r.empty or r.iloc[0]["v"] is None:
+            raise RuntimeError("params 表为空")
+        def_version = r.iloc[0]["v"]
 
-    levels = {}   # group → 有序档位列表
-    rules = {}    # key → rule（复合标签）
-    for d in defs:
-        if d["level"] == 3:
-            levels.setdefault(d["group"], []).append({"key": d["key"], "cmp": d["cmp"], "seq": d["seq"]})
-        elif d["level"] == 2:
-            rules[d["key"]] = {"rule": d["rule"], "semantic_key": d["semantic_key"]}
+    rows = db.query(
+        "SELECT id, `key`, group_name, kind, cmp, display_name, rule, semantic_key, param_num, param_str "
+        "FROM params WHERE def_version = %s ORDER BY id",
+        (def_version,), as_df=True,
+    )
+    if rows is None or rows.empty:
+        raise RuntimeError(f"def_version={def_version} 无数据")
 
-    for g in levels:
-        levels[g].sort(key=lambda x: x["seq"])
-        for lv in levels[g]:
-            lv.pop("seq", None)
+    levels = {}
+    rules = {}
+    valids = {}
+    params = {}
+    display = {}
 
-    return {"def_version": def_version, "levels": levels, "rules": rules, "params": params}
+    for _, row in rows.iterrows():
+        key = row["key"]
+        group = row["group_name"]
+        kind = row["kind"]
+        if row["display_name"] is not None:
+            display[key] = row["display_name"]
+
+        if kind == "band":
+            lv = {"key": key}
+            if row["cmp"] is not None:
+                lv["cmp"] = row["cmp"]
+            levels.setdefault(group, []).append(lv)
+            if row["param_num"] is not None:
+                params.setdefault(group, {})[key] = float(row["param_num"])
+
+        elif kind == "threshold" or kind == "param":
+            if row["param_num"] is not None:
+                params.setdefault(group, {})[key] = float(row["param_num"])
+            elif row["param_str"] is not None:
+                params.setdefault(group, {})[key] = row["param_str"]
+
+        elif kind == "valid":
+            rule = row["rule"]
+            if isinstance(rule, str):
+                rule = json.loads(rule)
+            valids[key] = {"rule": rule, "semantic_key": row["semantic_key"], "group": group}
+
+        elif kind == "feature" or kind == "composite":
+            rule = row["rule"]
+            if isinstance(rule, str):
+                rule = json.loads(rule)
+            rules[key] = {"rule": rule, "semantic_key": row["semantic_key"]}
+
+    return {
+        "def_version": def_version,
+        "levels": levels,
+        "rules": rules,
+        "valids": valids,
+        "params": params,
+        "display": display,
+    }

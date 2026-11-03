@@ -11,12 +11,14 @@ def load(def_version, defs):
     levels = defs["levels"]
     rules = defs["rules"]
 
-    # 校验 1：key 重名
+    # 校验 1：组内 key 重名
     seen = set()
     for group, lst in levels.items():
+        group_seen = set()
         for lv in lst:
-            if lv["key"] in seen:
-                raise ValueError(f"重名 key: {lv['key']}")
+            if lv["key"] in group_seen:
+                raise ValueError(f"组 {group} 内重名 key: {lv['key']}")
+            group_seen.add(lv["key"])
             seen.add(lv["key"])
 
     # 校验 2：叶子引用必须存在
@@ -40,18 +42,20 @@ def load(def_version, defs):
     _REGISTRY[def_version] = defs
     return True
 
-
 def get_levels(def_version, group):
     return _REGISTRY[def_version]["levels"].get(group, [])
 
-
-def get_params(def_version):
-    return _REGISTRY[def_version]["params"]
-
+def get_params(def_version, group=None):
+    p = _REGISTRY[def_version]["params"]
+    if group is None:
+        return p
+    return p.get(group, {})
 
 def get_rules(def_version):
     return _REGISTRY[def_version]["rules"]
 
+def get_valids(def_version):
+    return _REGISTRY[def_version].get("valids", {})
 
 def _iter_leaves(node):
     """遍历条件树，产出所有叶子节点"""
