@@ -1,23 +1,26 @@
 # -*- coding: utf-8 -*-
-"""rule_eval.py —— 条件树解释器：三种布尔 + 三种叶子 → 布尔"""
+"""rule_eval.py —— 条件树解释器：三种布尔 + 四种叶子 → 布尔"""
 
 
-def eval_rule(node, band_results, atom_results, label_results):
+def eval_rule(node, band_results, atom_results, label_results, valid_results=None):
     """递归求值一棵条件树。
 
     band_results:  {"p_change": "p_limit_zone", ...}
     atom_results:  {"close_eq_high": True, ...}
     label_results: {"p_limit_up": True, ...}，已算出的标签结果
+    valid_results: {"share_cap_valid": "valid"/"edge"/"adversarial"/"failed", ...}
     """
     if not isinstance(node, dict):
         return False
+    if valid_results is None:
+        valid_results = {}
 
     if "all" in node:
-        return all(eval_rule(c, band_results, atom_results, label_results) for c in node["all"])
+        return all(eval_rule(c, band_results, atom_results, label_results, valid_results) for c in node["all"])
     if "any" in node:
-        return any(eval_rule(c, band_results, atom_results, label_results) for c in node["any"])
+        return any(eval_rule(c, band_results, atom_results, label_results, valid_results) for c in node["any"])
     if "not" in node:
-        return not eval_rule(node["not"], band_results, atom_results, label_results)
+        return not eval_rule(node["not"], band_results, atom_results, label_results, valid_results)
 
     # 叶子 1：分档结果
     if "left" in node:
@@ -28,6 +31,9 @@ def eval_rule(node, band_results, atom_results, label_results):
     # 叶子 3：其他标签结果
     if "label" in node:
         return bool(label_results.get(node["label"], False))
+    # 叶子 4：valid 三段
+    if "valid" in node:
+        return valid_results.get(node["valid"]) == node.get("eq")
 
     return False
 
@@ -81,20 +87,21 @@ def topo_sort(labels_def):
     return order
 
 
-def eval_labels(labels_def, band_results, atom_results):
+def eval_labels(labels_def, band_results, atom_results, valid_results=None):
     """按拓扑顺序计算所有 feature/composite 标签，返回 {key: bool}
 
-    band 和 atom 类型不在这里算：
-      - band 的档位结果由 classify 产出，已在 band_results 里
-      - atom 的结果由外部算好，已在 atom_results 里
+    band/atom/valid 类型不在这里算：
+      - band 的档位结果由 classify 产出
+      - atom 的结果由外部算好
+      - valid 的结果由 valid_eval 产出
     """
     results = {}
     for key in topo_sort(labels_def):
         d = labels_def[key]
-        if d.get("kind") in ("band", "atom"):
+        if d.get("kind") in ("band", "atom", "valid"):
             continue
         rule = d.get("rule")
         if rule is None:
             continue
-        results[key] = eval_rule(rule, band_results, atom_results, results)
+        results[key] = eval_rule(rule, band_results, atom_results, results, valid_results)
     return results
