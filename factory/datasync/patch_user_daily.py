@@ -16,7 +16,7 @@ if root_dir not in sys.path:
 
 import pandas as pd
 from Infra.core import db
-from Infra.support.indicators import calc_kline_indicators
+from Factory.calc.indicators import calc_kline_indicators
 
 # 9 列 = 2（daily_return/amplitude）+ 7（K线形态）
 NINE_COLS = ['daily_return', 'amplitude',

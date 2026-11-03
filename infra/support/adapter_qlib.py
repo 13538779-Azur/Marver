@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Infra/coordinate/adapter_qlib.py —— Qlib 数据流与模型对接插口
+"""Infra/support/adapter_qlib.py —— Qlib 数据流与模型对接插口
 职责：
   1. 承接人工标签，驱动数据流转状态机 (qlibtask)。
   2. MySQL -> CSV -> Bin 数据格式转换。
