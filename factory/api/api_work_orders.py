@@ -2,7 +2,7 @@
 """work_orders.py —— 工作单 API"""
 from fastapi import APIRouter
 
-from Factory.work_order import list_work_orders, get_work_order_params, save_work_order
+from Factory.pipeline.work_order import list_work_orders, get_work_order_params, save_work_order
 
 router = APIRouter()
 
