@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """label_registry.py —— 接收定义，校验、建图、按 def_version 缓存"""
 
+from Factory.labels.rule_eval import topo_sort
+
 _REGISTRY = {}
 
 
@@ -17,15 +19,22 @@ def load(def_version, defs):
                 raise ValueError(f"重名 key: {lv['key']}")
             seen.add(lv["key"])
 
-    # 校验 2：复合标签引用的 key 必须存在
-    all_keys = seen | set(rules.keys())
+    # 校验 2：叶子引用必须存在
     for key, meta in rules.items():
         for leaf in _iter_leaves(meta["rule"]):
-            ref = leaf["left"]
-            if ref not in levels and ref not in rules:
-                raise ValueError(f"{key} 引用不存在的标签: {ref}")
+            if "left" in leaf:
+                ref = leaf["left"]
+                if ref not in levels:
+                    raise ValueError(f"{key} 引用不存在的组: {ref}")
+            elif "label" in leaf:
+                ref = leaf["label"]
+                if ref not in rules:
+                    raise ValueError(f"{key} 引用不存在的标签: {ref}")
+            # atom 叶子不在这里校验，原子定义单独管理
 
-    # TODO: 环检测（复合标签互相引用）
+    # 校验 3：环检测 + 拓扑排序
+    topo_sort(rules)
+
     # TODO: 重义校验（semantic_key）
 
     _REGISTRY[def_version] = defs
