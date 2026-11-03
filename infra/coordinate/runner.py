@@ -8,7 +8,7 @@ import pandas as pd
 import threading
 
 from Infra.core import db
-from Infra.coordinate.paths import DATA_RUNS
+from Infra.core.paths import DATA_RUNS
 
 def gen_run_id(run_type="T"):
     """生成精确到分钟的 run_id"""
@@ -82,7 +82,7 @@ def run_single_stock_task(codes, start_date, end_date, strategy_id="single_down_
     
     # 🚨 核心新增：将特征追加至 Parquet 数据池
     try:
-        from Infra.coordinate.paths import DATA_DIR
+        from Infra.core.paths import DATA_DIR
         import os
         parquet_path = os.path.join(DATA_DIR, "case_samples.parquet")
         
