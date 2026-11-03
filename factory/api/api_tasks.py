@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
 from Factory.api.api_state import TASKS_DB
-from Infra.support import runner
+from Factory.pipeline.run_pipeline import run_pipeline
 
 router = APIRouter()
 
@@ -26,7 +26,7 @@ def execute_pipeline_task(task_id: str, req: TaskRequest):
     TASKS_DB[task_id]["status"] = "running"
     try:
         print(f"\n🚨 [API 网关] 接收到前端参数: {req.dict()}")
-        result = runner.execute_task(
+        result = run_pipeline(
             task_type="run_single_stock",
             params=req.dict()
         )
