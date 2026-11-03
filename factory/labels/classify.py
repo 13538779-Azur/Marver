@@ -14,15 +14,31 @@ COMPARE = {
 def classify(value, levels, params):
     """从高到低遍历档位，先命中先返回 key。
 
-    levels: [{"key": "p_limit_up", "cmp": "gte"}, ...]，按 seq 有序
-    params: {"p_limit_up": 9.8, ...}，缺 key 或 None 的档位跳过
+    levels: [{"key": "extreme_up"}, ...]，按 seq 有序；可选 "cmp" 覆盖推断
+    params: {"extreme_up": 9.8, ...}，缺 key 或 None 的档位跳过
+
+    规则：
+      flat            → eq
+      负向非最低档     → gte
+      负向最低档       → lt
+      正向            → gt
     """
     if value is None:
         return None
-    for level in levels:
+    last = len(levels) - 1
+    for i, level in enumerate(levels):
         threshold = params.get(level["key"])
         if threshold is None:
             continue
-        if COMPARE[level["cmp"]](value, threshold):
+        cmp = level.get("cmp")
+        if not cmp:
+            k = level["key"]
+            if k == "flat":
+                cmp = "eq"
+            elif k.endswith(("_down", "_shrink")):
+                cmp = "lt" if i == last else "gte"
+            else:
+                cmp = "gt"
+        if COMPARE[cmp](value, threshold):
             return level["key"]
     return None
