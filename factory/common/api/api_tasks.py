@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
 from Factory.common.api.api_state import TASKS_DB
-from Factory.run_pipeline import run_pipeline
+from Factory.common.run_pipeline import run_pipeline
 
 router = APIRouter()
 
