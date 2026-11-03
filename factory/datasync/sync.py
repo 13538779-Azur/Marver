@@ -199,8 +199,8 @@ def run_metrics_sync(progress_cb=None):
                                 params += [chunk[i], vals[c][k + i]]
                         params += chunk
                         db.execute(sql, tuple(params))
-                        if hasattr(loader, 'commit'):
-                            loader.commit()
+                        if hasattr(db, 'commit'):
+                            db.commit()
                         done += m
                         log(f" ⏳ 9 列已写回 {done}/{n} ...")
                     log(f" ✅ [10/10] 9 列补算完成，共 {n} 行。")

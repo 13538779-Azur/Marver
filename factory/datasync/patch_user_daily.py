@@ -152,8 +152,8 @@ def _do_patch() -> int:
                 params += [chunk[i], vals[c][k + i]]
         params += chunk                           # IN 段参数
         db.execute(sql, tuple(params))
-        if hasattr(loader, 'commit'):
-            loader.commit()
+        if hasattr(db, 'commit'):
+            db.commit()
         done += m
         print(f" ⏳ 已写回 {done}/{n} ...")
     print(f" ✅ 9 列写回完成，共 {n} 行。")
