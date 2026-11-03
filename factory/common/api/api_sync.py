@@ -5,7 +5,7 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, UploadFile, File
 
-from Factory.api.api_state import TASKS_DB
+from Factory.common.api.api_state import TASKS_DB
 from Infra.core import db
 from Factory.datasync import sync
 

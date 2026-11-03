@@ -7,7 +7,7 @@ from typing import List
 from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
-from Factory.api.api_state import TASKS_DB
+from Factory.common.api.api_state import TASKS_DB
 from Factory.pipeline.run_pipeline import run_pipeline
 
 router = APIRouter()
