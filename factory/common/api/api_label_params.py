@@ -39,6 +39,7 @@ async def get_latest():
         return {"status": "error", "msg": str(e)}
 
 
+# api_label_params.py 里的 get_by_version 修改如下
 @router.get("/api/label_params/{def_version}")
 async def get_by_version(def_version: str):
     try:
@@ -48,8 +49,29 @@ async def get_by_version(def_version: str):
             "FROM params WHERE def_version = %s ORDER BY group_name, id",
             (def_version,), as_df=True,
         )
-        data = [] if rows is None or rows.empty else [_row_to_dict(row) for _, row in rows.iterrows()]
-        return {"status": "success", "def_version": def_version, "rows": data}
+        
+        # 按 group_name 分组
+        groups = {}
+        for _, row in rows.iterrows():
+            g_name = row["group_name"]
+            if g_name not in groups:
+                groups[g_name] = {
+                    "name": g_name,
+                    "kind": row["kind"],
+                    "rows": []
+                }
+            groups[g_name]["rows"].append({
+                "key": row["key"],
+                "display_name": row["display_name"],
+                "param_num": float(row["param_num"]) if row["param_num"] is not None else None,
+                "enabled": int(row["enabled"]),
+            })
+
+        # 转成列表，按照业务顺序排列（你可以定义个顺序字典，比如 p_change 排第一，volume 排第二）
+        order = ["p_change", "gap", "volume", "amplitude", "share_cap", "mkt_cap", "stage_low"]
+        result_groups = [groups[g] for g in order if g in groups]
+
+        return {"status": "success", "def_version": def_version, "groups": result_groups}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 

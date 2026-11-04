@@ -24,7 +24,7 @@ BAND_ROWS = [
     ('gap', 'moderate_gap_up',     '中等高开',   2.5),
     ('gap', 'slight_gap_up',       '轻微高开',   0.5),
     ('gap', 'negligible_gap_up',   '极微高开',   0.0),
-    ('gap', 'flat',                '平开',       0.0),
+    ('gap', 'flat_gap',                '平开',       0.0),
     ('gap', 'negligible_gap_down', '极微低开',   -0.5),
     ('gap', 'slight_gap_down',     '轻微低开',   -2.5),
     ('gap', 'moderate_gap_down',   '中等低开',   -5.0),
@@ -36,19 +36,20 @@ BAND_ROWS = [
     ('volume', 'moderate_expand',   '中等放量',   1.5),
     ('volume', 'slight_expand',     '轻微放量',   1.2),
     ('volume', 'negligible_expand', '极微放量',   1.0),
-    ('volume', 'flat',              '平量',       1.0),
+    ('volume', 'flat_volume',              '平量',       1.0),
     ('volume', 'negligible_shrink', '极微缩量',   0.9),
     ('volume', 'slight_shrink',     '轻微缩量',   0.8),
     ('volume', 'moderate_shrink',   '中等缩量',   0.65),
     ('volume', 'sharp_shrink',      '强烈缩量',   0.5),
     ('volume', 'extreme_shrink',    '极端缩量',   0.5),
-    # A 振幅（单向）
-    ('amplitude', 'extreme_fluct',    '极端波动',     19.6),
-    ('amplitude', 'sharp_fluct',      '强烈波动',     15.0),
-    ('amplitude', 'moderate_fluct',   '中等波动',     10.0),
-    ('amplitude', 'slight_fluct',     '轻微波动',     5.0),
-    ('amplitude', 'negligible_fluct', '极轻微波动',   0.0),
-    ('amplitude', 'flat',             '无波动',       0.0),
+    # A 振幅（单向，7 档）
+    ('amplitude', 'extreme_amplitude',    '极端波动',     19.6),
+    ('amplitude', 'huge_amplitude',       '巨幅波动',     15.0),
+    ('amplitude', 'sharp_amplitude',      '强烈波动',     10.0),
+    ('amplitude', 'moderate_amplitude',   '中等波动',     5.0),
+    ('amplitude', 'slight_amplitude',     '轻微波动',     2.5),
+    ('amplitude', 'negligible_amplitude', '极轻微波动',   0.0),
+    ('amplitude', 'flat_amplitude',       '无波动',       0.0),
 ]
 
 # ---------- valid 定义（3 行）----------

@@ -18,7 +18,7 @@ def classify(value, levels, params):
     params: {"extreme_up": 9.8, ...}，缺 key 或 None 的档位跳过
 
     规则：
-      flat            → eq
+      flat 开头       → eq
       负向非最低档     → gte
       负向最低档       → lt
       正向            → gt
@@ -33,7 +33,8 @@ def classify(value, levels, params):
         cmp = level.get("cmp")
         if not cmp:
             k = level["key"]
-            if k == "flat":
+            # 只要是 flat 开头（flat, flat_gap, flat_volume, flat_amplitude）都用 eq
+            if k.startswith("flat"):
                 cmp = "eq"
             elif k.endswith(("_down", "_shrink")):
                 cmp = "lt" if i == last else "gte"
