@@ -1,82 +1,10 @@
-import { useState, useEffect, useRef } from "react";
-import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Layers, Star } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, Layers, Star } from "lucide-react";
+import { DateGridPicker } from "../components/kit";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
 
-// ==========================================
-// 自定义交易日历弹窗组件
-// ==========================================
-function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  const [viewDate, setViewDate] = useState(() => {
-    const d = new Date(value);
-    return isNaN(d.getTime()) ? new Date(2026, 5, 1) : new Date(d.getFullYear(), d.getMonth(), 1);
-  });
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setIsOpen(false);
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const currentMonthDays = () => {
-    const year = viewDate.getFullYear();
-    const month = viewDate.getMonth();
-    const lastDay = new Date(year, month + 1, 0);
-    const days = [];
-    for (let d = 1; d <= lastDay.getDate(); d++) {
-      const curr = new Date(year, month, d);
-      if (curr.getDay() !== 0 && curr.getDay() !== 6) days.push(curr);
-    }
-    return { days, firstDayOfWeek: new Date(year, month, 1).getDay() };
-  };
-
-  const { days, firstDayOfWeek } = currentMonthDays();
-  let emptyCells = firstDayOfWeek === 0 ? 0 : firstDayOfWeek - 1;
-  if (firstDayOfWeek === 6) emptyCells = 0;
-
-  const handlePrev = (e: React.MouseEvent) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); };
-  const handleNext = (e: React.MouseEvent) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); };
-
-  return (
-    <div className="relative" ref={containerRef}>
-      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-[16px] font-mono text-foreground hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
-        <span>{value}</span>
-        <CalendarIcon className="w-4 h-4 text-muted-foreground" />
-      </div>
-      {isOpen && (
-        <div className="absolute top-full left-0 mt-2 z-50 bg-card border border-border rounded-md p-3 w-[220px] shadow-xl">
-          <div className="flex items-center justify-between mb-2">
-            <button onClick={handlePrev} className="p-1 hover:bg-muted rounded text-muted-foreground"><ChevronLeft className="w-4 h-4" /></button>
-            <span className="text-xs font-semibold">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
-            <button onClick={handleNext} className="p-1 hover:bg-muted rounded text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
-          </div>
-          <div className="grid grid-cols-5 gap-1">
-            {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
-            {days.map((d) => {
-              const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-              const isSelected = dateStr === value;
-              return (
-                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`text-[11px] py-1.5 rounded transition-colors ${isSelected ? "bg-primary text-primary-foreground font-bold" : "hover:bg-muted text-foreground"}`}>
-                  {d.getDate()}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ==========================================
-// 组件：普通结果 (日期/状态)
-// ==========================================
 
 // ==========================================
 // 组件：数值轴 (高度锁死32px，完美紧凑)

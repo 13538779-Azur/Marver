@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 
 // 1. CodeTag (原样搬入)
 export function CodeTag({ children, className = "" }: { children: React.ReactNode, className?: string }) {
@@ -86,15 +87,72 @@ export function FlatTable({ headers, children }: { headers: string[], children: 
   );
 }
 
-// 7. TradeDatePicker (先写个占位壳子，内部逻辑你可以从 SampleProcess.tsx 里剪切过来)
-export function TradeDatePicker({ value, onChange }: any) {
+// 7. DateGridPicker (交易日历，跳过周末)
+export function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  const [viewDate, setViewDate] = useState(() => {
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? new Date(2026, 5, 1) : new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setIsOpen(false);
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const currentMonthDays = () => {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const lastDay = new Date(year, month + 1, 0);
+    const days = [];
+    for (let d = 1; d <= lastDay.getDate(); d++) {
+      const curr = new Date(year, month, d);
+      // 跳过周末
+      if (curr.getDay() !== 0 && curr.getDay() !== 6) days.push(curr);
+    }
+    return { days, firstDayOfWeek: new Date(year, month, 1).getDay() };
+  };
+
+  const { days, firstDayOfWeek } = currentMonthDays();
+  let emptyCells = firstDayOfWeek === 0 ? 0 : firstDayOfWeek - 1;
+  if (firstDayOfWeek === 6) emptyCells = 0;
+
+  const handlePrev = (e: React.MouseEvent) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); };
+  const handleNext = (e: React.MouseEvent) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); };
+
   return (
-    <input
-      type="date"
-      value={value ?? ""}
-      onChange={(e) => onChange(e.target.value)}
-      className="h-8 px-3 bg-background border border-border/50 rounded-md text-sm focus:ring-1 focus:ring-primary outline-none"
-    />
+    <div className="relative" ref={containerRef}>
+      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-[16px] font-mono text-foreground hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
+        <span>{value}</span>
+        <CalendarIcon className="w-4 h-4 text-muted-foreground" />
+      </div>
+      {isOpen && (
+        <div className="absolute top-full left-0 mt-2 z-50 bg-card border border-border rounded-md p-3 w-[220px] shadow-xl">
+          <div className="flex items-center justify-between mb-2">
+            <button onClick={handlePrev} className="p-1 hover:bg-muted rounded text-muted-foreground"><ChevronLeft className="w-4 h-4" /></button>
+            <span className="text-xs font-semibold">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
+            <button onClick={handleNext} className="p-1 hover:bg-muted rounded text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
+            {days.map((d) => {
+              const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+              const isSelected = dateStr === value;
+              return (
+                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`text-[11px] py-1.5 rounded transition-colors ${isSelected ? "bg-primary text-primary-foreground font-bold" : "hover:bg-muted text-foreground"}`}>
+                  {d.getDate()}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
