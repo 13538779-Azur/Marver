@@ -4,7 +4,7 @@ import { Layout } from "./components/layout/Layout";
 
 const LabelParams = lazy(() => import("@/pages/LabelParams").then(m => ({ default: m.LabelParams })));
 const SampleProcess = lazy(() => import("@/pages/SampleProcess").then(m => ({ default: m.SampleProcess })));
-const WorkOrderEditor = lazy(() => import("@/pages/work_order_ui/index").then(m => ({ default: m.WorkOrderEditor })));
+const WorkOrderEditor = lazy(() => import("@/pages/WorkOrder").then(m => ({ default: m.WorkOrderEditor })));
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const BehaviorTags = lazy(() => import("@/pages/tags_ui/BehaviorTags").then(m => ({ default: m.BehaviorTags })));
 const MacroTags = lazy(() => import("@/pages/tags_ui/MacroTags").then(m => ({ default: m.MacroTags })));
