@@ -1,6 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
-import React from "react";
-import { NumberInput, TextInput, FlatTable } from "./kit";
+import { NumberInput, TextInput, FlatTable } from "../shared";
 
 export function WorkOrderParamsPanel({ currentConfig, formData, handleChange, parentNodeObj }: any) {
   // 拍平所有 section 里的 fields
@@ -36,13 +35,18 @@ export function WorkOrderParamsPanel({ currentConfig, formData, handleChange, pa
         </h2>
       </div>
       
-      {/* 纯扁平表格 */}
+      {/* 使用共享的标准表格 */}
       <FlatTable headers={["分组", "参数名称", "参数 Key", "当前值"]}>
         {allFields.map((field) => (
           <tr key={field.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
             <td className="py-2 px-4 text-muted-foreground text-xs">{field.sectionTitle || "默认"}</td>
             <td className="py-2 px-4 font-medium">{field.label || field.key}</td>
-            <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{field.key}</td>
+            <td className="py-2 px-4">
+              {/* 直接用 CodeTag 的样式，或者如果有 CodeTag 也可以替换 */}
+              <code className="text-xs font-mono bg-muted/50 px-1.5 py-0.5 rounded text-primary/80">
+                {field.key}
+              </code>
+            </td>
             <td className="py-2 px-4">
               {field.type === "text" ? (
                 <TextInput
