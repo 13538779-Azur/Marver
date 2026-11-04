@@ -1,226 +1,27 @@
-import { useState, useEffect } from "react";
 import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, Layers, Star } from "lucide-react";
 import { DateGridPicker } from "../components/kit";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
-
-
-// ==========================================
-// 组件：数值轴 (高度锁死32px，完美紧凑)
-// ==========================================
+import { useSampleTask } from "../hooks/useSampleTask";
 
 export function SampleProcess() {
-  const [strategyId, setStrategyId] = useState("");
-  const [stockName, setStockName] = useState("-");
-  const [isCollected, setIsCollected] = useState(false);
-  const [workOrderList, setWorkOrderList] = useState<any[]>([]);
-  const [stockCode, setStockCode] = useState(() => sessionStorage.getItem("marver_stockCode") || "605179");
-  const [returnType] = useState(() => sessionStorage.getItem("marver_returnType") || "主升浪");
-  const [startDate, setStartDate] = useState(() => sessionStorage.getItem("marver_startDate") || "2026-06-29");
-  const [endDate, setEndDate] = useState(() => sessionStorage.getItem("marver_endDate") || "2026-10-19");
-
-  const [taskStatus, setTaskStatus] = useState<"idle" | "submitting" | "polling" | "success" | "error">(
-    () => (sessionStorage.getItem("marver_taskStatus") as any) || "idle"
-  );
-  const [taskId, setTaskId] = useState<string | null>(() => sessionStorage.getItem("marver_taskId"));
-  const [runId, setRunId] = useState<string | null>(() => sessionStorage.getItem("marver_runId"));
-  const [errorMsg, setErrorMsg] = useState<string | null>(() => sessionStorage.getItem("marver_errorMsg"));
-  const [showQlib, setShowQlib] = useState(false);
-  
-  const [resultData, setResultData] = useState<any>(() => {
-    const saved = sessionStorage.getItem("marver_resultData");
-    return saved ? JSON.parse(saved) : null;
-  });
-
-  // 监听股票代码变化，自动拉取名称
-  useEffect(() => {
-    if (!stockCode.trim()) {
-      setStockName("-");
-      setIsCollected(false);
-      return;
-    }
-    // 简单防抖 300ms
-    const timer = setTimeout(() => {
-      // 查名称
-      fetch(`/api/stock_name/${stockCode.trim()}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === "success") setStockName(data.name);
-          else setStockName("-");
-        })
-        .catch(() => setStockName("-"));
-        
-      // 查是否已收藏
-      fetch("/api/case_stocks")
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === "success" && data.data) {
-            const exists = data.data.some((item: any) => item.code === stockCode.trim());
-            setIsCollected(exists);
-          }
-        })
-        .catch(() => setIsCollected(false));
-        
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [stockCode]);
-
-  useEffect(() => {
-    // 加载最新交易日，并更新默认窗口期 until
-    fetch("/api/latest_date")
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === "success") setEndDate(data.date);
-      })
-      .catch(err => console.error("获取最新日期失败", err));
-  }, []);
-
-  useEffect(() => {
-    // 加载工作单列表
-    fetch("/api/work_orders")
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === "success" && data.data.length > 0) {
-          setWorkOrderList(data.data);
-          // 默认选中第一个
-          if (!strategyId) setStrategyId(data.data[0].name);
-        }
-      })
-      .catch(err => console.error("加载工单列表失败", err));
-  }, []);
-
-  useEffect(() => {
-    sessionStorage.setItem("marver_stockCode", stockCode);
-    sessionStorage.setItem("marver_returnType", returnType);
-    sessionStorage.setItem("marver_startDate", startDate);
-    sessionStorage.setItem("marver_endDate", endDate);
-    sessionStorage.setItem("marver_taskStatus", taskStatus);
-    if (taskId) sessionStorage.setItem("marver_taskId", taskId); else sessionStorage.removeItem("marver_taskId");
-    if (runId) sessionStorage.setItem("marver_runId", runId); else sessionStorage.removeItem("marver_runId");
-    if (errorMsg) sessionStorage.setItem("marver_errorMsg", errorMsg); else sessionStorage.removeItem("marver_errorMsg");
-    if (resultData) sessionStorage.setItem("marver_resultData", JSON.stringify(resultData)); else sessionStorage.removeItem("marver_resultData");
-  }, [stockCode, returnType, startDate, endDate, taskStatus, taskId, runId, errorMsg, resultData]);
-
-  const handleSaveCase = async () => {
-    if (!stockCode.trim() || stockName === "-") {
-      alert("请先输入有效的股票代码并等待名称加载");
-      return;
-    }
-    
-    if (isCollected) {
-      if (!window.confirm("确定要取消收藏吗？")) return;
-      try {
-        const res = await fetch(`/api/case_stocks/${stockCode.trim()}`, { method: "DELETE" });
-        const data = await res.json();
-        if (data.status === "success") {
-          setIsCollected(false);
-          alert("✅ 已取消收藏");
-        } else {
-          alert("❌ 取消失败：" + data.msg);
-        }
-      } catch (err) {
-        alert("请求异常");
-      }
-    } else {
-      const tag = window.prompt("请输入收藏标签（如：V型正样本、反例、重点观察）", "V型正样本");
-      if (tag === null) return;
-      
-      try {
-        const res = await fetch("/api/case_stocks", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code: stockCode.trim(), name: stockName, tag: tag || "默认", note: "从前测页收藏" })
-        });
-        const data = await res.json();
-        if (data.status === "success") {
-          setIsCollected(true);
-          alert("⭐️ 已成功加入案例池！");
-        } else {
-          alert("❌ 保存失败：" + data.msg);
-        }
-      } catch (err) {
-        alert("请求异常");
-      }
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTaskStatus("submitting");
-    setErrorMsg(null);
-    setResultData(null);
-    setRunId(null);
-
-    try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          strategy_id: strategyId,
-          codes: [stockCode.trim()],
-          target_return: returnType, 
-          patterns: ["单边下跌"],
-          start_date: startDate,
-          end_date: endDate,
-        }),
-      });
-
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const data = await res.json();
-      setTaskId(data.task_id);
-      setTaskStatus("polling");
-    } catch (err: any) {
-      setErrorMsg(err.message || "提交失败");
-      setTaskStatus("error");
-    }
-  };
-
-  useEffect(() => {
-    if (taskStatus !== "polling" || !taskId) return;
-    const interval = setInterval(async () => {
-      try {
-        const res = await fetch(`/api/tasks/${taskId}`);
-        if (!res.ok) throw new Error("查询状态失败");
-        const data = await res.json();
-
-        if (data.status === "success") {
-          setTaskStatus("success");
-          setRunId(data.run_id);
-          setResultData({
-            shapeLabel: data.shape_label || "未知",
-            rules: data.rules || "无规则返回",
-            pipeline: data.pipeline || { error: "后端未返回 pipeline" },
-            features: data.features || {},
-            params: {}, 
-            metrics: {
-              cumGain: data.features?.cumulative_return_total !== undefined ? `${data.features.cumulative_return_total}%` : "xxx",
-              cumDays: data.features?.total_gain_days || 0,
-              rallyGain: data.features?.rally_cum_gain !== undefined ? `${data.features.rally_cum_gain}%` : "xxx",
-              dailyGain: data.features?.rally_daily_avg !== undefined ? `${data.features.rally_daily_avg}%` : "xxx",
-              maxDd: data.features?.max_dd !== undefined ? `${data.features.max_dd}%` : "xxx",
-              ddDays: data.features?.drawdown_days !== undefined ? data.features.drawdown_days : 0,
-              grade: data.features?.rally_A || "未达标" 
-            }
-          });
-          clearInterval(interval);
-        } else if (data.status === "failed") {
-          setTaskStatus("error");
-          setErrorMsg(data.error || "后台计算失败");
-          clearInterval(interval);
-        }
-      } catch (err) {
-        console.error("轮询错误", err);
-      }
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [taskStatus, taskId]);
+  // 核心业务逻辑全部通过 Hook 引入
+  const {
+    stockCode, setStockCode, stockName,
+    startDate, setStartDate, endDate, setEndDate,
+    strategyId, setStrategyId, workOrderList,
+    taskStatus, resultData, isCollected,
+    showQlib, setShowQlib,
+    handleSaveCase, handleSubmit
+  } = useSampleTask();
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8">
       
+      {/* 页面标题 */}
       <div>
-        <h1 className="text-[18px]  font-semibold mb-2 flex items-center gap-2 text-foreground">
+        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-foreground">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
             <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
           </svg>
@@ -229,6 +30,7 @@ export function SampleProcess() {
         <p className="text-sm text-muted-foreground">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
 
+      {/* 输入表单 */}
       <div>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -266,7 +68,6 @@ export function SampleProcess() {
 
           <MetricsGrid taskStatus={taskStatus} resultData={resultData} />
 
-
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
             <div>
               <div className="text-sm text-muted-foreground mb-2">窗口期 from</div>
@@ -299,6 +100,7 @@ export function SampleProcess() {
         </form>
       </div>
 
+      {/* 结果展示区 */}
       {taskStatus === "success" && resultData && resultData.pipeline && (
         <div className="space-y-6 pt-6 border-t border-border/50">
           <div className="flex justify-between items-center">
@@ -314,16 +116,13 @@ export function SampleProcess() {
           </div>
 
           <div className="p-6 rounded-lg border border-border bg-card">
-            {/* 三列弹性布局 */}
             <div className="flex flex-col md:flex-row items-stretch relative">
               
               {/* 第一列：树 + 数值轴 */}
               <div className="flex-1 w-full relative pl-4 pr-4">
-                {/* 第一列与第二列的分隔线 */}
                 <div className="absolute top-0 bottom-0 w-px bg-border/30 z-0" style={{ left: '260px' }}></div>
 
                 {(() => {
-                  // 获取当前策略的树状配置 (这里默认取 round1 + round2)
                   const round1Steps = ROUNDS_CONFIG.round1[0]?.steps.flatMap(s => s.children || []) || [];
                   const round2Steps = ROUNDS_CONFIG.round2[0]?.steps || [];
                   
@@ -343,7 +142,6 @@ export function SampleProcess() {
                       
                       <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
                         {group.steps.map((sub: any, idx: number) => {
-                          // 从真实结果中获取主输出
                           const mainVal = sub.mainOutput ? resultData.features?.[sub.mainOutput.key] : null;
                           const displayMainVal = typeof mainVal === 'string' && mainVal.includes('2026') 
                                                   ? mainVal.substring(0, 10) 
@@ -351,29 +149,22 @@ export function SampleProcess() {
 
                           return (
                             <div key={idx} className="flex flex-col relative">
-                              {/* 主节点 */}
                               <div className="flex items-center relative min-h-[36px]">
                                 <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                                 <div className="flex items-center gap-2 w-[220px] shrink-0 overflow-hidden pr-2">
                                   <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
                                   <span className="text-sm text-foreground/80 truncate">{sub.label}</span>
                                 </div>
-                                {/* 主输出的值 */}
                                 <div className="flex-1 flex items-center pl-4">
                                   <span className="text-sm font-medium text-primary">{displayMainVal}</span>
                                 </div>
                               </div>
 
-                              {/* 辅助输出子节点 */}
                               {sub.children && sub.children.length > 0 && (
                                 <div className="pl-6 mt-1 mb-2 space-y-1 border-l border-border/30 ml-1">
                                   {sub.children.map((child: any, cIdx: number) => {
                                     let childVal = resultData.features?.[child.key];
-                                    
-                                    // 如果未取到值，且是预留节点，直接显示短横线
-                                    if (child.label === "预留" || childVal === undefined) {
-                                      childVal = "-";
-                                    }
+                                    if (child.label === "预留" || childVal === undefined) childVal = "-";
 
                                     return (
                                       <div key={cIdx} className="flex flex-col relative">
@@ -382,7 +173,6 @@ export function SampleProcess() {
                                           <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
                                           <span className="text-xs text-muted-foreground/60 w-[180px] shrink-0">{child.label}</span>
                                           
-                                          {/* 在这里渲染具体结果，如果有 evalKey 就渲染数值轴 */}
                                           <div className="flex-1 pl-2">
                                             {child.evalKey ? (
                                               <EvalAxis data={resultData.features?.[child.evalKey]} evalKey={child.evalKey} params={resultData.params || {}} />
@@ -405,7 +195,6 @@ export function SampleProcess() {
                 })()}
               </div>
 
-              {/* 真正的贯穿分隔线 */}
               <div className="hidden md:block w-px bg-border/30 self-stretch my-2 mx-6"></div>
 
               {/* 第三列：防伪校验 */}
@@ -445,6 +234,7 @@ export function SampleProcess() {
         </div>
       )}
 
+      {/* Qlib 弹窗 */}
       {showQlib && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-lg shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col">
