@@ -4,8 +4,8 @@ import { ROUNDS_CONFIG } from "../config/pipeline";
 import { PARAMS_CONFIG } from "../config/paramsConfig";
 import { SaveButton } from "../components/SaveButton";
 import { SaveStatusToast } from "../components/SaveStatusToast";
-import { StepTree } from "../components/work-order/StepTree";
-import { WorkOrderParamsPanel } from "../components/work-order/WorkOrderParamsPanel";
+import { StepTree } from "../components/StepTree"; 
+import { WorkOrderParamsPanel } from "./work_order_ui/WorkOrderParamsPanel";
 
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
