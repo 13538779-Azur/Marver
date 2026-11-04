@@ -98,6 +98,38 @@ export function TradeDatePicker({ value, onChange }: any) {
   );
 }
 
+// 8. Button (标准按钮)
+export function Button({ 
+  children, 
+  onClick, 
+  variant = "primary", 
+  disabled, 
+  className = "" 
+}: { 
+  children: React.ReactNode, 
+  onClick?: () => void, 
+  variant?: "primary" | "secondary" | "danger", 
+  disabled?: boolean,
+  className?: string
+}) {
+  const baseStyle = "h-8 px-4 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2";
+  const variants = {
+    primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+    secondary: "bg-muted text-foreground hover:bg-muted/80",
+    danger: "bg-red-500 text-white hover:bg-red-600"
+  };
+  
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`${baseStyle} ${variants[variant]} ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
 // 记得把这段 CSS 也放在 kit.tsx 最末尾，或者全局 CSS 里
 // <style>{`
 //   .no-spinner::-webkit-outer-spin-button,

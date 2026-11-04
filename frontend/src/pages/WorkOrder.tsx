@@ -5,7 +5,7 @@ import { PARAMS_CONFIG } from "../config/paramsConfig";
 import { SaveButton } from "../components/SaveButton";
 import { SaveStatusToast } from "../components/SaveStatusToast";
 import { StepTree } from "../components/StepTree"; 
-import { WorkOrderParamsPanel } from "./work_order_ui/WorkOrderParamsPanel";
+import { WorkOrderParamsPanel } from "../components/WorkOrderParamsPanel";
 
 export function WorkOrderEditor() {
   const [saving, setSaving] = useState(false);
