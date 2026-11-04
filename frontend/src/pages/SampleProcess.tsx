@@ -1,5 +1,5 @@
-import { Loader2, Play, CheckCircle2, Circle, AlertCircle, Database, Layers, Star } from "lucide-react";
-import { DateGridPicker } from "../components/kit";
+import { Loader2, Play, CheckCircle2, Database, Layers, Star } from "lucide-react";
+import { DateGridPicker, DisplayValue, StatusBadge } from "../shared";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
@@ -123,7 +123,7 @@ export function SampleProcess() {
                 <div className="absolute top-0 bottom-0 w-px bg-border/30 z-0" style={{ left: '260px' }}></div>
 
                 {(() => {
-                  const round1Steps = ROUNDS_CONFIG.round1[0]?.steps.flatMap(s => s.children || []) || [];
+                  const round1Steps = ROUNDS_CONFIG.round1[0]?.steps.flatMap((s: any) => s.children || []) || [];
                   const round2Steps = ROUNDS_CONFIG.round2[0]?.steps || [];
                   
                   const displayGroups = [
@@ -143,29 +143,24 @@ export function SampleProcess() {
                       <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
                         {group.steps.map((sub: any, idx: number) => {
                           const mainVal = sub.mainOutput ? resultData.features?.[sub.mainOutput.key] : null;
-                          const displayMainVal = typeof mainVal === 'string' && mainVal.includes('2026') 
-                                                  ? mainVal.substring(0, 10) 
-                                                  : (mainVal !== undefined && mainVal !== null ? mainVal : "-");
 
                           return (
                             <div key={idx} className="flex flex-col relative">
                               <div className="flex items-center relative min-h-[36px]">
                                 <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                                 <div className="flex items-center gap-2 w-[220px] shrink-0 overflow-hidden pr-2">
-                                  <Circle className="w-2.5 h-2.5 text-muted-foreground/40 shrink-0" />
+                                  <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/40 shrink-0" />
                                   <span className="text-sm text-foreground/80 truncate">{sub.label}</span>
                                 </div>
                                 <div className="flex-1 flex items-center pl-4">
-                                  <span className="text-sm font-medium text-primary">{displayMainVal}</span>
+                                  <DisplayValue value={mainVal} className="text-sm font-medium text-primary" />
                                 </div>
                               </div>
 
                               {sub.children && sub.children.length > 0 && (
                                 <div className="pl-6 mt-1 mb-2 space-y-1 border-l border-border/30 ml-1">
                                   {sub.children.map((child: any, cIdx: number) => {
-                                    let childVal = resultData.features?.[child.key];
-                                    if (child.label === "预留" || childVal === undefined) childVal = "-";
-
+                                    const childVal = resultData.features?.[child.key];
                                     return (
                                       <div key={cIdx} className="flex flex-col relative">
                                         <div className="flex items-center gap-2 relative min-h-[28px]">
@@ -177,7 +172,7 @@ export function SampleProcess() {
                                             {child.evalKey ? (
                                               <EvalAxis data={resultData.features?.[child.evalKey]} evalKey={child.evalKey} params={resultData.params || {}} />
                                             ) : (
-                                              <span className="text-xs text-foreground/80">{String(childVal)}</span>
+                                              <DisplayValue value={childVal} className="text-xs text-foreground/80" />
                                             )}
                                           </div>
                                         </div>
@@ -205,27 +200,16 @@ export function SampleProcess() {
                 <div className="space-y-4 mt-2">
                   {Object.entries(resultData.pipeline)
                     .filter(([key]) => key.includes("Verify"))
-                    .map(([key, val]: any) => {
-                    let Icon = Circle;
-                    let color = "text-muted-foreground";
-                    let label = "等待";
-                    if (val.status === "passed") { Icon = CheckCircle2; color = "text-green-500"; label = "通过"; }
-                    else if (val.status === "failed") { Icon = AlertCircle; color = "text-red-500"; label = "失败"; }
-                    else if (val.status === "skipped") { Icon = Circle; color = "text-muted-foreground opacity-50"; label = "跳过"; }
-
-                    return (
+                    .map(([key, val]: any) => (
                       <div key={key} className="flex flex-col gap-1 border-b border-border/50 pb-3 last:border-0">
-                        <div className="flex items-center justify-between gap-2 w-full">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Icon className={`w-4 h-4 shrink-0 ${color}`} />
-                            <span className="text-sm font-medium truncate">{key}</span>
-                          </div>
-                          <span className={`text-xs whitespace-nowrap shrink-0 ${color}`}>{label}</span>
+                        <div className="flex items-center justify-between w-full">
+                           <span className="text-sm font-medium truncate">{key}</span>
                         </div>
-                        {val.reason && <div className="text-xs text-muted-foreground pl-6 truncate">{val.reason}</div>}
+                        <div className="pl-6">
+                           <StatusBadge status={val.status} reason={val.reason} />
+                        </div>
                       </div>
-                    );
-                  })}
+                    ))}
                 </div>
               </div>
 
