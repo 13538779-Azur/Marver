@@ -1,146 +1,108 @@
 import { useState, useEffect, useRef } from "react";
-import { Upload, CheckCircle2, AlertCircle, Loader2, Database, RefreshCw, Terminal } from "lucide-react";
+import { Loader2, Play, Database, RefreshCw, Layers } from "lucide-react";
 
 export function SyncData() {
-  const [file, setFile] = useState<File | null>(null);
   const [taskId, setTaskId] = useState<string | null>(null);
-  const [status, setStatus] = useState<string>("idle");
-  const [logs, setLogs] = useState<string[]>([]);
-  const pollingRef = useRef<any>(null);
+  const [status, setStatus] = useState<"idle" | "running" | "success" | "error">("idle");
+  const [logs, setLogs] = useState<string[]>(["点击上方按钮开始数据流转..."]);
+  
+  // 用于自动滚动到底部
   const logEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { logEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [logs]);
-
   useEffect(() => {
-    if (taskId && status !== "success" && status !== "error") {
-      pollingRef.current = setInterval(async () => {
-        try {
-          const res = await fetch(`/api/tasks/${taskId}`);
-          const data = await res.json();
-          if (data.error || data.status === "error") {
-            setStatus("error");
-            setLogs(prev => [...prev, `[错误] ${data.error || data.msg}`]);
-            clearInterval(pollingRef.current);
-            return;
-          }
-          if (data.msg && (!logs.length || logs[logs.length - 1] !== data.msg)) {
-            setLogs(prev => [...prev, data.msg]);
-          }
-          setStatus(data.status);
-          if (data.status === "success") {
-            setLogs(prev => [...prev, "🎉 所有数据同步完成！"]);
-            clearInterval(pollingRef.current);
-          }
-        } catch (e) { console.error(e); }
-      }, 1000);
-    }
-    return () => clearInterval(pollingRef.current);
-  }, [taskId, status, logs]);
+    if (!taskId || status !== "running") return;
 
-  const handleUpload = async () => {
-    if (!file) return;
-    setStatus("uploading");
-    setLogs(["[系统] 开始上传文件..."]);
-    const formData = new FormData();
-    formData.append("file", file);
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/sync/status/${taskId}`);
+        const data = await res.json();
+        
+        if (data.logs) {
+          setLogs(data.logs); // 替换整个日志数组
+        }
+
+        if (data.status === "success") {
+          setStatus("success");
+          setTaskId(null);
+        } else if (data.status === "error") {
+          setStatus("error");
+          setTaskId(null);
+        }
+      } catch (err) {
+        console.error("查询状态失败", err);
+      }
+    }, 1500);
+
+    return () => clearInterval(timer);
+  }, [taskId, status]);
+
+  // 每次 logs 更新，自动滚到底部
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [logs]);
+
+  const handleRun = async (mode: "fetch" | "sync" | "all") => {
+    setStatus("running");
+    setLogs(["正在提交任务..."]);
     try {
-      const res = await fetch("/api/sync/upload", { method: "POST", body: formData });
+      const res = await fetch(`/api/sync/run?mode=${mode}`, { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP 错误: ${res.status}`);
       const data = await res.json();
+      
       if (data.status === "success") {
         setTaskId(data.task_id);
-        setStatus("pending");
-        setLogs(prev => [...prev, "[系统] 文件已上传，等待后端处理..."]);
       } else {
         setStatus("error");
-        setLogs(prev => [...prev, `[错误] ${data.msg || "上传失败"}`]);
+        setLogs(prev => [...prev, `❌ 提交失败: ${data.msg}`]);
       }
-    } catch (e: any) {
+    } catch (err: any) {
       setStatus("error");
-      setLogs(prev => [...prev, `[错误] 网络异常: ${e.message}`]);
+      setLogs(prev => [...prev, `❌ 网络异常: ${err.message}`]);
     }
   };
 
-  const reset = () => { setFile(null); setTaskId(null); setStatus("idle"); setLogs([]); };
-  const isProcessing = ["uploading", "pending", "importing", "calculating"].includes(status);
-
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
-      {/* 标题区 */}
-      <div className="border-b border-border/50 pb-4">
-        <h1 className="text-xl font-bold flex items-center gap-2">
-          <Database className="w-6 h-6 text-primary" /> 数据同步中枢
+    <div className="p-6 max-w-5xl mx-auto space-y-6">
+      <div className="border-b border-border/50 pb-6">
+        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-foreground">
+          <Database className="w-6 h-6 text-primary" />
+          数据同步中心
         </h1>
       </div>
 
-      {/* 操作区 */}
-      <div className="bg-card border border-border/50 rounded-xl p-6 shadow-sm">
-        {status === "idle" ? (
-          <div className="flex flex-col items-center justify-center space-y-5 py-4">
-            <div className="flex flex-col items-center text-muted-foreground">
-              <Upload className="w-10 h-10 mb-2 opacity-50" />
-              <p className="text-sm">请选择一个 SQL 数据文件</p>
-            </div>
-            
-            {/* 输入框与按钮对齐：统一 h-10，强制居中 */}
-            <div className="flex items-center justify-center gap-3 w-full max-w-2xl">
-              <input 
-                type="file" 
-                accept=".sql"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-                className="flex-1 h-10 text-sm text-muted-foreground 
-                  file:mr-4 file:h-10 file:py-0 file:px-4 file:rounded-l-md file:border-0 
-                  file:text-sm file:font-semibold file:bg-primary/10 file:text-primary 
-                  hover:file:bg-primary/20 file:cursor-pointer
-                  border border-border/50 rounded-md bg-transparent cursor-pointer"
-              />
-              <button
-                onClick={handleUpload}
-                disabled={!file}
-                className="h-10 px-8 bg-primary text-primary-foreground text-sm font-medium rounded-md disabled:opacity-50 transition-colors whitespace-nowrap"
-              >
-                导入并计算
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              {isProcessing && <Loader2 className="w-5 h-5 text-primary animate-spin" />}
-              {status === "success" && <CheckCircle2 className="w-5 h-5 text-green-500" />}
-              {status === "error" && <AlertCircle className="w-5 h-5 text-red-500" />}
-              <span className="font-medium">
-                {status === "success" ? "同步完成" : status === "error" ? "同步失败" : "系统执行中..."}
-              </span>
-            </div>
-            {(status === "success" || status === "error") && (
-              <button 
-                onClick={reset} 
-                className="flex items-center gap-2 px-4 h-9 bg-muted text-foreground hover:bg-muted/80 text-sm font-medium rounded-md transition-colors"
-              >
-                <RefreshCw className="w-4 h-4" /> 继续导入
-              </button>
-            )}
-          </div>
-        )}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button onClick={() => handleRun("all")} disabled={status === "running"} className="p-4 rounded-xl border-2 border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary flex flex-col items-center gap-2 disabled:opacity-50">
+          <RefreshCw className={`w-6 h-6 ${status === "running" ? "animate-spin" : ""}`} />
+          <span className="font-bold text-[15px]">一键 Fetch + Sync</span>
+        </button>
+
+        <button onClick={() => handleRun("fetch")} disabled={status === "running"} className="p-4 rounded-xl border border-border bg-card hover:bg-muted/20 flex flex-col items-center gap-2 disabled:opacity-50">
+          <Play className="w-6 h-6 text-blue-500" />
+          <span className="font-bold text-[15px]">仅 Fetch</span>
+        </button>
+
+        <button onClick={() => handleRun("sync")} disabled={status === "running"} className="p-4 rounded-xl border border-border bg-card hover:bg-muted/20 flex flex-col items-center gap-2 disabled:opacity-50">
+          <Layers className="w-6 h-6 text-green-500" />
+          <span className="font-bold text-[15px]">仅 Sync</span>
+        </button>
       </div>
 
-      {/* 终端日志区 */}
-      {logs.length > 0 && (
-        <div className="bg-[#1e1e1e] border border-border/50 rounded-xl overflow-hidden shadow-xl">
-          <div className="bg-[#2d2d2d] px-4 py-2 flex items-center gap-2 border-b border-[#3d3d3d]">
-            <Terminal className="w-4 h-4 text-muted-foreground" />
-            <span className="text-xs font-mono text-muted-foreground">Sync Engine Logs</span>
-          </div>
-          <div className="p-4 h-[320px] overflow-y-auto font-mono text-sm space-y-1.5">
-            {logs.map((log, i) => (
-              <div key={i} className={`${log.includes('[错误]') ? 'text-red-400' : log.includes('🎉') ? 'text-green-400' : 'text-gray-300'}`}>
-                <span className="text-gray-500 mr-2">{new Date().toLocaleTimeString([], {hour12: false})}</span>{log}
-              </div>
-            ))}
-            <div ref={logEndRef} />
-          </div>
+      {/* 终端日志框 */}
+      <div className="bg-[#1e1e1e] border border-border/50 rounded-xl overflow-hidden flex flex-col h-[450px]">
+        <div className="px-4 py-2 bg-[#2d2d2d] flex items-center border-b border-[#3d3d3d]">
+          <span className="text-xs font-mono text-gray-400">同步执行日志</span>
+          {status === "running" && <Loader2 className="w-4 h-4 ml-auto text-primary animate-spin" />}
         </div>
-      )}
+        
+        {/* 渲染整个数组 */}
+        <div className="p-4 flex-1 overflow-y-auto font-mono text-sm text-green-400 whitespace-pre-wrap">
+          {logs.map((log, idx) => (
+            <div key={idx} className="mb-1">{log}</div>
+          ))}
+          {status === "running" && <span className="animate-pulse inline-block w-2 h-4 bg-green-400 ml-1 align-middle"></span>}
+          <div ref={logEndRef} />
+        </div>
+      </div>
     </div>
   );
 }
