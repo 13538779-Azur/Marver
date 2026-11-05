@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""api_tasks.py —— 任务状态与流程执行域"""
+"""Infra/api/api_tasks.py —— 任务状态与异步执行域"""
 import uuid
 from datetime import datetime
 from typing import List
@@ -9,8 +9,6 @@ from pydantic import BaseModel
 
 # 全局任务内存状态字典（替代原先的 api_state.py）
 TASKS_DB = {}
-
-from Factory.common.run_pipeline import run_pipeline
 
 router = APIRouter()
 
@@ -25,23 +23,23 @@ class TaskRequest(BaseModel):
 def execute_pipeline_task(task_id: str, req: TaskRequest):
     TASKS_DB[task_id]["status"] = "running"
     try:
-        print(f"\n🚨 [API 网关] 接收到前端参数: {req.dict()}")
-        result = run_pipeline(
-            task_type="run_single_stock",
-            params=req.dict()
+        # TODO: 旧版 run_pipeline 已被废弃，未来这里应改为调用 DAG 引擎
+        # 为了不让后端崩溃，这里先接入 Factory.sample_process 里的真实逻辑，或者抛出警告
+        from Factory.sample_process import run_single_stock_logic
+        code = req.codes[0] if req.codes else "600272"
+        result = run_single_stock_logic(
+            code=code, 
+            start_date=req.start_date, 
+            end_date=req.end_date, 
+            strategy_id=req.strategy_id
         )
-        print(f"🚨 [API 网关] Runner 跑完后的 features 里的 rally_A: {result.get('features', {}).get('rally_A')}")
-
-        if not result.get("success", False) and result.get("status") == "error":
-            raise Exception(result.get("msg"))
 
         TASKS_DB[task_id]["status"] = "success"
-        TASKS_DB[task_id]["run_id"] = result.get("run_id")
         TASKS_DB[task_id]["features"] = result.get("features", {})
         TASKS_DB[task_id]["pipeline"] = result.get("pipeline", {})
         TASKS_DB[task_id]["rules"] = result.get("rules", "")
 
-        print(f"✅ [任务 {task_id}] 完成，Run_ID: {TASKS_DB[task_id]['run_id']}")
+        print(f"✅ [任务 {task_id}] 完成")
 
     except Exception as e:
         import traceback

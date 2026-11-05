@@ -12,7 +12,7 @@
     rally_peak_idx, rally_peak_date
 """
 import pandas as pd
-from Factory.common.registry import register_operator, register_outputs
+from Factory.dag.registry import register_operator, register_outputs
 from Infra.support.business_mode import CURRENT_MODE, BusinessMode
 from Factory.nodes.base_calculators import calc_cum_return
 

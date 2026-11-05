@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """base_calculators.py —— 业务层通用单值算子（注册调度）"""
 import pandas as pd
-from Factory.common.registry import register_operator, register_outputs
+from Factory.dag.registry import register_operator, register_outputs
 
 
 def calc_cum_return(df: pd.DataFrame, start_idx, end_idx):

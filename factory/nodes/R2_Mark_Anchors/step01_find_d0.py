@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """step01_find_d0.py —— 前测模式专属：寻找 D0"""
 import pandas as pd
-from Factory.common.registry import register_operator, register_outputs
+from Factory.dag.registry import register_operator, register_outputs
 from Infra.support.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step01_find_d0")
