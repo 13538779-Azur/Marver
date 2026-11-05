@@ -74,7 +74,7 @@ def run_download_and_save(progress_cb=None):
         return False
 
     # 3. 准备本地文件
-    raw_sina_dir = os.path.join(root_dir, "data", "raw_sina")
+    raw_sina_dir = os.path.join(root_dir, "Data", "raw_sina")
     os.makedirs(raw_sina_dir, exist_ok=True)
     raw_data_file = os.path.join(raw_sina_dir, f"sina_raw_{ipo_date}.txt")
     log(f"📝 原始数据将写入本地：{raw_data_file}")
