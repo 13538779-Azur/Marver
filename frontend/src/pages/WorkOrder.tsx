@@ -6,11 +6,13 @@ function DagTestConsole() {
   "nodes": [
     {"id": "n1", "type": "fetch_data", "params": {"code": "600272"}},
     {"id": "n2", "type": "find_d0", "params": {}},
-    {"id": "n3", "type": "calc_rally", "params": {}}
+    {"id": "n3", "type": "find_d5", "params": {}},
+    {"id": "n4", "type": "calc_return", "params": {}}
   ],
   "edges": [
     {"source": "n1", "target": "n2"},
-    {"source": "n2", "target": "n3"}
+    {"source": "n2", "target": "n3"},
+    {"source": "n3", "target": "n4"}
   ]
 }`);
   const [result, setResult] = useState<any>(null);
