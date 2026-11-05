@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pandas as pd
 import namidb
-from Infra.core import loader
+from Infra.core import db
 
 # 引入步骤算子
 from Factory.R2_Mark_Anchors.step01_find_d0 import step01_find_d0
@@ -39,7 +39,7 @@ async def update_node_label(req: LabelUpdate):
 @app.get("/api/graph/anchors")
 async def get_anchor_graph(code: str):
     try:
-        df = loader.query(f"SELECT 日期, 最高, 最低, 收盘, MA60, 换手率TR FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC", as_df=True)
+        df = db.query(f"SELECT 日期, 最高, 最低, 收盘, MA60, 换手率TR FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC", as_df=True)
         if df.empty:
             return {"status": "error", "msg": "股票无数据"}
         

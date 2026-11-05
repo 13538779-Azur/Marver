@@ -14,7 +14,7 @@
 import pandas as pd
 from Factory.common.registry import register_operator, register_outputs
 from Infra.support.business_mode import CURRENT_MODE, BusinessMode
-from Factory.calc.base_calculators import calc_cum_return
+from Factory.nodes.base_calculators import calc_cum_return
 
 
 @register_operator("verify_rally_shape")

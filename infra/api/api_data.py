@@ -7,9 +7,9 @@ from pydantic import BaseModel
 
 from Infra.core import db, temp
 # 从 api_tasks 导入共享的任务状态字典
-from Factory.common.api.api_tasks import TASKS_DB 
-from Factory.datasync.fetch_daily import run_download_and_save
-from Factory.datasync.sync import run_metrics_sync
+from Infra.api.api_tasks import TASKS_DB 
+from Sync_data.fetch_daily import run_download_and_save
+from Sync_data.sync import run_metrics_sync
 
 router = APIRouter()
 

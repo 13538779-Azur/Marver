@@ -8,7 +8,7 @@ from typing import List, Dict, Any
 
 from Infra.core import db
 from Infra.core.paths import DATA_DIR
-from Factory.common.dag.engine import execute_dag
+from Factory.dag.engine import execute_dag
 
 router = APIRouter()
 
@@ -58,7 +58,7 @@ def find_d5(context, params):
     return {"d5_idx": int(df[int(d0_idx):]['收盘'].idxmax())}
 
 def calc_return(context, params):
-    from Factory.calc.base_calculators import calc_cum_return
+    from Factory.nodes.base_calculators import calc_cum_return
     df = context.get("df")
     ret = calc_cum_return(df, context.get("d0_idx"), context.get("d5_idx"))
     return {"cum_return": ret}

@@ -38,6 +38,7 @@ DB_CONF = dict(
     password='123456/a',
     database='my_db',
     charset='utf8mb4',
+    cursorclass=pymysql.cursors.DictCursor
 )
 
 # ── 1. 连接池 ──

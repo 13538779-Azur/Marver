@@ -1,1 +1,0 @@
-ensure_param_columns 函数。它的逻辑是：前端传过来一个参数，如果数据库 params 表里没有这个列名，就自动 ALTER TABLE ADD COLUMN。

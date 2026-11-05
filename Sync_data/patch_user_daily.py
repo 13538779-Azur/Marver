@@ -11,7 +11,7 @@ if root_dir not in sys.path:
 
 import pandas as pd
 from Infra.core import db
-from Factory.calc.indicators import calc_kline_indicators
+from Factory.nodes.indicators import calc_kline_indicators
 
 NINE_COLS = ['daily_return', 'amplitude',
              'gap', 'upper_shadow', 'upper_shadow_ratio',

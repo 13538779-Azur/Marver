@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """stats.py —— 累积涨幅、上涨天数、日均涨幅"""
-from Factory.calc.rally.find_peak import find_rally_peak
+from Factory.nodes.rally.find_peak import find_rally_peak
 
 
 def calc_rally_stats(df, d0_idx, end_idx):

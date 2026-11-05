@@ -197,7 +197,7 @@ OK。然后本文件中，很重要的增项中，需要标注清晰各文件夹
 | `Infra/core/dataflow.py` | 流水线编排 | 状态流转、算子调度 | 保留 |
 | `Infra/core/runner.py` | 主流程运行器 | 执行sample流程，串联算子 | 保留 |
 | `Infra/support/indicators.py` | 基础指标计算 | CP/TP/MA/振幅等 | 保留 |
-| `Infra/support/base_calculators.py` | 底层通用算子 | calc_cum_gain等裸函数 | 保留 |
+| `Infra/support/base_calculators.py` | 底层通用算子 | calc_cum_return等裸函数 | 保留 |
 | `Infra/support/registry.py` | 注册器实现 | 算子/输出项双注册 | 保留 |
 
 ### 8.3 Factory 业务算子职责边界
