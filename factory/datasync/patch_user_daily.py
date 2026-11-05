@@ -1,11 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Infra/core/patch_user_daily.py —— User_daily 宽表 K线形态 9 列补丁
-本次仅 4 步：
-  1. 读白名单（2 个维度：代码集合 + 每股首行ID）
-  2. 取每股首行的前一日收盘（日线 中 日线ID-1 对应行）
-  3. 调算子计算 9 列，写回 User_daily
-  4. 执行反馈与报错
+Factory/datasync/patch_user_daily.py —— User_daily 宽表 K线形态 9 列补丁
 """
 import os, sys, time, traceback
 
@@ -18,7 +13,6 @@ import pandas as pd
 from Infra.core import db
 from Factory.calc.indicators import calc_kline_indicators
 
-# 9 列 = 2（daily_return/amplitude）+ 7（K线形态）
 NINE_COLS = ['daily_return', 'amplitude',
              'gap', 'upper_shadow', 'upper_shadow_ratio',
              'lower_shadow', 'lower_shadow_ratio',
@@ -41,15 +35,15 @@ def run_patch():
 
 def _do_patch() -> int:
     # ============ 1. 读白名单（2 个维度）============
-    #   维度1: 白名单代码集合（源 = User_daily，不再读概要）
-    #   维度2: 每股首行ID（该股 User_daily 最小 日线ID，用于定位合成行）
-    wl_rows = db.query(
-        "SELECT 代码, MIN(日线ID) FROM User_daily GROUP BY 代码")
+    # 给 MIN(日线ID) 起个别名 min_id，方便取字典
+    wl_rows = db.query("SELECT 代码, MIN(日线ID) AS min_id FROM User_daily GROUP BY 代码")
     if not wl_rows:
         print("❌ User_daily 为空，白名单无法固化，终止。")
         return 0
-    whitelist = {str(r[0]).strip() for r in wl_rows if r[0]}
-    first_ids = {int(r[1]) for r in wl_rows if r[1]}
+    
+    # 改成 r['代码'] 和 r['min_id']
+    whitelist = {str(r['代码']).strip() for r in wl_rows if r['代码']}
+    first_ids = {int(r['min_id']) for r in wl_rows if r['min_id']}
     print(f"📋 白名单 {len(whitelist)} 只（源 = User_daily）| 首行ID {len(first_ids)} 条")
 
     # ============ 2. 取每股首行前一日收盘（日线ID-1 → 日线 等值命中）============
@@ -59,23 +53,33 @@ def _do_patch() -> int:
         JOIN User_daily u ON u.代码 = t.代码 AND u.日线ID = t.m
         JOIN 日线 d       ON d.日线ID + 0 = t.m + 0 - 1
     """)
-    borrow = {int(r[0]): float(r[3]) for r in borrow_rows if r[3] is not None}
+    
+    # 改成字典取值
+    borrow = {int(r['首行ID']): float(r['前收']) for r in borrow_rows if r['前收'] is not None}
     print(f"📥 首行前一日收盘取到 {len(borrow)} / {len(whitelist)} 只"
           f"（缺 {len(whitelist) - len(borrow)} 只 → 首行 9 列 NULL）")
-    for r in [r for r in borrow_rows if r[3] is not None][:3]:     # 审计样例
-        print(f" 🔍 借数样例: User_daily首行 {r[0]} ← 日线 {r[1]} @ {r[2]} 前收 {r[3]}")
+    
+    for r in [r for r in borrow_rows if r['前收'] is not None][:3]:     
+        print(f" 🔍 借数样例: User_daily首行 {r['首行ID']} ← 日线 {r['借ID']} @ {r['借日']} 前收 {r['前收']}")
 
     # ============ 3. 调算子计算 9 列并写回 ============
     in_clause = ",".join(repr(c) for c in sorted(whitelist))
-    cols_expr = ", ".join(NINE_COLS)
+    
+    # 注意这里：既然现在返回字典，我们直接把 SQL 查出来的字段起个别名加上 _db
+    # 这样 pd.DataFrame(rows) 出来直接就是我们要的列名
+    cols_expr = ", ".join([f"{c} AS {c}_db" for c in NINE_COLS])
     rows = db.query(
         f"SELECT 日线ID, 代码, 日期, 开盘, 最高, 最低, 收盘, {cols_expr} "
         f"FROM User_daily WHERE 代码 IN ({in_clause}) ORDER BY 代码, 日期")
-    base = ['日线ID', '代码', '日期', '开盘', '最高', '最低', '收盘']
-    df = pd.DataFrame(rows, columns=base + [c + '_db' for c in NINE_COLS])
-    if df.empty:
+    
+    if not rows:
         print("⚠️ 白名单内无数据行，终止。")
         return 0
+        
+    # 这里不用再传 columns 参数，字典本身就会带好列名
+    df = pd.DataFrame(rows)
+    
+    base = ['日线ID', '代码', '日期', '开盘', '最高', '最低', '收盘']
     df['日线ID'] = df['日线ID'].astype(int)
     for c in base[3:]:
         df[c] = pd.to_numeric(df[c], errors='coerce')
@@ -85,12 +89,12 @@ def _do_patch() -> int:
     # 3.1 合成行：每股首行前插一行（只填 收盘 = 前一日 close），供 shift(1) 咬到
     syn = df[df['日线ID'].isin(first_ids)][base].copy()
     syn['开盘'] = None; syn['最高'] = None; syn['最低'] = None
-    syn['收盘'] = syn['日线ID'].map(borrow)      # 未取到的首行 → NaN → 9 列 NULL
+    syn['收盘'] = syn['日线ID'].map(borrow)      
     syn['_syn'] = 1
     df['_syn'] = 0
     df = pd.concat([syn, df], ignore_index=True) \
            .sort_values(['代码', '日期', '_syn'],
-                        ascending=[True, True, False],   # 合成行排在首行前
+                        ascending=[True, True, False],   
                         kind='stable').reset_index(drop=True)
 
     # 3.2 daily_return / amplitude（合成行已就位，首行 prev_close 咬到前一日）
@@ -116,16 +120,16 @@ def _do_patch() -> int:
             raise SystemExit(1)
     print("🩺 体检通过: 重算值与库内存量一致（或存量本为 NULL）")
 
-    # 3.6 异常值护栏：|值| > 999.99（decimal(5,2) 上限）或 ±inf 的单元格 → 报告并跳过（置 NULL，不写）
+    # 3.6 异常值护栏
     LIMIT = 999.99
-    bad_cell = df[NINE_COLS].abs() > LIMIT      # inf 的 abs 也 > LIMIT，一并兜住；NaN 比较为 False，不影响原有跳过
+    bad_cell = df[NINE_COLS].abs() > LIMIT      
     if bool(bad_cell.any(axis=1).any()):
         print(f"⚠️ 异常值 {int(bad_cell.any(axis=1).sum())} 行 / {int(bad_cell.values.sum())} 格"
               f"（|值| 超 ±{LIMIT}，源=脏OHLC），跳过不写，样例:")
         print(df.loc[bad_cell.any(axis=1), base + NINE_COLS].head(3).to_string(index=False))
-        df[NINE_COLS] = df[NINE_COLS].mask(bad_cell)   # 仅异常格→NaN；同行正常列照写
+        df[NINE_COLS] = df[NINE_COLS].mask(bad_cell)   
 
-    # 3.7 批量写回：CASE 多行 UPDATE，500 行/语句，逐批 commit（中断可续跑，幂等）
+    # 3.7 批量写回
     todo = df[NINE_COLS].notna().any(axis=1)
     sub = df.loc[todo, NINE_COLS + ['日线ID']]
     n = len(sub)
@@ -147,10 +151,10 @@ def _do_patch() -> int:
         sql = (f"UPDATE User_daily SET {set_expr} "
                f"WHERE 日线ID IN ({','.join(['%s'] * m)})")
         params = []
-        for c in NINE_COLS:                       # CASE 段参数：每列 (id, 值) 成对
+        for c in NINE_COLS:                       
             for i in range(m):
                 params += [chunk[i], vals[c][k + i]]
-        params += chunk                           # IN 段参数
+        params += chunk                           
         db.execute(sql, tuple(params))
         if hasattr(db, 'commit'):
             db.commit()

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-infra/core/fetch_daily.py —— 新浪行情数据下载与日线入库 (最终版)
+Factory/datasync/fetch_daily.py —— 新浪行情数据下载与日线入库 (最终版)
 职责：
   1. 自动判断并维护 交易日 表 (有交易且不在表内，则 MAX(日ID)+1)
   2. 抓取新浪数据，存入带表头的本地文件
@@ -67,7 +67,7 @@ def run_download_and_save(progress_cb=None):
             
         # 从概要表获取白名单
         res_codes = db.query("SELECT scode FROM 概要")
-        whitelist = set(str(r[0]).strip().lower() for r in res_codes if r[0])
+        whitelist = set(str(r['scode']).strip().lower() for r in res_codes if r and r.get('scode'))
         log(f"✅ 白名单加载 {len(whitelist)} 只股票。")
     except Exception as e:
         log(f"❌ 数据库初始化失败: {e}")
@@ -136,8 +136,8 @@ def run_download_and_save(progress_cb=None):
                         if fields[8] != '0': # 有成交量才入库
                             # 核心极简逻辑：每支股找各自最大的一个日线ID，+1
                             res_self = db.query(f"SELECT 日线ID FROM 日线 WHERE 代码 = '{pure_code}' ORDER BY 日期 DESC LIMIT 1")
-                            if res_self and res_self[0][0]:
-                                new_seq = int(str(res_self[0][0])[-4:]) + 1
+                            if res_self and res_self[0].get('日线ID'):
+                                new_seq = int(str(res_self[0]['日线ID'])[-4:]) + 1
                             else:
                                 new_seq = 1
                                 

@@ -23,13 +23,13 @@ def run_metrics_sync(progress_cb=None):
 
     # 第一步：查源表白名单
     log("[1/9] 查源表白名单 (日线)...")
-    source_whitelist = [r[0] for r in db.query("SELECT DISTINCT 代码 FROM 日线")]
+    source_whitelist = [r['代码'] for r in db.query("SELECT DISTINCT 代码 FROM 日线")]
     log(f"      源表锁定股票: {len(source_whitelist)} 只。")
 
     # 第二步：查源表最后一天（用日期卡边界）
     log("[2/9] 查源表最后一天...")
-    res_max_date = db.query("SELECT MAX(日期) FROM 日线")
-    raw_max_daily = res_max_date[0][0] if res_max_date and res_max_date[0] else None
+    res_max_date = db.query("SELECT MAX(日期) AS max_date FROM 日线")
+    raw_max_daily = res_max_date[0]['max_date'] if res_max_date and res_max_date[0]['max_date'] else None
     max_daily_date = to_ts(raw_max_daily)
     log(f"      当前源表最后一天: {max_daily_date}")
 
@@ -52,8 +52,8 @@ def run_metrics_sync(progress_cb=None):
     log("[6/9] 计算并追加日均线...")
     try:
         # 查宽表最后一天
-        res_ud = db.query("SELECT MAX(日期) FROM User_daily")
-        raw_max_ud = res_ud[0][0] if res_ud and res_ud[0] else None
+        res_ud = db.query("SELECT MAX(日期) AS max_date FROM User_daily")
+        raw_max_ud = res_ud[0]['max_date'] if res_ud and res_ud[0]['max_date'] else None
         max_ud_date = to_ts(raw_max_ud)
      
         if not max_daily_date or (max_ud_date and max_daily_date <= max_ud_date):
@@ -62,7 +62,7 @@ def run_metrics_sync(progress_cb=None):
             # 用日期找需要算的新股票
             date_filter = f"AND 日期 > '{max_ud_date.date()}'" if max_ud_date else ""
             new_stocks_query = f"SELECT DISTINCT 代码 FROM 日线 WHERE 1=1 {date_filter}"
-            new_codes = [r[0] for r in db.query(new_stocks_query)]
+            new_codes = [r['代码'] for r in db.query(new_stocks_query)]
             
             if new_codes:
                 codes_str = "','".join(new_codes)
@@ -78,7 +78,6 @@ def run_metrics_sync(progress_cb=None):
 
                 # 只取比宽表日期大的新数据
                 df_insert = df[pd.to_datetime(df['日期']) > max_ud_date] if max_ud_date else df
-                
 
                 if not df_insert.empty:
                     cols = ['日线ID', 'MA5', 'MA10', 'MA20', 'MA40', 'MA60', '换手率TR', '三日换手率', '五日换手率']
@@ -90,7 +89,7 @@ def run_metrics_sync(progress_cb=None):
 
     # 第七步：第二次白名单
     log("[7/9] 查用户表白名单 (User_daily)...")
-    user_whitelist = [r[0] for r in db.query("SELECT DISTINCT 代码 FROM User_daily")]
+    user_whitelist = [r['代码'] for r in db.query("SELECT DISTINCT 代码 FROM User_daily")]
     codes_ud_str = "','".join(user_whitelist)
 
     # 第八步：准备拼装
@@ -150,8 +149,13 @@ def run_metrics_sync(progress_cb=None):
                     f"JOIN (SELECT MAX(日线ID) AS mid FROM User_daily "
                     f"      WHERE 日期 <= '{max_ud_date.date()}' GROUP BY 代码) t "
                     f"ON u.日线ID = t.mid")
-                adf = pd.DataFrame(arows, columns=base); adf['_new'] = 0
-                df = pd.DataFrame(rows, columns=base);  df['_new'] = 1
+                
+                adf = pd.DataFrame(arows) # 直接转，字典的key就是列名
+                adf['_new'] = 0
+                
+                df = pd.DataFrame(rows)
+                df['_new'] = 1
+                
                 df = pd.concat([adf, df], ignore_index=True) \
                        .sort_values(['代码', '日期'], kind='stable').reset_index(drop=True)
                 df['日线ID'] = df['日线ID'].astype(int)
