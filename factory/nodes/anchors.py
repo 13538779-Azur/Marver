@@ -3,6 +3,7 @@ import pandas as pd
 from Factory.contracts.registry import register_node
 # 引入之前写好的底层纯计算函数
 from Factory.nodes.calculators.base_calculators import calc_cum_return
+from Infra.support.time_utils import format_date_to_str
 
 @register_node("find_d0")
 def node_find_d0(context, params):
@@ -28,7 +29,7 @@ def node_find_d0(context, params):
 
     return {
         "d0_idx": final_idx,
-        "d0_date": str(df.loc[final_idx, '日期'].date()),
+        "d0_date": format_date_to_str(df.loc[final_idx, '日期']),
         "d0_close": float(df.loc[final_idx, '收盘']),
         "d0_ma60": float(df.loc[final_idx, 'MA60']) if 'MA60' in df.columns and not pd.isna(df.loc[final_idx, 'MA60']) else None,
         "has_d0": True
@@ -91,12 +92,12 @@ def node_find_d1(context, params):
     if d1_idx is None:
         return {"has_d1": False, "main_class": main_class}
 
-    # 🌟 直接调用纯函数，告别恶心的 _op_cum_return
+    # 🌟 直接调用标准算子
     d0_d1_gain = calc_cum_return(df, d1_idx, d0_idx)
 
     return {
         "d1_idx": d1_idx,
-        "d1_date": str(df.loc[d1_idx, '日期'].date()),
+        "d1_date": format_date_to_str(df.loc[d1_idx, '日期']),
         "d1_ma60": float(df.loc[d1_idx, 'MA60']),
         "d1_d0_days": int(d0_idx - d1_idx),
         "main_class": main_class,
@@ -126,8 +127,25 @@ def node_find_d5(context, params):
 
     return {
         "d5_idx": d5_idx,
-        "d5_date": str(df.loc[d5_idx, '日期'].date()),
+        "d5_date": format_date_to_str(df.loc[d5_idx, '日期']),
         "d5_close": float(df.loc[d5_idx, '收盘']),
         "d0_d5_gain": d0_d5_gain,
         "has_d5": True
     }
+    
+@register_node("calc_cum_return")
+def node_calc_cum_return(context, params):
+    """特征计算节点：计算累计收益"""
+    df = context.get("df")
+    d0_idx = context.get("d0_idx")
+    d5_idx = context.get("d5_idx")
+    
+    if df is None or d0_idx is None or d5_idx is None:
+        raise ValueError("❌ calc_cum_return 缺少输入: df, d0_idx 或 d5_idx")
+        
+    print(f"  [执行] calc_cum_return: 计算 {d0_idx} -> {d5_idx} 的收益...")
+    
+    # 调用底层纯函数
+    ret = calc_cum_return(df, d0_idx, d5_idx)
+    
+    return {"cum_return": ret}

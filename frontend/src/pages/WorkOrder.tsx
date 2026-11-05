@@ -28,7 +28,7 @@ const CustomNode = ({ data }: any) => {
       <div className="text-sm font-bold text-foreground truncate">{data.label}</div>
       <div className="text-[10px] text-muted-foreground mt-0.5 truncate font-mono">{data.type}</div>
       
-      {data.type !== "calc_return" && (
+      {data.type !== "calc_cum_return" && (
         <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 bg-green-500 -right-1.5" />
       )}
     </div>

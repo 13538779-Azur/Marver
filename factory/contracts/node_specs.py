@@ -1,15 +1,6 @@
 # Factory/contracts/node_specs.py
 
 NODE_SPECS = {
-    "fetch_data": {
-        "name": "获取数据",
-        "category": "基础数据",
-        "inputs": [], 
-        "outputs": ["df"],
-        "params": [
-            {"key": "code", "label": "股票代码", "type": "string", "default": "600272"}
-        ]
-    },
     "find_d0": {
         "name": "寻找D0",
         "category": "锚点寻找",
@@ -21,24 +12,24 @@ NODE_SPECS = {
         "name": "寻找D1",
         "category": "锚点寻找",
         "inputs": ["df", "d0_idx"],
-        "outputs": ["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"],
+        "outputs": ["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "has_d1"], 
         "params": []
     },
     "find_d5": {
         "name": "寻找D5",
         "category": "锚点寻找",
         "inputs": ["df", "d0_idx"],
-        "outputs": ["d5_idx", "d5_date", "d5_close", "d0_d5_gain", "has_d5"],
+        "outputs": ["d5_idx", "d5_date", "d5_close", "has_d5"], 
         "params": []
     },
-    "calc_return": {
-        "name": "计算收益",
+    "calc_cum_return": {
+        "name": "计算累计收益",
         "category": "特征计算",
         "inputs": ["df", "d0_idx", "d5_idx"],
         "outputs": ["cum_return"],
         "params": []
     },
-    "eval_basic": {
+    "basic_assessment": {
         "name": "基本面评估",
         "category": "基础评价",
         "inputs": ["d0_close"], 

@@ -2,12 +2,13 @@
 """Factory/common/dag/engine.py —— DAG 拓扑排序与调度引擎"""
 import json
 
-def execute_dag(dag_json: dict, registry: dict) -> dict:
+# 修改函数签名，增加 initial_context 参数
+def execute_dag(dag_json: dict, registry: dict, initial_context: dict = None) -> dict:
     """
     执行 DAG 并返回最终上下文。
     :param dag_json: 包含 nodes 和 edges 的字典
-    :param registry: 算子注册表 { "node_type": func }
-    :return: 包含所有节点输出的 context 字典
+    :param registry: 算子注册表
+    :param initial_context: 初始上下文（比如预先查好的 df）
     """
     nodes = dag_json.get("nodes", [])
     edges = dag_json.get("edges", [])
@@ -30,7 +31,7 @@ def execute_dag(dag_json: dict, registry: dict) -> dict:
         raise ValueError("❌ DAG 错误：图中有环，或者没有起点节点！")
 
     # 3. 执行上下文（全局大字典）
-    context = {}
+    context = initial_context or {}
     execution_order = []
 
     print("\n🚀 开始执行 DAG 流水线...")
