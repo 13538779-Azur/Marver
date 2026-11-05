@@ -116,3 +116,35 @@ def calc_kline_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataF
                 v = v.mask(board, 0.0)
             df[col] = v
     return df
+
+def calc_ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+    """计算最高、最低相对于前一日收盘的涨跌幅(%)"""
+    if not overwrite and 'high_pct' in df.columns:
+        return df
+        
+    prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+    safe_prev = prev_close.replace(0, pd.NA)
+    
+    df['high_pct'] = ((df['最高'] / safe_prev - 1) * 100).round(2)
+    df['low_pct']  = ((df['最低'] / safe_prev - 1) * 100).round(2)
+    
+    return df
+    
+    # 1. 算昨收
+    prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+    
+    # 2. 防呆：防止除以0，遇到0用当天的收盘价填
+    safe_prev = prev_close.replace(0, np.nan).fillna(df['收盘'])
+    
+    # 3. 计算四价
+    df['open_pct']  = ((df['开盘'] / safe_prev - 1) * 100).round(2)
+    df['high_pct']  = ((df['最高'] / safe_prev - 1) * 100).round(2)
+    df['low_pct']   = ((df['最低'] / safe_prev - 1) * 100).round(2)
+    df['close_pct'] = ((df['收盘'] / safe_prev - 1) * 100).round(2)
+    
+    # 4. 强制透传对齐
+    df['daily_return'] = df['close_pct']
+    # gap 在 K线形态算子里有自己的公式，但根据你的意图，让它对齐 open_pct
+    df['gap'] = df['open_pct']
+    
+    return df

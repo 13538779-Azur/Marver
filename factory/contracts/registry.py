@@ -1,14 +1,17 @@
 # Factory/contracts/registry.py
-from Factory.contracts.node_specs import NODE_SPECS
 
 # 存放真实执行函数的字典
 RUNTIME_REGISTRY = {}
 
 def register_node(node_type: str):
-    """装饰器：把 Python 函数和 node_specs 里的名字绑定"""
+    """
+    装饰器：将 Python 函数注册到全局调度中心。
+    注意：节点的说明书已全面迁移至数据库表 `node_catalog`，此处不再进行硬编码校验。
+    """
     def decorator(func):
-        if node_type not in NODE_SPECS:
-            raise ValueError(f"❌ 节点 {node_type} 没有在 node_specs.py 中定义说明书！")
+        if node_type in RUNTIME_REGISTRY:
+            raise ValueError(f"❌ 节点冲突：{node_type} 已经被注册过了！")
+            
         RUNTIME_REGISTRY[node_type] = func
         return func
     return decorator
