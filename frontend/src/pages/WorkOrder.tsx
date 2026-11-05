@@ -1,139 +1,92 @@
-import { useState, useEffect } from "react";
-import { ArrowLeft, Settings } from "lucide-react";
-import { ROUNDS_CONFIG } from "../config/pipeline";
-import { PARAMS_CONFIG } from "../config/paramsConfig";
-import { SaveButton } from "../components/SaveButton";
-import { SaveStatusToast } from "../components/SaveStatusToast";
-import { StepTree } from "../components/StepTree"; 
-import { WorkOrderParamsPanel } from "../components/WorkOrderParamsPanel";
+import { useState } from "react";
+import { Play, Settings } from "lucide-react";
 
-export function WorkOrderEditor() {
-  const [saving, setSaving] = useState(false);
-  const [isDirty, setIsDirty] = useState(false);
-  const [toastData, setToastData] = useState<any>(null);
-  const [activeRound, setActiveRound] = useState<"round1"|"round2"|"round3"|"round4"|"round5">("round2");
-  const [activeNode, setActiveNode] = useState("S01");
+function DagTestConsole() {
+  const [jsonStr, setJsonStr] = useState(`{
+  "nodes": [
+    {"id": "n1", "type": "fetch_data", "params": {"code": "600272"}},
+    {"id": "n2", "type": "find_d0", "params": {}},
+    {"id": "n3", "type": "calc_rally", "params": {}}
+  ],
+  "edges": [
+    {"source": "n1", "target": "n2"},
+    {"source": "n2", "target": "n3"}
+  ]
+}`);
+  const [result, setResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState<any>({
-    order_name: "v_reversal_base", description: "测试编排功能",
-    share_cap_min_edge_H: 0.5, share_cap_min_core_H: 1.0, share_cap_max_core_H: 50.0, share_cap_max_edge_H: 60.0,
-    stage_low_min_edge_H: 0.5, stage_low_min_core_H: 1.0, stage_low_max_core_H: 50.0, stage_low_max_edge_H: 60.0,
-    mkt_cap_min_edge_H: 0.5, mkt_cap_min_core_H: 0.75, mkt_cap_max_core_H: 240.0, mkt_cap_max_edge_H: 300.0,
-    n_back_low_H: 60, defense_window_H: 5,
-    regime_main_min_edge_H: 15, regime_main_min_core_H: 30, regime_main_max_core_H: 120, regime_main_max_edge_H: 150,
-    d2_rule_A_seg_H: 60, d2_rule_A_step_H: 5, d2_rule_B_seg_H: 30, d2_rule_B_step_H: 5, d2_rule_C_seg_H: 15, d2_rule_C_step_H: 3,
-    a_chg: 4.5, a_ratio_lo: 0.8, a_ratio_hi: 2.0, b_chg_3d: 7.5, b_ratio_lo: 1.0, b_ratio_hi: 1.5,
-    d2_offset_min_edge_H: 0, d2_offset_min_core_H: 0, d2_offset_max_core_H: 10, d2_offset_max_edge_H: 15,
-    d4_offset_min_edge_H: 0, d4_offset_min_core_H: 0, d4_offset_max_core_H: 3, d4_offset_max_edge_H: 5,
-  });
-
-  useEffect(() => {
-    fetch(`/api/work_orders/v_reversal_base`).then(res => res.json()).then(data => {
-      if (data.status === "success" && data.params) {
-        setFormData((prev: any) => ({ ...prev, ...data.params }));
-        setIsDirty(false);
-      }
-    }).catch(err => console.error("拉取工单参数失败", err));
-  }, []);
-
-  const handleChange = (key: string, value: any) => {
-    setFormData((prev: any) => ({ ...prev, [key]: value }));
-    setIsDirty(true);
-  };
-
-  const handleSave = async () => {
-    if (!formData.order_name?.trim()) return alert("请填写工作单名称");
-    setSaving(true);
+  const handleRun = async () => {
+    setLoading(true);
+    setResult(null);
     try {
-      const res = await fetch("/api/work_orders", {
+      const parsedJson = JSON.parse(jsonStr);
+      const res = await fetch("/api/dag/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(parsedJson),
       });
       const data = await res.json();
-      if (data.status === "error") throw new Error(data.msg || "保存失败");
-      setIsDirty(false);
-      if (data.json_saved && data.db_saved) setToastData({ success: true, msg: "双写成功 (JSON + DB)" });
-      else if (data.json_saved) setToastData({ success: true, msg: "仅写 JSON (DB 未写入)" });
+      setResult(data);
     } catch (err: any) {
-      setToastData({ success: false, msg: err.message });
+      setResult({ status: "error", msg: "JSON 格式错误或网络异常: " + err.message });
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
 
-  // 计算当前节点和父节点
-  let parentNodeId = activeNode, currentNodeObj: any = null, parentNodeObj: any = null;
-  const currentSteps = ROUNDS_CONFIG[activeRound] || [];
-  for (const group of currentSteps) {
-    for (const step of group.steps) {
-      if (step.id === activeNode) { currentNodeObj = step; parentNodeId = step.id; break; }
-      if (step.children) {
-        const child = step.children.find((c: any) => c.id === activeNode);
-        if (child) { currentNodeObj = child; parentNodeObj = step; parentNodeId = step.id; break; }
-      }
-    }
-  }
-
-  if (parentNodeObj && !PARAMS_CONFIG[parentNodeObj.id] && PARAMS_CONFIG[activeNode]) {
-    parentNodeObj = null;
-    parentNodeId = activeNode;
-  }
-
-  const currentConfig = PARAMS_CONFIG[parentNodeId] || {};
-
   return (
-    <div className="p-6 max-w-[1400px] mx-auto h-[calc(100vh-2rem)] flex flex-col space-y-6">
-      {/* 顶部信息栏 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/50 pb-6 shrink-0">
-        <div className="flex items-center gap-4">
-          <button onClick={() => window.history.back()} className="p-2 hover:bg-muted rounded-full"><ArrowLeft className="w-5 h-5" /></button>
-          <div>
-            <h1 className="text-[18px] font-bold flex items-center gap-2"><Settings className="w-6 h-6 text-primary" /> 工单配置</h1>
-            <p className="text-sm text-muted-foreground mt-1">统一管理策略参数与边界控制</p>
+    <div className="border border-border/50 bg-card rounded-xl p-6 shadow-sm flex flex-col h-[calc(100vh-12rem)]">
+      <div className="flex gap-6 flex-1 min-h-0">
+        {/* 左侧：JSON 输入区 */}
+        <div className="flex-1 flex flex-col">
+          <div className="text-sm font-bold text-foreground mb-2 flex items-center justify-between">
+            <span>DAG JSON 配置</span>
+            <button
+              onClick={handleRun}
+              disabled={loading}
+              className="px-4 py-1.5 bg-primary text-primary-foreground text-sm font-bold rounded-md flex items-center gap-2 hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            >
+              <Play className="w-4 h-4" /> {loading ? "执行中..." : "发送并执行"}
+            </button>
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="flex flex-col">
-            <label className="text-[10px] text-muted-foreground ml-1">策略大类</label>
-            <input type="text" value={formData.order_name} onChange={(e) => handleChange("order_name", e.target.value)} className="h-8 px-3 font-semibold bg-muted/20 border-b border-border/50 focus:outline-none" />
-          </div>
-          <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存工作单" />
-        </div>
-      </div>
-
-      {/* 顶部 Tabs */}
-      <div className="flex items-center justify-between border-b border-border/50 pb-2 shrink-0">
-        <div className="flex flex-wrap gap-2">
-          {["round1", "round2", "round3", "round4", "round5"].map(id => {
-            const labels: any = { round1: "R1 基本面", round2: "R2 特征日与校验", round3: "R3 阶段统计", round4: "R4 升维计算", round5: "R5 tick级分时" };
-            return (
-              <button key={id} onClick={() => { setActiveRound(id as any); const conf = ROUNDS_CONFIG[id as keyof typeof ROUNDS_CONFIG]; if (conf?.[0]?.steps[0]) { const fs = conf[0].steps[0]; setActiveNode(fs.children?.[0]?.id || fs.id); } }}
-                className={`px-4 py-2 text-[16px] font-medium rounded-t-md transition-colors ${activeRound === id ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:bg-muted"}`}>
-                {labels[id]}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 主体两栏布局 */}
-      <div className="flex flex-1 border border-border/50 rounded-xl bg-card shadow-sm overflow-hidden min-h-[500px]">
-        <StepTree currentSteps={currentSteps} activeNode={activeNode} setActiveNode={setActiveNode} />
-        <div className="flex-1 overflow-y-auto p-8 bg-background">
-          <WorkOrderParamsPanel 
-            currentConfig={currentConfig} 
-            formData={formData} 
-            handleChange={handleChange} 
-            isDirty={isDirty} 
-            saving={saving} 
-            handleSave={handleSave} 
-            parentNodeObj={parentNodeObj} 
+          <textarea
+            className="w-full flex-1 p-4 text-sm font-mono bg-background border border-border/50 rounded-lg focus:outline-none focus:border-primary/50 resize-none"
+            value={jsonStr}
+            onChange={(e) => setJsonStr(e.target.value)}
+            placeholder="输入 DAG JSON..."
           />
         </div>
+
+        {/* 右侧：执行结果区 */}
+        <div className="flex-1 flex flex-col">
+          <div className="text-sm font-bold text-foreground mb-2">执行反馈</div>
+          <div className="flex-1 bg-[#1e1e1e] rounded-lg border border-border/50 p-4 overflow-y-auto">
+            <pre className="text-sm font-mono text-green-400 whitespace-pre-wrap">
+              {result ? JSON.stringify(result, null, 2) : "等待执行..."}
+            </pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function WorkOrderEditor() {
+  return (
+    <div className="p-6 max-w-[1400px] mx-auto flex flex-col space-y-6 h-screen">
+      {/* 顶部标题栏 */}
+      <div className="flex items-center gap-4 border-b border-border/50 pb-4 shrink-0">
+        <div>
+          <h1 className="text-[18px] font-bold flex items-center gap-2">
+            <Settings className="w-6 h-6 text-primary" /> DAG 流程编排工作台
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">基于 JSON 的数据流引擎调试</p>
+        </div>
       </div>
 
-      <SaveStatusToast isOpen={!!toastData} onClose={() => setToastData(null)} data={toastData} />
+      {/* 核心调试区 */}
+      <DagTestConsole />
     </div>
   );
 }
