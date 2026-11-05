@@ -1,0 +1,133 @@
+# Factory/nodes/anchors.py
+import pandas as pd
+from Factory.contracts.registry import register_node
+# 引入之前写好的底层纯计算函数
+from Factory.nodes.calculators.base_calculators import calc_cum_return
+
+@register_node("find_d0")
+def node_find_d0(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {"has_d0": False}
+
+    df = df.copy()
+    end_pos = len(df) - 1
+
+    # 区间1：[end-59, end] 共 60 天
+    seg1 = df.iloc[max(0, end_pos - 59): end_pos + 1]
+    idx1 = seg1['最低'].idxmin()
+    val1 = float(df.loc[idx1, '最低'])
+
+    # 区间2：[end-179, end-60] 共 120 天
+    seg2 = df.iloc[max(0, end_pos - 179): end_pos - 59]
+    idx2 = seg2['最低'].idxmin()
+    val2 = float(df.loc[idx2, '最低'])
+
+    # 取更低者
+    final_idx = idx2 if val2 <= val1 else idx1
+
+    return {
+        "d0_idx": final_idx,
+        "d0_date": str(df.loc[final_idx, '日期'].date()),
+        "d0_close": float(df.loc[final_idx, '收盘']),
+        "d0_ma60": float(df.loc[final_idx, 'MA60']) if 'MA60' in df.columns and not pd.isna(df.loc[final_idx, 'MA60']) else None,
+        "has_d0": True
+    }
+
+@register_node("find_d1")
+def node_find_d1(context, params):
+    df = context.get("df")
+    d0_idx = context.get("d0_idx") # 🌟 直接取，不再经过 features
+    
+    if df is None or df.empty or d0_idx is None or d0_idx < 60:
+        return {"has_d1": False}
+
+    df = df.copy()
+    A_val_raw = df.loc[d0_idx - 60, 'MA60']
+    C_val_raw = df.loc[d0_idx, 'MA60']
+    
+    if pd.isna(A_val_raw) or pd.isna(C_val_raw):
+        return {"has_d1": False, "main_class": "unknown"}
+        
+    A_val = float(A_val_raw)
+    C_val = float(C_val_raw)
+    interval = df.iloc[d0_idx - 59 : d0_idx]
+    
+    if interval.empty:
+        return {"has_d1": False}
+        
+    d1_idx = None
+    main_class = ""
+    
+    if A_val > C_val:
+        main_class = "V_reversal"
+        max_b_val = float(interval['MA60'].max())
+        if max_b_val > A_val:
+            d1_idx = interval['MA60'].idxmax()
+        else:
+            curr_idx = d0_idx - 60
+            while curr_idx > 0:
+                curr_val = float(df.loc[curr_idx, 'MA60'])
+                prev_val = float(df.loc[curr_idx - 1, 'MA60'])
+                if prev_val <= curr_val:
+                    d1_idx = curr_idx
+                    break
+                curr_idx -= 1
+    else:
+        main_class = "Up_trend"
+        min_b_val = float(interval['MA60'].min())
+        if min_b_val < A_val:
+            d1_idx = interval['MA60'].idxmin()
+        else:
+            curr_idx = d0_idx - 60
+            while curr_idx > 0:
+                curr_val = float(df.loc[curr_idx, 'MA60'])
+                prev_val = float(df.loc[curr_idx - 1, 'MA60'])
+                if prev_val >= curr_val:
+                    d1_idx = curr_idx
+                    break
+                curr_idx -= 1
+
+    if d1_idx is None:
+        return {"has_d1": False, "main_class": main_class}
+
+    # 🌟 直接调用纯函数，告别恶心的 _op_cum_return
+    d0_d1_gain = calc_cum_return(df, d1_idx, d0_idx)
+
+    return {
+        "d1_idx": d1_idx,
+        "d1_date": str(df.loc[d1_idx, '日期'].date()),
+        "d1_ma60": float(df.loc[d1_idx, 'MA60']),
+        "d1_d0_days": int(d0_idx - d1_idx),
+        "main_class": main_class,
+        "d0_d1_gain": d0_d1_gain,
+        "has_d1": True
+    }
+
+@register_node("find_d5")
+def node_find_d5(context, params):
+    df = context.get("df")
+    d0_idx = context.get("d0_idx")
+    
+    if df is None or df.empty:
+        raise ValueError("❌ 没数据：df为空")
+    if d0_idx is None:
+        raise ValueError("❌ 流程错：d0_idx未就绪")
+
+    df = df.copy()
+    df['收盘'] = pd.to_numeric(df['收盘'], errors='coerce')
+    df_scope = df.loc[d0_idx + 1:]
+    
+    if df_scope.empty:
+        return {"has_d5": False}
+
+    d5_idx = df_scope['收盘'].idxmax()
+    d0_d5_gain = calc_cum_return(df, d0_idx, d5_idx)
+
+    return {
+        "d5_idx": d5_idx,
+        "d5_date": str(df.loc[d5_idx, '日期'].date()),
+        "d5_close": float(df.loc[d5_idx, '收盘']),
+        "d0_d5_gain": d0_d5_gain,
+        "has_d5": True
+    }

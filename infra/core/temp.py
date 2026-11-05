@@ -146,7 +146,7 @@ def ensure_param_columns(params_dict):
     for k, v in params_dict.items():
         if k in existing_cols or k in reserved:
             continue
-        from Infra.support.param_schema import get_db_type
+        from Factory.params.param_schema import get_db_type
         col_type = 'TEXT' if v is not None and isinstance(v, str) and len(v) > 50 else get_db_type(k, v)
         sql = f"ALTER TABLE params ADD COLUMN `{k}` {col_type} NULL"
         execute(sql)
