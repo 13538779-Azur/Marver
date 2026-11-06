@@ -228,37 +228,84 @@ export function LabelParams() {
                       {GROUP_NAMES[group.name]}
                     </div>
                   )}
-                  <table className="w-full text-left border-collapse">
-                    <thead className="bg-muted/20 border-b border-border/50 text-sm">
-                      <tr>
-                        <th className="py-3 px-4 w-[180px]">中文名</th>
-                        <th className="py-3 px-4 w-[200px]">Key</th>
-                        <th className="py-3 px-4 w-[150px]">阈值 (Value)</th>
-                        <th className="py-3 px-4 w-[80px] text-center">启用</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-sm">
-                      {group.rows.map((row: any) => (
-                        <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                          <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
-                          <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
-                          <td className="py-2 px-4">
-                            {activeTab !== "boolean" && (
-                              <input
-                                type="number"
-                                className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
-                                value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
-                                onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
-                              />
-                            )}
-                          </td>
-                          <td className="py-2 px-4 text-center">
-                            <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(group.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
-                          </td>
+                  {/* 1. 如果是 kline_classify，拆分为两个表格 */}
+                  {activeTab === "kline_classify" ? (
+                    <div className="space-y-6 p-4 bg-background">
+                      {["body_ratio", "shadow_ratio"].map((blockPrefix) => {
+                        const blockRows = group.rows.filter((r: any) => r.key.startsWith(blockPrefix));
+                        if (blockRows.length === 0) return null;
+                        return (
+                          <div key={blockPrefix} className="border border-border/50 rounded-lg overflow-hidden">
+                            <div className="bg-muted/20 px-4 py-3 font-bold text-sm text-foreground border-b border-border/50">
+                              {blockPrefix === "body_ratio" ? "实体占比阈值 (降序)" : "上下影线比值阈值"}
+                            </div>
+                            <table className="w-full text-left border-collapse">
+                              <thead className="bg-muted/10 border-b border-border/50 text-xs text-muted-foreground">
+                                <tr>
+                                  <th className="py-2 px-4 w-[220px]">业务判定</th>
+                                  <th className="py-2 px-4 w-[200px]">Key</th>
+                                  <th className="py-2 px-4 w-[150px]">阈值</th>
+                                  <th className="py-2 px-4 w-[80px] text-center">启用</th>
+                                </tr>
+                              </thead>
+                              <tbody className="text-sm">
+                                {blockRows.map((row: any) => (
+                                  <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
+                                    <td className="py-2 px-4 font-medium">{row.display_name}</td>
+                                    <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
+                                    <td className="py-2 px-4">
+                                      <input
+                                        type="number"
+                                        className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
+                                        value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
+                                        onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
+                                      />
+                                    </td>
+                                    <td className="py-2 px-4 text-center">
+                                      <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(group.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    /* 2. 其他组照常统一渲染单表 */
+                    <table className="w-full text-left border-collapse">
+                      <thead className="bg-muted/20 border-b border-border/50 text-sm">
+                        <tr>
+                          <th className="py-3 px-4 w-[180px]">中文名</th>
+                          <th className="py-3 px-4 w-[200px]">Key</th>
+                          <th className="py-3 px-4 w-[150px]">阈值 (Value)</th>
+                          <th className="py-3 px-4 w-[80px] text-center">启用</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="text-sm">
+                        {group.rows.map((row: any) => (
+                          <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
+                            <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
+                            <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
+                            <td className="py-2 px-4">
+                              {activeTab !== "boolean" && (
+                                <input
+                                  type="number"
+                                  className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
+                                  value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
+                                  onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
+                                />
+                              )}
+                            </td>
+                            <td className="py-2 px-4 text-center">
+                              <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(group.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               ))}
             </div>

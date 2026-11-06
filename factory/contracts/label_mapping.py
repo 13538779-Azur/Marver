@@ -1,48 +1,17 @@
-# -*- coding: utf-8 -*-
-"""label_mapping.py —— 标签字段名映射的机器可读实现层。
+# factory/contracts/label_mapping.py
 
-分工：
-  Label_Mapping.md / 命名总纲记录意图（人写、命名真相）；
-  本文件是映射条目的注册表（机器可读）。
-
-边界：
-  - 映射只针对字段名：key → impl + display + 元信息
-  - 阈值、档位、组合规则全在 params 表，不在此处
-  - 中文只进 display，不进执行链路
-  - impl 是字符串，启动时与 registry 做双向校验（待定规则）
-"""
-
-LABEL_MAP = {}
-
-
-def register_label_map(
-    key: str,
-    impl: str,
-    display: str,
-    group: str = None,
-    kind: str = None,
-    dtype: str = None,
-    unit: str = None,
-    source: str = None,
-    precision: int = None,
-    desc: str = None,
-):
-    """注册一条标签字段映射。重复 key 报错。"""
-    if key in LABEL_MAP:
-        raise ValueError(f"❌ 标签映射冲突：{key} 已注册")
-    LABEL_MAP[key] = {
-        "impl": impl,
-        "display": display,
-        "group": group,
-        "kind": kind,
-        "dtype": dtype,
-        "unit": unit,
-        "source": source,
-        "precision": precision,
-        "desc": desc,
+LABEL_MAP = {
+    "kline_classify": {
+        "body_ratio_max":       {"display": "实体 > 66.6% (主导)", "default": 66.66},
+        "body_ratio_valid_max": {"display": "实体 > 50% (明确)",     "default": 50.0},
+        "body_ratio_valid":     {"display": "实体 > 33.3% (均衡)",   "default": 33.33},
+        "body_ratio_valid_min": {"display": "实体 > 5% (偏弱)",      "default": 5.0},
+        "body_ratio_min":       {"display": "实体 > 0% (极弱)", "default": 0.01},
+        "body_ratio_zero":      {"display": "实体 = 0% (无)",   "default": 0},
+        "shadow_ratio_max":       {"display": "上影/下影 >= 2.0 (极长上影)", "default": 2.0},
+        "shadow_ratio_valid_max": {"display": "上影/下影 >= 1.25 (偏长上影)", "default": 1.25},
+        "shadow_ratio_valid_min": {"display": "上影/下影 >= 0.8 (均衡)",     "default": 0.8},
+        "shadow_ratio_min":       {"display": "上影/下影 >= 0.5 (偏长下影)", "default": 0.5},
+        "shadow_ratio_zero":     {"display": "上影/下影 < 0.5 (极长下影)",  "default": 0.0},
     }
-
-
-def validate_label_map():
-    """启动时校验：impl 是否在 registry 中存在。规则待定，先留空壳。"""
-    pass
+}
