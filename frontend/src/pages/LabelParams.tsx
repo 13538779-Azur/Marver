@@ -5,14 +5,13 @@ import { SaveStatusToast } from "../components/SaveStatusToast";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
-  amplitude: "振幅", body: "实体", shadow: "影线", volume: "量能",
+  amplitude: "振幅", body: "实体", shadow: "影线", volume: "量能", boolean: "其他",
+  kline_classify: "kline_classify",
   upper_shadow: "上影线", lower_shadow: "下影线", 
   turnover_dod: "换手率日比较", turnover_ma5: "换手率均值比较", 
-  boolean: "其他",
 };
 
-// 前端的显示顺序
-const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude", "body", "shadow", "volume", "boolean"];
+const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude", "body", "shadow", "volume", "boolean", "kline_classify"];
 
 function RuleDisplay({ rule }: { rule: any }) {
   if (!rule) return <span className="text-muted-foreground italic">无规则</span>;
@@ -57,7 +56,6 @@ export function LabelParams() {
   
   const [mainTab, setMainTab] = useState<"atomic" | "composite">("atomic");
   const [activeTab, setActiveTab] = useState<string>("close_pct");
-  
   const [groups, setGroups] = useState<any[]>([]);
 
   useEffect(() => {
@@ -76,7 +74,6 @@ export function LabelParams() {
       });
   }, []);
 
-  // 1. 生成用于渲染 UI Tab 的列表（把上影线和下影线合并为一个 "shadow" Tab）
   const uiTabs = groups.reduce((acc: any[], g) => {
     if (g.name === "upper_shadow" || g.name === "lower_shadow") {
       if (!acc.find(t => t.name === "shadow")) acc.push({ name: "shadow" });
@@ -92,7 +89,6 @@ export function LabelParams() {
     return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
   });
 
-  // 2. 获取当前要渲染的数据组（如果是 shadow，则取出上、下影线两组）
   const activeGroups = activeTab === "shadow"
     ? groups.filter(g => g.name === "upper_shadow" || g.name === "lower_shadow")
     : activeTab === "volume"
@@ -103,7 +99,6 @@ export function LabelParams() {
     .filter(g => g.kind === "feature" || g.kind === "composite")
     .flatMap(g => g.rows);
 
-  // 3. 联动逻辑（四价联动 + 上下影线联动）
   const handleNumChange = (groupName: string, key: string, val: number) => {
     setGroups(prev => {
       const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
@@ -112,50 +107,34 @@ export function LabelParams() {
       const currentGroup = prev.find(g => g.name === groupName);
       const rowIndex = currentGroup?.rows.findIndex((r: any) => r.key === key);
 
+      let roundedVal = val;
+      if (val !== null && val !== undefined && !isNaN(val)) {
+         roundedVal = parseFloat(val.toFixed(2));
+      }
+
       return prev.map(g => {
-        // A. 四价联动
         if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
-          return {
-            ...g,
-            rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: val } : r)
-          };
+          return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r) };
         }
-        // B. 影线联动
         if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
-          return {
-            ...g,
-            rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: val } : r)
-          };
+          return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r) };
         }
-        
-        // C. 换手率双向换算联动
         if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
-          let targetVal = val;
-          if (val !== null) {
+          let targetVal = roundedVal;
+          if (roundedVal !== null) {
             if (groupName === "turnover_dod" && g.name === "turnover_ma5") {
-              // X -> Y: Y = X * 5 / (4 + X)
-              targetVal = (val * 5) / (4 + val);
-              targetVal = Number(targetVal.toFixed(4));
+              targetVal = (roundedVal * 5) / (4 + roundedVal);
             } else if (groupName === "turnover_ma5" && g.name === "turnover_dod") {
-              // Y -> X: X = 4 * Y / (5 - Y)  (若 Y=5 会导致除零，加个防呆)
-              targetVal = val === 5 ? null : (4 * val) / (5 - val);
-              targetVal = targetVal !== null ? Number(targetVal.toFixed(4)) : null;
+              targetVal = roundedVal === 5 ? null : (4 * roundedVal) / (5 - roundedVal);
             }
+            if (targetVal !== null) targetVal = parseFloat(targetVal.toFixed(2));
           }
           if (["turnover_dod", "turnover_ma5"].includes(g.name)) {
-            return {
-              ...g,
-              rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: targetVal } : r)
-            };
+            return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: targetVal } : r) };
           }
         }
-
-        // D. 普通更新
         if (g.name !== groupName) return g;
-        return {
-          ...g,
-          rows: g.rows.map((r: any) => r.key === key ? { ...r, param_num: val } : r)
-        };
+        return { ...g, rows: g.rows.map((r: any) => r.key === key ? { ...r, param_num: roundedVal } : r) };
       });
     });
   };
@@ -163,16 +142,12 @@ export function LabelParams() {
   const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {
     setGroups(prev => prev.map(g => {
       if (g.name !== groupName) return g;
-      return {
-        ...g,
-        rows: g.rows.map((r: any) => r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)
-      };
+      return { ...g, rows: g.rows.map((r: any) => r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r) };
     }));
   };
 
   const handleSave = async () => {
     setSaving(true);
-    // 深拷贝并强制将 param_num 截断为 2 位小数
     const formattedGroups = groups.map(g => ({
       ...g,
       rows: g.rows.map((r: any) => {
@@ -195,7 +170,7 @@ export function LabelParams() {
         setToastData({ success: true, msg: `保存成功，生成版本: ${data.def_version}` });
         setDefVersion(data.def_version);
         if (data.payload && data.payload.groups) {
-          setGroups(data.payload.groups); // 用后端计算并落盘后的数据覆盖前端
+          setGroups(data.payload.groups);
         }
       } else {
         setToastData({ success: false, msg: data.msg });
@@ -237,7 +212,6 @@ export function LabelParams() {
       {mainTab === "atomic" ? (
         <>
           <div className="flex flex-wrap gap-2">
-            {/* 渲染合并后的 UI Tabs */}
             {uiTabs.map(g => (
               <button key={g.name} onClick={() => setActiveTab(g.name)} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === g.name ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted"}`}>
                 {GROUP_NAMES[g.name] || g.name}
@@ -245,12 +219,10 @@ export function LabelParams() {
             ))}
           </div>
 
-          {/* 如果当前 Tab 下有数据，渲染表格（影线会有两张表） */}
           {activeGroups.length > 0 ? (
             <div className="space-y-6">
               {activeGroups.map(group => (
                 <div key={group.name} className="border border-border/50 rounded-lg overflow-hidden bg-card">
-                  {/* 影线组专属：显示上影/下影标题 */}
                   {(activeTab === "shadow" || activeTab === "volume") && (
                     <div className="bg-muted/10 px-4 py-2 font-bold text-sm text-muted-foreground border-b border-border/50">
                       {GROUP_NAMES[group.name]}
