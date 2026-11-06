@@ -4,10 +4,11 @@ import { SaveButton } from "../components/SaveButton";
 import { SaveStatusToast } from "../components/SaveStatusToast";
 
 const GROUP_NAMES: Record<string, string> = {
-  close_pct: "涨幅（收盘）", open_pct: "跳空（开盘）", high_pct: "最高", low_pct: "最低",
-  amplitude: "振幅", body: "实体", shadow: "影线", // 这里 UI 叫影线
-  upper_shadow: "上影线", lower_shadow: "下影线", // 这两个用于表格内部标题
-  turnover_dod: "换手率日比较", turnover_ma5: "换手率均值比较", boolean: "布尔陈述",
+  close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
+  amplitude: "振幅", body: "实体", shadow: "影线", volume: "量能",
+  upper_shadow: "上影线", lower_shadow: "下影线", 
+  turnover_dod: "换手率日比较", turnover_ma5: "换手率均值比较", 
+  boolean: "其他",
 };
 
 // 前端的显示顺序
