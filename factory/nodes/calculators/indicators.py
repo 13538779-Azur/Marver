@@ -148,3 +148,22 @@ def calc_ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     df['gap'] = df['open_pct']
     
     return df
+
+
+def calc_turnover_dod(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+    """追加换手率日比较：TR_di / TR_di-1"""
+    if 'turnover_ratio' not in df.columns and '换手率TR' not in df.columns:
+        raise KeyError('缺少换手率列')
+    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else '换手率TR'
+    if overwrite or 'turnover_dod' not in df.columns:
+        df['turnover_dod'] = (df.groupby('代码')[col]
+                              .transform(lambda x: x / x.shift(1)).round(4))
+    return df
+
+def calc_turnover_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+    """追加换手率均值比较：TR_di / TR_TA5"""
+    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else '换手率TR'
+    ma_col = 'turnover_ma5' if 'turnover_ma5' in df.columns else 'TA5'
+    if overwrite or 'turnover_ma5_ratio' not in df.columns:
+        df['turnover_ma5_ratio'] = (df[col] / df[ma_col]).round(4)
+    return df
