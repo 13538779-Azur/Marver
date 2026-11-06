@@ -147,7 +147,7 @@ def save_module_config(module: str, def_version: str, payload: dict, description
     2. json.dumps 序列化
     3. REPLACE INTO 写入
     """
-    # 1. 精度清洗
+    # 1. 精度清洗（内存中的数据在这里被彻底净化）
     clean_payload = _sanitize_json_floats(payload, precision=2)
     
     # 2. 序列化
@@ -155,4 +155,7 @@ def save_module_config(module: str, def_version: str, payload: dict, description
     
     # 3. 执行 SQL
     sql = "REPLACE INTO module_config (module, def_version, payload, description) VALUES (%s, %s, %s, %s)"
-    return execute(sql, (module, def_version, payload_json, description))
+    execute(sql, (module, def_version, payload_json, description))
+    
+    # 4. 返回洗干净的数据，供上层直接使用
+    return clean_payload

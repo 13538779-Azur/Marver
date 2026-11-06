@@ -193,6 +193,9 @@ export function LabelParams() {
       if (data.status === "success") {
         setToastData({ success: true, msg: `保存成功，生成版本: ${data.def_version}` });
         setDefVersion(data.def_version);
+        if (data.payload && data.payload.groups) {
+          setGroups(data.payload.groups); // 用后端计算并落盘后的数据覆盖前端
+        }
       } else {
         setToastData({ success: false, msg: data.msg });
       }

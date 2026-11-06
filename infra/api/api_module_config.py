@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from infra.core import db
 import json
 from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
 
 router = APIRouter()
 
@@ -34,18 +35,39 @@ async def save_config(module: str, body: dict):
         payload = body.get("payload")
         if not payload:
             return {"status": "error", "msg": "缺失 payload"}
+
+        # 针对 label_params 的业务逻辑：后端接管量能公式计算
+        if module == "label_params" and "groups" in payload:
+            dod_group = next((g for g in payload["groups"] if g["name"] == "turnover_dod"), None)
+            ma5_group = next((g for g in payload["groups"] if g["name"] == "turnover_ma5"), None)
+            
+            if dod_group and ma5_group:
+                for i, row in enumerate(dod_group["rows"]):
+                    val = row.get("param_num")
+                    if val is not None:
+                        # 公式：Y = X * 5 / (4 + X)
+                        try:
+                            x = Decimal(str(val))
+                            y = (x * Decimal(5)) / (Decimal(4) + x)
+                            # 强制四舍五入 2 位小数
+                            y_rounded = float(y.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+                            if i < len(ma5_group["rows"]):
+                                ma5_group["rows"][i]["param_num"] = y_rounded
+                        except Exception:
+                            pass
             
         now_str = datetime.now().strftime('%y%m%d_%H%M')
         def_version = f"{module}_{now_str}"
         
-        # 直接交给底层处理，API 保持绝对纯净
-        db.save_module_config(
+        # 调用底层落盘（底层做 JSON 全量精度清洗）
+        clean_payload = db.save_module_config(
             module=module, 
             def_version=def_version, 
             payload=payload, 
             description=body.get("description", "手动保存")
         )
         
-        return {"status": "success", "def_version": def_version}
+        # 将底层的 clean_payload 返回，前端直接用这个覆盖内存
+        return {"status": "success", "def_version": def_version, "payload": clean_payload}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
