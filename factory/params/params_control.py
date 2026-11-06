@@ -3,10 +3,10 @@
 策略参数总控中心
 职责：读取代码默认值、MySQL 参数、本地工单，按优先级合并后返回。
 """
-from Factory.params.global_params import DEFAULT_GLOBAL
-from Factory.params.sample_process_params import DEFAULT_SAMPLE_PROCESS
-from Infra.core import db, temp
-from Factory.work_order import get_work_order_params
+from factory.params.global_params import DEFAULT_GLOBAL
+from factory.params.sample_process_params import DEFAULT_SAMPLE_PROCESS
+from infra.core import db, temp
+from factory.work_order import get_work_order_params
 
 def _clean_merge(base_params: dict, override_params: dict) -> dict:
     """内部方法：将 override 字典里的有效值覆盖到 base 字典"""

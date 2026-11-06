@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """label_registry.py —— 接收定义，校验、建图、按 def_version 缓存"""
 
-from Factory.labels.classify import topo_sort
+from factory.labels.classify import topo_sort
 
 _REGISTRY = {}
 

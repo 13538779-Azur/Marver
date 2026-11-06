@@ -2,8 +2,8 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import pandas as pd
-from Infra.core import db
-from Factory.nodes.R2_Mark_Anchors.step01_find_d0 import step01_find_d0
+from infra.core import db
+from factory.nodes.R2_Mark_Anchors.step01_find_d0 import step01_find_d0
 
 CODES = ["601086", "603823", "605179", "600127"]
 

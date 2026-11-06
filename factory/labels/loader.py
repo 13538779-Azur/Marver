@@ -2,7 +2,7 @@
 """loader.py —— 读 params 表，组装后交给 label_registry"""
 import json
 
-from Infra.core import db
+from infra.core import db
 
 
 def load(def_version=None):

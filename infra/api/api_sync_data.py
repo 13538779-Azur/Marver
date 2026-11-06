@@ -5,9 +5,9 @@ import time
 from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
-from Infra.core import db, temp
+from infra.core import db, temp
 # 从 api_tasks 导入共享的任务状态字典
-from Infra.api.api_tasks import TASKS_DB 
+from infra.api.api_tasks import TASKS_DB 
 from sync_data.fetch_daily import run_download_and_save
 from sync_data.sync import run_metrics_sync
 

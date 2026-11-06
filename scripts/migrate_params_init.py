@@ -1,5 +1,5 @@
 # migrate_params_init.py（一次性脚本）
-from Infra.core import db
+from infra.core import db
 import json
 
 DEF_VERSION = '261103_2100'

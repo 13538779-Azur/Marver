@@ -14,9 +14,9 @@ from pathlib import Path
 from datetime import datetime
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-from Infra.core import db
-from Infra.core.paths import BASE_DIR, DATA_QLIB_CSV, DATA_QLIB_BIN
-from Infra.contracts.name_mapping import translate_df_columns
+from infra.core import db
+from infra.core.paths import BASE_DIR, DATA_QLIB_CSV, DATA_QLIB_BIN
+from infra.contracts.name_mapping import translate_df_columns
 
 # ==================== 状态机辅助函数 ====================
 

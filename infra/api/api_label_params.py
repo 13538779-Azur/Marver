@@ -5,7 +5,7 @@ from datetime import datetime
 
 from fastapi import APIRouter
 
-from Infra.core import db
+from infra.core import db
 
 router = APIRouter()
 

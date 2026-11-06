@@ -12,9 +12,9 @@
     rally_peak_idx, rally_peak_date
 """
 import pandas as pd
-from Factory.dag.registry import register_operator, register_outputs
-from Factory.common.business_mode import CURRENT_MODE, BusinessMode
-from Factory.nodes.calculators.base_calculators import calc_cum_return
+from factory.dag.registry import register_operator, register_outputs
+from factory.common.business_mode import CURRENT_MODE, BusinessMode
+from factory.nodes.calculators.base_calculators import calc_cum_return
 
 
 @register_operator("verify_rally_shape")

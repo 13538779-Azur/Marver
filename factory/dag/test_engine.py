@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Factory/common/dag/test_engine.py —— DAG 引擎本地测试"""
 import json
-from Factory.dag.engine import execute_dag
+from factory.dag.engine import execute_dag
 
 # 1. Mock 算子定义
 def fetch_data(context, params):

@@ -8,7 +8,7 @@ ROOT_DIR = os.path.dirname(_current_dir)
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from Infra.core.paths import DATA_DIR
+from infra.core.paths import DATA_DIR
 
 WORK_ORDER_DIR = os.path.join(DATA_DIR, "work_orders")
 os.makedirs(WORK_ORDER_DIR, exist_ok=True)

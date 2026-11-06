@@ -7,8 +7,8 @@ from pathlib import Path
 import pandas as pd
 import threading
 
-from Infra.core import db
-from Infra.core.paths import DATA_RUNS
+from infra.core import db
+from infra.core.paths import DATA_RUNS
 
 def gen_run_id(run_type="T"):
     """生成精确到分钟的 run_id"""

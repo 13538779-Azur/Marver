@@ -10,8 +10,8 @@ if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
 import pandas as pd
-from Infra.core import db
-from Factory.nodes.calculators.indicators import calc_ohlc_pct
+from infra.core import db
+from factory.nodes.calculators.indicators import calc_ohlc_pct
 
 # 这次只补这 2 列
 NEW_COLS = ['high_pct', 'low_pct']

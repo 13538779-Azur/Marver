@@ -5,13 +5,13 @@ from pydantic import BaseModel
 from typing import List, Dict, Any
 import json
 
-from Infra.core import db
-from Factory.dag.engine import execute_dag
-from Factory.contracts.registry import RUNTIME_REGISTRY
+from infra.core import db
+from factory.dag.engine import execute_dag
+from factory.contracts.registry import RUNTIME_REGISTRY
 
 # 🌟 核心动作：导入业务节点文件，触发 @register_node 自动注册！
-import Factory.nodes.anchors
-import Factory.nodes.basic_assessment
+import factory.nodes.anchors
+import factory.nodes.basic_assessment
 
 router = APIRouter()
 

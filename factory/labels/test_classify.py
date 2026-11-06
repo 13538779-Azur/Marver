@@ -1,5 +1,5 @@
 # tests/test_classify.py 或直接 python -c 跑
-from Factory.labels.classify import classify_label
+from factory.labels.classify import classify_label
 
 MOCK_LABELS = {
     "p_limit_up": {

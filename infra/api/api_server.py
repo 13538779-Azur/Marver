@@ -9,10 +9,10 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 import uvicorn
-from Infra.api.api_app import create_app
+from infra.api.api_app import create_app
 
 # 统一使用 api_sync_data
-from Infra.api import api_workflow, api_sync_data, api_tasks, api_label_params
+from infra.api import api_workflow, api_sync_data, api_tasks, api_label_params
 
 app = create_app()
 

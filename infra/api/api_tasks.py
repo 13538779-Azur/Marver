@@ -25,7 +25,7 @@ def execute_pipeline_task(task_id: str, req: TaskRequest):
     try:
         # TODO: 旧版 run_pipeline 已被废弃，未来这里应改为调用 DAG 引擎
         # 为了不让后端崩溃，这里先接入 Factory.sample_process 里的真实逻辑，或者抛出警告
-        from Factory.sample_process import run_single_stock_logic
+        from factory.sample_process import run_single_stock_logic
         code = req.codes[0] if req.codes else "600272"
         result = run_single_stock_logic(
             code=code, 

@@ -1,7 +1,7 @@
 # Factory/nodes/basic_assessment.py
-from Factory.contracts.registry import register_node
-from Factory.nodes.calculators.standard_evaluator import evaluate_zone
-from Infra.core import db
+from factory.contracts.registry import register_node
+from factory.nodes.calculators.standard_evaluator import evaluate_zone
+from infra.core import db
 
 @register_node("basic_assessment")
 def node_basic_assessment(context, params):

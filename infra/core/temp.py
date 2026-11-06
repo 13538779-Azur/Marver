@@ -15,7 +15,7 @@ import math
 
 import pandas as pd
 
-from Infra.core.db import query, execute, _has_column
+from infra.core.db import query, execute, _has_column
 
 # ── 原 TABLES 字典（全库零引用，判死留档；"⚠️盘中分笔全空"备注待并入 Name_Mapping.md）──
 TABLES = {
@@ -146,7 +146,7 @@ def ensure_param_columns(params_dict):
     for k, v in params_dict.items():
         if k in existing_cols or k in reserved:
             continue
-        from Factory.params.param_schema import get_db_type
+        from factory.params.param_schema import get_db_type
         col_type = 'TEXT' if v is not None and isinstance(v, str) and len(v) > 50 else get_db_type(k, v)
         sql = f"ALTER TABLE params ADD COLUMN `{k}` {col_type} NULL"
         execute(sql)

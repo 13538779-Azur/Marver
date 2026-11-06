@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """step02_find_d1.py —— 前测模式专属：寻找 D1 + 形态分类"""
 import pandas as pd
-from Factory.dag.registry import register_operator, register_outputs
-from Factory.dag.registry import OPERATOR_REGISTRY
-from Factory.common.business_mode import CURRENT_MODE, BusinessMode
+from factory.dag.registry import register_operator, register_outputs
+from factory.dag.registry import OPERATOR_REGISTRY
+from factory.common.business_mode import CURRENT_MODE, BusinessMode
 
 @register_operator("step02_find_d1")
 @register_outputs(["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"])
@@ -89,7 +89,7 @@ def step02_find_d1(context: dict, params: dict) -> dict:
 
 def _op_cum_return(context, params):
     """调用注册中心 calc_cum_return 算子，返回单值。"""
-    import Infra.support.base_calculators  # noqa: F401 触发注册
-    from Factory.dag.registry import OPERATOR_REGISTRY
+    import infra.support.base_calculators  # noqa: F401 触发注册
+    from factory.dag.registry import OPERATOR_REGISTRY
     res = OPERATOR_REGISTRY["calc_cum_return"](context, params)
     return res["features"].get("cum_return")
