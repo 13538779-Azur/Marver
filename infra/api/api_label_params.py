@@ -23,7 +23,6 @@ def _row_to_dict(row):
         "rule": rule,
         "semantic_key": row["semantic_key"],
         "param_num": float(row["param_num"]) if row["param_num"] is not None else None,
-        "param_str": row["param_str"],
         "enabled": int(row["enabled"]),
     }
 
@@ -31,7 +30,7 @@ def _row_to_dict(row):
 @router.get("/api/label_params/latest")
 async def get_latest():
     try:
-        r = db.query("SELECT MAX(def_version) AS v FROM params", as_df=True)
+        r = db.query("SELECT MAX(def_version) AS v FROM label_params", as_df=True)
         if r is None or r.empty or r.iloc[0]["v"] is None:
             return {"status": "success", "def_version": None, "rows": []}
         return await get_by_version(r.iloc[0]["v"])
@@ -44,9 +43,9 @@ async def get_latest():
 async def get_by_version(def_version: str):
     try:
         rows = db.query(
-            "SELECT `key`, group_name, kind, cmp, display_name, rule, semantic_key, "
-            "param_num, param_str, enabled "
-            "FROM params WHERE def_version = %s ORDER BY group_name, id",
+            "SELECT `key`, group_name, kind, display_name, rule, "
+            "param_num, enabled "
+            "FROM label_params WHERE def_version = %s ORDER BY group_name, seq",
             (def_version,), as_df=True,
         )
         
@@ -68,7 +67,7 @@ async def get_by_version(def_version: str):
             })
 
         # 转成列表，按照业务顺序排列（你可以定义个顺序字典，比如 p_change 排第一，volume 排第二）
-        order = ["p_change", "gap", "volume", "amplitude", "share_cap", "mkt_cap", "stage_low"]
+        order = ["open_pct", "high_pct", "low_pct", "close_pct", "body", "amplitude", "upper_shadow", "lower_shadow", "volume", "boolean"]
         result_groups = [groups[g] for g in order if g in groups]
 
         return {"status": "success", "def_version": def_version, "groups": result_groups}
@@ -81,7 +80,7 @@ async def list_versions():
     try:
         r = db.query(
             "SELECT def_version, COUNT(*) AS cnt, MAX(updated_at) AS updated_at "
-            "FROM params GROUP BY def_version ORDER BY def_version DESC",
+            "FROM label_params GROUP BY def_version ORDER BY def_version DESC",
             as_df=True,
         )
         data = [] if r is None or r.empty else r.to_dict("records")
@@ -92,7 +91,7 @@ async def list_versions():
 
 @router.post("/api/label_params")
 async def save_params(payload: dict):
-    """payload: {rows: [{key, group_name, kind, cmp, display_name, rule, semantic_key, param_num, param_str, enabled}, ...]}
+    """payload: {rows: [{key, group_name, kind, display_name, rule, param_num, enabled}, ...]}
     每次保存新增一个 def_version，不覆盖旧版本。
     """
     try:
@@ -121,7 +120,6 @@ async def save_params(payload: dict):
                 rule,
                 row.get("semantic_key"),
                 row.get("param_num"),
-                row.get("param_str"),
                 row.get("enabled", 1),
             ))
 

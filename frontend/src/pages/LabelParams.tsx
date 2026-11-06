@@ -5,9 +5,10 @@ import { SaveStatusToast } from "../components/SaveStatusToast";
 import { NumberInput } from "../shared";
 
 const GROUP_NAMES: Record<string, string> = {
-  p_change: "涨跌", gap: "跳空", volume: "量能", amplitude: "振幅",
+  open_pct: "开盘涨幅", high_pct: "最高涨幅", low_pct: "最低涨幅", close_pct: "收盘涨幅",
+  body: "实体", amplitude: "振幅", upper_shadow: "上影线", lower_shadow: "下影线",
+  volume: "量能", boolean: "布尔陈述",
 };
-const EXCLUDE_GROUPS = ["share_cap", "mkt_cap", "stage_low", "threshold"];
 
 function RuleDisplay({ rule }: { rule: any }) {
   if (!rule) return <span className="text-muted-foreground italic">无规则</span>;
@@ -51,9 +52,9 @@ export function LabelParams() {
   const [defVersion, setDefVersion] = useState("");
   
   const [mainTab, setMainTab] = useState<"atomic" | "composite">("atomic");
-  const [activeTab, setActiveTab] = useState<string>("p_change");
+  // 默认激活第一个价格组
+  const [activeTab, setActiveTab] = useState<string>("open_pct");
   
-  // 直接保存 groups 结构，不再拍平
   const [groups, setGroups] = useState<any[]>([]);
 
   useEffect(() => {
@@ -72,16 +73,13 @@ export function LabelParams() {
       });
   }, []);
 
-  // 找到当前激活的组
   const activeGroup = groups.find(g => g.name === activeTab);
   const atomicRows = activeGroup ? activeGroup.rows : [];
 
-  // 获取所有复合标签
   const compositeRows = groups
     .filter(g => g.kind === "feature" || g.kind === "composite")
     .flatMap(g => g.rows);
 
-  // 修改数值
   const handleNumChange = (groupName: string, key: string, val: number) => {
     setGroups(prev => prev.map(g => {
       if (g.name !== groupName) return g;
@@ -92,9 +90,18 @@ export function LabelParams() {
     }));
   };
 
+  const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {
+    setGroups(prev => prev.map(g => {
+      if (g.name !== groupName) return g;
+      return {
+        ...g,
+        rows: g.rows.map((r: any) => r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)
+      };
+    }));
+  };
+
   const handleSave = async () => {
     setSaving(true);
-    // 提交给后端时，如果后端需要扁平的 rows，我们在这里做一次转换（这是网络传输层的职责，不是视图的）
     const flatRows = groups.flatMap(g => g.rows);
     
     try {
@@ -146,10 +153,11 @@ export function LabelParams() {
 
       {mainTab === "atomic" ? (
         <>
-          <div className="flex gap-2">
-            {["p_change", "gap", "volume", "amplitude"].map(g => (
-              <button key={g} onClick={() => setActiveTab(g)} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === g ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted"}`}>
-                {GROUP_NAMES[g] || g}
+          <div className="flex flex-wrap gap-2">
+            {/* 动态遍历后端返回的 groups */}
+            {groups.map(g => (
+              <button key={g.name} onClick={() => setActiveTab(g.name)} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === g.name ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted"}`}>
+                {GROUP_NAMES[g.name] || g.name}
               </button>
             ))}
           </div>
@@ -182,7 +190,7 @@ export function LabelParams() {
                         />
                       </td>
                       <td className="py-2 px-4 text-center">
-                        <input type="checkbox" checked={row.enabled === 1} className="w-4 h-4 cursor-pointer" />
+                        <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(activeGroup.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
                       </td>
                     </tr>
                   ))}
