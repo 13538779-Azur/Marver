@@ -5,10 +5,12 @@ import { SaveStatusToast } from "../components/SaveStatusToast";
 import { NumberInput } from "../shared";
 
 const GROUP_NAMES: Record<string, string> = {
-  open_pct: "开盘涨幅", high_pct: "最高涨幅", low_pct: "最低涨幅", close_pct: "收盘涨幅",
-  body: "实体", amplitude: "振幅", upper_shadow: "上影线", lower_shadow: "下影线",
-  volume: "量能", boolean: "布尔陈述",
+  close_pct: "涨幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
+  amplitude: "振幅", body: "实体", upper_shadow: "上影", lower_shadow: "下影",
+  volume_1: "量能1", volume_2: "量能2", boolean: "布尔",
 };
+const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude", "body", "upper_shadow", "lower_shadow", "volume_1", "volume_2", "boolean"];
+
 
 function RuleDisplay({ rule }: { rule: any }) {
   if (!rule) return <span className="text-muted-foreground italic">无规则</span>;
@@ -58,11 +60,11 @@ export function LabelParams() {
   const [groups, setGroups] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch("/api/label_params/latest")
+    fetch("/api/module_config/label_params/latest")
       .then(r => r.json())
       .then(data => {
         if (data.status === "success") {
-          setGroups(data.groups || []);
+          setGroups(data.payload?.groups || []);
           setDefVersion(data.def_version);
         }
         setLoading(false);
@@ -81,13 +83,28 @@ export function LabelParams() {
     .flatMap(g => g.rows);
 
   const handleNumChange = (groupName: string, key: string, val: number) => {
-    setGroups(prev => prev.map(g => {
-      if (g.name !== groupName) return g;
-      return {
-        ...g,
-        rows: g.rows.map((r: any) => r.key === key ? { ...r, param_num: val } : r)
-      };
-    }));
+    setGroups(prev => {
+      const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
+      // 找到是哪一行
+      const currentGroup = prev.find(g => g.name === groupName);
+      const rowIndex = currentGroup?.rows.findIndex((r: any) => r.key === key);
+
+      return prev.map(g => {
+        // 如果是四价之一，直接按 rowIndex 暴力同步
+        if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
+          return {
+            ...g,
+            rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: val } : r)
+          };
+        }
+        // 其他组正常更新
+        if (g.name !== groupName) return g;
+        return {
+          ...g,
+          rows: g.rows.map((r: any) => r.key === key ? { ...r, param_num: val } : r)
+        };
+      });
+    });
   };
 
   const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {
@@ -105,10 +122,10 @@ export function LabelParams() {
     const flatRows = groups.flatMap(g => g.rows);
     
     try {
-      const res = await fetch("/api/label_params", {
+      const res = await fetch("/api/module_config/label_params", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rows: flatRows })
+        body: JSON.stringify({ payload: { groups } })
       });
       const data = await res.json();
       if (data.status === "success") {
@@ -155,7 +172,11 @@ export function LabelParams() {
         <>
           <div className="flex flex-wrap gap-2">
             {/* 动态遍历后端返回的 groups */}
-            {groups.map(g => (
+            {[...groups].sort((a, b) => {
+              const idxA = GROUP_ORDER.indexOf(a.name);
+              const idxB = GROUP_ORDER.indexOf(b.name);
+              return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+            }).map(g => (
               <button key={g.name} onClick={() => setActiveTab(g.name)} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === g.name ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted"}`}>
                 {GROUP_NAMES[g.name] || g.name}
               </button>
@@ -183,10 +204,11 @@ export function LabelParams() {
                       <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
                       <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
                       <td className="py-2 px-4">
-                        <NumberInput
-                          className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm"
-                          value={row.param_num}
-                          onChange={(val) => handleNumChange(activeGroup.name, row.key, val)}
+                        <input
+                          type="number"
+                          className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
+                          value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
+                          onChange={(e) => handleNumChange(activeGroup.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
                         />
                       </td>
                       <td className="py-2 px-4 text-center">

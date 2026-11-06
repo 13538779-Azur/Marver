@@ -12,14 +12,14 @@ import uvicorn
 from infra.api.api_app import create_app
 
 # 统一使用 api_sync_data
-from infra.api import api_workflow, api_sync_data, api_tasks, api_label_params
+from infra.api import api_workflow, api_sync_data, api_tasks, api_module_config
 
 app = create_app()
 
 app.include_router(api_workflow.router)      
 app.include_router(api_sync_data.router)     # 已修改
 app.include_router(api_tasks.router)         
-app.include_router(api_label_params.router)  
+app.include_router(api_module_config.router)  
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8899)
