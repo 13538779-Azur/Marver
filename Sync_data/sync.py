@@ -128,9 +128,11 @@ def run_metrics_sync(progress_cb=None):
         return False
         
     # ============ 第十步：K线形态 9 列逐日补算（算法=patch_user_daily.py，喂窗口=增量） ============
-    from Factory.nodes.calculators.indicators import calc_kline_indicators
-    NINE_COLS = ['daily_return', 'amplitude', 'gap', 'upper_shadow', 'upper_shadow_ratio',
-                 'lower_shadow', 'lower_shadow_ratio', 'body_change', 'body_change_ratio']
+    from Factory.nodes.calculators.indicators import calc_kline_indicators, calc_ohlc_pct
+    # 原有9列 + 四价4列
+    UPDATE_COLS = ['daily_return', 'amplitude', 'gap', 'upper_shadow', 'upper_shadow_ratio',
+                   'lower_shadow', 'lower_shadow_ratio', 'body_change', 'body_change_ratio',
+                   'open_pct', 'close_pct', 'high_pct', 'low_pct']
     try:
         if not max_ud_date:
             log("[10/10] 宽表无历史基准，跳过 9 列补算。")
@@ -168,18 +170,22 @@ def run_metrics_sync(progress_cb=None):
                 df['amplitude'] = (rng / prev_close * 100).round(2)
                 # 10.3 K线 7 列：调算子（含一字板 safe_rng → 3 个 ratio 列置 0）
                 df = calc_kline_indicators(df, overwrite=True)
+                # 新增：计算四价指标，并直接把 gap 和 daily_return 透传给 open_pct 和 close_pct
+                df = calc_ohlc_pct(df, overwrite=True)
+                df['open_pct']  = df['gap']
+                df['close_pct'] = df['daily_return']
                 # 10.4 剥锚行，只留新行
                 df = df[df['_new'] == 1].drop(columns='_new').reset_index(drop=True)
                 # 10.5 异常值护栏：|值| > 999.99（decimal(5,2) 上限）→ 该格置 NULL 不写
                 LIMIT = 999.99
-                bad_cell = df[NINE_COLS].abs() > LIMIT
+                bad_cell = df[UPDATE_COLS].abs() > LIMIT
                 if bool(bad_cell.any(axis=1).any()):
                     log(f" ⚠️ 异常值 {int(bad_cell.any(axis=1).sum())} 行 / {int(bad_cell.values.sum())} 格"
                         f"（|值| 超 ±{LIMIT}，源=脏OHLC），跳过不写。")
-                    df[NINE_COLS] = df[NINE_COLS].mask(bad_cell)
+                    df[UPDATE_COLS] = df[UPDATE_COLS].mask(bad_cell)
                 # 10.6 批量写回：CASE 多行 UPDATE，500 行/语句，逐批 commit
-                todo = df[NINE_COLS].notna().any(axis=1)
-                sub = df.loc[todo, NINE_COLS + ['日线ID']]
+                todo = df[UPDATE_COLS].notna().any(axis=1)
+                sub = df.loc[todo, UPDATE_COLS + ['日线ID']]
                 n = len(sub)
                 if n == 0:
                     log("[10/10] 9 列全为空，0 行写回。")
@@ -187,18 +193,18 @@ def run_metrics_sync(progress_cb=None):
                     BATCH = 500
                     ids = sub['日线ID'].astype(int).tolist()
                     vals = {c: [round(v, 2) if pd.notna(v) else None for v in sub[c]]
-                            for c in NINE_COLS}
+                            for c in UPDATE_COLS}
                     done = 0
                     for k in range(0, n, BATCH):
                         chunk = ids[k:k + BATCH]
                         m = len(chunk)
                         set_expr = ", ".join(
                             f"{c}=CASE 日线ID " + " ".join(["WHEN %s THEN %s"] * m) + f" ELSE {c} END"
-                            for c in NINE_COLS)
+                            for c in UPDATE_COLS)
                         sql = (f"UPDATE User_daily SET {set_expr} "
                                f"WHERE 日线ID IN ({','.join(['%s'] * m)})")
                         params = []
-                        for c in NINE_COLS:
+                        for c in UPDATE_COLS:
                             for i in range(m):
                                 params += [chunk[i], vals[c][k + i]]
                         params += chunk
