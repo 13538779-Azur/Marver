@@ -26,7 +26,6 @@ export function Layout({ children }: { children?: React.ReactNode }) {
       group: "知识图谱",
       icon: Network,
       items: [
-        { to: "/graph_test", label: "图谱测试" },
       ]
     },
     {
