@@ -271,12 +271,14 @@ export function LabelParams() {
                           <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
                           <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
                           <td className="py-2 px-4">
-                            <input
-                              type="number"
-                              className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
-                              value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
-                              onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
-                            />
+                            {activeTab !== "boolean" && (
+                              <input
+                                type="number"
+                                className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
+                                value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
+                                onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
+                              />
+                            )}
                           </td>
                           <td className="py-2 px-4 text-center">
                             <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(group.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
