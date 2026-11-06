@@ -1,5 +1,5 @@
-# tests/test_rule_eval.py 或直接 python -c 跑
-from Factory.labels.rule_eval import eval_labels
+# tests/test_classify.py 或直接 python -c 跑
+from Factory.labels.classify import classify_label
 
 MOCK_LABELS = {
     "p_limit_up": {
@@ -28,6 +28,6 @@ MOCK_LABELS = {
 band = {"p_change": "p_limit_zone", "volume": "v_extreme_shrink"}
 atom = {"close_eq_high": True, "open_eq_close": False}
 
-r = eval_labels(MOCK_LABELS, band, atom)
+r = classify_label(MOCK_LABELS, band, atom)
 print(r)
 # 预期：{'p_limit_up': True, 'one_word_board': False, 'shrink_one_word': False}
