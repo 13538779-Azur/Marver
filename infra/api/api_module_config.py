@@ -38,11 +38,12 @@ async def save_config(module: str, body: dict):
         now_str = datetime.now().strftime('%y%m%d_%H%M')
         def_version = f"{module}_{now_str}"
         
-        payload_json = json.dumps(payload, ensure_ascii=False)
-        
-        db.execute(
-            "REPLACE INTO module_config (module, def_version, payload, description) VALUES (%s, %s, %s, %s)",
-            (module, def_version, payload_json, body.get("description", "手动保存"))
+        # 直接交给底层处理，API 保持绝对纯净
+        db.save_module_config(
+            module=module, 
+            def_version=def_version, 
+            payload=payload, 
+            description=body.get("description", "手动保存")
         )
         
         return {"status": "success", "def_version": def_version}

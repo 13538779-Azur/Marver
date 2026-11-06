@@ -21,11 +21,10 @@
 """
 
 import warnings
-
 import pandas as pd
 import pymysql
 from sqlalchemy import create_engine
-
+import json
 warnings.filterwarnings('ignore')
 
 # ============================================================
@@ -129,3 +128,31 @@ def _has_column(table, field):
 def clear_table_cache():
     """清理表结构缓存。"""
     _TABLE_COLS_CACHE.clear()
+
+def _sanitize_json_floats(obj, precision=2):
+    """递归清洗 JSON 对象中的浮点数，确保入库精度。"""
+    if isinstance(obj, float):
+        return round(obj, precision)
+    elif isinstance(obj, dict):
+        return {k: _sanitize_json_floats(v, precision) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [_sanitize_json_floats(e, precision) for e in obj]
+    return obj
+
+def save_module_config(module: str, def_version: str, payload: dict, description: str = ""):
+    """
+    唯一负责模块配置入库的底层方法。
+    自动完成：
+    1. JSON 浮点数精度清洗（默认保留2位）
+    2. json.dumps 序列化
+    3. REPLACE INTO 写入
+    """
+    # 1. 精度清洗
+    clean_payload = _sanitize_json_floats(payload, precision=2)
+    
+    # 2. 序列化
+    payload_json = json.dumps(clean_payload, ensure_ascii=False)
+    
+    # 3. 执行 SQL
+    sql = "REPLACE INTO module_config (module, def_version, payload, description) VALUES (%s, %s, %s, %s)"
+    return execute(sql, (module, def_version, payload_json, description))

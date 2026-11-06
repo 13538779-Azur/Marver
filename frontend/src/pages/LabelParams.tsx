@@ -2,15 +2,16 @@ import { useState, useEffect } from "react";
 import { Sliders, Loader2, GitMerge } from "lucide-react";
 import { SaveButton } from "../components/SaveButton";
 import { SaveStatusToast } from "../components/SaveStatusToast";
-import { NumberInput } from "../shared";
 
 const GROUP_NAMES: Record<string, string> = {
-  close_pct: "涨幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
-  amplitude: "振幅", body: "实体", upper_shadow: "上影", lower_shadow: "下影",
-  volume_1: "量能1", volume_2: "量能2", boolean: "布尔",
+  close_pct: "涨幅（收盘）", open_pct: "跳空（开盘）", high_pct: "最高", low_pct: "最低",
+  amplitude: "振幅", body: "实体", shadow: "影线", // 这里 UI 叫影线
+  upper_shadow: "上影线", lower_shadow: "下影线", // 这两个用于表格内部标题
+  turnover_dod: "换手率日比较", turnover_ma5: "换手率均值比较", boolean: "布尔陈述",
 };
-const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude", "body", "upper_shadow", "lower_shadow", "volume_1", "volume_2", "boolean"];
 
+// 前端的显示顺序
+const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude", "body", "shadow", "volume", "boolean"];
 
 function RuleDisplay({ rule }: { rule: any }) {
   if (!rule) return <span className="text-muted-foreground italic">无规则</span>;
@@ -54,8 +55,7 @@ export function LabelParams() {
   const [defVersion, setDefVersion] = useState("");
   
   const [mainTab, setMainTab] = useState<"atomic" | "composite">("atomic");
-  // 默认激活第一个价格组
-  const [activeTab, setActiveTab] = useState<string>("open_pct");
+  const [activeTab, setActiveTab] = useState<string>("close_pct");
   
   const [groups, setGroups] = useState<any[]>([]);
 
@@ -75,29 +75,81 @@ export function LabelParams() {
       });
   }, []);
 
-  const activeGroup = groups.find(g => g.name === activeTab);
-  const atomicRows = activeGroup ? activeGroup.rows : [];
+  // 1. 生成用于渲染 UI Tab 的列表（把上影线和下影线合并为一个 "shadow" Tab）
+  const uiTabs = groups.reduce((acc: any[], g) => {
+    if (g.name === "upper_shadow" || g.name === "lower_shadow") {
+      if (!acc.find(t => t.name === "shadow")) acc.push({ name: "shadow" });
+    } else if (g.name === "turnover_dod" || g.name === "turnover_ma5") {
+      if (!acc.find(t => t.name === "volume")) acc.push({ name: "volume" });
+    } else {
+      acc.push({ name: g.name });
+    }
+    return acc;
+  }, []).sort((a, b) => {
+    const idxA = GROUP_ORDER.indexOf(a.name);
+    const idxB = GROUP_ORDER.indexOf(b.name);
+    return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+  });
+
+  // 2. 获取当前要渲染的数据组（如果是 shadow，则取出上、下影线两组）
+  const activeGroups = activeTab === "shadow"
+    ? groups.filter(g => g.name === "upper_shadow" || g.name === "lower_shadow")
+    : activeTab === "volume"
+    ? groups.filter(g => g.name === "turnover_dod" || g.name === "turnover_ma5")
+    : groups.filter(g => g.name === activeTab);
 
   const compositeRows = groups
     .filter(g => g.kind === "feature" || g.kind === "composite")
     .flatMap(g => g.rows);
 
+  // 3. 联动逻辑（四价联动 + 上下影线联动）
   const handleNumChange = (groupName: string, key: string, val: number) => {
     setGroups(prev => {
       const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
-      // 找到是哪一行
+      const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
+      
       const currentGroup = prev.find(g => g.name === groupName);
       const rowIndex = currentGroup?.rows.findIndex((r: any) => r.key === key);
 
       return prev.map(g => {
-        // 如果是四价之一，直接按 rowIndex 暴力同步
+        // A. 四价联动
         if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
           return {
             ...g,
             rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: val } : r)
           };
         }
-        // 其他组正常更新
+        // B. 影线联动
+        if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
+          return {
+            ...g,
+            rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: val } : r)
+          };
+        }
+        
+        // C. 换手率双向换算联动
+        if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
+          let targetVal = val;
+          if (val !== null) {
+            if (groupName === "turnover_dod" && g.name === "turnover_ma5") {
+              // X -> Y: Y = X * 5 / (4 + X)
+              targetVal = (val * 5) / (4 + val);
+              targetVal = Number(targetVal.toFixed(4));
+            } else if (groupName === "turnover_ma5" && g.name === "turnover_dod") {
+              // Y -> X: X = 4 * Y / (5 - Y)  (若 Y=5 会导致除零，加个防呆)
+              targetVal = val === 5 ? null : (4 * val) / (5 - val);
+              targetVal = targetVal !== null ? Number(targetVal.toFixed(4)) : null;
+            }
+          }
+          if (["turnover_dod", "turnover_ma5"].includes(g.name)) {
+            return {
+              ...g,
+              rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: targetVal } : r)
+            };
+          }
+        }
+
+        // D. 普通更新
         if (g.name !== groupName) return g;
         return {
           ...g,
@@ -119,13 +171,23 @@ export function LabelParams() {
 
   const handleSave = async () => {
     setSaving(true);
-    const flatRows = groups.flatMap(g => g.rows);
-    
+    // 深拷贝并强制将 param_num 截断为 2 位小数
+    const formattedGroups = groups.map(g => ({
+      ...g,
+      rows: g.rows.map((r: any) => {
+        let val = r.param_num;
+        if (val !== null && val !== undefined && val !== "") {
+          val = parseFloat(Number(val).toFixed(2));
+        }
+        return { ...r, param_num: val };
+      })
+    }));
+
     try {
       const res = await fetch("/api/module_config/label_params", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payload: { groups } })
+        body: JSON.stringify({ payload: { groups: formattedGroups } })
       });
       const data = await res.json();
       if (data.status === "success") {
@@ -171,53 +233,60 @@ export function LabelParams() {
       {mainTab === "atomic" ? (
         <>
           <div className="flex flex-wrap gap-2">
-            {/* 动态遍历后端返回的 groups */}
-            {[...groups].sort((a, b) => {
-              const idxA = GROUP_ORDER.indexOf(a.name);
-              const idxB = GROUP_ORDER.indexOf(b.name);
-              return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
-            }).map(g => (
+            {/* 渲染合并后的 UI Tabs */}
+            {uiTabs.map(g => (
               <button key={g.name} onClick={() => setActiveTab(g.name)} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === g.name ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted"}`}>
                 {GROUP_NAMES[g.name] || g.name}
               </button>
             ))}
           </div>
 
-          {atomicRows.length === 0 ? (
-            <div className="p-10 text-center text-muted-foreground bg-muted/5 border border-dashed rounded-lg">
-              暂无数据，或当前分组下无参数配置。
+          {/* 如果当前 Tab 下有数据，渲染表格（影线会有两张表） */}
+          {activeGroups.length > 0 ? (
+            <div className="space-y-6">
+              {activeGroups.map(group => (
+                <div key={group.name} className="border border-border/50 rounded-lg overflow-hidden bg-card">
+                  {/* 影线组专属：显示上影/下影标题 */}
+                  {(activeTab === "shadow" || activeTab === "volume") && (
+                    <div className="bg-muted/10 px-4 py-2 font-bold text-sm text-muted-foreground border-b border-border/50">
+                      {GROUP_NAMES[group.name]}
+                    </div>
+                  )}
+                  <table className="w-full text-left border-collapse">
+                    <thead className="bg-muted/20 border-b border-border/50 text-sm">
+                      <tr>
+                        <th className="py-3 px-4 w-[180px]">中文名</th>
+                        <th className="py-3 px-4 w-[200px]">Key</th>
+                        <th className="py-3 px-4 w-[150px]">阈值 (Value)</th>
+                        <th className="py-3 px-4 w-[80px] text-center">启用</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-sm">
+                      {group.rows.map((row: any) => (
+                        <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
+                          <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
+                          <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
+                          <td className="py-2 px-4">
+                            <input
+                              type="number"
+                              className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
+                              value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
+                              onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
+                            />
+                          </td>
+                          <td className="py-2 px-4 text-center">
+                            <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(group.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
             </div>
           ) : (
-            <div className="border border-border/50 rounded-lg overflow-hidden bg-card">
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-muted/20 border-b border-border/50 text-sm">
-                  <tr>
-                    <th className="py-3 px-4 w-[180px]">中文名</th>
-                    <th className="py-3 px-4 w-[200px]">Key</th>
-                    <th className="py-3 px-4 w-[150px]">阈值 (Value)</th>
-                    <th className="py-3 px-4 w-[80px] text-center">启用</th>
-                  </tr>
-                </thead>
-                <tbody className="text-sm">
-                  {atomicRows.map((row: any) => (
-                    <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
-                      <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
-                      <td className="py-2 px-4">
-                        <input
-                          type="number"
-                          className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
-                          value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
-                          onChange={(e) => handleNumChange(activeGroup.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
-                        />
-                      </td>
-                      <td className="py-2 px-4 text-center">
-                        <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(activeGroup.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="p-10 text-center text-muted-foreground bg-muted/5 border border-dashed rounded-lg">
+              暂无数据，或当前分组下无参数配置。
             </div>
           )}
         </>
