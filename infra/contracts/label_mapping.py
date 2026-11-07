@@ -1,4 +1,4 @@
-# factory/contracts/label_mapping.py
+# infra/contracts/label_mapping.py
 
 LABEL_MAP = {
     "kline_classify": {

@@ -5,7 +5,8 @@
 """
 from factory.params.global_params import DEFAULT_GLOBAL
 from factory.params.sample_process_params import DEFAULT_SAMPLE_PROCESS
-from infra.core import db, temp
+from infra.core import db
+from factory.common import temp
 from factory.work_order import get_work_order_params
 
 def _clean_merge(base_params: dict, override_params: dict) -> dict:

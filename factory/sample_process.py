@@ -16,7 +16,8 @@ ROOT_DIR = os.path.dirname(os.path.dirname(_current_dir))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from infra.core import db, temp
+from infra.core import db
+from factory.common import temp
 from factory.params.params_control import get_sample_process_params
 
 from factory.nodes.calculators.eval_axis import _calc_eval_axis

@@ -43,3 +43,43 @@ async def get_available_nodes():
         return {"status": "success", "nodes": nodes}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
+
+@router.get("/api/assets/all")
+async def get_all_assets():
+    """获取系统所有的数据资产（函数、标签、字段等），用于数据资产页展示"""
+    try:
+        sql = """
+            SELECT id, asset_type, `key`, display_name, category, dependencies, outputs, origin, version, is_active
+            FROM asset_registry 
+            ORDER BY asset_type, category, id
+        """
+        rows = db.query(sql, as_df=True)
+        
+        if rows is None or rows.empty:
+            return {"status": "success", "assets": []}
+            
+        import json
+        def parse_json(val):
+            if isinstance(val, str):
+                return json.loads(val)
+            return val or []
+            
+        assets = []
+        for _, r in rows.iterrows():
+            assets.append({
+                "id": r["id"],
+                "asset_type": r["asset_type"],
+                "key": r["key"],
+                "display_name": r["display_name"],
+                "category": r["category"],
+                "dependencies": parse_json(r["dependencies"]),
+                "outputs": parse_json(r["outputs"]),
+                "origin": r["origin"],
+                "version": r["version"],
+                "is_active": int(r["is_active"]),
+            })
+            
+        return {"status": "success", "assets": assets}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
