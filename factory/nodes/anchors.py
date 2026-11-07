@@ -19,13 +19,19 @@ def node_find_d0(context, params):
     df = df.copy()
     end_pos = len(df) - 1
 
-    # 区间1：[end-59, end] 共 60 天
-    seg1 = df.iloc[max(0, end_pos - 59): end_pos + 1]
+    # 从 params 读取天数，兜底 60 和 120
+    seg1_days = int(params.get("seg1_days", 60))
+    seg2_days = int(params.get("seg2_days", 120))
+
+    # 区间1：近 seg1_days 天
+    seg1 = df.iloc[max(0, end_pos - (seg1_days - 1)): end_pos + 1]
     idx1 = seg1['最低'].idxmin()
     val1 = float(df.loc[idx1, '最低'])
 
-    # 区间2：[end-179, end-60] 共 120 天
-    seg2 = df.iloc[max(0, end_pos - 179): end_pos - 59]
+    # 区间2：再往前 seg2_days 天
+    seg2 = df.iloc[max(0, end_pos - (seg1_days + seg2_days - 1)): end_pos - (seg1_days - 1)]
+    if seg2.empty:
+        return {"has_d0": False}
     idx2 = seg2['最低'].idxmin()
     val2 = float(df.loc[idx2, '最低'])
 
