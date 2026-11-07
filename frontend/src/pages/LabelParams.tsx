@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { SaveButton } from "../components/SaveButton";
+import { SaveButton } from "../shared/SaveButton";
 import { SaveStatusToast } from "../components/SaveStatusToast";
 
 const GROUP_NAMES: Record<string, string> = {
