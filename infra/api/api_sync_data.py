@@ -19,6 +19,7 @@ router = APIRouter()
 # 1. 数据同步与任务
 # ==========================================
 def run_sync_task(task_id: str, mode: str):
+    clear_stop()  # 🚨强制清空停止信号，防止旧状态污染
     TASKS_DB[task_id]["status"] = "running"
     
     def update_progress(msg):
