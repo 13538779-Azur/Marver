@@ -13,8 +13,10 @@ from infra.api.api_app import create_app
 
 # 统一使用 api_sync_data
 from infra.api import api_workflow, api_sync_data, api_tasks, api_module_config, api_asset_registry
+from infra.contracts.registry import sync_registry_to_db
 
 app = create_app()
+sync_registry_to_db()
 
 app.include_router(api_workflow.router)      
 app.include_router(api_sync_data.router)     # 已修改

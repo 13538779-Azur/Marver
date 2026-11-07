@@ -77,3 +77,9 @@ async def execute_dag_api(req: DagRequest):
         return jsonable_encoder({"status": "success", "msg": "DAG 执行成功", "trace": trace, "context": final_context})
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
+
+@router.get("/api/work_orders")
+async def get_work_orders_compat():
+    """兼容旧版前端的请求，返回空列表"""
+    return {"status": "success", "data": []}
