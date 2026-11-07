@@ -17,6 +17,7 @@ if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
 from infra.core import db
+from infra.core.paths import DATA_DIR
 
 HEADERS = {
     'Referer': 'https://finance.sina.com.cn/',
@@ -74,7 +75,7 @@ def run_download_and_save(progress_cb=None):
         return False
 
     # 3. 准备本地文件
-    raw_sina_dir = os.path.join(root_dir, "Data", "raw_sina")
+    raw_sina_dir = os.path.join(DATA_DIR, "raw_sina")
     os.makedirs(raw_sina_dir, exist_ok=True)
     raw_data_file = os.path.join(raw_sina_dir, f"sina_raw_{ipo_date}.txt")
     log(f"📝 原始数据将写入本地：{raw_data_file}")

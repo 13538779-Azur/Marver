@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
 from infra.core import db, temp
+from infra.core.task_control import request_stop, clear_stop, is_stop_requested
 # 从 api_tasks 导入共享的任务状态字典
 from infra.api.api_tasks import TASKS_DB 
 from sync_data.fetch_daily import run_download_and_save
@@ -26,11 +27,27 @@ def run_sync_task(task_id: str, mode: str):
     try:
         if mode in ("fetch", "all"):
             success = run_download_and_save(progress_cb=update_progress)
-            if not success: raise Exception("数据抓取失败")
+            if not success:
+                if is_stop_requested():
+                    TASKS_DB[task_id]["status"] = "error"
+                    update_progress("🛑 用户手动中止了下载任务。")
+                    return
+                raise Exception("数据抓取失败")
+                
         if mode in ("sync", "all"):
             time.sleep(1)
+            if is_stop_requested():
+                TASKS_DB[task_id]["status"] = "error"
+                update_progress("🛑 用户手动中止了任务。")
+                return
+                
             success = run_metrics_sync(progress_cb=update_progress)
-            if not success: raise Exception("指标同步失败")
+            if not success:
+                if is_stop_requested():
+                    TASKS_DB[task_id]["status"] = "error"
+                    update_progress("🛑 用户手动中止了同步任务。")
+                    return
+                raise Exception("指标同步失败")
             
         TASKS_DB[task_id]["status"] = "success"
         update_progress("🎉 任务全部执行完毕！")
@@ -40,10 +57,17 @@ def run_sync_task(task_id: str, mode: str):
 
 @router.post("/api/sync/run")
 async def trigger_sync(background_tasks: BackgroundTasks, mode: str = "all"):
+    clear_stop()  # 每次启动新任务前，重置刹车信号
     task_id = "sync_" + str(uuid.uuid4())[:6]
     TASKS_DB[task_id] = {"status": "pending", "msg": "任务已排队...", "logs": []}
     background_tasks.add_task(run_sync_task, task_id, mode)
     return {"status": "success", "task_id": task_id}
+
+@router.post("/api/sync/stop")
+async def stop_sync():
+    """停止当前正在执行的同步任务"""
+    request_stop()
+    return {"status": "success", "msg": "已发送停止指令"}
 
 @router.get("/api/sync/status/{task_id}")
 async def get_sync_status(task_id: str):

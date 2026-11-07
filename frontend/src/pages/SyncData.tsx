@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Play, Database, RefreshCw, Layers } from "lucide-react";
+import { StopTaskButton } from "../components/StopTaskButton";
 
 export function SyncData() {
   const [taskId, setTaskId] = useState<string | null>(null);
@@ -17,16 +18,26 @@ export function SyncData() {
         const res = await fetch(`/api/sync/status/${taskId}`);
         const data = await res.json();
         
-        if (data.logs) {
+        // 防止后端返回空数组把日志清空
+        if (data.logs && data.logs.length > 0) {
           setLogs(data.logs); // 替换整个日志数组
         }
 
         if (data.status === "success") {
           setStatus("success");
           setTaskId(null);
+          setLogs(prev => {
+            // 防止重复追加
+            if (prev[prev.length - 1]?.includes("✅ 任务执行成功")) return prev;
+            return [...prev, "", "✅ 任务执行成功，数据流转结束。"];
+          });
         } else if (data.status === "error") {
           setStatus("error");
           setTaskId(null);
+          setLogs(prev => {
+            if (prev[prev.length - 1]?.includes("❌ 任务执行异常")) return prev;
+            return [...prev, "", "❌ 任务执行异常，请检查后台日志。"];
+          });
         }
       } catch (err) {
         console.error("查询状态失败", err);
@@ -40,6 +51,19 @@ export function SyncData() {
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [logs]);
+
+  const handleStop = async () => {
+    try {
+      const res = await fetch("/api/sync/stop", { method: "POST" });
+      if (res.ok) {
+        setStatus("error"); // 或者专门加一个 "stopped" 状态
+        setLogs(prev => [...prev, "\n🛑 用户手动中止了任务。"]);
+        setTaskId(null);
+      }
+    } catch (err) {
+      console.error("停止失败", err);
+    }
+  };
 
   const handleRun = async (mode: "fetch" | "sync" | "all") => {
     setStatus("running");
@@ -91,7 +115,14 @@ export function SyncData() {
       <div className="bg-[#1e1e1e] border border-border/50 rounded-xl overflow-hidden flex flex-col h-[450px]">
         <div className="px-4 py-2 bg-[#2d2d2d] flex items-center border-b border-[#3d3d3d]">
           <span className="text-xs font-mono text-gray-400">同步执行日志</span>
-          {status === "running" && <Loader2 className="w-4 h-4 ml-auto text-primary animate-spin" />}
+          <div className="ml-auto flex items-center gap-3">
+            {status === "running" && (
+              <>
+                <Loader2 className="w-4 h-4 text-primary animate-spin" />
+                <StopTaskButton onClick={handleStop} />
+              </>
+            )}
+          </div>
         </div>
         
         {/* 渲染整个数组 */}

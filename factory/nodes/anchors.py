@@ -1,11 +1,16 @@
 # Factory/nodes/anchors.py
 import pandas as pd
-from factory.contracts.registry import register_node
-# 引入之前写好的底层纯计算函数
-from factory.nodes.calculators.base_calculators import calc_cum_return
+from infra.contracts.registry import register_calc
+from factory.nodes.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 from infra.support.time_utils import format_date_to_str
 
-@register_node("find_d0")
+@register_calc(
+    name="find_d0",
+    display_name="寻找D0锚点",
+    category="锚点计算",
+    inputs=["df"],
+    outputs=["d0_idx", "d0_date", "d0_close", "d0_ma60", "has_d0"]
+)
 def node_find_d0(context, params):
     df = context.get("df")
     if df is None or df.empty:
@@ -35,10 +40,16 @@ def node_find_d0(context, params):
         "has_d0": True
     }
 
-@register_node("find_d1")
+@register_calc(
+    name="find_d1",
+    display_name="寻找D1拐点",
+    category="锚点计算",
+    inputs=["df", "d0_idx"],
+    outputs=["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"]
+)
 def node_find_d1(context, params):
     df = context.get("df")
-    d0_idx = context.get("d0_idx") # 🌟 直接取，不再经过 features
+    d0_idx = context.get("d0_idx")
     
     if df is None or df.empty or d0_idx is None or d0_idx < 60:
         return {"has_d1": False}
@@ -92,8 +103,7 @@ def node_find_d1(context, params):
     if d1_idx is None:
         return {"has_d1": False, "main_class": main_class}
 
-    # 🌟 直接调用标准算子
-    d0_d1_gain = calc_cum_return(df, d1_idx, d0_idx)
+    d0_d1_gain = pure_calc_cum_return(df, d1_idx, d0_idx)
 
     return {
         "d1_idx": d1_idx,
@@ -105,7 +115,13 @@ def node_find_d1(context, params):
         "has_d1": True
     }
 
-@register_node("find_d5")
+@register_calc(
+    name="find_d5",
+    display_name="寻找D5高点",
+    category="锚点计算",
+    inputs=["df", "d0_idx"],
+    outputs=["d5_idx", "d5_date", "d5_close", "d0_d5_gain", "has_d5"]
+)
 def node_find_d5(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
@@ -123,7 +139,7 @@ def node_find_d5(context, params):
         return {"has_d5": False}
 
     d5_idx = df_scope['收盘'].idxmax()
-    d0_d5_gain = calc_cum_return(df, d0_idx, d5_idx)
+    d0_d5_gain = pure_calc_cum_return(df, d0_idx, d5_idx)
 
     return {
         "d5_idx": d5_idx,
@@ -133,7 +149,13 @@ def node_find_d5(context, params):
         "has_d5": True
     }
     
-@register_node("calc_cum_return")
+@register_calc(
+    name="calc_d0_d5_return",
+    display_name="计算D0到D5收益",
+    category="锚点计算",
+    inputs=["df", "d0_idx", "d5_idx"],
+    outputs=["cum_return"]
+)
 def node_calc_cum_return(context, params):
     """特征计算节点：计算累计收益"""
     df = context.get("df")
@@ -146,6 +168,6 @@ def node_calc_cum_return(context, params):
     print(f"  [执行] calc_cum_return: 计算 {d0_idx} -> {d5_idx} 的收益...")
     
     # 调用底层纯函数
-    ret = calc_cum_return(df, d0_idx, d5_idx)
+    ret = pure_calc_cum_return(df, d0_idx, d5_idx)
     
     return {"cum_return": ret}

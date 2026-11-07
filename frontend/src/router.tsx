@@ -3,10 +3,12 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Layout } from "./layouts/Layout";
 
 const LabelParams = lazy(() => import("@/pages/LabelParams").then(m => ({ default: m.LabelParams })));
+const LabelEditor = lazy(() => import("@/pages/LabelEditor").then(m => ({ default: m.LabelEditor })));
 const SampleProcess = lazy(() => import("@/pages/SampleProcess").then(m => ({ default: m.SampleProcess })));
 const WorkOrderEditor = lazy(() => import("@/pages/WorkOrder").then(m => ({ default: m.WorkOrderEditor })));
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const SyncData = lazy(() => import("@/pages/SyncData").then(m => ({ default: m.SyncData })));
+const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
 
 const wrap = (Component: any) => (
   <Layout>
@@ -17,23 +19,27 @@ const wrap = (Component: any) => (
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <Navigate to="/params/work-order" replace />,
+    element: <Navigate to="/run/sample_process" replace />,
   },
   {
-    path: "/sample_process",
-    element: wrap(SampleProcess),
+    path: "/run",
+    children: [
+      { path: "sample_process", element: wrap(SampleProcess) },
+      { path: "work-order", element: wrap(WorkOrderEditor) },
+    ]
+  },
+  {
+    path: "/labels",
+    children: [
+      { path: "params", element: wrap(LabelParams) },
+      { path: "editor", element: wrap(LabelEditor) },
+    ]
   },
   {
     path: "/settings",
     children: [
       { path: "sync", element: wrap(SyncData) },
-    ]
-  },
-  {
-    path: "/params",
-    children: [
-      { path: "work-order", element: wrap(WorkOrderEditor) },
-      { path: "label-params", element: wrap(LabelParams) },
+      { path: "asset-registry", element: wrap(AssetRegistry) },
       { path: "global", element: wrap(GlobalParams) },
     ]
   }

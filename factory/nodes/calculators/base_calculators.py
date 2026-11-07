@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """base_calculators.py —— 业务层通用单值算子（注册调度）"""
 import pandas as pd
-from factory.dag.registry import register_operator, register_outputs
+from infra.contracts.registry import register_calc
 
 
 def calc_cum_return(df: pd.DataFrame, start_idx, end_idx):
@@ -17,8 +17,13 @@ def calc_cum_return(df: pd.DataFrame, start_idx, end_idx):
     return round((end_close / start_close - 1) * 100, 2)
 
 
-@register_operator("calc_cum_return")
-@register_outputs(["cum_return"])
+@register_calc(
+    name="calc_cum_return",
+    display_name="累计收益率计算",
+    category="基础计算",
+    inputs=["df", "features"],
+    outputs=["cum_return"]
+)
 def op_calc_cum_return(context: dict, params: dict) -> dict:
     """算子入口：从 features 取起止索引，算 cum_return（百分数口径）。"""
     df = context.get("df")

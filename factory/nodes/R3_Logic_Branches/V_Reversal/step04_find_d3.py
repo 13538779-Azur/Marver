@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""step04_find_d3.py —— 前测模式专属：寻找 D3 (V_reversal主线)"""
+"""step04_find_d3.py —— 寻找 D3 (V_reversal主线)"""
 import pandas as pd
-from factory.dag.registry import register_operator, register_outputs
-from factory.common.business_mode import CURRENT_MODE, BusinessMode
+from infra.contracts.registry import register_calc
 from factory.tags.abu_tags import check_signal
 
-@register_operator("step04_find_d3")
-@register_outputs(["d3_idx", "d3_date", "d3_role", "d3_abu_signal", "has_d3"])
+@register_calc(
+    name="step04_find_d3",
+    display_name="寻找D3锚点",
+    category="V反转主线",
+    inputs=["df", "d0_idx", "d5_idx"],
+    outputs=["d3_idx", "d3_date", "d3_role", "d3_abu_signal", "has_d3"]
+)
 def step04_find_d3(context: dict, params: dict) -> dict:
-    if CURRENT_MODE != BusinessMode.PREV_TEST:
-        raise ValueError(f"❌ step04_find_d3 仅限前测模式，当前: {CURRENT_MODE}")
-
     df = context.get("df")
     d0_idx = context.get("features", {}).get("d0_idx")
     d5_idx = context.get("features", {}).get("d5_idx")

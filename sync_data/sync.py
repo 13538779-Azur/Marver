@@ -119,7 +119,8 @@ def run_metrics_sync(progress_cb=None):
                     ROUND(IFNULL(d.盘后成交量, 0) / NULLIF(d.成交量 + IFNULL(d.盘后成交量, 0), 0), 2) AS 盘后异动
                 FROM 日线 d
                 JOIN 日均线 a ON d.日线ID = a.ID
-                WHERE d.日期 > '{max_ud_date.date()}' AND d.代码 IN ('{codes_ud_str}')
+                WHERE d.日线ID NOT IN (SELECT 日线ID FROM User_daily) 
+                  AND d.日期 > '{max_ud_date.date()}'
             """
             inserted = db.execute(sql_sync)
             log(f"      ✅ 宽表追加成功: {inserted} 行。")
@@ -141,7 +142,7 @@ def run_metrics_sync(progress_cb=None):
             base = ['日线ID', '代码', '日期', '开盘', '最高', '最低', '收盘']
             rows = db.query(
                 f"SELECT {', '.join(base)} FROM User_daily "
-                f"WHERE 日期 > '{max_ud_date.date()}'")
+                f"WHERE 日期 > '{max_ud_date.date()}' AND upper_shadow IS NULL")
             if not rows:
                 log("[10/10] 无新增行，跳过 9 列补算。")
             else:
