@@ -19,7 +19,7 @@ const CustomNode = ({ data }: any) => {
 
 const nodeTypes = { custom: CustomNode };
 
-export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect }: any) {
+export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect, onNodeClick }: any) {
   return (
     <div className="flex-1 border border-border/50 rounded-xl bg-[#1a1b1e] overflow-hidden relative">
       <ReactFlow
@@ -28,6 +28,7 @@ export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnec
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onNodeClick={onNodeClick}
         nodeTypes={nodeTypes}
         fitView
         minZoom={0.2}

@@ -11,7 +11,7 @@ async def get_available_nodes():
     try:
         # 目前拉取 calc 和 evaluate 类，后续如果 DAG 支持 verify 和 classify，再放开
         sql = """
-            SELECT `key`, display_name, category, dependencies, outputs, version
+            SELECT `key`, display_name, category, dependencies, outputs, version, `schema`
             FROM asset_registry 
             WHERE asset_type IN ('function_calc', 'function_evaluate')
               AND is_active = 1
@@ -37,6 +37,7 @@ async def get_available_nodes():
                 "category": r["category"],
                 "inputs": parse_json(r["dependencies"]),
                 "outputs": parse_json(r["outputs"]),
+                "schema": parse_json(r["schema"]),
             })
             
         return {"status": "success", "nodes": nodes}

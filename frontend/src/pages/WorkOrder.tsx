@@ -11,6 +11,7 @@ import {
 import { Settings, Play, Loader2, ChevronDown, ChevronUp, Save } from "lucide-react";
 import { NodeLibrary } from "../components/workorder/NodeLibrary";
 import { DagCanvas } from "../components/workorder/DagCanvas";
+import { NodeParamsPanel } from "../components/workorder/NodeParamsPanel";
 
 function WorkflowEditorContent() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -22,6 +23,7 @@ function WorkflowEditorContent() {
   const [saving, setSaving] = useState(false);
   const [defVersion, setDefVersion] = useState("");
   const [showTerminal, setShowTerminal] = useState(false);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const { screenToFlowPosition } = useReactFlow();
 
@@ -51,6 +53,16 @@ function WorkflowEditorContent() {
     },
     [setEdges]
   );
+
+  const handleParamChange = (nodeId: string, paramKey: string, value: any) => {
+    setNodes((nds) => nds.map(n => {
+      if (n.id !== nodeId) return n;
+      return {
+        ...n,
+        data: { ...n.data, params: { ...n.data.params, [paramKey]: value } }
+      };
+    }));
+  };
 
   const addNode = (contract: any) => {
     const position = screenToFlowPosition({
@@ -121,6 +133,11 @@ function WorkflowEditorContent() {
     }
   };
 
+  const selectedNode = nodes.find(n => n.id === selectedNodeId);
+  const selectedSchema = selectedNode 
+    ? contracts.find(c => c.key === selectedNode.data.type)?.schema || []
+    : [];
+
   return (
     <div className="p-4 max-w-[1800px] mx-auto flex flex-col h-screen bg-background">
       <div className="flex items-center justify-between border-b border-border/50 pb-3 shrink-0">
@@ -161,6 +178,13 @@ function WorkflowEditorContent() {
           onNodesChange={onNodesChange} 
           onEdgesChange={onEdgesChange} 
           onConnect={onConnect} 
+          onNodeClick={(_: any, node: any) => setSelectedNodeId(node.id)}
+        />
+        <NodeParamsPanel 
+          node={selectedNode} 
+          schema={selectedSchema} 
+          onChange={handleParamChange} 
+          onClose={() => setSelectedNodeId(null)} 
         />
       </div>
 
