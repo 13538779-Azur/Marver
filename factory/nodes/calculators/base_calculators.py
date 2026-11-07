@@ -21,13 +21,17 @@ def calc_cum_return(df: pd.DataFrame, start_idx, end_idx):
     name="calc_cum_return",
     display_name="累计收益率计算",
     category="基础计算",
-    inputs=["df", "features"],
+    inputs=["df", "d0_idx", "d5_idx"],
     outputs=["cum_return"]
 )
 def op_calc_cum_return(context: dict, params: dict) -> dict:
-    """算子入口：从 features 取起止索引，算 cum_return（百分数口径）。"""
+    """算子入口：从 context 顶层取起止索引，算 cum_return（百分数口径）。"""
     df = context.get("df")
-    feats = context.get("features", {})
-    start_idx = feats.get(params.get("start_key"))
-    end_idx = feats.get(params.get("end_key"))
-    return {"features": {"cum_return": calc_cum_return(df, start_idx, end_idx)}}
+    start_key = params.get("start_key", "d0_idx")
+    end_key = params.get("end_key", "d5_idx")
+    
+    start_idx = context.get(start_key)
+    end_idx = context.get(end_key)
+    
+    ret = calc_cum_return(df, start_idx, end_idx)
+    return {"cum_return": ret}

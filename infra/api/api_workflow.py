@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Infra/api/api_workflow.py —— 流程编排与执行域"""
 from fastapi import APIRouter
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel
 from typing import List, Dict, Any
 import json
@@ -73,6 +74,6 @@ async def execute_dag_api(req: DagRequest):
         if "df" in final_context:
             final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
             
-        return {"status": "success", "msg": "DAG 执行成功", "trace": trace, "context": final_context}
+        return jsonable_encoder({"status": "success", "msg": "DAG 执行成功", "trace": trace, "context": final_context})
     except Exception as e:
         return {"status": "error", "msg": str(e)}

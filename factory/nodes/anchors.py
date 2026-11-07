@@ -4,6 +4,14 @@ from infra.contracts.registry import register_calc
 from factory.nodes.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 from infra.support.time_utils import format_date_to_str
 
+def _safe_int(val, default):
+    try:
+        if val is None or val == "": return default
+        return int(val)
+    except (ValueError, TypeError):
+        return default
+
+
 @register_calc(
     name="find_d0",
     display_name="寻找D0锚点",
@@ -20,8 +28,8 @@ def node_find_d0(context, params):
     end_pos = len(df) - 1
 
     # 从 params 读取天数，兜底 60 和 120
-    seg1_days = int(params.get("seg1_days", 60))
-    seg2_days = int(params.get("seg2_days", 120))
+    seg1_days = _safe_int(params.get("seg1_days"), 60)
+    seg2_days = _safe_int(params.get("seg2_days"), 120)
 
     # 区间1：近 seg1_days 天
     seg1 = df.iloc[max(0, end_pos - (seg1_days - 1)): end_pos + 1]
@@ -57,11 +65,14 @@ def node_find_d1(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
     
-    if df is None or df.empty or d0_idx is None or d0_idx < 60:
+    # 从 params 读取回溯天数，默认 60
+    lookback_days = _safe_int(params.get("lookback_days"), 60)
+
+    if df is None or df.empty or d0_idx is None or d0_idx < lookback_days:
         return {"has_d1": False}
 
     df = df.copy()
-    A_val_raw = df.loc[d0_idx - 60, 'MA60']
+    A_val_raw = df.loc[d0_idx - lookback_days, 'MA60']
     C_val_raw = df.loc[d0_idx, 'MA60']
     
     if pd.isna(A_val_raw) or pd.isna(C_val_raw):
@@ -69,7 +80,7 @@ def node_find_d1(context, params):
         
     A_val = float(A_val_raw)
     C_val = float(C_val_raw)
-    interval = df.iloc[d0_idx - 59 : d0_idx]
+    interval = df.iloc[d0_idx - (lookback_days - 1) : d0_idx]
     
     if interval.empty:
         return {"has_d1": False}
@@ -83,7 +94,7 @@ def node_find_d1(context, params):
         if max_b_val > A_val:
             d1_idx = interval['MA60'].idxmax()
         else:
-            curr_idx = d0_idx - 60
+            curr_idx = d0_idx - lookback_days
             while curr_idx > 0:
                 curr_val = float(df.loc[curr_idx, 'MA60'])
                 prev_val = float(df.loc[curr_idx - 1, 'MA60'])
@@ -97,7 +108,7 @@ def node_find_d1(context, params):
         if min_b_val < A_val:
             d1_idx = interval['MA60'].idxmin()
         else:
-            curr_idx = d0_idx - 60
+            curr_idx = d0_idx - lookback_days
             while curr_idx > 0:
                 curr_val = float(df.loc[curr_idx, 'MA60'])
                 prev_val = float(df.loc[curr_idx - 1, 'MA60'])
@@ -137,9 +148,14 @@ def node_find_d5(context, params):
     if d0_idx is None:
         raise ValueError("❌ 流程错：d0_idx未就绪")
 
+    # 从 params 读取最大前瞻天数，默认 120
+    max_forward_days = _safe_int(params.get("max_forward_days"), 120)
+
     df = df.copy()
     df['收盘'] = pd.to_numeric(df['收盘'], errors='coerce')
-    df_scope = df.loc[d0_idx + 1:]
+    
+    # 限制搜索范围，防止看穿太远的未来
+    df_scope = df.iloc[d0_idx + 1 : d0_idx + 1 + max_forward_days]
     
     if df_scope.empty:
         return {"has_d5": False}

@@ -44,7 +44,7 @@ export function NodeParamsPanel({ node, schema, onChange, onClose }: NodeParamsP
                   type="number"
                   className="w-full bg-background border border-border/50 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-primary"
                   value={params[field.key] ?? field.default ?? ""}
-                  onChange={(e) => onChange(node.id, field.key, e.target.value === "" ? "" : Number(e.target.value))}
+                  onChange={(e) => onChange(node.id, field.key, e.target.value === "" ? null : Number(e.target.value))}
                 />
               ) : (
                 <input
