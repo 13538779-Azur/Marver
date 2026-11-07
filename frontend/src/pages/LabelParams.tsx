@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Sliders, Loader2, GitMerge } from "lucide-react";
+import { Sliders, Loader2, GitMerge, Trash2 } from "lucide-react";
 import { SaveButton } from "../components/SaveButton";
 import { SaveStatusToast } from "../components/SaveStatusToast";
+import { RuleBuilder } from "../components/label/RuleBuilder";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
@@ -57,6 +58,7 @@ export function LabelParams() {
   const [mainTab, setMainTab] = useState<"atomic" | "composite">("atomic");
   const [activeTab, setActiveTab] = useState<string>("close_pct");
   const [groups, setGroups] = useState<any[]>([]);
+  const [labels, setLabels] = useState<any[]>([]);
 
   useEffect(() => {
     fetch("/api/module_config/label_params/latest")
@@ -64,6 +66,7 @@ export function LabelParams() {
       .then(data => {
         if (data.status === "success") {
           setGroups(data.payload?.groups || []);
+          setLabels(data.payload?.labels || []);
           setDefVersion(data.def_version);
         }
         setLoading(false);
@@ -113,12 +116,25 @@ export function LabelParams() {
       }
 
       return prev.map(g => {
+        // A. 四价整行联动
         if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
-          return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r) };
+          return {
+            ...g,
+            rows: g.rows.map((r: any, i: number) => {
+              if (i === rowIndex) return { ...r, param_num: roundedVal };
+              return r;
+            })
+          };
         }
+        // B. 影线整行联动
         if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
-          return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r) };
+          return {
+            ...g,
+            rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r)
+          };
         }
+        
+        // C. 换手率双向换算
         if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
           let targetVal = roundedVal;
           if (roundedVal !== null) {
@@ -130,11 +146,38 @@ export function LabelParams() {
             if (targetVal !== null) targetVal = parseFloat(targetVal.toFixed(2));
           }
           if (["turnover_dod", "turnover_ma5"].includes(g.name)) {
-            return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: targetVal } : r) };
+            return {
+              ...g,
+              rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: targetVal } : r)
+            };
           }
         }
-        if (g.name !== groupName) return g;
-        return { ...g, rows: g.rows.map((r: any) => r.key === key ? { ...r, param_num: roundedVal } : r) };
+
+        // D. 普通更新与组内局部联动（修正边界值）
+        if (g.name === groupName) {
+          return {
+            ...g,
+            rows: g.rows.map((r: any) => {
+              let newVal = r.param_num;
+              // 如果改的是微涨，顺带改平盘
+              if (r.key === key && (key === "negligible_up" || key === "negligible_gap_up")) newVal = roundedVal;
+              if (r.key === key && (key === "flat" || key === "flat_gap")) newVal = roundedVal;
+              
+              if ((key === "negligible_up" || key === "negligible_gap_up") && (r.key === "flat" || r.key === "flat_gap")) newVal = roundedVal;
+              if ((key === "flat" || key === "flat_gap") && (r.key === "negligible_up" || r.key === "negligible_gap_up")) newVal = roundedVal;
+
+              // 如果改的是极跌，顺带改跌停
+              if (r.key === key && (key === "extreme_down" || key === "extreme_gap_down")) newVal = roundedVal;
+              if (r.key === key && (key === "limit_down" || key === "limit_gap_down")) newVal = roundedVal;
+              
+              if ((key === "extreme_down" || key === "extreme_gap_down") && (r.key === "limit_down" || r.key === "limit_gap_down")) newVal = roundedVal;
+              if ((key === "limit_down" || key === "limit_gap_down") && (r.key === "extreme_down" || r.key === "extreme_gap_down")) newVal = roundedVal;
+
+              return { ...r, param_num: newVal };
+            })
+          };
+        }
+        return g;
       });
     });
   };
@@ -163,7 +206,7 @@ export function LabelParams() {
       const res = await fetch("/api/module_config/label_params", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payload: { groups: formattedGroups } })
+        body: JSON.stringify({ payload: { groups: formattedGroups, labels: labels } })
       });
       const data = await res.json();
       if (data.status === "success") {
@@ -171,6 +214,7 @@ export function LabelParams() {
         setDefVersion(data.def_version);
         if (data.payload && data.payload.groups) {
           setGroups(data.payload.groups);
+          setLabels(data.payload.labels || []);
         }
       } else {
         setToastData({ success: false, msg: data.msg });
@@ -197,7 +241,7 @@ export function LabelParams() {
             当前版本：<span className="font-mono bg-muted px-2 py-0.5 rounded">{defVersion || "无数据"}</span>
           </p>
         </div>
-        <SaveButton isDirty={true} saving={saving} onClick={handleSave} text="保存为新版本" />
+        <SaveButton isDirty={true} saving={saving} onClick={handleSave} text="保存为新版本" data-save-trigger="true" />
       </div>
 
       <div className="flex gap-6 border-b border-border/50 pb-2">
@@ -316,21 +360,80 @@ export function LabelParams() {
           )}
         </>
       ) : (
-        <div className="space-y-4">
-          {compositeRows.map((row: any) => (
-            <div key={row.key} className="border border-border/50 rounded-lg bg-card p-4">
-              <div className="flex justify-between items-center mb-4">
-                <div>
-                  <span className="text-base font-bold mr-2">{row.display_name}</span>
-                  <code className="text-xs bg-muted px-2 py-1 rounded">{row.key}</code>
+        <div className="space-y-8">
+          <RuleBuilder 
+            groups={groups} 
+            existingLabels={labels}
+            onSave={(rule, labelName) => {
+              const newLabel = {
+                key: `label_${Date.now()}`,
+                display_name: labelName,
+                rule: rule
+              };
+              
+              // 1. 更新 state
+              setLabels(prev => [...prev, newLabel]);
+              
+              // 2. 自动触发保存
+              setTimeout(() => {
+                const btn = document.querySelector('button[data-save-trigger="true"]') as HTMLButtonElement;
+                if (btn) btn.click();
+              }, 100);
+            }} 
+          />
+          
+          <div className="border-t border-border/50 pt-8">
+            <h3 className="text-lg font-bold mb-4">已保存的复合标签</h3>
+            {labels.length === 0 ? (
+              <div className="p-10 text-center text-muted-foreground bg-muted/5 border border-dashed rounded-lg">还没有定义任何复合标签</div>
+            ) : (
+              Object.entries(
+                labels.reduce((acc: any, label: any) => {
+                  const g = label.group || "默认组";
+                  if (!acc[g]) acc[g] = [];
+                  acc[g].push(label);
+                  return acc;
+                }, {})
+              ).map(([groupName, groupLabels]: [string, any]) => (
+                <div key={groupName} className="mb-8">
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="bg-primary/20 text-primary font-bold px-3 py-1 rounded-md text-sm">
+                      编组：{groupName}
+                    </span>
+                    <span className="text-xs text-muted-foreground">共 {groupLabels.length} 个标签</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {groupLabels.map((row: any) => (
+                <div key={row.key} className="border border-border/50 rounded-lg bg-card p-4 mb-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <div>
+                      <span className="text-base font-bold mr-2">{row.display_name}</span>
+                      <code className="text-xs bg-muted px-2 py-1 rounded">{row.key}</code>
+                      <span className="text-xs text-muted-foreground ml-2">[{row.group || '默认组'}]</span>
+                    </div>
+                    <button 
+                      onClick={() => {
+                        if (confirm("确定删除此复合标签吗？")) {
+                          setLabels(prev => prev.filter(l => l.key !== row.key));
+                          setTimeout(() => {
+                            const btn = document.querySelector('button[data-save-trigger="true"]') as HTMLButtonElement;
+                            if (btn) btn.click();
+                          }, 100);
+                        }
+                      }}
+                      className="text-destructive hover:bg-destructive/10 p-1.5 rounded"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                      <RuleDisplay rule={row.rule} />
+                    </div>
+                  ))}
+                  </div>
                 </div>
-              </div>
-              <RuleDisplay rule={row.rule} />
-            </div>
-          ))}
-          {compositeRows.length === 0 && (
-            <div className="p-10 text-center text-muted-foreground bg-muted/5 border border-dashed rounded-lg">还没有定义任何复合标签</div>
-          )}
+              ))
+            )}
+          </div>
         </div>
       )}
 

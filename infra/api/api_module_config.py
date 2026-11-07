@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 from fastapi import APIRouter
 from infra.core import db
+from pathlib import Path
 import json
+import re
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -59,6 +61,28 @@ async def save_config(module: str, body: dict):
         now_str = datetime.now().strftime('%y%m%d_%H%M')
         def_version = f"{module}_{now_str}"
         
+        # 【自动写入 label_mapping.py】如果是 label_params 且包含 labels
+        if module == "label_params" and "labels" in payload:
+            mapping_file = Path(__file__).parent.parent.parent / "factory" / "contracts" / "label_mapping.py"
+            if mapping_file.exists():
+                content = mapping_file.read_text(encoding="utf-8")
+                new_entries = []
+                for label in payload["labels"]:
+                    k = label.get("key")
+                    d = label.get("display_name")
+                    if k and d:
+                        # 如果文件里还不存在这个 key，则追加
+                        if f'"{k}"' not in content:
+                            new_entries.append(f'    "{k}": {{"display": "{d}"}},')
+                
+                if new_entries:
+                    # 替换 LABEL_MAP 的最后一个右括号
+                    inject_str = "\n".join(new_entries)
+                    content = content.rstrip()
+                    if content.endswith("}"):
+                        content = content[:-1] + inject_str + "\n}"
+                        mapping_file.write_text(content, encoding="utf-8")
+
         # 调用底层落盘（底层做 JSON 全量精度清洗）
         clean_payload = db.save_module_config(
             module=module, 
