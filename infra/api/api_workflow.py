@@ -7,16 +7,16 @@ from typing import List, Dict, Any
 import json
 
 from infra.core import db
-from factory.dag.engine import execute_dag
+from factory.common.dag_engine import execute_dag
 from infra.contracts.registry import CALC_REGISTRY, EVALUATE_REGISTRY
 
 # 🌟 核心动作：导入业务节点文件，触发新架构下的 @register_calc 自动注册！
-import factory.nodes.anchors
-import factory.nodes.basic_assessment
-import factory.nodes.R3_Logic_Branches.V_Reversal.step03_find_d2
-import factory.nodes.R3_Logic_Branches.V_Reversal.step04_find_d3
-import factory.nodes.calculators.standard_evaluator
-import factory.nodes.calculators.base_calculators
+import factory.process.nodes.anchors
+import factory.process.nodes.basic_assessment
+import factory.process.nodes.R3_Logic_Branches.V_Reversal.step03_find_d2
+import factory.process.nodes.R3_Logic_Branches.V_Reversal.step04_find_d3
+import factory.process.nodes.calculators.standard_evaluator
+import factory.process.nodes.calculators.base_calculators
 
 router = APIRouter()
 

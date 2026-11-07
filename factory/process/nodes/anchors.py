@@ -1,7 +1,7 @@
 # Factory/nodes/anchors.py
 import pandas as pd
 from infra.contracts.registry import register_calc
-from factory.nodes.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
+from factory.process.nodes.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 from infra.support.time_utils import format_date_to_str
 
 def _safe_int(val, default):

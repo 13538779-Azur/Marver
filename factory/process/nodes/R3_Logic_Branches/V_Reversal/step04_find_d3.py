@@ -2,7 +2,7 @@
 """step04_find_d3.py —— 寻找 D3 (V_reversal主线)"""
 import pandas as pd
 from infra.contracts.registry import register_calc
-from factory.tags.abu_tags import check_signal
+from factory.process.nodes.calculators.abu_tags import check_signal
 
 @register_calc(
     name="step04_find_d3",

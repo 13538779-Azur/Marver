@@ -1,6 +1,6 @@
 # Factory/nodes/basic_assessment.py
 from infra.contracts.registry import register_calc
-from factory.nodes.calculators.standard_evaluator import evaluate_zone
+from factory.process.nodes.calculators.standard_evaluator import evaluate_zone
 from infra.core import db
 
 @register_calc(

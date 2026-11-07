@@ -23,21 +23,9 @@ class TaskRequest(BaseModel):
 def execute_pipeline_task(task_id: str, req: TaskRequest):
     TASKS_DB[task_id]["status"] = "running"
     try:
-        # TODO: 旧版 run_pipeline 已被废弃，未来这里应改为调用 DAG 引擎
-        # 为了不让后端崩溃，这里先接入 Factory.sample_process 里的真实逻辑，或者抛出警告
-        from factory.sample_process import run_single_stock_logic
-        code = req.codes[0] if req.codes else "600272"
-        result = run_single_stock_logic(
-            code=code, 
-            start_date=req.start_date, 
-            end_date=req.end_date, 
-            strategy_id=req.strategy_id
-        )
-
-        TASKS_DB[task_id]["status"] = "success"
-        TASKS_DB[task_id]["features"] = result.get("features", {})
-        TASKS_DB[task_id]["pipeline"] = result.get("pipeline", {})
-        TASKS_DB[task_id]["rules"] = result.get("rules", "")
+        # 旧版流水线已废弃，统一由 DAG 引擎接管
+        TASKS_DB[task_id]["status"] = "error"
+        TASKS_DB[task_id]["msg"] = "❌ 旧版硬编码流水线已废弃，请前往 '工单配置' 页面使用 DAG 可视化编排运行。"
 
         print(f"✅ [任务 {task_id}] 完成")
 
