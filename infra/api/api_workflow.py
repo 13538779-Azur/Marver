@@ -7,16 +7,20 @@ import json
 
 from infra.core import db
 from factory.dag.engine import execute_dag
-from factory.contracts.registry import RUNTIME_REGISTRY
+from infra.contracts.registry import CALC_REGISTRY, EVALUATE_REGISTRY
 
-# 🌟 核心动作：导入业务节点文件，触发 @register_node 自动注册！
+# 🌟 核心动作：导入业务节点文件，触发新架构下的 @register_calc 自动注册！
 import factory.nodes.anchors
 import factory.nodes.basic_assessment
+import factory.nodes.R3_Logic_Branches.V_Reversal.step03_find_d2
+import factory.nodes.R3_Logic_Branches.V_Reversal.step04_find_d3
+import factory.nodes.calculators.standard_evaluator
+import factory.nodes.calculators.base_calculators
 
 router = APIRouter()
 
 # ==========================================
-# 1. 数据模型定义 (刚才漏掉的部分)
+# 1. 数据模型定义
 # ==========================================
 class NodeModel(BaseModel):
     id: str
@@ -30,40 +34,10 @@ class EdgeModel(BaseModel):
 class DagRequest(BaseModel):
     nodes: List[NodeModel]
     edges: List[EdgeModel]
-    code: str = "600272"  # 默认值，前端也可以传
+    code: str = "600272"
 
 # ==========================================
-# 2. 契约 API (从数据库读取)
-# ==========================================
-@router.get("/api/dag/contracts")
-async def get_contracts():
-    """从数据库 node_catalog 读取所有可用节点的契约"""
-    try:
-        sql = "SELECT node_type, node_id, name, category, inputs, outputs, params FROM node_catalog ORDER BY category, node_type"
-        rows = db.query(sql)
-        
-        data = []
-        for r in rows:
-            inputs_val = json.loads(r['inputs']) if isinstance(r['inputs'], str) else r['inputs']
-            outputs_val = json.loads(r['outputs']) if isinstance(r['outputs'], str) else r['outputs']
-            params_val = json.loads(r['params']) if isinstance(r['params'], str) else r['params']
-            
-            data.append({
-                "type": r['node_type'],
-                "node_id": r['node_id'],
-                "name": r['name'],
-                "category": r['category'],
-                "inputs": inputs_val,
-                "outputs": outputs_val,
-                "params": params_val
-            })
-            
-        return {"status": "success", "data": data}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-# ==========================================
-# 3. 执行 API
+# 2. 执行 API
 # ==========================================
 @router.post("/api/dag/execute")
 async def execute_dag_api(req: DagRequest):
@@ -87,12 +61,18 @@ async def execute_dag_api(req: DagRequest):
             "edges": [e.model_dump() for e in req.edges]
         }
         
-        # 3. 执行 DAG
-        final_context = execute_dag(dag_graph, RUNTIME_REGISTRY, initial_context)
+        # 3. 拍平新注册表（将 {key: {func, inputs...}} 压成 {key: func}）
+        flat_registry = {k: v["func"] for k, v in CALC_REGISTRY.items()}
+        flat_registry.update({k: v["func"] for k, v in EVALUATE_REGISTRY.items()})
+        
+        # 4. 执行 DAG
+        result = execute_dag(dag_graph, flat_registry, initial_context)
+        final_context = result["context"]
+        trace = result["trace"]
         
         if "df" in final_context:
             final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
             
-        return {"status": "success", "msg": "DAG 执行成功", "context": final_context}
+        return {"status": "success", "msg": "DAG 执行成功", "trace": trace, "context": final_context}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

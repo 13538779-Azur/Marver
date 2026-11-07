@@ -1,45 +1,17 @@
 import { useState, useCallback, useEffect } from "react";
 import {
-  ReactFlow,
-  Controls,
-  Background,
   useNodesState,
   useEdgesState,
   addEdge,
-  Handle,
-  Position,
   Connection,
   Edge,
   useReactFlow,
   ReactFlowProvider
 } from "@xyflow/react";
-import { Settings, Play, Loader2, ChevronDown, ChevronUp } from "lucide-react";
+import { Settings, Play, Loader2, ChevronDown, ChevronUp, Save } from "lucide-react";
+import { NodeLibrary } from "../components/workorder/NodeLibrary";
+import { DagCanvas } from "../components/workorder/DagCanvas";
 
-// ==========================================
-// 1. 极简节点组件 (缩小体积)
-// ==========================================
-const CustomNode = ({ data }: any) => {
-  return (
-    <div className="bg-card border-2 border-primary/50 rounded-md px-3 py-2 shadow-md w-36 text-center cursor-pointer hover:border-primary transition-colors">
-      {data.type !== "fetch_data" && (
-        <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 bg-blue-500 -left-1.5" />
-      )}
-      
-      <div className="text-sm font-bold text-foreground truncate">{data.label}</div>
-      <div className="text-[10px] text-muted-foreground mt-0.5 truncate font-mono">{data.type}</div>
-      
-      {data.type !== "calc_cum_return" && (
-        <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 bg-green-500 -right-1.5" />
-      )}
-    </div>
-  );
-};
-
-const nodeTypes = { custom: CustomNode };
-
-// ==========================================
-// 2. 主页面
-// ==========================================
 function WorkflowEditorContent() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -47,17 +19,31 @@ function WorkflowEditorContent() {
   
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-  const [showTerminal, setShowTerminal] = useState(true); // 控制底部终端显隐
+  const [saving, setSaving] = useState(false);
+  const [defVersion, setDefVersion] = useState("");
+  const [showTerminal, setShowTerminal] = useState(false);
 
   const { screenToFlowPosition } = useReactFlow();
 
+  // 1. 加载节点库 + 加载已保存的画布
   useEffect(() => {
-    fetch("/api/dag/contracts")
+    fetch("/api/assets/nodes")
       .then(res => res.json())
       .then(data => {
-        if (data.status === "success") setContracts(data.data);
+        if (data.status === "success") setContracts(data.nodes || []);
       });
-  }, []);
+
+    fetch("/api/module_config/work_order_dag/latest")
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success" && data.payload) {
+          setNodes(data.payload.nodes || []);
+          setEdges(data.payload.edges || []);
+          setDefVersion(data.def_version || "");
+        }
+      })
+      .catch(err => console.error("加载画布失败", err));
+  }, [setNodes, setEdges]);
 
   const onConnect = useCallback(
     (params: Connection | Edge) => {
@@ -73,19 +59,48 @@ function WorkflowEditorContent() {
     });
     
     const newNode = {
-      id: `${contract.type}_${Date.now()}`,
+      id: `${contract.key}_${Date.now()}`,
       type: "custom",
       position,
-      data: { label: contract.name, type: contract.type, params: {} },
+      data: { label: contract.display_name, type: contract.key, params: {} },
     };
     setNodes((nds) => [...nds, newNode]);
   };
 
+  // 2. 保存画布
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const payload = {
+        nodes,
+        edges
+      };
+      const res = await fetch("/api/module_config/work_order_dag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload, description: "保存工单画布" })
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        setDefVersion(data.def_version);
+        setResult({ status: "success", msg: `保存成功，版本：${data.def_version}` });
+        setShowTerminal(true);
+      } else {
+        setResult({ status: "error", msg: data.msg });
+      }
+    } catch (err: any) {
+      setResult({ status: "error", msg: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // 3. 运行画布
   const handleRun = async () => {
     if (nodes.length === 0) return alert("请先添加节点");
     setLoading(true);
     setResult(null);
-    setShowTerminal(true); // 运行后自动展开终端
+    setShowTerminal(true);
     try {
       const payload = {
         nodes: nodes.map(n => ({ id: n.id, type: n.data.type, params: n.data.params })),
@@ -108,16 +123,25 @@ function WorkflowEditorContent() {
 
   return (
     <div className="p-4 max-w-[1800px] mx-auto flex flex-col h-screen bg-background">
-      
-      {/* 顶部栏 */}
       <div className="flex items-center justify-between border-b border-border/50 pb-3 shrink-0">
         <div>
           <h1 className="text-[18px] font-bold flex items-center gap-2">
             <Settings className="w-5 h-5 text-primary" /> DAG 可视化编排
           </h1>
+          <div className="text-xs text-muted-foreground mt-1">当前版本: {defVersion || "未保存"}</div>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-muted-foreground">已连线: {edges.length} 条</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground mr-2">已连线: {edges.length} 条</span>
+          
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="px-4 py-1.5 border border-border text-foreground font-bold rounded flex items-center gap-2 hover:bg-muted disabled:opacity-50 transition-colors"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? "保存中..." : "保存工单"}
+          </button>
+
           <button
             onClick={handleRun}
             disabled={loading}
@@ -129,45 +153,17 @@ function WorkflowEditorContent() {
         </div>
       </div>
 
-      {/* 主体：左侧节点库 + 画布 */}
       <div className="flex flex-1 gap-4 min-h-0 mt-4">
-        {/* 左侧：节点库 (变窄) */}
-        <div className="w-48 bg-card border border-border/50 rounded-xl p-2 overflow-y-auto shrink-0">
-          <h2 className="text-xs font-bold mb-2 px-1 text-muted-foreground">可用节点</h2>
-          <div className="space-y-1.5">
-            {contracts.map((c) => (
-              <button
-                key={c.type}
-                onClick={() => addNode(c)}
-                className="w-full text-left p-2 border border-border/50 rounded hover:bg-muted/50 hover:border-primary/50 transition-all"
-              >
-                <div className="font-bold text-xs text-foreground truncate">{c.name}</div>
-                <div className="text-[10px] text-muted-foreground mt-0.5 font-mono truncate">{c.type}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 右侧：画布 (占据全部剩余空间) */}
-        <div className="flex-1 border border-border/50 rounded-xl bg-[#1a1b1e] overflow-hidden relative">
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            nodeTypes={nodeTypes}
-            fitView
-            minZoom={0.2}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Controls className="bg-card border-border/50 fill-foreground shadow-sm" />
-            <Background gap={16} color="#2d2d2d" size={2} />
-          </ReactFlow>
-        </div>
+        <NodeLibrary nodes={contracts} onAddNode={addNode} />
+        <DagCanvas 
+          nodes={nodes} 
+          edges={edges} 
+          onNodesChange={onNodesChange} 
+          onEdgesChange={onEdgesChange} 
+          onConnect={onConnect} 
+        />
       </div>
 
-      {/* 底部：执行反馈 (可折叠，高度变矮) */}
       <div className={`mt-4 bg-[#1e1e1e] border border-border/50 rounded-xl flex flex-col shrink-0 transition-all duration-300 ${showTerminal ? 'h-40' : 'h-10'}`}>
         <div 
           className="px-4 h-10 flex items-center justify-between border-b border-[#333] cursor-pointer hover:bg-[#252525]"
@@ -177,10 +173,28 @@ function WorkflowEditorContent() {
           {showTerminal ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronUp className="w-4 h-4 text-muted-foreground" />}
         </div>
         {showTerminal && (
-          <div className="flex-1 p-3 overflow-y-auto">
-             <pre className="text-xs font-mono text-green-400 whitespace-pre-wrap">
-              {result ? JSON.stringify(result, null, 2) : "等待运行..."}
-            </pre>
+          <div className="flex-1 p-3 overflow-y-auto text-xs font-mono text-green-400">
+            {!result ? (
+              <div>等待运行...</div>
+            ) : result.status === "error" ? (
+              <div className="text-red-500">❌ {result.msg}</div>
+            ) : (
+              <div className="space-y-1">
+                <div className="text-blue-400 mb-2">{">"} 🚀 开始执行 DAG 流水线...</div>
+                {result.trace?.map((t: any, i: number) => (
+                  <div key={i}>
+                    {">"} [{i + 1}] 执行节点: <span className="text-white">{t.type}</span> (ID: {t.node_id})
+                    <div className="pl-6 text-muted-foreground mt-0.5">
+                      输出: {Object.keys(t.outputs).join(", ")}
+                    </div>
+                  </div>
+                ))}
+                <div className="text-green-500 mt-2">{">"} 🎉 执行完毕！最终端点结果:</div>
+                <pre className="pl-6 text-muted-foreground whitespace-pre-wrap">
+                  {JSON.stringify(result.context, null, 2)}
+                </pre>
+              </div>
+            )}
           </div>
         )}
       </div>

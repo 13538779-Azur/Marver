@@ -33,6 +33,7 @@ def execute_dag(dag_json: dict, registry: dict, initial_context: dict = None) ->
     # 3. 执行上下文（全局大字典）
     context = initial_context or {}
     execution_order = []
+    trace = []
 
     print("\n🚀 开始执行 DAG 流水线...")
     
@@ -55,6 +56,7 @@ def execute_dag(dag_json: dict, registry: dict, initial_context: dict = None) ->
         # 把输出更新到全局上下文中
         if outputs:
             context.update(outputs)
+            trace.append({"node_id": current_id, "type": node_type, "outputs": outputs})
 
         # 更新下游节点的入度
         for next_id in adj_list[current_id]:
@@ -67,4 +69,4 @@ def execute_dag(dag_json: dict, registry: dict, initial_context: dict = None) ->
         raise ValueError(f"❌ DAG 执行不完整，可能存在环！已执行: {execution_order}")
 
     print(f"🎉 执行完毕！顺序: {execution_order}")
-    return context
+    return {"context": context, "trace": trace}
