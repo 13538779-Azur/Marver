@@ -1,5 +1,5 @@
 import { Loader2, Play, CheckCircle2, Database, Layers, Star } from "lucide-react";
-import { DateGridPicker, DisplayValue, StatusBadge } from "../shared";
+import { DateGridPicker, DisplayValue, StatusBadge } from "../components/widgets";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";

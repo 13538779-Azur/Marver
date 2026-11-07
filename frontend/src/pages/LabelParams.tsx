@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { SaveButton } from "../shared/SaveButton";
-import { SaveStatusToast } from "../components/SaveStatusToast";
+import { SaveButton } from "../components/widgets/SaveButton";
+import { SaveStatusToast } from "../components/widgets/SaveStatusToast";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",

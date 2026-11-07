@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Play, Database, RefreshCw, Layers } from "lucide-react";
-import { StopTaskButton } from "../shared";
+import { StopTaskButton } from "../components/widgets";
 
 export function SyncData() {
   const [taskId, setTaskId] = useState<string | null>(null);
