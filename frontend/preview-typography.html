@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>最终排版：17 / 14 / 12 / 11</title>
+<style>
+  :root{
+    --bg: #0b0f19; 
+    --white: #ffffff;      
+    --silver: #94a3b8;     
+    --dark: #475569;       
+    --code-bg: #1e293b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,sans-serif;padding:40px;}
+  
+  h2{font-size:14px;color:var(--silver);margin:32px 0 16px; border-bottom: 1px solid #1e293b; padding-bottom: 8px;}
+
+  /* 17px 页面大标题 */
+  .t-h1 { font-size: 17px; font-weight: 600; color: var(--white); }
+
+  /* 14px 正文/数据/表头 (纯白或灰色) */
+  .t-body-white { font-size: 14px; color: var(--white); font-weight: 400; }
+  .t-body-gray  { font-size: 14px; color: var(--silver); font-weight: 400; }
+
+  /* 12px 机器字段 */
+  .t-code { 
+    font-size: 12px; 
+    font-family: "JetBrains Mono", monospace; 
+    color: var(--silver); 
+    background: var(--code-bg);
+    padding: 2px 6px; 
+    border-radius: 4px;
+  }
+
+  /* 11px 极弱辅助 */
+  .t-helper { font-size: 11px; color: var(--dark); }
+
+  .mock-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  /* 表头 14px 灰 */
+  .mock-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--code-bg); font-size: 14px; color: var(--silver); font-weight: 400;}
+  .mock-table td { padding: 12px; border-bottom: 1px solid #111827; }
+</style>
+</head>
+<body>
+
+<h2>页面头部</h2>
+<div class="t-h1">
+  <span style="color: #3b82f6;">📊</span> 标签参数 (L01 基础评价)
+</div>
+<div style="margin-top: 8px;">
+  <span class="t-body-gray">当前版本：</span>
+  <span class="t-code">label_params_261108_1409</span>
+  <span class="t-helper" style="margin-left: 8px;">刚刚更新</span>
+</div>
+
+<h2>数据表格</h2>
+<table class="mock-table">
+  <thead>
+    <tr>
+      <th>中文名</th>
+      <th>Key</th>
+      <th>阈值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <!-- 中文名：14px 白 -->
+      <td class="t-body-white">极端上涨</td>
+      <!-- Key：12px Badge -->
+      <td><span class="t-code">extreme_up</span></td>
+      <!-- 数字：14px 白，不加粗。单位 11px 暗灰 -->
+      <td class="t-body-white">9.8 <span class="t-helper">%</span></td>
+    </tr>
+    <tr>
+      <td class="t-body-white">大幅上涨</td>
+      <td><span class="t-code">sharp_up</span></td>
+      <td class="t-body-white">5.0 <span class="t-helper">%</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>表单与正文</h2>
+<div style="display: flex; gap: 16px; align-items: center; margin-top: 12px;">
+  <span class="t-body-gray">股票代码</span>
+  <input class="t-body-white" style="background: transparent; border: 1px solid #2e3545; padding: 6px 10px; border-radius: 4px; outline: none;" value="605179">
+  <span class="t-helper">请输入 6 位数字</span>
+</div>
+
+</body>
+</html>
