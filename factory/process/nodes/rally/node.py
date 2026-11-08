@@ -4,10 +4,10 @@ from factory.process.nodes.rally.rally_shape import extract_rally_shape
 
 @register_calc(
     name="calc_rally_shape",
-    display_name="主升浪形态与鱼尾识别",
+    display_name="主升浪形态与骨架",
     category="形态分类",
     inputs=["df", "d0_idx", "d5_idx"],
-    outputs=["rally_pattern", "main_wave_gain", "main_wave_end_date", "has_fish_tail", "fish_tail_close"]
+    outputs=["rally_total_gain", "rally_peak_count", "rally_trend_break_date", "rally_structure"]
 )
 def node_calc_rally_shape(context, params):
     df = context.get("df")
@@ -22,9 +22,8 @@ def node_calc_rally_shape(context, params):
         return {"rally_pattern": "无有效数据"}
         
     return {
-        "rally_pattern": res["pattern"],
-        "main_wave_gain": res["gain"],
-        "main_wave_end_date": res["end_date"],
-        "has_fish_tail": res["fish_tail_close"] is not None,
-        "fish_tail_close": res["fish_tail_close"]
+        "rally_total_gain": res["total_gain"],
+        "rally_peak_count": res["peak_count"],
+        "rally_trend_break_date": res["trend_break_date"],
+        "rally_structure": res["structure"]
     }

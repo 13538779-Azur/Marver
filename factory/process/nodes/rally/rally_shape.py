@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""rally_shape.py —— 核心算法：寻找连续上涨波峰，精准锁定唯一主浪与鱼尾"""
+"""rally_shape.py —— 纯客观事实提取：波峰/波谷骨架与趋势破坏描述（不设阈值）"""
 import pandas as pd
 
 def extract_rally_shape(df: pd.DataFrame, d0_idx, d5_idx):
@@ -7,13 +7,13 @@ def extract_rally_shape(df: pd.DataFrame, d0_idx, d5_idx):
     if len(seg) < 2: return None
 
     dates = seg.index.tolist()
+    closes = seg['收盘'].values
     returns = seg['daily_return'].fillna(0).values
     
-    # 1. 提取连续上涨 >= 2 天的波峰
+    # 1. 纯客观提取：连续上涨 >= 2 天的波峰和它们之间的峰谷
     waves = []
     current_dir = 0
     start_idx = 0
-    current_sum = 0.0
     
     for i in range(len(returns)):
         ret = returns[i]
@@ -21,76 +21,85 @@ def extract_rally_shape(df: pd.DataFrame, d0_idx, d5_idx):
         if i > 0 and direction != current_dir:
             if current_dir == 1 and (i - start_idx) >= 2:
                 waves.append({
-                    "start": str(dates[start_idx]), 
-                    "end": str(dates[i-1]), 
-                    "end_close": float(seg.iloc[i-1]["收盘"]), 
+                    "peak_date": str(dates[i-1]),
+                    "peak_close": float(closes[i-1]),
+                    "peak_idx": i-1,
                 })
             start_idx = i
             current_dir = direction
-            current_sum = ret
         else:
             current_dir = direction
-            current_sum += ret
             
     if current_dir == 1 and (len(returns) - start_idx) >= 2:
         waves.append({
-            "start": str(dates[start_idx]), 
-            "end": str(dates[-1]), 
-            "end_close": float(seg.iloc[-1]["收盘"]), 
+            "peak_date": str(dates[-1]),
+            "peak_close": float(closes[-1]),
+            "peak_idx": len(returns)-1,
+        })
+
+    if not waves: return None
+
+    # 2. 计算峰谷（波峰之间的最低收盘价）与波段明细
+    structure = []
+    start_date = str(dates[0])
+    start_close = float(closes[0])
+    
+    # 添加起点
+    structure.append({"type": "start", "date": start_date, "close": start_close})
+
+    for i in range(len(waves) - 1):
+        curr_peak = waves[i]
+        next_peak = waves[i+1]
+        
+        trough_slice = closes[curr_peak["peak_idx"] : next_peak["peak_idx"] + 1]
+        trough_idx_in_slice = trough_slice.argmin()
+        abs_trough_idx = curr_peak["peak_idx"] + trough_idx_in_slice
+        
+        # 客观记录波峰
+        structure.append({
+            "type": "peak", 
+            "date": curr_peak["peak_date"], 
+            "close": curr_peak["peak_close"],
+            "days_from_prev": curr_peak["peak_idx"] - (structure[-2]["idx"] if "idx" in structure[-2] else 0)
         })
         
-    if not waves:
-        return None
+        # 客观记录峰谷
+        structure.append({
+            "type": "trough", 
+            "date": str(dates[abs_trough_idx]), 
+            "close": float(closes[abs_trough_idx]),
+            "idx": abs_trough_idx,
+            "drawdown_pct": round((float(closes[abs_trough_idx]) - curr_peak["peak_close"]) / curr_peak["peak_close"] * 100, 2)
+        })
 
-    # 2. 波峰遍历与形态判定
+    # 最后一个波峰
+    structure.append({
+        "type": "peak", 
+        "date": waves[-1]["peak_date"], 
+        "close": waves[-1]["peak_close"],
+        "idx": waves[-1]["peak_idx"]
+    })
+
+    # 3. 趋势破坏（事实描述）：计算是否发生过连续两次未破前高
     max_peak_close = -1
     miss_count = 0
-    total_misses = 0
+    trend_break_date = None
     
-    main_wave = None
-    fish_tail_close = None
-    
-    main_ended = False
-    
-    d0_date = str(dates[0])
-    d0_close = float(seg.iloc[0]["收盘"])
-    
-    for w in waves:
-        is_new_high = w["end_close"] > max_peak_close
-        
-        if not main_ended:
-            if is_new_high:
-                max_peak_close = w["end_close"]
+    for p in structure:
+        if p["type"] == "peak":
+            if p["close"] > max_peak_close:
+                max_peak_close = p["close"]
                 miss_count = 0
-                main_wave = {
-                    "end_date": w["end"],
-                    "close": w["end_close"],
-                }
             else:
                 miss_count += 1
-                total_misses += 1
-                if miss_count >= 2:
-                    main_ended = True
-        else:
-            if is_new_high:
-                fish_tail_close = w["end_close"]
-                
-    # 3. 整理结论与特征
-    if not main_wave:
-        return {"pattern": "无有效主浪"}
-        
-    main_gain = round((main_wave["close"] / d0_close - 1) * 100, 2)
-    
-    if not main_ended:
-        pattern = "震荡箱体" if total_misses > 0 else "单边主浪"
-    else:
-        pattern = "主浪衰竭" if fish_tail_close is None else "主浪 + 鱼尾"
+                if miss_count >= 2 and not trend_break_date:
+                    trend_break_date = p["date"]
 
+    # 4. 返回纯客观事实
     return {
-        "pattern": pattern,
-        "start_date": d0_date,
-        "end_date": main_wave["end_date"],
-        "gain": main_gain,
-        "close": main_wave["close"],
-        "fish_tail_close": fish_tail_close
+        "start_date": start_date,
+        "total_gain": round((structure[-1]["close"] / start_close - 1) * 100, 2),
+        "peak_count": len([p for p in structure if p["type"] == "peak"]),
+        "trend_break_date": trend_break_date, # 如果没有连续两次未破前高，则为 None
+        "structure": structure # 完整的顶底交替数组，供前端画图/供 Qlib 拟合
     }
