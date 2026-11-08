@@ -17,13 +17,6 @@ export function Toggle({ checked, onChange }: { checked: boolean, onChange: (val
   return <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 rounded border-border/50 text-primary accent-primary cursor-pointer" />;
 }
 
-export function Select({ value, onChange, options, className = "" }: any) {
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={`h-8 px-2 bg-background border border-border/50 rounded-md text-sm focus:ring-1 focus:ring-primary outline-none ${className}`}>
-      {options.map((opt: any) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-    </select>
-  );
-}
 
 export function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);

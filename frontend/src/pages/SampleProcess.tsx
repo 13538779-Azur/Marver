@@ -1,4 +1,4 @@
-import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback } from "../components/widgets";
+import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback, Dropdown } from "../components/widgets";
 import { Loader2, Play, CheckCircle2, Database, Layers, Star, Square, X } from "lucide-react";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
@@ -50,15 +50,12 @@ export function SampleProcess() {
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">选择工作单 (Strategy)</div>
-              <select 
+              <Dropdown 
                 value={strategyId} 
-                onChange={(e) => setStrategyId(e.target.value)}
-                className="text-[14px] font-semibold text-primary bg-transparent border-b border-border/50 focus:outline-none h-7 w-full"
-              >
-                {workOrderList.map(order => (
-                  <option key={order.name} value={order.name}>{order.name}</option>
-                ))}
-              </select>
+                onChange={setStrategyId}
+                options={workOrderList.map(o => ({ value: o.name, label: o.name }))}
+                className="h-7"
+              />
             </div>
             <div>
               <div className="text-sm text-muted-foreground mb-1">子形态</div>

@@ -1,4 +1,4 @@
-import { Button } from "../widgets";
+import { Button, Dropdown } from "../widgets";
 import { useState } from "react";
 import { Code2, Trash2 } from "lucide-react";
 import { buildRuleJson } from "./buildRuleJson";
@@ -79,11 +79,13 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
           {/* 因 1 */}
           <div className="space-y-3">
             <div className="font-bold text-sm text-primary">因 1</div>
-            <select className="w-full bg-background border border-border/50 rounded px-3 py-2 text-sm"
-              value={cause1Group} onChange={(e) => { setCause1Group(e.target.value); setCause1Keys([]); }}>
-              <option value="">-- 选择维度或标签 --</option>
-              {allSourceOptions.map(o => <option key={o.id} value={o.id}>{o.type} | {o.label} | {o.name}</option>)}
-            </select>
+            <Dropdown 
+              className="w-full" 
+              value={cause1Group} 
+              onChange={(val) => { setCause1Group(val); setCause1Keys([]); }}
+              placeholder="-- 选择维度或标签 --"
+              options={allSourceOptions.map(o => ({ value: o.id, label: `${o.type} | ${o.label} | ${o.name}` }))} 
+            />
             {cause1Group && !cause1Group.startsWith("label_") && (
               <div className="flex flex-col space-y-2 mt-2 max-h-[300px] overflow-y-auto p-2 bg-muted/5 rounded border border-border/30">
                 {groups.find(g => g.name === cause1Group)?.rows.map((r: any) => (
@@ -104,11 +106,13 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
           {/* 因 2 */}
           <div className="space-y-3">
             <div className="font-bold text-sm text-primary">因 2</div>
-            <select className="w-full bg-background border border-border/50 rounded px-3 py-2 text-sm"
-              value={cause2Group} onChange={(e) => { setCause2Group(e.target.value); setCause2Keys([]); }}>
-              <option value="">-- 选择维度或标签 --</option>
-              {allSourceOptions.map(o => <option key={o.id} value={o.id}>{o.type} | {o.label} | {o.name}</option>)}
-            </select>
+            <Dropdown 
+              className="w-full" 
+              value={cause2Group} 
+              onChange={(val) => { setCause2Group(val); setCause2Keys([]); }}
+              placeholder="-- 选择维度或标签 --"
+              options={allSourceOptions.map(o => ({ value: o.id, label: `${o.type} | ${o.label} | ${o.name}` }))} 
+            />
             {cause2Group && !cause2Group.startsWith("label_") && (
               <div className="flex flex-col space-y-2 mt-2 max-h-[300px] overflow-y-auto p-2 bg-muted/5 rounded border border-border/30">
                 {groups.find(g => g.name === cause2Group)?.rows.map((r: any) => (
