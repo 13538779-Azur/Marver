@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { Loader2, Play, Database, RefreshCw, Layers } from "lucide-react";
-import { StopTaskButton } from "../components/widgets";
+import { Database, RefreshCw, Layers } from "lucide-react";
+import { Button, Feedback } from "../components/widgets";
+import { Play, Square } from "lucide-react";
 
 export function SyncData() {
   const [taskId, setTaskId] = useState<string | null>(null);
@@ -94,21 +95,44 @@ export function SyncData() {
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <button onClick={() => handleRun("all")} disabled={status === "running"} className="p-4 rounded-xl border-2 border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary flex flex-col items-center gap-2 disabled:opacity-50">
-          <RefreshCw className={`w-6 h-6 ${status === "running" ? "animate-spin" : ""}`} />
-          <span className="font-bold text-[15px]">一键 Fetch + Sync</span>
-        </button>
+      <div className="flex items-center gap-3 flex-wrap h-8">
+        {status === "running" ? (
+          <>
+            <Button variant="secondary" onClick={handleStop} icon={<Square className="fill-current" />}>
+              中止
+            </Button>
+            <Feedback status="computing" message="数据同步中..." />
+          </>
+        ) : (
+          <>
+            <Button 
+              variant="primary" 
+              onClick={() => handleRun("all")} 
+              icon={<RefreshCw />}
+            >
+              一键 Fetch + Sync
+            </Button>
+            
+            <Button 
+              variant="secondary" 
+              onClick={() => handleRun("fetch")} 
+              icon={<Play />}
+            >
+              仅 Fetch
+            </Button>
+            
+            <Button 
+              variant="secondary" 
+              onClick={() => handleRun("sync")} 
+              icon={<Layers />}
+            >
+              仅 Sync
+            </Button>
 
-        <button onClick={() => handleRun("fetch")} disabled={status === "running"} className="p-4 rounded-xl border border-border bg-card hover:bg-muted/20 flex flex-col items-center gap-2 disabled:opacity-50">
-          <Play className="w-6 h-6 text-blue-500" />
-          <span className="font-bold text-[15px]">仅 Fetch</span>
-        </button>
-
-        <button onClick={() => handleRun("sync")} disabled={status === "running"} className="p-4 rounded-xl border border-border bg-card hover:bg-muted/20 flex flex-col items-center gap-2 disabled:opacity-50">
-          <Layers className="w-6 h-6 text-green-500" />
-          <span className="font-bold text-[15px]">仅 Sync</span>
-        </button>
+            {status === "success" && <Feedback status="success" message="同步完成" />}
+            {status === "error" && <Feedback status="failed" message="同步失败" />}
+          </>
+        )}
       </div>
 
       {/* 终端日志框 */}
@@ -116,12 +140,6 @@ export function SyncData() {
         <div className="px-4 py-2 bg-[#2d2d2d] flex items-center border-b border-[#3d3d3d]">
           <span className="text-xs font-mono text-gray-400">同步执行日志</span>
           <div className="ml-auto flex items-center gap-3">
-            {status === "running" && (
-              <>
-                <Loader2 className="w-4 h-4 text-primary animate-spin" />
-                <StopTaskButton onClick={handleStop} />
-              </>
-            )}
           </div>
         </div>
         

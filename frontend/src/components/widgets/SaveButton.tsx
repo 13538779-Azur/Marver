@@ -1,4 +1,5 @@
-import { Save } from "lucide-react";
+import { Save, Loader2 } from "lucide-react";
+import { Button } from "./Button";
 
 export function SaveButton({ 
   isDirty, 
@@ -11,18 +12,25 @@ export function SaveButton({
   onClick: () => void, 
   text?: string
 }) {
+  if (saving) {
+    return (
+      <Button variant="secondary" icon={<Loader2 className="animate-spin" />} disabled>
+        保存中...
+      </Button>
+    );
+  }
+
+  if (!isDirty) {
+    return (
+      <Button variant="secondary" disabled>
+        已保存
+      </Button>
+    );
+  }
+
   return (
-    <button
-      onClick={onClick}
-      disabled={saving || !isDirty}
-      className={`flex items-center gap-2 px-6 py-2 text-sm font-medium rounded-md transition-all ${
-        isDirty && !saving
-          ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
-          : "bg-muted text-muted-foreground cursor-not-allowed"
-      }`}
-    >
-      <Save className="w-4 h-4" />
-      {saving ? "保存中..." : isDirty ? text : "已保存"}
-    </button>
+    <Button variant="primary" onClick={onClick} icon={<Save />}>
+      {text}
+    </Button>
   );
 }

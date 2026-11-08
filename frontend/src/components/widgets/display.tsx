@@ -18,19 +18,6 @@ export function FlatTable({ headers, children }: { headers: string[], children: 
   );
 }
 
-export function Button({ children, onClick, variant = "primary", disabled, className = "" }: any) {
-  const baseStyle = "h-8 px-4 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2";
-  const variants = {
-    primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-    secondary: "bg-muted text-foreground hover:bg-muted/80",
-    danger: "bg-red-500 text-white hover:bg-red-600"
-  };
-  return (
-    <button onClick={onClick} disabled={disabled} className={`${baseStyle} ${variants[variant]} ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}>
-      {children}
-    </button>
-  );
-}
 
 export function DisplayValue({ value, className = "" }: { value: any, className?: string }) {
   if (value === undefined || value === null || value === "") return <span className={`text-muted-foreground/50 ${className}`}>-</span>;

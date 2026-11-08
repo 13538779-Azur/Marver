@@ -1,5 +1,5 @@
-import { Loader2, Play, CheckCircle2, Database, Layers, Star } from "lucide-react";
-import { DateGridPicker, DisplayValue, StatusBadge } from "../components/widgets";
+import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback } from "../components/widgets";
+import { Loader2, Play, CheckCircle2, Database, Layers, Star, Square } from "lucide-react";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
@@ -68,33 +68,52 @@ export function SampleProcess() {
 
           <MetricsGrid taskStatus={taskStatus} resultData={resultData} />
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
-            <div>
-              <div className="text-sm text-muted-foreground mb-2">窗口期 from</div>
-              <DateGridPicker value={startDate} onChange={setStartDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="flex gap-6 w-full md:w-auto">
+              <div className="flex-1 md:w-[200px]">
+                <div className="text-sm text-muted-foreground mb-2">窗口期 from</div>
+                <DateGridPicker value={startDate} onChange={setStartDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
+              </div>
+              <div className="flex-1 md:w-[200px]">
+                <div className="text-sm text-muted-foreground mb-2">窗口期 until</div>
+                <DateGridPicker value={endDate} onChange={setEndDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
+              </div>
             </div>
-            <div>
-              <div className="text-sm text-muted-foreground mb-2">窗口期 until</div>
-              <DateGridPicker value={endDate} onChange={setEndDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
-            </div>
-            <div></div>
-            <div className="flex justify-end gap-3">
-              <button 
+            <div className="flex justify-end items-center gap-3 h-[42px] shrink-0">
+              <Button 
                 type="button" 
-                onClick={handleSaveCase} 
-                className={`h-[42px] px-4 font-semibold rounded-md border transition-colors flex items-center gap-2 whitespace-nowrap ${
-                  isCollected 
-                    ? "border-transparent bg-muted/30 text-muted-foreground/50" 
-                    : "border-border text-muted-foreground hover:bg-muted"
-                }`}
+                variant="secondary"
+                onClick={handleSaveCase}
+                icon={<Star className={`${isCollected ? "fill-amber-500 text-amber-500" : ""}`} />}
               >
-                <Star className={`w-4 h-4 ${isCollected ? "fill-amber-500 text-amber-500" : ""}`} /> 
                 {isCollected ? "已收藏" : "收藏案例"}
-              </button>
-              <button type="submit" disabled={taskStatus === "submitting" || taskStatus === "polling"} className={`w-full h-[42px] px-8 font-semibold rounded-md flex items-center justify-center gap-2 transition-all ${taskStatus === "success" ? "bg-muted border border-border text-muted-foreground hover:bg-muted/80 cursor-pointer" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
-                {taskStatus === "submitting" || taskStatus === "polling" ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-5 h-5" />}
-                {taskStatus === "submitting" ? "提交中..." : taskStatus === "polling" ? "计算中..." : "Generator"}
-              </button>
+              </Button>
+              
+              {taskStatus === "submitting" || taskStatus === "polling" ? (
+                <>
+                  <Button 
+                    type="button" 
+                    variant="secondary" 
+                    icon={<Square className="fill-current" />}
+                    disabled
+                  >
+                    中止
+                  </Button>
+                  <Feedback status={taskStatus === "submitting" ? "submitting" : "computing"} />
+                </>
+              ) : (
+                <>
+                  <Button 
+                    type="submit" 
+                    variant="primary"
+                    icon={<Play className="fill-current" />}
+                  >
+                    {taskStatus === "success" ? "重新运行" : "运行"}
+                  </Button>
+                  {taskStatus === "success" && <Feedback status="success" />}
+                  {taskStatus === "error" && <Feedback status="failed" />}
+                </>
+              )}
             </div>
           </div>
         </form>
