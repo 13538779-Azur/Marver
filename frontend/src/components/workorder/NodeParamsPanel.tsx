@@ -25,7 +25,7 @@ export function NodeParamsPanel({ node, schema, onChange, onClose }: NodeParamsP
         <div className="font-bold text-xs text-white truncate">{node.data.label}</div>
         <Button variant="ghost" onClick={onClose} className="px-1.5 h-7">
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
       
       <div className="p-4 flex-1 overflow-y-auto space-y-4">

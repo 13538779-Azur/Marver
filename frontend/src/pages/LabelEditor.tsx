@@ -1,3 +1,4 @@
+import { Title } from "../components/widgets";
 import { useState, useEffect } from "react";
 import { GitMerge } from "lucide-react";
 import { RuleBuilder } from "../components/label/RuleBuilder";
