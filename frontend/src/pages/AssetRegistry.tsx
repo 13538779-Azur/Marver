@@ -40,9 +40,7 @@ export function AssetRegistry() {
     <div className="p-6 max-w-[1400px] mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6 flex justify-between items-end">
         <div>
-          <h1 className="text-[18px] font-bold flex items-center gap-2">
-            <Database className="w-6 h-6 text-primary" /> 数据资产台账
-          </h1>
+          <Title><Database className="w-6 h-6 text-primary" /> 数据资产台账</Title>
           <p className="text-xs text-[#94a3b8] mt-1">
             全局资产总数：{assets.length} 个（包含函数、标签等元数据字典）
           </p>
@@ -79,14 +77,14 @@ export function AssetRegistry() {
         <table className="w-full text-left border-collapse">
           <thead className="bg-muted/20 border-b border-border/50 text-xs text-[#94a3b8]">
             <tr>
-              <th className="py-3 px-4 w-[60px]">ID</th>
-              <th className="py-3 px-4 w-[150px]">类型</th>
-              <th className="py-3 px-4 w-[200px]">Key</th>
-              <th className="py-3 px-4 w-[180px]">中文名</th>
-              <th className="py-3 px-4 w-[150px]">分类</th>
-              <th className="py-3 px-4">依赖 (Inputs)</th>
-              <th className="py-3 px-4">输出 (Outputs)</th>
-              <th className="py-3 px-4 w-[100px] text-center">状态</th>
+              <th className="py-3 px-4 w-[60px]"><Label>ID</Label></th>
+              <th className="py-3 px-4 w-[150px]"><Label>类型</Label></th>
+              <th className="py-3 px-4 w-[200px]"><Label>Key</Label></th>
+              <th className="py-3 px-4 w-[180px]"><Label>中文名</Label></th>
+              <th className="py-3 px-4 w-[150px]"><Label>分类</Label></th>
+              <th className="py-3 px-4"><Label>依赖 (Inputs)</Label></th>
+              <th className="py-3 px-4"><Label>输出 (Outputs)</Label></th>
+              <th className="py-3 px-4 w-[100px] text-center"><Label>状态</Label></th>
             </tr>
           </thead>
           <tbody className="text-xs">

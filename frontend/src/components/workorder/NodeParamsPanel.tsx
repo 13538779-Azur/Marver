@@ -23,7 +23,7 @@ export function NodeParamsPanel({ node, schema, onChange, onClose }: NodeParamsP
     <div className="w-72 bg-card border border-border/50 rounded-xl flex flex-col shrink-0 overflow-hidden">
       <div className="h-12 border-b border-border/50 px-4 flex items-center justify-between bg-muted/10">
         <div className="font-bold text-xs text-white truncate">{node.data.label}</div>
-        <button onClick={onClose} className="p-1 hover:bg-muted rounded text-[#94a3b8]">
+        <Button variant="ghost" onClick={onClose} className="px-1.5 h-7">
           <X className="w-4 h-4" />
         </button>
       </div>

@@ -21,12 +21,10 @@ export function SampleProcess() {
       
       {/* 页面标题 */}
       <div>
-        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-white">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
+        <Title><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
             <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
           </svg>
-          前测研究 Sample Process
-        </h1>
+          前测研究 Sample Process</Title>
         <p className="text-xs text-[#94a3b8]">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
 
@@ -181,7 +179,7 @@ export function SampleProcess() {
                                         <div className="flex items-center gap-2 relative min-h-[28px]">
                                           <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
                                           <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
-                                          <span className="text-xs text-[#94a3b8]/60 w-[180px] shrink-0">{child.label}</span>
+                                          <span className="text-xs text-[#94a3b8] w-[180px] shrink-0">{child.label}</span>
                                           
                                           <div className="flex-1 pl-2">
                                             {child.evalKey ? (

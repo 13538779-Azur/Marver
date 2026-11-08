@@ -89,10 +89,8 @@ export function SyncData() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6">
-        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-white">
-          <Database className="w-6 h-6 text-primary" />
-          数据同步中心
-        </h1>
+        <Title><Database className="w-6 h-6 text-primary" />
+          数据同步中心</Title>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap h-8">
