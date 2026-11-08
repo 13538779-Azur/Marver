@@ -57,7 +57,7 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
       {!isEditing ? (
         <div className="p-4">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-blue-500">
+            <div className="flex items-center gap-2 text-xs font-bold text-blue-500">
               <ShieldAlert className="w-4 h-4" />
               {config.label}
             </div>
@@ -68,11 +68,11 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
           
           {/* 数轴上移，高度减为 1.5 (约 6px，更精致) */}
           <div className="relative mt-1">
-            <div className="relative text-[11px] text-muted-foreground font-mono h-4 mb-1 w-full">
-              <span className="absolute text-muted-foreground/60 font-bold" style={{ left: `10%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
-              <span className="absolute text-muted-foreground" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
-              <span className="absolute text-muted-foreground" style={{ left: `${maxCorePct}%`, transform: 'translateX(-50%)' }}>{maxCore}</span>
-              <span className="absolute text-muted-foreground/60 font-bold" style={{ left: `90%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
+            <div className="relative text-xs text-[#94a3b8] font-mono h-4 mb-1 w-full">
+              <span className="absolute text-[#94a3b8]/60 font-bold" style={{ left: `10%`, transform: 'translateX(-50%)' }}>{minEdge}</span>
+              <span className="absolute text-[#94a3b8]" style={{ left: `${minCorePct}%`, transform: 'translateX(-50%)' }}>{minCore}</span>
+              <span className="absolute text-[#94a3b8]" style={{ left: `${maxCorePct}%`, transform: 'translateX(-50%)' }}>{maxCore}</span>
+              <span className="absolute text-[#94a3b8]/60 font-bold" style={{ left: `90%`, transform: 'translateX(-50%)' }}>{maxEdge}</span>
             </div>
             
             <div className="relative h-1 w-full flex rounded-full overflow-hidden bg-muted/40">
@@ -89,7 +89,7 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
         /* 展开态 (弹窗/内联卡片) - 保持同样的蓝色背景和边框 */
         <div className="p-5">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-blue-500">
+            <div className="flex items-center gap-2 text-xs font-bold text-blue-500">
               <ShieldAlert className="w-4 h-4" />
               {config.label}
             </div>
@@ -106,7 +106,7 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
               { label: "Max Edge", key: config.maxEdgeKey },
             ].map(item => (
               <div key={item.key} className="flex items-center gap-4">
-                <label className="text-sm text-muted-foreground w-24 shrink-0">{item.label}</label>
+                <label className="text-xs text-[#94a3b8] w-24 shrink-0">{item.label}</label>
                 <NumberInput 
                   value={tempData[item.key]} 
                   onChange={(val: any) => setTempData({ ...tempData, [item.key]: val })}

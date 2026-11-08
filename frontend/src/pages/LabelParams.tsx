@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { Button, SaveButton, SaveStatusToast, NumberInput, Checkbox } from "../components/widgets";
+import { Button, SaveButton, SaveStatusToast, NumberInput, Checkbox, Title, Label, Code, Text } from "../components/widgets";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
@@ -153,11 +153,11 @@ export function LabelParams() {
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-[18px] font-bold flex items-center gap-2">
+          <Title className="flex items-center gap-2">
             <Sliders className="w-6 h-6 text-primary" /> 标签参数 (L01 基础评价)
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            当前版本：<span className="font-mono bg-muted px-2 py-0.5 rounded">{defVersion || "无数据"}</span>
+          </Title>
+          <p className="text-xs text-[#94a3b8] mt-1">
+            当前版本：<Code>{defVersion || "无数据"}</Code>
           </p>
         </div>
         <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
@@ -176,24 +176,24 @@ export function LabelParams() {
           {activeGroups.map(group => (
             <div key={group.name} className="border border-border/50 rounded-lg overflow-hidden bg-card">
               {(activeTab === "shadow" || activeTab === "volume") && (
-                <div className="bg-muted/10 px-4 py-2 font-bold text-sm text-muted-foreground border-b border-border/50">
+                <div className="bg-muted/10 px-4 py-2 font-bold text-xs text-[#94a3b8] border-b border-border/50">
                   {GROUP_NAMES[group.name]}
                 </div>
               )}
               <table className="w-full text-left border-collapse">
-                <thead className="bg-muted/20 border-b border-border/50 text-sm">
+                <thead className="bg-muted/20 border-b border-border/50 text-xs">
                   <tr>
-                    <th className="py-3 px-4 w-[180px]">中文名</th>
-                    <th className="py-3 px-4 w-[200px]">Key</th>
-                    <th className="py-3 px-4 w-[150px]">阈值 (Value)</th>
-                    <th className="py-3 px-4 w-[80px] text-center">启用</th>
+                    <th className="py-3 px-4 w-[180px] font-normal text-[#94a3b8]">中文名</th>
+                    <th className="py-3 px-4 w-[200px] font-normal text-[#94a3b8]">Key</th>
+                    <th className="py-3 px-4 w-[150px] font-normal text-[#94a3b8]">阈值 (Value)</th>
+                    <th className="py-3 px-4 w-[80px] text-center"><Label>启用</Label></th>
                   </tr>
                 </thead>
-                <tbody className="text-sm">
+                <tbody className="text-xs">
                   {group.rows.map((row: any) => (
                     <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="py-2 px-4 font-medium">{row.display_name || row.key}</td>
-                      <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
+                      <td className="py-2 px-4"><Text>{row.display_name || row.key}</Text></td>
+                      <td className="py-2 px-4"><Code>{row.key}</Code></td>
                       <td className="py-2 px-4">
                         {activeTab !== "boolean" && (
                           <NumberInput
@@ -213,7 +213,7 @@ export function LabelParams() {
           ))}
         </div>
       ) : (
-        <div className="p-10 text-center text-muted-foreground bg-muted/5 border border-dashed rounded-lg">
+        <div className="p-10 text-center text-[#94a3b8] bg-muted/5 border border-dashed rounded-lg">
           暂无数据，或当前分组下无参数配置。
         </div>
       )}

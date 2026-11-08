@@ -28,13 +28,13 @@ export function MetricsGrid({ taskStatus, resultData }: { taskStatus: string, re
         }
       ].map((item, idx) => (
         <div key={idx} className="p-4 rounded-lg border border-border bg-card transition-colors flex flex-col justify-between">
-          <div className="flex justify-between w-full text-xs text-muted-foreground mb-2">
+          <div className="flex justify-between w-full text-xs text-[#94a3b8] mb-2">
             <span>{item.labelL}</span>
             <span>{item.labelR}</span>
           </div>
           <div className="flex justify-between w-full items-baseline">
-            <span className={`text-[16px] font-bold ${item.colorL}`}>{item.valueL}</span>
-            <span className={`text-[16px] font-bold ${item.colorR}`}>{item.valueR}</span>
+            <span className={`text-xs font-bold ${item.colorL}`}>{item.valueL}</span>
+            <span className={`text-xs font-bold ${item.colorR}`}>{item.valueR}</span>
           </div>
         </div>
       ))}

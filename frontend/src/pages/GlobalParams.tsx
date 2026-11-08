@@ -259,7 +259,7 @@ export function GlobalParams() {
           <Settings className="w-6 h-6 text-primary" />
           通用规则 (Global_Eval)
         </h1>
-        <p className="text-sm text-muted-foreground">管理系统顶层准则与基础评价规则。</p>
+        <p className="text-xs text-[#94a3b8]">管理系统顶层准则与基础评价规则。</p>
       </div>
 
       {/* 标签栏 */}
@@ -268,10 +268,10 @@ export function GlobalParams() {
           <button
             key={idx}
             onClick={() => setActiveTab(idx)}
-            className={`px-6 py-3 font-medium text-sm transition-colors border-b-2 ${
+            className={`px-6 py-3 font-medium text-xs transition-colors border-b-2 ${
               activeTab === idx
                 ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                : "border-transparent text-[#94a3b8] hover:text-white"
             }`}
           >
             {tab?.title}
@@ -282,14 +282,14 @@ export function GlobalParams() {
       {/* 唯一的全局大卡片 */}
       <div className="bg-card p-6 rounded-lg border border-border">
         {loading ? (
-          <div className="flex justify-center items-center h-40 text-muted-foreground">
+          <div className="flex justify-center items-center h-40 text-[#94a3b8]">
             <Loader2 className="w-6 h-6 animate-spin mr-2" /> 加载中...
           </div>
         ) : (
           <div className="space-y-8">
             {tabs[activeTab]?.sections.map((section: any, sIdx: number) => (
               <div key={sIdx} className={sIdx > 0 ? "pt-6 border-t border-border/50" : ""}>
-                <h3 className="text-base font-bold text-foreground mb-4 pb-2 border-b border-border/50">
+                <h3 className="text-xs font-bold text-white mb-4 pb-2 border-b border-border/50">
                   {section.title}
                 </h3>
                 
@@ -299,34 +299,34 @@ export function GlobalParams() {
                       const idx = i + 1;
                       return (
                         <div key={idx} className="flex items-center gap-4 w-full pl-8">
-                          <span className="w-[100px] text-sm text-muted-foreground shrink-0 font-medium">主升浪{String(idx).padStart(2, '0')}</span>
+                          <span className="w-[100px] text-xs text-[#94a3b8] shrink-0 font-medium">主升浪{String(idx).padStart(2, '0')}</span>
                           
                           <div className="flex items-center gap-2 flex-1">
                             <select 
                               value={formData[`rally_rule_${idx}_cum_H`] || "stage_S"} 
                               onChange={(e) => handleChange(`rally_rule_${idx}_cum_H`, e.target.value)} 
-                              className="h-9 px-3 bg-background border border-input rounded-md text-sm w-[140px]"
+                              className="h-9 px-3 bg-background border border-input rounded-md text-xs w-[140px]"
                             >
                               <option value="stage_S">累积涨幅 S级</option>
                               <option value="stage_A">累积涨幅 A级</option>
                               <option value="stage_B">累积涨幅 B级</option>
                             </select>
-                            <span className="text-sm font-bold text-muted-foreground px-2">AND</span>
+                            <span className="text-xs font-bold text-[#94a3b8] px-2">AND</span>
                             <select 
                               value={formData[`rally_rule_${idx}_daily_H`] || "daily_S"} 
                               onChange={(e) => handleChange(`rally_rule_${idx}_daily_H`, e.target.value)} 
-                              className="h-9 px-3 bg-background border border-input rounded-md text-sm w-[140px]"
+                              className="h-9 px-3 bg-background border border-input rounded-md text-xs w-[140px]"
                             >
                               <option value="daily_S">日均涨幅 S级</option>
                               <option value="daily_A">日均涨幅 A级</option>
                               <option value="daily_B">日均涨幅 B级</option>
                             </select>
-                            <span className="text-sm font-bold text-muted-foreground px-2">评级：</span>
+                            <span className="text-xs font-bold text-[#94a3b8] px-2">评级：</span>
                             <input 
                               type="text" 
                               value={formData[`rally_rule_${idx}_grade_H`] ?? ""} 
                               onChange={(e) => handleChange(`rally_rule_${idx}_grade_H`, e.target.value)} 
-                              className="h-9 px-3 bg-background border border-input rounded-md text-sm w-[100px] text-center font-mono" 
+                              className="h-9 px-3 bg-background border border-input rounded-md text-xs w-[100px] text-center font-mono" 
                               placeholder="如 S+"
                             />
                           </div>
@@ -342,31 +342,31 @@ export function GlobalParams() {
                       return (
                         <div key={idx} className="flex flex-col gap-3 p-4 border border-border/50 rounded-lg bg-muted/5">
                           <div className="flex items-center gap-3">
-                            <span className="text-sm font-bold text-primary w-20">主升浪{String(idx).padStart(2, '0')}</span>
+                            <span className="text-xs font-bold text-primary w-20">主升浪{String(idx).padStart(2, '0')}</span>
                             <input
                               type="text"
                               placeholder="输入评级(如 S+)，留空则禁用"
                               value={groupName}
                               onChange={(e) => handleChange(`rally_group_${idx}_name_H`, e.target.value)}
-                              className="w-64 h-9 px-3 bg-background border border-input rounded-md text-sm focus:ring-2 focus:ring-primary"
+                              className="w-64 h-9 px-3 bg-background border border-input rounded-md text-xs focus:ring-2 focus:ring-primary"
                             />
-                            {!groupName && <span className="text-xs text-muted-foreground">(未填写，自动禁用)</span>}
+                            {!groupName && <span className="text-xs text-[#94a3b8]">(未填写，自动禁用)</span>}
                           </div>
                           
-                          <div className="flex items-center gap-2 flex-wrap text-sm text-foreground">
-                            <span className="w-12 text-right font-medium text-muted-foreground">收益</span>
-                            <span className="text-lg text-muted-foreground">（</span>
-                            <select value={formData[`rally_group_${idx}_cond_a_H`] || "stage_S"} onChange={(e) => handleChange(`rally_group_${idx}_cond_a_H`, e.target.value)} className="h-9 px-3 bg-background border border-input rounded-md text-sm">
+                          <div className="flex items-center gap-2 flex-wrap text-xs text-white">
+                            <span className="w-12 text-right font-medium text-[#94a3b8]">收益</span>
+                            <span className="text-[18px] text-[#94a3b8]">（</span>
+                            <select value={formData[`rally_group_${idx}_cond_a_H`] || "stage_S"} onChange={(e) => handleChange(`rally_group_${idx}_cond_a_H`, e.target.value)} className="h-9 px-3 bg-background border border-input rounded-md text-xs">
                               {condOptions.filter((o: any) => !o.value.includes('drawdown')).map((o: any) => <option key={o.value} value={o.value}>{o.label}</option>)}
                             </select>
                             <select value={formData[`rally_group_${idx}_op1_H`] || "AND"} onChange={(e) => handleChange(`rally_group_${idx}_op1_H`, e.target.value)} className="h-9 px-2 bg-background border border-input rounded-md text-xs font-mono font-bold text-blue-400">
                               <option value="AND">AND</option>
                               <option value="OR">OR</option>
                             </select>
-                            <select value={formData[`rally_group_${idx}_cond_b_H`] || "daily_S"} onChange={(e) => handleChange(`rally_group_${idx}_cond_b_H`, e.target.value)} className="h-9 px-3 bg-background border border-input rounded-md text-sm">
+                            <select value={formData[`rally_group_${idx}_cond_b_H`] || "daily_S"} onChange={(e) => handleChange(`rally_group_${idx}_cond_b_H`, e.target.value)} className="h-9 px-3 bg-background border border-input rounded-md text-xs">
                               {condOptions.filter((o: any) => !o.value.includes('drawdown')).map((o: any) => <option key={o.value} value={o.value}>{o.label}</option>)}
                             </select>
-                            <span className="text-lg text-muted-foreground">）</span>
+                            <span className="text-[18px] text-[#94a3b8]">）</span>
                           </div>
 
                           <div className="flex items-center gap-2 pl-[76px]">
@@ -377,10 +377,10 @@ export function GlobalParams() {
                             </select>
                           </div>
                           
-                          <div className="flex items-center gap-2 flex-wrap text-sm text-foreground">
-                            <span className="w-12 text-right font-medium text-muted-foreground">回撤</span>
-                            <span className="text-lg text-muted-foreground">（</span>
-                            <select value={formData[`rally_group_${idx}_cond_c_H`] || "daily_drawdown_H"} onChange={(e) => handleChange(`rally_group_${idx}_cond_c_H`, e.target.value)} className="h-9 px-3 bg-background border border-input rounded-md text-sm">
+                          <div className="flex items-center gap-2 flex-wrap text-xs text-white">
+                            <span className="w-12 text-right font-medium text-[#94a3b8]">回撤</span>
+                            <span className="text-[18px] text-[#94a3b8]">（</span>
+                            <select value={formData[`rally_group_${idx}_cond_c_H`] || "daily_drawdown_H"} onChange={(e) => handleChange(`rally_group_${idx}_cond_c_H`, e.target.value)} className="h-9 px-3 bg-background border border-input rounded-md text-xs">
                               {condOptions.filter((o: any) => o.value.includes('drawdown')).map((o: any) => <option key={o.value} value={o.value}>{o.label}</option>)}
                             </select>
                             <select value={formData[`rally_group_${idx}_op3_H`] || "AND"} onChange={(e) => handleChange(`rally_group_${idx}_op3_H`, e.target.value)} className="h-9 px-2 bg-background border border-input rounded-md text-xs font-mono font-bold text-blue-400">
@@ -388,15 +388,15 @@ export function GlobalParams() {
                               <option value="OR">OR</option>
                             </select>
                             
-                            <span className="text-sm text-muted-foreground ml-2">天数 &gt;</span>
+                            <span className="text-xs text-[#94a3b8] ml-2">天数 &gt;</span>
                             <input
                               type="number"
                               placeholder="天数"
                               value={formData[`rally_group_${idx}_cond_d_H`] ?? ""}
                               onChange={(e) => handleChange(`rally_group_${idx}_cond_d_H`, e.target.value)}
-                              className="w-24 h-9 px-3 bg-background border border-input rounded-md text-sm text-center"
+                              className="w-24 h-9 px-3 bg-background border border-input rounded-md text-xs text-center"
                             />
-                            <span className="text-lg text-muted-foreground">）</span>
+                            <span className="text-[18px] text-[#94a3b8]">）</span>
                           </div>
                         </div>
                       );
@@ -405,30 +405,30 @@ export function GlobalParams() {
                 ) : (
                   <div className="space-y-3">
                     {section.fields.length === 0 && section.description && (
-                      <div className="text-sm text-muted-foreground bg-muted/20 p-4 rounded-md whitespace-pre-wrap font-mono">
+                      <div className="text-xs text-[#94a3b8] bg-muted/20 p-4 rounded-md whitespace-pre-wrap font-mono">
                         {section.description}
                       </div>
                     )}
                     {section.fields.map((field: any) => (
                       <div key={field.key} className="flex items-center gap-4 w-full">
-                        <label className="w-[160px] text-sm shrink-0 truncate text-muted-foreground" title={field.label}>
+                        <label className="w-[160px] text-xs shrink-0 truncate text-[#94a3b8]" title={field.label}>
                           {field.label}
                         </label>
                         
                         <div className="w-[450px] shrink-0">
                           {field.type === "text_only" ? (
-                        <div className="text-sm text-muted-foreground/70 h-9 flex items-center whitespace-nowrap">
+                        <div className="text-xs text-[#94a3b8]/70 h-9 flex items-center whitespace-nowrap">
                           {getReadonlyText(field.key)}
                         </div>
                       ) : field.type === "select" ? (
                             <select
                               value={formData[field.key] ?? ""}
                               onChange={(e) => handleChange(field.key, e.target.value)}
-                              className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer"
+                              className="w-full h-9 px-3 bg-background border border-input rounded-md text-xs text-white focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer"
                               style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23888%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.75rem center', backgroundSize: '0.6em' }}
                             >
                               {field.options?.map((opt: string) => (
-                                <option key={opt} value={opt} className="bg-background text-foreground">{opt}</option>
+                                <option key={opt} value={opt} className="bg-background text-white">{opt}</option>
                               ))}
                             </select>
                           ) : field.type === "text" ? (
@@ -436,7 +436,7 @@ export function GlobalParams() {
                               type="text"
                               value={formData[field.key] ?? ""}
                               onChange={(e) => handleChange(field.key, e.target.value)}
-                              className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                              className="w-full h-9 px-3 bg-background border border-input rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                             />
                           ) : (
                             <input
@@ -444,7 +444,7 @@ export function GlobalParams() {
                               step="any"
                               value={formData[field.key] ?? ""}
                               onChange={(e) => handleChange(field.key, e.target.value)}
-                              className="w-full h-9 px-3 bg-background border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                              className="w-full h-9 px-3 bg-background border border-input rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-primary"
                             />
                           )}
                         </div>
@@ -462,10 +462,10 @@ export function GlobalParams() {
           <button
             onClick={handleSave}
             disabled={saving || !isDirty}
-            className={`flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-md transition-all ${
+            className={`flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
               (isDirty && !saving)
                 ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer" 
-                : "bg-muted text-muted-foreground/50 cursor-not-allowed"
+                : "bg-muted text-[#94a3b8]/50 cursor-not-allowed"
             }`}
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}

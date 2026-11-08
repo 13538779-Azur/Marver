@@ -12,15 +12,15 @@ export function Button({
   className = "", 
   ...props 
 }: ButtonProps) {
-  const baseStyle = "h-8 px-4 rounded-md text-sm font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0";
+  const baseStyle = "h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0";
   
   const variants = {
     // 运行/保存：暗蓝底，浅蓝字，悬停变实心
     primary: "bg-[#255485]/15 border border-[#255485] text-[#79a1d4] hover:bg-[#255485] hover:text-white",
     // 次操作/中止：透明底，灰边，次级灰字
-    secondary: "bg-transparent border border-border text-muted-foreground hover:bg-white/5 hover:text-foreground",
+    secondary: "bg-transparent border border-border text-[#94a3b8] hover:bg-white/5 hover:text-white",
     // 幽灵：无边
-    ghost: "bg-transparent text-muted-foreground hover:bg-border hover:text-foreground",
+    ghost: "bg-transparent text-[#94a3b8] hover:bg-border hover:text-white",
     // 危险：红字灰边
     danger: "bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30",
   };

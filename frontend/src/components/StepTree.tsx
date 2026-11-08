@@ -4,7 +4,7 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
   return (
     <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
       <div className="h-[44px] flex items-center mb-6 border-b border-border/50">
-        <h2 className="text-[16px] font-bold flex items-center gap-2">
+        <h2 className="text-xs font-bold flex items-center gap-2">
           <Layers className="w-5 h-5 text-primary" /> 标准步骤
         </h2>
       </div>
@@ -15,7 +15,7 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
               <div className="w-4 flex justify-center shrink-0">
                 <Layers className="w-4 h-4 text-primary/70 shrink-0" />
               </div>
-              <span className="text-sm font-bold text-muted-foreground truncate">{group.title}</span>
+              <span className="text-xs font-bold text-[#94a3b8] truncate">{group.title}</span>
             </div>
             <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
               {group.steps.map((sub: any, idx: number) => (
@@ -26,8 +26,8 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
                   >
                     <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                     <div className="flex items-center gap-2 pl-3 w-full overflow-hidden pr-2">
-                      <Circle className={`w-2.5 h-2.5 shrink-0 ${activeNode === sub.id ? "text-primary fill-primary" : "text-muted-foreground/40"}`} />
-                      <span className={`text-sm truncate ${activeNode === sub.id ? "text-primary font-semibold" : "text-foreground/80 group-hover:text-foreground"}`}>{sub.label}</span>
+                      <Circle className={`w-2.5 h-2.5 shrink-0 ${activeNode === sub.id ? "text-primary fill-primary" : "text-[#94a3b8]/40"}`} />
+                      <span className={`text-xs truncate ${activeNode === sub.id ? "text-primary font-semibold" : "text-white/80 group-hover:text-white"}`}>{sub.label}</span>
                     </div>
                   </div>
                   {sub.children && sub.children.length > 0 && (
@@ -40,7 +40,7 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
                         >
                           <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
                           <div className={`w-1 h-1 rounded-full shrink-0 ${activeNode === child.id ? "bg-primary" : "bg-muted-foreground/20"}`}></div>
-                          <span className={`text-[13px] ${activeNode === child.id ? "text-primary font-semibold" : "text-muted-foreground/80 group-hover:text-foreground"}`}>{child.label}</span>
+                          <span className={`text-xs ${activeNode === child.id ? "text-primary font-semibold" : "text-[#94a3b8]/80 group-hover:text-white"}`}>{child.label}</span>
                         </div>
                       ))}
                     </div>

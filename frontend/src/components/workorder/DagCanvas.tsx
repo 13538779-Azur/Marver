@@ -10,8 +10,8 @@ const CustomNode = ({ data }: any) => {
   return (
     <div className="bg-card border-2 border-primary/50 rounded-md px-3 py-2 shadow-md w-40 text-center cursor-pointer hover:border-primary transition-colors">
       <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 bg-blue-500 -left-1.5" />
-      <div className="text-sm font-bold text-foreground truncate">{data.label}</div>
-      <div className="text-[10px] text-muted-foreground mt-0.5 truncate font-mono">{data.type}</div>
+      <div className="text-xs font-bold text-white truncate">{data.label}</div>
+      <div className="text-xs text-[#94a3b8] mt-0.5 truncate font-mono">{data.type}</div>
       <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 bg-green-500 -right-1.5" />
     </div>
   );

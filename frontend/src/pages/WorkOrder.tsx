@@ -155,10 +155,10 @@ function WorkflowEditorContent() {
           <h1 className="text-[18px] font-bold flex items-center gap-2">
             <Settings className="w-5 h-5 text-primary" /> DAG 可视化编排
           </h1>
-          <div className="text-xs text-muted-foreground mt-1">当前版本: {defVersion || "未保存"}</div>
+          <div className="text-xs text-[#94a3b8] mt-1">当前版本: {defVersion || "未保存"}</div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground mr-2">已连线: {edges.length} 条</span>
+          <span className="text-xs text-[#94a3b8] mr-2">已连线: {edges.length} 条</span>
           
           <SaveButton 
             isDirty={isDirty} 
@@ -210,7 +210,7 @@ function WorkflowEditorContent() {
           onClick={() => setShowTerminal(!showTerminal)}
         >
           <h2 className="text-xs font-bold text-white">测试反馈</h2>
-          {showTerminal ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronUp className="w-4 h-4 text-muted-foreground" />}
+          {showTerminal ? <ChevronDown className="w-4 h-4 text-[#94a3b8]" /> : <ChevronUp className="w-4 h-4 text-[#94a3b8]" />}
         </div>
         {showTerminal && (
           <div className="flex-1 p-3 overflow-y-auto text-xs font-mono text-green-400">
@@ -224,13 +224,13 @@ function WorkflowEditorContent() {
                 {result.trace?.map((t: any, i: number) => (
                   <div key={i}>
                     {">"} [{i + 1}] 执行节点: <span className="text-white">{t.type}</span> (ID: {t.node_id})
-                    <div className="pl-6 text-muted-foreground mt-0.5">
+                    <div className="pl-6 text-[#94a3b8] mt-0.5">
                       输出: {Object.keys(t.outputs).join(", ")}
                     </div>
                   </div>
                 ))}
                 <div className="text-green-500 mt-2">{">"} 🎉 执行完毕！最终端点结果:</div>
-                <pre className="pl-6 text-muted-foreground whitespace-pre-wrap">
+                <pre className="pl-6 text-[#94a3b8] whitespace-pre-wrap">
                   {JSON.stringify(result.context, null, 2)}
                 </pre>
               </div>

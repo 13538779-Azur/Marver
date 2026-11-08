@@ -10,7 +10,7 @@ interface CheckboxProps {
 
 export function Checkbox({ checked, onChange, label, disabled, className = "" }: CheckboxProps) {
   return (
-    <label className={`inline-flex items-center gap-2 cursor-pointer select-none text-sm ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}>
+    <label className={`inline-flex items-center gap-2 cursor-pointer select-none text-xs ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}>
       <input
         type="checkbox"
         className="sr-only"
@@ -25,7 +25,7 @@ export function Checkbox({ checked, onChange, label, disabled, className = "" }:
       >
         <Check className={`w-3 h-3 text-white transition-all ${checked ? "opacity-100 scale-100" : "opacity-0 scale-50"}`} strokeWidth={3} />
       </div>
-      {label && <span className="text-foreground">{label}</span>}
+      {label && <span className="text-white">{label}</span>}
     </label>
   );
 }

@@ -96,16 +96,16 @@ export function ConfirmDialog({
         className="w-full max-w-sm rounded-2xl border bg-background p-4 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="confirm-dialog-title" className="text-sm font-semibold text-foreground">
+        <h2 id="confirm-dialog-title" className="text-xs font-semibold text-white">
           {title}
         </h2>
-        {description && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>}
+        {description && <p className="mt-1 text-xs leading-relaxed text-[#94a3b8]">{description}</p>}
         {children && <div className="mt-3">{children}</div>}
         <div className="mt-4 flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="rounded-lg border px-3 py-1.5 text-xs font-medium text-[#94a3b8] transition-colors hover:text-white"
           >
             {cancelLabel}
           </button>

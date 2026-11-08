@@ -43,7 +43,7 @@ export function AssetRegistry() {
           <h1 className="text-[18px] font-bold flex items-center gap-2">
             <Database className="w-6 h-6 text-primary" /> 数据资产台账
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs text-[#94a3b8] mt-1">
             全局资产总数：{assets.length} 个（包含函数、标签等元数据字典）
           </p>
         </div>
@@ -52,11 +52,11 @@ export function AssetRegistry() {
       {/* 顶部工具栏 */}
       <div className="flex items-center gap-4">
         <div className="relative w-64">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
           <input
             type="text"
             placeholder="搜索 Key 或 中文名..."
-            className="w-full pl-9 pr-3 py-2 bg-card border border-border/50 rounded-lg text-sm focus:outline-none focus:border-primary"
+            className="w-full pl-9 pr-3 py-2 bg-card border border-border/50 rounded-lg text-xs focus:outline-none focus:border-primary"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -77,7 +77,7 @@ export function AssetRegistry() {
       {/* 资产表格 */}
       <div className="border border-border/50 rounded-lg overflow-hidden bg-card">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-muted/20 border-b border-border/50 text-xs text-muted-foreground">
+          <thead className="bg-muted/20 border-b border-border/50 text-xs text-[#94a3b8]">
             <tr>
               <th className="py-3 px-4 w-[60px]">ID</th>
               <th className="py-3 px-4 w-[150px]">类型</th>
@@ -89,30 +89,30 @@ export function AssetRegistry() {
               <th className="py-3 px-4 w-[100px] text-center">状态</th>
             </tr>
           </thead>
-          <tbody className="text-sm">
+          <tbody className="text-xs">
             {filteredAssets.map(asset => (
               <tr key={asset.id} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                <td className="py-2 px-4 text-muted-foreground font-mono">{asset.id}</td>
+                <td className="py-2 px-4 text-[#94a3b8] font-mono">{asset.id}</td>
                 <td className="py-2 px-4">
                   <span className="text-xs font-mono bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded border border-blue-500/20">
                     {asset.asset_type}
                   </span>
                 </td>
-                <td className="py-2 px-4 font-mono text-xs text-foreground">{asset.key}</td>
+                <td className="py-2 px-4 font-mono text-xs text-white">{asset.key}</td>
                 <td className="py-2 px-4 font-medium">{asset.display_name}</td>
-                <td className="py-2 px-4 text-xs text-muted-foreground">{asset.category}</td>
+                <td className="py-2 px-4 text-xs text-[#94a3b8]">{asset.category}</td>
                 <td className="py-2 px-4">
                   <div className="flex flex-wrap gap-1">
                     {asset.dependencies.length > 0 ? asset.dependencies.map((d: string) => (
-                      <span key={d} className="text-[10px] bg-muted px-1.5 py-0.5 rounded font-mono">{d}</span>
-                    )) : <span className="text-xs text-muted-foreground italic">无</span>}
+                      <span key={d} className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono">{d}</span>
+                    )) : <span className="text-xs text-[#94a3b8] italic">无</span>}
                   </div>
                 </td>
                 <td className="py-2 px-4">
                   <div className="flex flex-wrap gap-1">
                     {asset.outputs.length > 0 ? asset.outputs.map((o: string) => (
-                      <span key={o} className="text-[10px] bg-green-500/10 text-green-500 border border-green-500/20 px-1.5 py-0.5 rounded font-mono">{o}</span>
-                    )) : <span className="text-xs text-muted-foreground italic">无</span>}
+                      <span key={o} className="text-xs bg-green-500/10 text-green-500 border border-green-500/20 px-1.5 py-0.5 rounded font-mono">{o}</span>
+                    )) : <span className="text-xs text-[#94a3b8] italic">无</span>}
                   </div>
                 </td>
                 <td className="py-2 px-4 text-center">
@@ -126,7 +126,7 @@ export function AssetRegistry() {
             ))}
             {filteredAssets.length === 0 && (
               <tr>
-                <td colSpan={8} className="py-10 text-center text-muted-foreground">没有匹配的资产数据</td>
+                <td colSpan={8} className="py-10 text-center text-[#94a3b8]">没有匹配的资产数据</td>
               </tr>
             )}
           </tbody>

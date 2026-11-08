@@ -18,7 +18,7 @@ export function SaveStatusToast({ isOpen, onClose, data }: { isOpen: boolean, on
       <div className={`flex items-center gap-3 px-5 py-4 rounded-lg shadow-xl border ${isSuccess ? 'bg-green-500/10 border-green-500/30 text-green-500' : 'bg-red-500/10 border-red-500/30 text-red-500'}`}>
         {isSuccess ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <XCircle className="w-5 h-5 shrink-0" />}
         <div className="flex flex-col">
-          <span className="font-bold text-sm">{isSuccess ? "保存成功" : "保存失败"}</span>
+          <span className="font-bold text-xs">{isSuccess ? "保存成功" : "保存失败"}</span>
           <span className="text-xs opacity-80">{data.msg}</span>
         </div>
         <button onClick={onClose} className="ml-4 p-1 hover:bg-black/10 rounded-md transition-colors">

@@ -78,7 +78,7 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
           
           {/* 因 1 */}
           <div className="space-y-3">
-            <div className="font-bold text-sm text-primary">因 1</div>
+            <div className="font-bold text-xs text-primary">因 1</div>
             <Dropdown 
               className="w-full" 
               value={cause1Group} 
@@ -89,11 +89,11 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
             {cause1Group && !cause1Group.startsWith("label_") && (
               <div className="flex flex-col space-y-2 mt-2 max-h-[300px] overflow-y-auto p-2 bg-muted/5 rounded border border-border/30">
                 {groups.find(g => g.name === cause1Group)?.rows.map((r: any) => (
-                  <label key={r.key} className="flex items-center gap-3 text-sm cursor-pointer hover:bg-muted/20 p-1.5 rounded">
+                  <label key={r.key} className="flex items-center gap-3 text-xs cursor-pointer hover:bg-muted/20 p-1.5 rounded">
                     <input type="checkbox" checked={cause1Keys.includes(r.key)} 
                       onChange={(e) => setCause1Keys(prev => e.target.checked ? [...prev, r.key] : prev.filter(k => k !== r.key))} 
                       className="w-4 h-4" />
-                    <span className="font-mono text-xs text-muted-foreground">{r.key}</span>
+                    <span className="font-mono text-xs text-[#94a3b8]">{r.key}</span>
                     <span>{r.display_name}</span>
                   </label>
                 ))}
@@ -101,11 +101,11 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
             )}
           </div>
 
-          <div className="text-2xl text-muted-foreground pt-8">+</div>
+          <div className="text-2xl text-[#94a3b8] pt-8">+</div>
 
           {/* 因 2 */}
           <div className="space-y-3">
-            <div className="font-bold text-sm text-primary">因 2</div>
+            <div className="font-bold text-xs text-primary">因 2</div>
             <Dropdown 
               className="w-full" 
               value={cause2Group} 
@@ -116,11 +116,11 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
             {cause2Group && !cause2Group.startsWith("label_") && (
               <div className="flex flex-col space-y-2 mt-2 max-h-[300px] overflow-y-auto p-2 bg-muted/5 rounded border border-border/30">
                 {groups.find(g => g.name === cause2Group)?.rows.map((r: any) => (
-                  <label key={r.key} className="flex items-center gap-3 text-sm cursor-pointer hover:bg-muted/20 p-1.5 rounded">
+                  <label key={r.key} className="flex items-center gap-3 text-xs cursor-pointer hover:bg-muted/20 p-1.5 rounded">
                     <input type="checkbox" checked={cause2Keys.includes(r.key)} 
                       onChange={(e) => setCause2Keys(prev => e.target.checked ? [...prev, r.key] : prev.filter(k => k !== r.key))} 
                       className="w-4 h-4" />
-                    <span className="font-mono text-xs text-muted-foreground">{r.key}</span>
+                    <span className="font-mono text-xs text-[#94a3b8]">{r.key}</span>
                     <span>{r.display_name}</span>
                   </label>
                 ))}
@@ -128,11 +128,11 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
             )}
           </div>
 
-          <div className="text-2xl text-muted-foreground pt-8">➔</div>
+          <div className="text-2xl text-[#94a3b8] pt-8">➔</div>
 
           {/* 果 */}
           <div className="space-y-3">
-            <div className="font-bold text-sm text-green-500">果 (L0n)</div>
+            <div className="font-bold text-xs text-green-500">果 (L0n)</div>
             <TextInput placeholder="输入中文名..." value={resultName} onChange={setResultName} />
             <TextInput placeholder="输入英文 Key (可选)..." value={resultKey} onChange={setResultKey} />
             <TextInput placeholder="所属分组 (可选)..." value={resultGroup} onChange={setResultGroup} />

@@ -89,7 +89,7 @@ export function SyncData() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6">
-        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-foreground">
+        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-white">
           <Database className="w-6 h-6 text-primary" />
           数据同步中心
         </h1>
@@ -144,7 +144,7 @@ export function SyncData() {
         </div>
         
         {/* 渲染整个数组 */}
-        <div className="p-4 flex-1 overflow-y-auto font-mono text-sm text-green-400 whitespace-pre-wrap">
+        <div className="p-4 flex-1 overflow-y-auto font-mono text-xs text-green-400 whitespace-pre-wrap">
           {logs.map((log, idx) => (
             <div key={idx} className="mb-1">{log}</div>
           ))}

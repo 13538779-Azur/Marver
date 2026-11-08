@@ -21,13 +21,13 @@ export function SampleProcess() {
       
       {/* 页面标题 */}
       <div>
-        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-foreground">
+        <h1 className="text-[18px] font-semibold mb-2 flex items-center gap-2 text-white">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
             <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
           </svg>
           前测研究 Sample Process
         </h1>
-        <p className="text-sm text-muted-foreground">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
+        <p className="text-xs text-[#94a3b8]">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
 
       {/* 输入表单 */}
@@ -35,20 +35,20 @@ export function SampleProcess() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div>
-              <div className="text-sm text-muted-foreground mb-1">code</div>
+              <div className="text-xs text-[#94a3b8] mb-1">code</div>
               <TextInput 
                 value={stockCode} 
                 onChange={setStockCode} 
                 disabled={taskStatus === "polling" || taskStatus === "submitting"} 
-                className="h-7 border-b border-t-0 border-l-0 border-r-0 rounded-none px-0 focus:ring-0 focus:border-[#255485] text-[16px] font-mono" 
+                className="h-7 border-b border-t-0 border-l-0 border-r-0 rounded-none px-0 focus:ring-0 focus:border-[#255485] text-xs font-mono" 
               />
             </div>
             <div>
-              <div className="text-sm text-muted-foreground mb-1">name</div>
-              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center border-b border-border/50">{stockName}</div>
+              <div className="text-xs text-[#94a3b8] mb-1">name</div>
+              <div className="text-xs font-semibold text-white h-7 flex items-center border-b border-border/50">{stockName}</div>
             </div>
             <div>
-              <div className="text-sm text-muted-foreground mb-1">选择工作单 (Strategy)</div>
+              <div className="text-xs text-[#94a3b8] mb-1">选择工作单 (Strategy)</div>
               <Dropdown 
                 value={strategyId} 
                 onChange={setStrategyId}
@@ -57,8 +57,8 @@ export function SampleProcess() {
               />
             </div>
             <div>
-              <div className="text-sm text-muted-foreground mb-1">子形态</div>
-              <div className="text-[16px] font-semibold text-foreground h-7 flex items-center border-b border-border/50">(qlib回写)</div>
+              <div className="text-xs text-[#94a3b8] mb-1">子形态</div>
+              <div className="text-xs font-semibold text-white h-7 flex items-center border-b border-border/50">(qlib回写)</div>
             </div>
           </div>
 
@@ -67,11 +67,11 @@ export function SampleProcess() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="flex gap-6 w-full md:w-auto">
               <div className="flex-1 md:w-[200px]">
-                <div className="text-sm text-muted-foreground mb-2">窗口期 from</div>
+                <div className="text-xs text-[#94a3b8] mb-2">窗口期 from</div>
                 <DateGridPicker value={startDate} onChange={setStartDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
               </div>
               <div className="flex-1 md:w-[200px]">
-                <div className="text-sm text-muted-foreground mb-2">窗口期 until</div>
+                <div className="text-xs text-[#94a3b8] mb-2">窗口期 until</div>
                 <DateGridPicker value={endDate} onChange={setEndDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
               </div>
             </div>
@@ -119,7 +119,7 @@ export function SampleProcess() {
       {taskStatus === "success" && resultData && resultData.pipeline && (
         <div className="space-y-6 pt-6 border-t border-border/50">
           <div className="flex justify-between items-center">
-            <h2 className="text-lg font-semibold flex items-center gap-2">
+            <h2 className="text-[18px] font-semibold flex items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
                 <path fillRule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5"/>
               </svg>
@@ -152,7 +152,7 @@ export function SampleProcess() {
                         <div className="w-4 flex justify-center shrink-0">
                           <Layers className="w-4 h-4 text-primary/70 shrink-0" />
                         </div>
-                        <span className="text-sm font-bold text-muted-foreground truncate">{group.title}</span>
+                        <span className="text-xs font-bold text-[#94a3b8] truncate">{group.title}</span>
                       </div>
                       
                       <div className="pl-4 ml-2 border-l border-border/30 space-y-1">
@@ -165,10 +165,10 @@ export function SampleProcess() {
                                 <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                                 <div className="flex items-center gap-2 w-[220px] shrink-0 overflow-hidden pr-2">
                                   <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/40 shrink-0" />
-                                  <span className="text-sm text-foreground/80 truncate">{sub.label}</span>
+                                  <span className="text-xs text-white/80 truncate">{sub.label}</span>
                                 </div>
                                 <div className="flex-1 flex items-center pl-4">
-                                  <DisplayValue value={mainVal} className="text-sm font-medium text-primary" />
+                                  <DisplayValue value={mainVal} className="text-xs font-medium text-primary" />
                                 </div>
                               </div>
 
@@ -181,13 +181,13 @@ export function SampleProcess() {
                                         <div className="flex items-center gap-2 relative min-h-[28px]">
                                           <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
                                           <div className="w-1 h-1 rounded-full bg-muted-foreground/20 shrink-0"></div>
-                                          <span className="text-xs text-muted-foreground/60 w-[180px] shrink-0">{child.label}</span>
+                                          <span className="text-xs text-[#94a3b8]/60 w-[180px] shrink-0">{child.label}</span>
                                           
                                           <div className="flex-1 pl-2">
                                             {child.evalKey ? (
                                               <EvalAxis data={resultData.features?.[child.evalKey]} evalKey={child.evalKey} params={resultData.params || {}} />
                                             ) : (
-                                              <DisplayValue value={childVal} className="text-xs text-foreground/80" />
+                                              <DisplayValue value={childVal} className="text-xs text-white/80" />
                                             )}
                                           </div>
                                         </div>
@@ -209,7 +209,7 @@ export function SampleProcess() {
 
               {/* 第三列：防伪校验 */}
               <div className="w-[280px] shrink-0">
-                <h3 className="text-sm font-semibold h-8 mb-2 text-muted-foreground flex items-center gap-2 mt-1">
+                <h3 className="text-xs font-semibold h-8 mb-2 text-[#94a3b8] flex items-center gap-2 mt-1">
                   <CheckCircle2 className="w-4 h-4" /> 防伪校验
                 </h3>
                 <div className="space-y-4 mt-2">
@@ -218,7 +218,7 @@ export function SampleProcess() {
                     .map(([key, val]: any) => (
                       <div key={key} className="flex flex-col gap-1 border-b border-border/50 pb-3 last:border-0">
                         <div className="flex items-center justify-between w-full">
-                           <span className="text-sm font-medium truncate">{key}</span>
+                           <span className="text-xs font-medium truncate">{key}</span>
                         </div>
                         <div className="pl-6">
                            <StatusBadge status={val.status} reason={val.reason} />
@@ -238,13 +238,13 @@ export function SampleProcess() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-lg shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
+              <h3 className="text-[18px] font-semibold flex items-center gap-2">
                 <Database className="w-5 h-5 text-primary" /> Qlib 特征回写与决策规则
               </h3>
               <Button variant="ghost" onClick={() => setShowQlib(false)} icon={<X className="w-5 h-5" />} className="px-2" />
             </div>
             <div className="p-6 overflow-y-auto bg-background">
-              <pre className="text-sm font-mono text-muted-foreground whitespace-pre-wrap">
+              <pre className="text-xs font-mono text-[#94a3b8] whitespace-pre-wrap">
                 {resultData?.rules || "暂无规则返回"}
               </pre>
             </div>

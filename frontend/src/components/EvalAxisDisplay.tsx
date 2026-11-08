@@ -49,8 +49,8 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
   const cursorColor = isOver || isUnder ? "bg-red-500" : "bg-foreground";
 
   let StatusIcon = Circle;
-  let iconColor = "text-muted-foreground/50";
-  if (isOver || isUnder) { StatusIcon = AlertCircle; iconColor = "text-muted-foreground"; }
+  let iconColor = "text-[#94a3b8]/50";
+  if (isOver || isUnder) { StatusIcon = AlertCircle; iconColor = "text-[#94a3b8]"; }
   else if (isInGreen) { StatusIcon = CheckCircle2; iconColor = "text-green-500"; }
   else if (isInBlue) { StatusIcon = CheckCircle2; iconColor = "text-blue-500"; }
 
@@ -64,8 +64,8 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
         <div className="flex justify-between items-center h-4 mb-0.5">
           <span className={`text-xs font-mono flex items-center gap-1 ${isOver || isUnder ? 'text-red-500' : isInGreen ? 'text-green-500' : 'text-blue-500'}`}>
             {value.toFixed(2)}
-            {isOver && <span className="text-[10px] font-bold">↑</span>}
-            {isUnder && <span className="text-[10px] font-bold">↓</span>}
+            {isOver && <span className="text-xs font-bold">↑</span>}
+            {isUnder && <span className="text-xs font-bold">↓</span>}
           </span>
         </div>
         
@@ -88,7 +88,7 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
         </div>
 
         {/* 底部数字 (单行排布，死守高度 12px) */}
-        <div className="relative text-[10px] text-muted-foreground font-mono h-3 mt-0.5 w-full">
+        <div className="relative text-xs text-[#94a3b8] font-mono h-3 mt-0.5 w-full">
           {hasMin && <span className="absolute left-0">{min_limit}</span>}
           {hasMax && <span className="absolute right-0">{max_limit}</span>}
           {hasRefLow && <span className="absolute text-green-500/70" style={{ left: `${refLowPct}%`, transform: 'translateX(-50%)' }}>{ref_low}</span>}

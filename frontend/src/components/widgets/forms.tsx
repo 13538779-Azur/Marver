@@ -9,7 +9,7 @@ export function TextInput({ value, onChange, placeholder, className = "", disabl
       onChange={(e) => onChange(e.target.value)} 
       placeholder={placeholder} 
       disabled={disabled}
-      className={`w-full h-8 px-3 bg-transparent border border-border/50 rounded-md text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] disabled:opacity-50 disabled:cursor-not-allowed ${className}`} 
+      className={`w-full h-8 px-3 bg-transparent border border-border/50 rounded-md text-xs text-white outline-none transition-all placeholder:text-[#94a3b8] hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] disabled:opacity-50 disabled:cursor-not-allowed ${className}`} 
       {...props}
     />
   );
@@ -23,7 +23,7 @@ export function NumberInput({ value, onChange, placeholder, className = "", disa
       onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} 
       placeholder={placeholder}
       disabled={disabled}
-      className={`w-full h-8 px-3 bg-transparent border border-border/50 rounded-md text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] disabled:opacity-50 disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${className}`} 
+      className={`w-full h-8 px-3 bg-transparent border border-border/50 rounded-md text-xs text-white outline-none transition-all placeholder:text-[#94a3b8] hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] disabled:opacity-50 disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${className}`} 
       {...props}
     />
   );
@@ -64,23 +64,23 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
 
   return (
     <div className="relative" ref={containerRef}>
-      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-[16px] font-mono text-foreground hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
+      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-xs font-mono text-white hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
         <span>{value}</span>
-        <CalendarIcon className="w-4 h-4 text-muted-foreground" />
+        <CalendarIcon className="w-4 h-4 text-[#94a3b8]" />
       </div>
       {isOpen && (
         <div className="absolute top-full left-0 mt-2 z-50 bg-card border border-border rounded-md p-3 w-[220px] shadow-xl">
           <div className="flex items-center justify-between mb-2">
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-muted rounded text-muted-foreground"><ChevronLeft className="w-4 h-4" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronLeft className="w-4 h-4" /></button>
             <span className="text-xs font-semibold">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-muted rounded text-muted-foreground"><ChevronRight className="w-4 h-4" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronRight className="w-4 h-4" /></button>
           </div>
           <div className="grid grid-cols-5 gap-1">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
               return (
-                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`text-[11px] py-1.5 rounded transition-colors ${dateStr === value ? "bg-primary text-primary-foreground font-bold" : "hover:bg-muted text-foreground"}`}>
+                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`text-xs py-1.5 rounded transition-colors ${dateStr === value ? "bg-primary text-primary-foreground font-bold" : "hover:bg-muted text-white"}`}>
                   {d.getDate()}
                 </button>
               );
@@ -98,7 +98,7 @@ export function Textarea({ value, onChange, placeholder, className = "", disable
       onChange={(e) => onChange(e.target.value)} 
       placeholder={placeholder}
       disabled={disabled}
-      className={`w-full min-h-[80px] p-3 bg-transparent border border-border/50 rounded-md text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] resize-y disabled:opacity-50 disabled:cursor-not-allowed ${className}`} 
+      className={`w-full min-h-[80px] p-3 bg-transparent border border-border/50 rounded-md text-xs text-white outline-none transition-all placeholder:text-[#94a3b8] hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] resize-y disabled:opacity-50 disabled:cursor-not-allowed ${className}`} 
       {...props}
     />
   );

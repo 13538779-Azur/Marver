@@ -12,18 +12,18 @@ export function Feedback({
   const baseStyle = "inline-flex items-center gap-1.5 text-xs px-2 h-8";
   
   let Icon = Loader2;
-  let color = "text-muted-foreground";
+  let color = "text-[#94a3b8]";
   let defaultText = "";
 
   switch (status) {
     case "submitting":
       Icon = Loader2;
-      color = "text-muted-foreground";
+      color = "text-[#94a3b8]";
       defaultText = "提交中...";
       break;
     case "computing":
       Icon = Loader2;
-      color = "text-muted-foreground";
+      color = "text-[#94a3b8]";
       defaultText = "计算中...";
       break;
     case "success":
@@ -38,7 +38,7 @@ export function Feedback({
       break;
     case "stopped":
       Icon = CircleSlash;
-      color = "text-muted-foreground";
+      color = "text-[#94a3b8]";
       defaultText = "已中止";
       break;
   }
