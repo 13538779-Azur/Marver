@@ -29,9 +29,6 @@ export function NumberInput({ value, onChange, placeholder, className = "", disa
   );
 }
 
-export function Toggle({ checked, onChange }: { checked: boolean, onChange: (val: boolean) => void }) {
-  return <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 rounded border-border/50 text-primary accent-primary cursor-pointer" />;
-}
 
 
 export function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { Button, SaveButton, SaveStatusToast, NumberInput } from "../components/widgets";
+import { Button, SaveButton, SaveStatusToast, NumberInput, Checkbox } from "../components/widgets";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
@@ -203,7 +203,7 @@ export function LabelParams() {
                         )}
                       </td>
                       <td className="py-2 px-4 text-center">
-                        <input type="checkbox" checked={row.enabled === 1} onChange={(e) => handleEnabledChange(group.name, row.key, e.target.checked)} className="w-4 h-4 cursor-pointer" />
+                        <Checkbox checked={row.enabled === 1} onChange={(checked) => handleEnabledChange(group.name, row.key, checked)} />
                       </td>
                     </tr>
                   ))}
