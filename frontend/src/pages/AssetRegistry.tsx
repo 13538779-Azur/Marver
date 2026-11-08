@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Database, Search, Loader2, Link2, ArrowRight } from "lucide-react";
+import { Button } from "../components/widgets";
 
 export function AssetRegistry() {
   const [assets, setAssets] = useState<any[]>([]);
@@ -62,13 +63,13 @@ export function AssetRegistry() {
         </div>
 
         <div className="flex gap-2">
-          <button onClick={() => setFilterType("all")} className={`px-3 py-1.5 rounded-md text-sm border ${filterType === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border/50 hover:bg-muted'}`}>
+          <Button variant={filterType === 'all' ? "primary" : "secondary"} onClick={() => setFilterType("all")}>
             全部 ({assets.length})
-          </button>
+          </Button>
           {Object.entries(typeCounts).map(([type, count]) => (
-            <button key={type} onClick={() => setFilterType(type)} className={`px-3 py-1.5 rounded-md text-sm border ${filterType === type ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border/50 hover:bg-muted'}`}>
+            <Button key={type} variant={filterType === type ? "primary" : "secondary"} onClick={() => setFilterType(type)}>
               {type} ({count as number})
-            </button>
+            </Button>
           ))}
         </div>
       </div>

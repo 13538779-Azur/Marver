@@ -1,3 +1,4 @@
+import { Button } from "../widgets";
 import { useState } from "react";
 import { Code2, Trash2 } from "lucide-react";
 import { buildRuleJson } from "./buildRuleJson";
@@ -134,9 +135,9 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
               value={resultKey} onChange={(e) => setResultKey(e.target.value)} />
             <input type="text" placeholder="所属分组 (可选)..." className="w-full bg-background border border-border/50 rounded px-3 py-2 text-sm"
               value={resultGroup} onChange={(e) => setResultGroup(e.target.value)} />
-            <button onClick={handleGenerate} className="w-full bg-primary text-primary-foreground py-2 rounded font-bold text-sm mt-2 hover:bg-primary/90">
+            <Button onClick={handleGenerate} variant="primary" className="w-full mt-2">
               生成并保存
-            </button>
+            </Button>
           </div>
         </div>
       </div>

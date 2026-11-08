@@ -1,5 +1,5 @@
 import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback } from "../components/widgets";
-import { Loader2, Play, CheckCircle2, Database, Layers, Star, Square } from "lucide-react";
+import { Loader2, Play, CheckCircle2, Database, Layers, Star, Square, X } from "lucide-react";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
@@ -129,9 +129,9 @@ export function SampleProcess() {
               </svg>
               步骤与关键指标
             </h2>
-            <button onClick={() => setShowQlib(true)} className="px-4 py-2 bg-secondary text-secondary-foreground text-sm font-medium rounded-md hover:bg-secondary/80 transition-colors">
+            <Button variant="secondary" onClick={() => setShowQlib(true)}>
               查看 Qlib 结论
-            </button>
+            </Button>
           </div>
 
           <div className="p-6 rounded-lg border border-border bg-card">
@@ -245,11 +245,7 @@ export function SampleProcess() {
               <h3 className="text-lg font-semibold flex items-center gap-2">
                 <Database className="w-5 h-5 text-primary" /> Qlib 特征回写与决策规则
               </h3>
-              <button onClick={() => setShowQlib(false)} className="text-muted-foreground hover:text-foreground">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
-                </svg>
-              </button>
+              <Button variant="ghost" onClick={() => setShowQlib(false)} icon={<X className="w-5 h-5" />} className="px-2" />
             </div>
             <div className="p-6 overflow-y-auto bg-background">
               <pre className="text-sm font-mono text-muted-foreground whitespace-pre-wrap">

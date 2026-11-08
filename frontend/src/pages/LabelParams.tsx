@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { SaveButton } from "../components/widgets/SaveButton";
-import { SaveStatusToast } from "../components/widgets/SaveStatusToast";
+import { Button, SaveButton, SaveStatusToast } from "../components/widgets";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
@@ -18,6 +17,7 @@ export function LabelParams() {
   const [saving, setSaving] = useState(false);
   const [toastData, setToastData] = useState<any>(null);
   const [defVersion, setDefVersion] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
   
   const [activeTab, setActiveTab] = useState<string>("close_pct");
   const [groups, setGroups] = useState<any[]>([]);
@@ -60,6 +60,7 @@ export function LabelParams() {
     : groups.filter(g => g.name === activeTab);
 
   const handleNumChange = (groupName: string, key: string, val: number) => {
+    setIsDirty(true);
     setGroups(prev => {
       const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
       const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
@@ -100,6 +101,7 @@ export function LabelParams() {
   };
 
   const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {
+    setIsDirty(true);
     setGroups(prev => prev.map(g => {
       if (g.name !== groupName) return g;
       return { ...g, rows: g.rows.map((r: any) => r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r) };
@@ -131,6 +133,7 @@ export function LabelParams() {
         setDefVersion(data.def_version);
         if (data.payload && data.payload.groups) {
           setGroups(data.payload.groups);
+        setIsDirty(false);
         }
       } else {
         setToastData({ success: false, msg: data.msg });
@@ -157,14 +160,14 @@ export function LabelParams() {
             当前版本：<span className="font-mono bg-muted px-2 py-0.5 rounded">{defVersion || "无数据"}</span>
           </p>
         </div>
-        <SaveButton isDirty={true} saving={saving} onClick={handleSave} text="保存为新版本" />
+        <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       </div>
 
       <div className="flex flex-wrap gap-2">
         {uiTabs.map(g => (
-          <button key={g.name} onClick={() => setActiveTab(g.name)} className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${activeTab === g.name ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted"}`}>
+          <Button key={g.name} variant={activeTab === g.name ? "primary" : "secondary"} onClick={() => setActiveTab(g.name)}>
             {GROUP_NAMES[g.name] || g.name}
-          </button>
+          </Button>
         ))}
       </div>
 

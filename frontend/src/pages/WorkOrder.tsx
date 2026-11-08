@@ -1,3 +1,4 @@
+import { Button, Feedback, SaveButton, SaveStatusToast } from "../components/widgets";
 import { useState, useCallback, useEffect } from "react";
 import {
   useNodesState,
@@ -8,7 +9,7 @@ import {
   useReactFlow,
   ReactFlowProvider
 } from "@xyflow/react";
-import { Settings, Play, Loader2, ChevronDown, ChevronUp, Save } from "lucide-react";
+import { Settings, Play, ChevronDown, ChevronUp, Square } from "lucide-react";
 import { NodeLibrary } from "../components/workorder/NodeLibrary";
 import { DagCanvas } from "../components/workorder/DagCanvas";
 import { NodeParamsPanel } from "../components/workorder/NodeParamsPanel";
@@ -24,6 +25,9 @@ function WorkflowEditorContent() {
   const [defVersion, setDefVersion] = useState("");
   const [showTerminal, setShowTerminal] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastData, setToastData] = useState<any>(null);
 
   const { screenToFlowPosition } = useReactFlow();
 
@@ -50,6 +54,7 @@ function WorkflowEditorContent() {
   const onConnect = useCallback(
     (params: Connection | Edge) => {
       setEdges((eds) => addEdge({ ...params, animated: true, style: { stroke: '#3b82f6', strokeWidth: 2 } }, eds));
+      setIsDirty(true);
     },
     [setEdges]
   );
@@ -62,6 +67,7 @@ function WorkflowEditorContent() {
         data: { ...n.data, params: { ...n.data.params, [paramKey]: value } }
       };
     }));
+    setIsDirty(true);
   };
 
   const addNode = (contract: any) => {
@@ -77,6 +83,7 @@ function WorkflowEditorContent() {
       data: { label: contract.display_name, type: contract.key, params: {} },
     };
     setNodes((nds) => [...nds, newNode]);
+    setIsDirty(true);
   };
 
   // 2. 保存画布
@@ -95,13 +102,16 @@ function WorkflowEditorContent() {
       const data = await res.json();
       if (data.status === "success") {
         setDefVersion(data.def_version);
-        setResult({ status: "success", msg: `保存成功，版本：${data.def_version}` });
-        setShowTerminal(true);
+        setIsDirty(false);
+        setShowToast(true);
+        setToastData({ success: true, msg: `已存入版本：${data.def_version}` });
       } else {
-        setResult({ status: "error", msg: data.msg });
+        setShowToast(true);
+        setToastData({ success: false, msg: data.msg });
       }
     } catch (err: any) {
-      setResult({ status: "error", msg: err.message });
+      setShowToast(true);
+      setToastData({ success: false, msg: err.message });
     } finally {
       setSaving(false);
     }
@@ -150,23 +160,29 @@ function WorkflowEditorContent() {
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground mr-2">已连线: {edges.length} 条</span>
           
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="px-4 py-1.5 border border-border text-foreground font-bold rounded flex items-center gap-2 hover:bg-muted disabled:opacity-50 transition-colors"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            {saving ? "保存中..." : "保存工单"}
-          </button>
+          <SaveButton 
+            isDirty={isDirty} 
+            saving={saving} 
+            onClick={handleSave} 
+            text="保存工单" 
+          />
 
-          <button
-            onClick={handleRun}
-            disabled={loading}
-            className="px-6 py-1.5 bg-primary text-primary-foreground font-bold rounded flex items-center gap-2 hover:bg-primary/90 disabled:opacity-50 transition-colors"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-            {loading ? "测试运行中..." : "本地测试运行"}
-          </button>
+          {loading ? (
+            <>
+              <Button variant="secondary" icon={<Square className="fill-current" />} disabled>
+                中止
+              </Button>
+              <Feedback status="computing" message="测试运行中..." />
+            </>
+          ) : (
+            <>
+              <Button variant="primary" onClick={handleRun} icon={<Play className="fill-current" />}>
+                本地测试运行
+              </Button>
+              {result?.status === "success" && <Feedback status="success" message="运行成功" />}
+              {result?.status === "error" && <Feedback status="failed" message={result.msg || "运行报错"} />}
+            </>
+          )}
         </div>
       </div>
 
@@ -222,6 +238,7 @@ function WorkflowEditorContent() {
           </div>
         )}
       </div>
+      <SaveStatusToast isOpen={showToast} onClose={() => setShowToast(false)} data={toastData} />
     </div>
   );
 }

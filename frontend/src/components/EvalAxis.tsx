@@ -1,3 +1,4 @@
+import { Button } from "./widgets";
 import { ShieldAlert, ChevronRight, ChevronLeft } from "lucide-react";
 import { useState } from "react";
 
@@ -60,12 +61,9 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
               <ShieldAlert className="w-4 h-4" />
               {config.label}
             </div>
-            <button 
-              onClick={handleEditClick}
-              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
+            <Button variant="ghost" onClick={handleEditClick}>
               设置 <ChevronRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
           
           {/* 数轴上移，高度减为 1.5 (约 6px，更精致) */}
@@ -95,12 +93,9 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
               <ShieldAlert className="w-4 h-4" />
               {config.label}
             </div>
-            <button 
-              onClick={handleCancel}
-              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" /> 取消
-            </button>
+            <Button variant="ghost" onClick={handleCancel} icon={<ChevronLeft className="w-4 h-4" />}>
+              取消
+            </Button>
           </div>
           
           <div className="space-y-4 mb-6 mt-6">
@@ -123,12 +118,9 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
           </div>
           
           <div className="flex justify-end mt-4">
-            <button 
-              onClick={handleApply}
-              className="px-6 py-1.5 bg-blue-500 text-white text-sm font-medium rounded hover:bg-blue-600 transition-colors shadow-sm"
-            >
+            <Button variant="primary" onClick={handleApply}>
               保存参数
-            </button>
+            </Button>
           </div>
         </div>
       )}
