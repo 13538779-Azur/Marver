@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { Button, SaveButton, SaveStatusToast } from "../components/widgets";
+import { Button, SaveButton, SaveStatusToast, NumberInput } from "../components/widgets";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
@@ -196,11 +196,9 @@ export function LabelParams() {
                       <td className="py-2 px-4 font-mono text-xs text-muted-foreground">{row.key}</td>
                       <td className="py-2 px-4">
                         {activeTab !== "boolean" && (
-                          <input
-                            type="number"
-                            className="w-full bg-background border border-border/50 rounded px-2 py-1 focus:outline-none focus:border-primary text-sm text-foreground"
-                            value={row.param_num === null || row.param_num === undefined ? "" : row.param_num}
-                            onChange={(e) => handleNumChange(group.name, row.key, e.target.value === "" ? null : parseFloat(e.target.value))}
+                          <NumberInput
+                            value={row.param_num}
+                            onChange={(val: any) => handleNumChange(group.name, row.key, val)}
                           />
                         )}
                       </td>

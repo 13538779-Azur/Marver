@@ -1,4 +1,4 @@
-import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback, Dropdown } from "../components/widgets";
+import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback, Dropdown, TextInput } from "../components/widgets";
 import { Loader2, Play, CheckCircle2, Database, Layers, Star, Square, X } from "lucide-react";
 import { MetricsGrid } from "../components/MetricsGrid";
 import EvalAxis from "../components/EvalAxisDisplay";
@@ -36,12 +36,11 @@ export function SampleProcess() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div>
               <div className="text-sm text-muted-foreground mb-1">code</div>
-              <input 
-                type="text" 
+              <TextInput 
                 value={stockCode} 
-                onChange={(e) => setStockCode(e.target.value)} 
+                onChange={setStockCode} 
                 disabled={taskStatus === "polling" || taskStatus === "submitting"} 
-                className="text-[16px] font-mono text-foreground bg-transparent w-full focus:outline-none border-b border-border/50 h-7" 
+                className="h-7 border-b border-t-0 border-l-0 border-r-0 rounded-none px-0 focus:ring-0 focus:border-[#255485] text-[16px] font-mono" 
               />
             </div>
             <div>

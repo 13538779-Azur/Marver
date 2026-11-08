@@ -1,4 +1,4 @@
-import { Button } from "./widgets";
+import { Button, NumberInput } from "./widgets";
 import { ShieldAlert, ChevronRight, ChevronLeft } from "lucide-react";
 import { useState } from "react";
 
@@ -107,11 +107,9 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
             ].map(item => (
               <div key={item.key} className="flex items-center gap-4">
                 <label className="text-sm text-muted-foreground w-24 shrink-0">{item.label}</label>
-                <input 
-                  type="number" 
-                  value={tempData[item.key] ?? ""} 
-                  onChange={(e) => setTempData({ ...tempData, [item.key]: parseFloat(e.target.value) })}
-                  className="w-full h-9 px-3 bg-background border border-border/50 rounded-md text-foreground text-sm outline-none focus:border-primary/50 transition-colors" 
+                <NumberInput 
+                  value={tempData[item.key]} 
+                  onChange={(val: any) => setTempData({ ...tempData, [item.key]: val })}
                 />
               </div>
             ))}

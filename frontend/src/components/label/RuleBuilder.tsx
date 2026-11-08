@@ -1,4 +1,4 @@
-import { Button, Dropdown } from "../widgets";
+import { Button, Dropdown, TextInput } from "../widgets";
 import { useState } from "react";
 import { Code2, Trash2 } from "lucide-react";
 import { buildRuleJson } from "./buildRuleJson";
@@ -133,12 +133,9 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
           {/* 果 */}
           <div className="space-y-3">
             <div className="font-bold text-sm text-green-500">果 (L0n)</div>
-            <input type="text" placeholder="输入中文名..." className="w-full bg-background border border-border/50 rounded px-3 py-2 text-sm"
-              value={resultName} onChange={(e) => setResultName(e.target.value)} />
-            <input type="text" placeholder="输入英文 Key (可选)..." className="w-full bg-background border border-border/50 rounded px-3 py-2 text-sm"
-              value={resultKey} onChange={(e) => setResultKey(e.target.value)} />
-            <input type="text" placeholder="所属分组 (可选)..." className="w-full bg-background border border-border/50 rounded px-3 py-2 text-sm"
-              value={resultGroup} onChange={(e) => setResultGroup(e.target.value)} />
+            <TextInput placeholder="输入中文名..." value={resultName} onChange={setResultName} />
+            <TextInput placeholder="输入英文 Key (可选)..." value={resultKey} onChange={setResultKey} />
+            <TextInput placeholder="所属分组 (可选)..." value={resultGroup} onChange={setResultGroup} />
             <Button onClick={handleGenerate} variant="primary" className="w-full mt-2">
               生成并保存
             </Button>
