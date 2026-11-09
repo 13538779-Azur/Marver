@@ -6,7 +6,7 @@ def extract_rally_shape(df: pd.DataFrame, d0_idx, d5_idx):
     seg = df.loc[d0_idx:d5_idx].copy()
     if len(seg) < 2: return None
 
-    dates = seg.index.tolist()
+    dates = seg['日期'].astype(str).tolist()
     closes = seg['收盘'].values
     returns = seg['daily_return'].fillna(0).values
     
@@ -60,7 +60,7 @@ def extract_rally_shape(df: pd.DataFrame, d0_idx, d5_idx):
             "type": "peak", 
             "date": curr_peak["peak_date"], 
             "close": curr_peak["peak_close"],
-            "days_from_prev": curr_peak["peak_idx"] - (structure[-2]["idx"] if "idx" in structure[-2] else 0)
+            "days_from_prev": curr_peak["peak_idx"] - (structure[-2]["idx"] if len(structure) >= 2 and "idx" in structure[-2] else 0)
         })
         
         # 客观记录峰谷

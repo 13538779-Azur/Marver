@@ -91,6 +91,8 @@ def run_metrics_sync(progress_cb=None):
     log("[7/9] 查用户表白名单 (User_daily)...")
     user_whitelist = [r['代码'] for r in db.query("SELECT DISTINCT 代码 FROM User_daily")]
     codes_ud_str = "','".join(user_whitelist)
+    # 加上这行，打印真实的长度
+    log(f"      🚨 当前白名单数量: {len(user_whitelist)} 只")
 
     # 第八步：准备拼装
     log("[8/9] 准备拼装数据...")
@@ -119,7 +121,7 @@ def run_metrics_sync(progress_cb=None):
                     ROUND(IFNULL(d.盘后成交量, 0) / NULLIF(d.成交量 + IFNULL(d.盘后成交量, 0), 0), 2) AS 盘后异动
                 FROM 日线 d
                 JOIN 日均线 a ON d.日线ID = a.ID
-                WHERE d.日线ID NOT IN (SELECT 日线ID FROM User_daily) 
+                WHERE d.代码 IN ('{codes_ud_str}')
                   AND d.日期 > '{max_ud_date.date()}'
             """
             inserted = db.execute(sql_sync)
