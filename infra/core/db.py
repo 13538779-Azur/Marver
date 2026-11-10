@@ -21,11 +21,14 @@
 """
 
 import warnings
+import inspect
+import re
 import pandas as pd
 import pymysql
 from sqlalchemy import create_engine
 import json
 warnings.filterwarnings('ignore')
+from infra.contracts.name_mapping import translate_df_columns
 
 # ============================================================
 # 数据库配置
@@ -72,7 +75,7 @@ def get_cursor(conn):
 # ── 2. 通用查询与执行（纯透传，零转置）──
 def query(sql, params=None, as_df=False):
     """通用查询。
-    - as_df=True  → DataFrame（列类型保持驱动原生返回，不做任何转换）
+    - as_df=True  → DataFrame（自动将中文列名翻译为英文，列类型保持原生）
     - as_df=False → list[tuple]（透传原生 datetime.date）
     """
     conn = get_conn()
@@ -88,14 +91,47 @@ def query(sql, params=None, as_df=False):
         cols = [d[0] for d in cur.description] if cur.description else []
         cur.close()
         if as_df:
-            return pd.DataFrame(rows, columns=cols)
+            df = pd.DataFrame(rows, columns=cols)
+            return translate_df_columns(df)  # 自动将中文列名转为标准英文字段
         return rows
     finally:
         conn.close()
 
 
+PROTECTED_TABLES = ["User_daily", "交易日", "交易明细", "日均线", "日线", "概要"]
+WRITE_WHITELIST = ["sync.py", "fetch_daily.py", "patch_user_daily.py"]
+
+def _check_write_permission(sql: str):
+    """防呆拦截：检查是否有权限写入受保护的源表"""
+    sql_upper = sql.upper().strip()
+    
+    # 1. 不是写操作，放行
+    if not any(sql_upper.startswith(kw) for kw in ["INSERT", "UPDATE", "DELETE", "REPLACE", "ALTER", "DROP"]):
+        return
+        
+    # 2. 检查是否触碰了受保护的 6 张表（精准匹配表名边界）
+    touched_tables = []
+    for table in PROTECTED_TABLES:
+        # 匹配 UPDATE `表` 或 UPDATE 表 或 INSERT INTO 表 等
+        if re.search(rf"(UPDATE|INSERT\s+INTO|DELETE\s+FROM|REPLACE\s+INTO|ALTER\s+TABLE|DROP\s+TABLE)\s+`?{table}`?", sql, re.IGNORECASE):
+            touched_tables.append(table)
+            
+    if not touched_tables:
+        return  # 没碰源表，放行
+        
+    # 3. 获取调用者并检查白名单
+    caller_file = inspect.stack()[2].filename
+    if not any(wl in caller_file for wl in WRITE_WHITELIST):
+        raise PermissionError(
+            f"🚫 防呆拦截：您的代码({caller_file})无权修改源表 {touched_tables}！\n"
+            f"只有 {WRITE_WHITELIST} 具备写权限。"
+        )
+
 def execute(sql, params=None, many=False):
     """通用写入 / 更新。调用方负责入库前完成全部转置。"""
+    # 核心：执行前先过安检
+    _check_write_permission(sql)
+    
     conn = get_conn()
     try:
         cur = conn.cursor()

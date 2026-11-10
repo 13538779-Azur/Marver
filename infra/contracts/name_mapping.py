@@ -10,12 +10,14 @@ DB_TO_EN = {
     # 基础事实与行情
     "代码": "code",
     "日期": "date",
+    "日线ID": "day_id",
     "开盘": "open",
     "最高": "high",
     "最低": "low",
     "收盘": "close",
     "昨收": "prev_close",
     "成交量": "volume",
+    "盘后成交量": "post_volume",
     "成交额": "amount",
     
     # 均线与量能
@@ -31,7 +33,22 @@ DB_TO_EN = {
     "TP": "typical_price",
     "盘后异动": "post_market_anomaly",
     
-    # 日线天数
+    # 衍生客观指标
+    "daily_return": "daily_return",
+    "amplitude": "amplitude",
+    "gap": "gap",
+    "upper_shadow": "upper_shadow",
+    "upper_shadow_ratio": "upper_shadow_ratio",
+    "lower_shadow": "lower_shadow",
+    "lower_shadow_ratio": "lower_shadow_ratio",
+    "body_change": "body_change",
+    "body_change_ratio": "body_change_ratio",
+    "close_pct": "close_pct",
+    "open_pct": "open_pct",
+    "high_pct": "high_pct",
+    "low_pct": "low_pct",
+    
+    # 日线天数 (部分可能存在其他表)
     "最低价60日": "price_min_60",
     "最高价60日": "price_max_60",
     "间隔60最低天数": "days_since_min_60",
