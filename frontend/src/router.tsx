@@ -9,6 +9,7 @@ const WorkOrderEditor = lazy(() => import("@/pages/WorkOrder").then(m => ({ defa
 const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const SyncData = lazy(() => import("@/pages/SyncData").then(m => ({ default: m.SyncData })));
 const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
+const RallyPreview = lazy(() => import("@/pages/RallyPreview").then(m => ({ default: m.RallyPreview })));
 
 const wrap = (Component: any) => (
   <Layout>
@@ -33,6 +34,12 @@ export const router = createBrowserRouter([
     children: [
       { path: "params", element: wrap(LabelParams) },
       { path: "editor", element: wrap(LabelEditor) },
+    ]
+  },
+  {
+    path: "/preview",
+    children: [
+      { path: "rally", element: wrap(RallyPreview) },
     ]
   },
   {

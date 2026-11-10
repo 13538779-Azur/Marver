@@ -93,7 +93,6 @@ def run_download_and_save(progress_cb=None):
     total = len(formatted_codes)
     batch_size = 195
     success_count = 0
-    insert_count = 0
 
     try:
         with open(raw_data_file, "w", encoding="utf-8") as f_out:
@@ -133,36 +132,7 @@ def run_download_and_save(progress_cb=None):
                         f_out.write("\t".join(row) + "\n")
                         success_count += 1
                         
-                        # --- 只写 日线 表 ---
-                        if fields[8] != '0': # 有volume才入库
-                            # 核心极简逻辑：每支股找各自最大的一个day_id，+1
-                            res_self = db.query(f"SELECT day_id FROM 日线 WHERE code = '{pure_code}' ORDER BY date DESC LIMIT 1")
-                            if res_self and res_self[0].get('day_id'):
-                                new_seq = int(str(res_self[0]['day_id'])[-4:]) + 1
-                            else:
-                                new_seq = 1
-                                
-                            # 拼接day_id
-                            if pure_code < '600000':
-                                daily_id = pure_code + str(new_seq)
-                            else:
-                                daily_id = '1' + pure_code[1:6] + str(new_seq)
-                                
-                            sql = """
-                                INSERT IGNORE INTO 日线 (code, date, open, low, high, close, amount, volume, prev_close, day_id) 
-                                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                            """
-                            params = (pure_code, trade_date, fields[1], fields[5], fields[4], fields[3], fields[9], fields[8], fields[2], daily_id)
-                            try:
-                                db.execute(sql, params)
-                                insert_count += 1
-                                
-                                # 顺便记录到公共日历（只插date，日ID交给数据库自增）
-                                if not date_logged:
-                                    db.execute(f"INSERT IGNORE INTO 交易日 (交易date) VALUES ('{trade_date}')")
-                                    date_logged = True
-                            except Exception:
-                                pass
+                        # --- 只落本地文件，不写任何表（入库归 sync）---
                                 
                     except Exception:
                         continue
@@ -171,7 +141,7 @@ def run_download_and_save(progress_cb=None):
                 log(f"⏳ 下载进度: {min(i + batch_size, total)}/{total} 只股票...")
                 time.sleep(0.5)
 
-        log(f"🎉 下载完毕！本地保存 {success_count} 条，入库日线 {insert_count} 条。")
+        log(f"🎉 下载完毕！本地保存 {success_count} 条。")
         return True
 
     except Exception as e:

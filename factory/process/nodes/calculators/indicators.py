@@ -16,13 +16,13 @@ def calc_daily_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataF
     """追加 4 列：换手率TR、TP、daily_return、amplitude。
     daily_return/amplitude 依赖昨收（组内 shift(1)），
     批首行昨收缺口由调用方（patch）算前回填。"""
-    missing = {'code', 'volume', 'total_share', 'high', 'low', 'close'} - set(df.columns)
+    missing = {'code', 'volume', 'float_share', 'high', 'low', 'close'} - set(df.columns)
     if missing:
         raise KeyError(f'calc_daily_indicators 缺少源列: {missing}')
 
-    # 换手率 TR
+    # 换手率 TR（volume=股，float_share=手，结果即百分数）
     if overwrite or 'turnover_ratio' not in df.columns:
-        df['turnover_ratio'] = (df['volume'] / df['total_share'].replace(0, np.nan)).round(3)
+        df['turnover_ratio'] = (df['volume'] / df['float_share'].replace(0, np.nan)).round(3)
 
     # TP 典型价格（不依赖昨收，round 4）
     if overwrite or 'typical_price' not in df.columns:
