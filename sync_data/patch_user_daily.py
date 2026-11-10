@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Factory/datasync/patch_user_daily.py —— User_daily 宽表 最高/最低涨幅 补丁
+Factory/datasync/patch_user_daily.py —— User_daily 宽表 high/low涨幅 补丁
 """
 import os, sys, time, traceback
 
@@ -18,7 +18,7 @@ NEW_COLS = ['high_pct', 'low_pct']
 
 
 def run_patch():
-    print("🚀 开始执行 User_daily 宽表 最高/最低涨幅 补丁...")
+    print("🚀 开始执行 User_daily 宽表 high/low涨幅 补丁...")
     t0 = time.time()
     try:
         total = _do_patch()
@@ -33,47 +33,47 @@ def run_patch():
 
 def _do_patch() -> int:
     # ============ 1. 读白名单与首行ID ============
-    wl_rows = db.query("SELECT 代码, MIN(日线ID) AS min_id FROM User_daily GROUP BY 代码")
+    wl_rows = db.query("SELECT code, MIN(day_id) AS min_id FROM User_daily GROUP BY code")
     if not wl_rows:
         print("❌ User_daily 为空，终止。")
         return 0
     
-    whitelist = {str(r['代码']).strip() for r in wl_rows if r['代码']}
+    whitelist = {str(r['code']).strip() for r in wl_rows if r['code']}
     first_ids = {int(r['min_id']) for r in wl_rows if r['min_id']}
     print(f"📋 白名单 {len(whitelist)} 只 | 首行ID {len(first_ids)} 条")
 
-    # ============ 2. 借首行前一日收盘 ============
+    # ============ 2. 借首行前一日close ============
     borrow_rows = db.query("""
-        SELECT u.日线ID AS 首行ID, d.日线ID AS 借ID, d.日期 AS 借日, d.收盘 AS 前收
-        FROM (SELECT 代码, MIN(日线ID) AS m FROM User_daily GROUP BY 代码) t
-        JOIN User_daily u ON u.代码 = t.代码 AND u.日线ID = t.m
-        JOIN 日线 d       ON d.日线ID + 0 = t.m + 0 - 1
+        SELECT u.day_id AS first_day_id, d.day_id AS borrowed_day_id, d.date AS borrowed_date, d.close AS prev_close
+        FROM (SELECT code, MIN(day_id) AS m FROM User_daily GROUP BY code) t
+        JOIN User_daily u ON u.code = t.code AND u.day_id = t.m
+        JOIN 日线 d       ON d.day_id + 0 = t.m + 0 - 1
     """)
-    borrow = {int(r['首行ID']): float(r['前收']) for r in borrow_rows if r['前收'] is not None}
-    print(f"📥 首行前一日收盘取到 {len(borrow)} / {len(whitelist)} 只")
+    borrow = {int(r['first_day_id']): float(r['prev_close']) for r in borrow_rows if r['prev_close'] is not None}
+    print(f"📥 首行前一日close取到 {len(borrow)} / {len(whitelist)} 只")
 
     # ============ 3. 取基础数据 ============
     in_clause = ",".join(repr(c) for c in sorted(whitelist))
-    base = ['日线ID', '代码', '日期', '开盘', '最高', '最低', '收盘']
+    base = ['day_id', 'code', 'date', 'open', 'high', 'low', 'close']
     rows = db.query(
-        f"SELECT {', '.join(base)} FROM User_daily WHERE 代码 IN ({in_clause}) ORDER BY 代码, 日期")
+        f"SELECT {', '.join(base)} FROM User_daily WHERE code IN ({in_clause}) ORDER BY code, date")
     
     if not rows:
         return 0
         
     df = pd.DataFrame(rows)
-    df['日线ID'] = df['日线ID'].astype(int)
+    df['day_id'] = df['day_id'].astype(int)
     for c in base[3:]:
         df[c] = pd.to_numeric(df[c], errors='coerce')
 
     # 3.1 合成行：给首行前插假行以提供前收
-    syn = df[df['日线ID'].isin(first_ids)][base].copy()
-    syn['开盘'] = None; syn['最高'] = None; syn['最低'] = None
-    syn['收盘'] = syn['日线ID'].map(borrow)      
+    syn = df[df['day_id'].isin(first_ids)][base].copy()
+    syn['open'] = None; syn['high'] = None; syn['low'] = None
+    syn['close'] = syn['day_id'].map(borrow)      
     syn['_syn'] = 1
     df['_syn'] = 0
     df = pd.concat([syn, df], ignore_index=True) \
-           .sort_values(['代码', '日期', '_syn'],
+           .sort_values(['code', 'date', '_syn'],
                         ascending=[True, True, False],   
                         kind='stable').reset_index(drop=True)
 
@@ -91,14 +91,14 @@ def _do_patch() -> int:
 
     # 3.5 批量写回（只更新这 2 列）
     todo = df[NEW_COLS].notna().any(axis=1)
-    sub = df.loc[todo, NEW_COLS + ['日线ID']]
+    sub = df.loc[todo, NEW_COLS + ['day_id']]
     n = len(sub)
     if n == 0:
         print("✅ 新增 2 列已全部就位，共计 0 行。")
         return 0
 
     BATCH = 500
-    ids = sub['日线ID'].astype(int).tolist()
+    ids = sub['day_id'].astype(int).tolist()
     vals = {c: [round(v, 2) if pd.notna(v) else None for v in sub[c]] for c in NEW_COLS}
 
     done = 0
@@ -106,10 +106,10 @@ def _do_patch() -> int:
         chunk = ids[k:k + BATCH]
         m = len(chunk)
         set_expr = ", ".join(
-            f"{c}=CASE 日线ID " + " ".join(["WHEN %s THEN %s"] * m) + f" ELSE {c} END"
+            f"{c}=CASE day_id " + " ".join(["WHEN %s THEN %s"] * m) + f" ELSE {c} END"
             for c in NEW_COLS)
         sql = (f"UPDATE User_daily SET {set_expr} "
-               f"WHERE 日线ID IN ({','.join(['%s'] * m)})")
+               f"WHERE day_id IN ({','.join(['%s'] * m)})")
         params = []
         for c in NEW_COLS:                       
             for i in range(m):

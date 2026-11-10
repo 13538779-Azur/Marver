@@ -27,11 +27,11 @@ HEADERS = {
 }
 
 CSV_HEADERS = [
-    "代码", "名称", "今开", "昨收", "现价", "最高", "最低", 
-    "买一价", "卖一价", "成交量", "成交额", 
+    "code", "name", "今开", "prev_close", "现价", "high", "low", 
+    "买一价", "卖一价", "volume", "amount", 
     "买一量", "买一价2", "买二量", "买二价", "买三量", "买三价", "买四量", "买四价", "买五量", "买五价",
     "卖一量", "卖一价2", "卖二量", "卖二价", "卖三量", "卖三价", "卖四量", "卖四价", "卖五量", "卖五价",
-    "日期", "时间", "状态"
+    "date", "时间", "状态"
 ]
 
 def fetch_sina_data(symbols):
@@ -61,7 +61,7 @@ def run_download_and_save(progress_cb=None):
     trade_date = f0[30] # 格式 2026-10-27
     ipo_date = trade_date.replace('-', '')
 
-    # 2. 数据库准备 (日期公共日历标记)
+    # 2. 数据库准备 (date公共日历标记)
     try:
         date_logged = False
 
@@ -80,7 +80,7 @@ def run_download_and_save(progress_cb=None):
     raw_data_file = os.path.join(raw_sina_dir, f"sina_raw_{ipo_date}.txt")
     log(f"📝 原始数据将写入本地：{raw_data_file}")
 
-    # 4. 格式化请求代码
+    # 4. 格式化请求code
     formatted_codes = []
     for c in whitelist:
         if c.startswith('sh') or c.startswith('sz'):
@@ -134,22 +134,22 @@ def run_download_and_save(progress_cb=None):
                         success_count += 1
                         
                         # --- 只写 日线 表 ---
-                        if fields[8] != '0': # 有成交量才入库
-                            # 核心极简逻辑：每支股找各自最大的一个日线ID，+1
-                            res_self = db.query(f"SELECT 日线ID FROM 日线 WHERE 代码 = '{pure_code}' ORDER BY 日期 DESC LIMIT 1")
-                            if res_self and res_self[0].get('日线ID'):
-                                new_seq = int(str(res_self[0]['日线ID'])[-4:]) + 1
+                        if fields[8] != '0': # 有volume才入库
+                            # 核心极简逻辑：每支股找各自最大的一个day_id，+1
+                            res_self = db.query(f"SELECT day_id FROM 日线 WHERE code = '{pure_code}' ORDER BY date DESC LIMIT 1")
+                            if res_self and res_self[0].get('day_id'):
+                                new_seq = int(str(res_self[0]['day_id'])[-4:]) + 1
                             else:
                                 new_seq = 1
                                 
-                            # 拼接日线ID
+                            # 拼接day_id
                             if pure_code < '600000':
                                 daily_id = pure_code + str(new_seq)
                             else:
                                 daily_id = '1' + pure_code[1:6] + str(new_seq)
                                 
                             sql = """
-                                INSERT IGNORE INTO 日线 (代码, 日期, 开盘, 最低, 最高, 收盘, 成交额, 成交量, 昨收, 日线ID) 
+                                INSERT IGNORE INTO 日线 (code, date, open, low, high, close, amount, volume, prev_close, day_id) 
                                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             """
                             params = (pure_code, trade_date, fields[1], fields[5], fields[4], fields[3], fields[9], fields[8], fields[2], daily_id)
@@ -157,9 +157,9 @@ def run_download_and_save(progress_cb=None):
                                 db.execute(sql, params)
                                 insert_count += 1
                                 
-                                # 顺便记录到公共日历（只插日期，日ID交给数据库自增）
+                                # 顺便记录到公共日历（只插date，日ID交给数据库自增）
                                 if not date_logged:
-                                    db.execute(f"INSERT IGNORE INTO 交易日 (交易日期) VALUES ('{trade_date}')")
+                                    db.execute(f"INSERT IGNORE INTO 交易日 (交易date) VALUES ('{trade_date}')")
                                     date_logged = True
                             except Exception:
                                 pass
