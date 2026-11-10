@@ -50,7 +50,7 @@ def run(context):
     context["nodes"] = raw_nodes
 
     # 3. 提取纯净 ZigZag 骨架 (只留 segment_high / segment_low)
-    zigzag_nodes = [{"idx": 0, "close": float(seg.loc[0, '收盘']), "date": str(seg.loc[0, '日期']), "type": "start"}] # 强制起点
+    zigzag_nodes = [{"idx": 0, "close": float(seg.loc[0, 'close']), "date": str(seg.loc[0, 'date']), "type": "start"}] # 强制起点
     for n in raw_nodes:
         if n["node_type"] in ("segment_high", "segment_low"):
             zigzag_nodes.append({"idx": n["idx"], "close": n["close"], "date": n["date"], "type": n["direction"]})
@@ -58,7 +58,7 @@ def run(context):
     # 强制终点 D5 (防止最后一段没连上)
     last_idx = len(seg) - 1
     if zigzag_nodes[-1]["idx"] != last_idx:
-        zigzag_nodes.append({"idx": last_idx, "close": float(seg.loc[last_idx, '收盘']), "date": str(seg.loc[last_idx, '日期']), "type": "end"})
+        zigzag_nodes.append({"idx": last_idx, "close": float(seg.loc[last_idx, 'close']), "date": str(seg.loc[last_idx, 'date']), "type": "end"})
 
     # 强制顶底交替，如果相邻节点是同向（比如两个高点），保留极值
     cleaned_zigzag = []

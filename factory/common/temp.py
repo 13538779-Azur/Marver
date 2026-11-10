@@ -60,11 +60,11 @@ def write_to_userbase(df, outs, table="User_base"):
 
 def _writeback_daily(field, df):
     """写回 User_daily。df 需含 code, 日期, field。"""
-    if "code" not in df.columns or "日期" not in df.columns:
+    if "code" not in df.columns or "date" not in df.columns:
         return 0
     if field not in df.columns:
         return 0
-    rows = list(df[["code", "日期", field]].itertuples(index=False, name=None))
+    rows = list(df[["code", "date", field]].itertuples(index=False, name=None))
     rows = [tuple(None if pd.isna(v) else v for v in r) for r in rows]
     execute(
         f"UPDATE `User_daily` SET `{field}`=%s WHERE code=%s AND 日期=%s",
@@ -86,7 +86,7 @@ def get_field(ctx, fields, codes=None, start=None, end=None,
     if all(f in ctx for f in fields):
         merged = ctx[fields[0]]
         for f in fields[1:]:
-            merged = merged.merge(ctx[f], on="代码", how="outer")
+            merged = merged.merge(ctx[f], on="code", how="outer")
         return merged
     # ② User_base
     if all(_has_column("User_base", f) for f in fields):

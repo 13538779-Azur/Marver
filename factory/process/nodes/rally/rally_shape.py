@@ -6,8 +6,8 @@ def extract_rally_shape(df: pd.DataFrame, d0_idx, d5_idx):
     seg = df.loc[d0_idx:d5_idx].copy()
     if len(seg) < 2: return None
 
-    dates = seg['日期'].astype(str).tolist()
-    closes = seg['收盘'].values
+    dates = seg['date'].astype(str).tolist()
+    closes = seg['close'].values
     returns = seg['daily_return'].fillna(0).values
     
     # 1. 纯客观提取：连续上涨 >= 2 天的波峰和它们之间的峰谷

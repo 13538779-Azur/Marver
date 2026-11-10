@@ -16,26 +16,26 @@ def calc_daily_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataF
     """追加 4 列：换手率TR、TP、daily_return、amplitude。
     daily_return/amplitude 依赖昨收（组内 shift(1)），
     批首行昨收缺口由调用方（patch）算前回填。"""
-    missing = {'代码', '成交量', '总股本', '最高', '最低', '收盘'} - set(df.columns)
+    missing = {'code', 'volume', 'total_share', 'high', 'low', 'close'} - set(df.columns)
     if missing:
         raise KeyError(f'calc_daily_indicators 缺少源列: {missing}')
 
     # 换手率 TR
-    if overwrite or '换手率TR' not in df.columns:
-        df['换手率TR'] = (df['成交量'] / df['总股本'].replace(0, np.nan)).round(3)
+    if overwrite or 'turnover_ratio' not in df.columns:
+        df['turnover_ratio'] = (df['volume'] / df['total_share'].replace(0, np.nan)).round(3)
 
     # TP 典型价格（不依赖昨收，round 4）
-    if overwrite or 'TP' not in df.columns:
-        df['TP'] = ((df['最高'] + df['最低'] + df['收盘']) / 3).round(4)
+    if overwrite or 'typical_price' not in df.columns:
+        df['typical_price'] = ((df['high'] + df['low'] + df['close']) / 3).round(4)
 
     # 昨收 = 组内 shift(1)
-    prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+    prev_close = df.groupby('code', sort=False)['close'].shift(1)
 
     if overwrite or 'daily_return' not in df.columns:
-        df['daily_return'] = ((df['收盘'] / prev_close - 1) * 100).round(2)
+        df['daily_return'] = ((df['close'] / prev_close - 1) * 100).round(2)
 
     if overwrite or 'amplitude' not in df.columns:
-        df['amplitude'] = ((df['最高'] - df['最低']) / prev_close * 100).round(2)
+        df['amplitude'] = ((df['high'] - df['low']) / prev_close * 100).round(2)
 
     return df
 
@@ -44,12 +44,12 @@ def calc_daily_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataF
 
 def calc_ta3_ta5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """追加 TA3/TA5 —— 换手率TR 的 3/5 日滚动均值，round(3)。"""
-    missing = {'代码', '换手率TR'} - set(df.columns)
+    missing = {'code', 'turnover_ratio'} - set(df.columns)
     if missing:
         raise KeyError(f'calc_ta3_ta5 缺少源列: {missing}')
-    for n, col in [(3, 'TA3'), (5, 'TA5')]:
+    for n, col in [(3, 'turnover_ma3'), (5, 'turnover_ma5')]:
         if overwrite or col not in df.columns:
-            df[col] = (df.groupby('代码')['换手率TR']
+            df[col] = (df.groupby('code')['turnover_ratio']
                        .transform(lambda x, n=n: x.rolling(n, min_periods=1).mean())
                        .round(3))
     return df
@@ -58,19 +58,19 @@ def calc_ta3_ta5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 def calc_mean_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """追加滚动均值家族：MA(5/10/20/40/60)、三日/五日换手率、TA3/TA5。
     依赖 换手率TR 列——须先跑 calc_daily_indicators。"""
-    missing = {'代码', '收盘',  '换手率TR'} - set(df.columns)
+    missing = {'code', 'close',  'turnover_ratio'} - set(df.columns)
     if missing:
         raise KeyError(f'calc_mean_indicators 缺少源列: {missing}')
 
     for n in [5, 10, 20, 40, 60]:
         col = f'MA{n}'
         if overwrite or col not in df.columns:
-            df[col] = (df.groupby('代码')['收盘']
+            df[col] = (df.groupby('code')['close']
                        .transform(lambda x: x.rolling(n, min_periods=1).mean()).round(4))
 
     for n, col in [(3, '三日换手率'), (5, '五日换手率')]:
         if overwrite or col not in df.columns:
-            df[col] = (df.groupby('代码')['换手率TR']
+            df[col] = (df.groupby('code')['turnover_ratio']
                        .transform(lambda x: x.rolling(n, min_periods=1).mean()).round(3))
 
     return calc_ta3_ta5(df, overwrite)
@@ -84,22 +84,22 @@ def calc_kline_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataF
     body_change、body_change_ratio。
     依赖昨收（组内 shift(1)）；批首行昨收缺口由调用方（patch）算前回填。
     一字板（最高=最低）：三个 *_ratio 置 0（客观事实）。"""
-    missing = {'代码', '开盘', '最高', '最低', '收盘'} - set(df.columns)
+    missing = {'code', 'open', 'high', 'low', 'close'} - set(df.columns)
     if missing:
         raise KeyError(f'calc_kline_indicators 缺少源列: {missing}')
 
-    prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+    prev_close = df.groupby('code', sort=False)['close'].shift(1)
 
-    rng = df['最高'] - df['最低']
+    rng = df['high'] - df['low']
     board = rng == 0                      # 一字板
     safe_rng = rng.mask(board)            # 仅防除0
 
-    upper = df['最高'] - np.maximum(df['开盘'], df['收盘'])
-    lower = np.minimum(df['开盘'], df['收盘']) - df['最低']
-    body = df['收盘'] - df['开盘']
+    upper = df['high'] - np.maximum(df['open'], df['close'])
+    lower = np.minimum(df['open'], df['close']) - df['low']
+    body = df['close'] - df['open']
 
     calcs = {
-        'gap':                (df['开盘'] / prev_close - 1) * 100,
+        'gap':                (df['open'] / prev_close - 1) * 100,
         'upper_shadow':       upper / prev_close * 100,
         'upper_shadow_ratio': upper / safe_rng * 100,
         'lower_shadow':       lower / prev_close * 100,
@@ -122,25 +122,25 @@ def calc_ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     if not overwrite and 'high_pct' in df.columns:
         return df
         
-    prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+    prev_close = df.groupby('code', sort=False)['close'].shift(1)
     safe_prev = prev_close.replace(0, pd.NA)
     
-    df['high_pct'] = ((df['最高'] / safe_prev - 1) * 100).round(2)
-    df['low_pct']  = ((df['最低'] / safe_prev - 1) * 100).round(2)
+    df['high_pct'] = ((df['high'] / safe_prev - 1) * 100).round(2)
+    df['low_pct']  = ((df['low'] / safe_prev - 1) * 100).round(2)
     
     return df
     
     # 1. 算昨收
-    prev_close = df.groupby('代码', sort=False)['收盘'].shift(1)
+    prev_close = df.groupby('code', sort=False)['close'].shift(1)
     
     # 2. 防呆：防止除以0，遇到0用当天的收盘价填
-    safe_prev = prev_close.replace(0, np.nan).fillna(df['收盘'])
+    safe_prev = prev_close.replace(0, np.nan).fillna(df['close'])
     
     # 3. 计算四价
-    df['open_pct']  = ((df['开盘'] / safe_prev - 1) * 100).round(2)
-    df['high_pct']  = ((df['最高'] / safe_prev - 1) * 100).round(2)
-    df['low_pct']   = ((df['最低'] / safe_prev - 1) * 100).round(2)
-    df['close_pct'] = ((df['收盘'] / safe_prev - 1) * 100).round(2)
+    df['open_pct']  = ((df['open'] / safe_prev - 1) * 100).round(2)
+    df['high_pct']  = ((df['high'] / safe_prev - 1) * 100).round(2)
+    df['low_pct']   = ((df['low'] / safe_prev - 1) * 100).round(2)
+    df['close_pct'] = ((df['close'] / safe_prev - 1) * 100).round(2)
     
     # 4. 强制透传对齐
     df['daily_return'] = df['close_pct']
@@ -152,18 +152,18 @@ def calc_ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 
 def calc_turnover_dod(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """追加换手率日比较：TR_di / TR_di-1"""
-    if 'turnover_ratio' not in df.columns and '换手率TR' not in df.columns:
+    if 'turnover_ratio' not in df.columns and 'turnover_ratio' not in df.columns:
         raise KeyError('缺少换手率列')
-    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else '换手率TR'
+    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else 'turnover_ratio'
     if overwrite or 'turnover_dod' not in df.columns:
-        df['turnover_dod'] = (df.groupby('代码')[col]
+        df['turnover_dod'] = (df.groupby('code')[col]
                               .transform(lambda x: x / x.shift(1)).round(4))
     return df
 
 def calc_turnover_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """追加换手率均值比较：TR_di / TR_TA5"""
-    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else '换手率TR'
-    ma_col = 'turnover_ma5' if 'turnover_ma5' in df.columns else 'TA5'
+    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else 'turnover_ratio'
+    ma_col = 'turnover_ma5' if 'turnover_ma5' in df.columns else 'turnover_ma5'
     if overwrite or 'turnover_ma5_ratio' not in df.columns:
         df['turnover_ma5_ratio'] = (df[col] / df[ma_col]).round(4)
     return df

@@ -9,14 +9,14 @@ def run(context):
         return context
 
     # 组装 ZigZag 节点
-    d0_close = float(seg.loc[0, '收盘'])
+    d0_close = float(seg.loc[0, 'close'])
     zigzag_nodes = [{"idx": 0, "close": d0_close, "type": "trough"}]
     
     last_peak_idx = 0
     for p in valid_peaks:
         # 找上一个峰到当前峰之间的最低点
         if last_peak_idx > 0:
-            slice_close = seg.iloc[last_peak_idx:p["idx"]+1]['收盘']
+            slice_close = seg.iloc[last_peak_idx:p["idx"]+1]['close']
             min_close = float(slice_close.min())
             min_idx = slice_close.idxmin()
             if min_idx != last_peak_idx:
@@ -28,7 +28,7 @@ def run(context):
 
     # 收尾：如果末尾是峰，补上 D5 之前的最低点
     if zigzag_nodes[-1]["type"] == "peak":
-        slice_close = seg.iloc[last_peak_idx:]['收盘']
+        slice_close = seg.iloc[last_peak_idx:]['close']
         min_close = float(slice_close.min())
         min_idx = slice_close.idxmin()
         if min_idx != last_peak_idx:
@@ -51,8 +51,8 @@ def run(context):
             "segment_direction": "up" if curr_node["type"] == "peak" else "down",
             "segment_start_idx": start_idx,
             "segment_end_idx": end_idx,
-            "segment_start_date": str(seg.loc[start_idx, '日期']),
-            "segment_end_date": str(seg.loc[end_idx, '日期']),
+            "segment_start_date": str(seg.loc[start_idx, 'date']),
+            "segment_end_date": str(seg.loc[end_idx, 'date']),
             "segment_start_close": float(prev_node["close"]),
             "segment_end_close": float(curr_node["close"]),
             "segment_days": seg_days,

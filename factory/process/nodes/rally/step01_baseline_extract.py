@@ -26,8 +26,8 @@ def run(context):
         context["raw_segments"] = []
         return context
 
-    start_close = float(seg.loc[0, '收盘'])
-    end_close = float(seg.iloc[-1]['收盘'])
+    start_close = float(seg.loc[0, 'close'])
+    end_close = float(seg.iloc[-1]['close'])
     total_days = len(seg) - 1
     total_gain = (end_close / start_close - 1) * 100
     daily_avg = total_gain / total_days if total_days > 0 else 0.0
@@ -77,10 +77,10 @@ def run(context):
     for s in segments:
         s_idx = s["segment_start_idx"]
         e_idx = s["segment_end_idx"]
-        s["segment_start_date"] = str(seg.loc[s_idx, '日期'])
-        s["segment_end_date"] = str(seg.loc[e_idx, '日期'])
-        s["segment_start_close"] = float(seg.loc[s_idx, '收盘'])
-        s["segment_end_close"] = float(seg.loc[e_idx, '收盘'])
+        s["segment_start_date"] = str(seg.loc[s_idx, 'date'])
+        s["segment_end_date"] = str(seg.loc[e_idx, 'date'])
+        s["segment_start_close"] = float(seg.loc[s_idx, 'close'])
+        s["segment_end_close"] = float(seg.loc[e_idx, 'close'])
         s["segment_days"] = e_idx - s_idx + 1
         s["segment_avg_return"] = round(s["segment_return"] / s["segment_days"], 2) if s["segment_days"] > 0 else 0.0
 

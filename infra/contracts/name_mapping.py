@@ -22,11 +22,11 @@ DB_TO_EN = {
     
     # 均线与量能
     "换手率TR": "turnover_ratio",
-    "MA5": "price_ma5",
-    "MA10": "price_ma10",
-    "MA20": "price_ma20",
-    "MA40": "price_ma40",
-    "MA60": "price_ma60",
+    "MA5": "ma5",
+    "MA10": "ma10",
+    "MA20": "ma20",
+    "MA40": "ma40",
+    "MA60": "ma60",
     "TA3": "turnover_ma3",
     "TA5": "turnover_ma5",
     "CP": "vwap",
@@ -58,7 +58,17 @@ DB_TO_EN = {
     "总股本": "total_share",
     "流通股本": "float_share",
     "总市值": "market_cap",
-    "名称": "name"
+    "名称": "name",
+    
+    # 概要表 - 已改名字段映射补充
+    "上市日期": "ipo_date",
+    "最近收盘": "last_close",
+    "修复日期": "fix_date",
+    "最早缺少日线日期": "earliest_missing_date",
+    "市盈率": "pe_ratio",
+    "更新日线天数": "update_days_daily",
+    "更新交易明细": "update_time_detail",
+    "所属板块": "industry_sector"
 }
 
 def translate_df_columns(df):

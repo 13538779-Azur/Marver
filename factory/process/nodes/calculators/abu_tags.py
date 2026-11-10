@@ -38,8 +38,8 @@ def check_signal(df, i, p: dict):
         return None
 
     # --- 特征 A：单日异动 ---
-    chg = (df.loc[i, '收盘'] / df.loc[i-1, '收盘'] - 1) * 100
-    ratio = df.loc[i, '换手率TR'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
+    chg = (df.loc[i, 'close'] / df.loc[i-1, 'close'] - 1) * 100
+    ratio = df.loc[i, 'turnover_ratio'] / df.loc[i, 'turnover_ma5'] if df.loc[i, 'turnover_ma5'] > 0 else 0
     a_chg = float(p.get("a_chg", 4.5))
     a_lo = float(p.get("a_ratio_lo", 0.8))
     a_hi = float(p.get("a_ratio_hi", 2.0))
@@ -49,8 +49,8 @@ def check_signal(df, i, p: dict):
 
     # --- 特征 B：三日异动 ---
     if i - 3 >= 0:
-        chg_3d = (df.loc[i, '收盘'] / df.loc[i-3, '收盘'] - 1) * 100
-        ratio_b = df.loc[i, 'TA3'] / df.loc[i, 'TA5'] if df.loc[i, 'TA5'] > 0 else 0
+        chg_3d = (df.loc[i, 'close'] / df.loc[i-3, 'close'] - 1) * 100
+        ratio_b = df.loc[i, 'turnover_ma3'] / df.loc[i, 'turnover_ma5'] if df.loc[i, 'turnover_ma5'] > 0 else 0
         b_chg_3d = float(p.get("b_chg_3d", 7.5))
         b_lo = float(p.get("b_ratio_lo", 1.0))
         b_hi = float(p.get("b_ratio_hi", 1.5))
@@ -79,15 +79,15 @@ def scan_false_signals(df, d1_idx, d0x_idx, p: dict):
     false_signals = []
     for i in range(d1_idx + 1, d0x_idx + 1):
         # 判断是否具备 D0x 特征 (创新低且防线不破)
-        low_i = df.loc[i, '最低']
-        prev_low = df.loc[i - 60: i - 1, '最低'].min()
+        low_i = df.loc[i, 'low']
+        prev_low = df.loc[i - 60: i - 1, 'low'].min()
         is_L1 = low_i < prev_low
         
         sig = check_signal(df, i, p)
 
         if is_L1 or sig:
             days_to_d0x = d0x_idx - i
-            drawdown = (df.loc[d0x_idx, '收盘'] / df.loc[i, '收盘'] - 1) * 100 if df.loc[i, '收盘'] > 0 else 0
+            drawdown = (df.loc[d0x_idx, 'close'] / df.loc[i, 'close'] - 1) * 100 if df.loc[i, 'close'] > 0 else 0
 
             jt = "none"
             if is_L1 and sig:
@@ -128,11 +128,11 @@ def check_feature_u(df, d0x_idx, d4_idx, p: dict):
     
     for idx, row in search_df.iterrows():
         if idx <= 0: continue
-        chg = (row['收盘'] / row['开盘'] - 1) * 100
-        ratio = row['换手率TR'] / row['TA5'] if row['TA5'] > 0 else 0
+        chg = (row['close'] / row['open'] - 1) * 100
+        ratio = row['turnover_ratio'] / row['turnover_ma5'] if row['turnover_ma5'] > 0 else 0
         
         if chg >= u_chg_min and ratio >= u_ratio_min:
-            if row['最高'] == row['收盘']: # 要求极度强势
+            if row['high'] == row['close']: # 要求极度强势
                 if ratio > best_vol:
                     best_vol = ratio
                     best_idx = idx

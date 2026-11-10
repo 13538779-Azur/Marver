@@ -10,7 +10,7 @@ def calc_rally_stats(df, d0_idx, end_idx):
     days:      t_idx - d0_idx
     daily_avg: gain / days（%）
     """
-    start = float(df.loc[d0_idx, "收盘"])
+    start = float(df.loc[d0_idx, "close"])
     t_idx, peak = find_rally_peak(df, d0_idx, end_idx)
     days = int(t_idx - d0_idx)
     gain = (peak / start - 1) * 100

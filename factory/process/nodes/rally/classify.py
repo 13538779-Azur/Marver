@@ -12,7 +12,7 @@ def classify_rally(df, d0_idx, t_idx, daily_avg, p):
     判定：段内 max_dd >= p["rally_mdd_1lang"] → 1 浪，否则 2 浪
     """
     seg = df.loc[d0_idx + 1 : t_idx]
-    daily_ret = (seg["收盘"] / seg["收盘"].shift(1) - 1) * 100
+    daily_ret = (seg["close"] / seg["close"].shift(1) - 1) * 100
     strong = daily_ret > daily_avg
 
     # 找最长连续 True
@@ -31,7 +31,7 @@ def classify_rally(df, d0_idx, t_idx, daily_avg, p):
     if best_s is None:
         return {"wave": 0, "max_dd": 0.0, "strong_days": 0}
 
-    window = seg.iloc[best_s : best_e + 1]["收盘"]
+    window = seg.iloc[best_s : best_e + 1]["close"]
     rolling_max = window.cummax()
     max_dd = float((window / rolling_max - 1).min() * 100)
 

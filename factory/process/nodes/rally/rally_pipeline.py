@@ -9,11 +9,13 @@ from factory.process.nodes.rally import step01_baseline_extract, step02_zigzag, 
 STOCKS = ['002900', '002141', '002212', '603823', '605179', '600721', '601086']
 
 def get_stock_df(code):
-    sql = f"SELECT * FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC"
+    sql = f"SELECT * FROM User_daily WHERE code = '{code}' ORDER BY date ASC"
     df = db.query(sql, as_df=True)
     if df is None or df.empty: return None
-    for col in ['开盘', '最高', '最低', '收盘', 'MA60', 'MA5', 'daily_return']:
-        if col in df.columns: df[col] = pd.to_numeric(df[col], errors='coerce')
+    # 顺便将需要用到的列转为数值
+    for col in ['open', 'high', 'low', 'close', 'ma60', 'ma5', 'daily_return']:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
     return df
 
 def run_rally_pipeline():

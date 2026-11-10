@@ -21,7 +21,7 @@ def node_basic_assessment(context, params):
     res = db.query(f"SELECT 流通股本 FROM User_base WHERE 代码 = '{code}' LIMIT 1")
     if not res:
         raise ValueError(f"❌ User_base 中找不到 {code}")
-    share_cap = float(res[0]['流通股本'])
+    share_cap = float(res[0]['float_share'])
 
     mkt_cap = round(share_cap * d0_close, 2)
 

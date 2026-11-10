@@ -12,8 +12,8 @@ def calc_cum_return(df: pd.DataFrame, start_idx, end_idx):
     """
     if start_idx is None or end_idx is None or end_idx == start_idx:
         return None
-    start_close = float(df.loc[start_idx, '收盘'])
-    end_close = float(df.loc[end_idx, '收盘'])
+    start_close = float(df.loc[start_idx, 'close'])
+    end_close = float(df.loc[end_idx, 'close'])
     return round((end_close / start_close - 1) * 100, 2)
 
 

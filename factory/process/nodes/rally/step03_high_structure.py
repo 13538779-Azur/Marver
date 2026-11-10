@@ -21,8 +21,8 @@ def run(context):
     }
 
     # ========== 1. 主导指标 (基于 segment_high) ==========
-    d0_close = float(context["seg"].loc[0, '收盘'])
-    d0_date = str(context["seg"].loc[0, '日期'])
+    d0_close = float(context["seg"].loc[0, 'close'])
+    d0_date = str(context["seg"].loc[0, 'date'])
     
     high_points = [{"date": d0_date, "close": d0_close}]
     for n in nodes:

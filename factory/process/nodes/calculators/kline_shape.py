@@ -19,9 +19,9 @@ def calc_kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFrame:
     p = p or {}
     out = df.copy()
 
-    body = out["收盘"] - out["开盘"]
-    upper = out["最高"] - out[["开盘", "收盘"]].max(axis=1)
-    lower = out[["开盘", "收盘"]].min(axis=1) - out["最低"]
+    body = out["close"] - out["open"]
+    upper = out["high"] - out[["open", "close"]].max(axis=1)
+    lower = out[["open", "close"]].min(axis=1) - out["low"]
 
     abs_body, abs_upper, abs_lower = body.abs(), upper.abs(), lower.abs()
 
@@ -68,8 +68,8 @@ def classify_kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFram
 
     d = calc_kline_shape(df, p)
 
-    upper_zero = (d["最高"] - d[["开盘", "收盘"]].max(axis=1)).abs() < 1e-9
-    lower_zero = (d[["开盘", "收盘"]].min(axis=1) - d["最低"]).abs() < 1e-9
+    upper_zero = (d["high"] - d[["open", "close"]].max(axis=1)).abs() < 1e-9
+    lower_zero = (d[["open", "close"]].min(axis=1) - d["low"]).abs() < 1e-9
 
     d["k_marubozu"] = upper_zero & lower_zero
     d["k_marubozu_near"] = d["edge"] <= edge_ext
