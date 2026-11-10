@@ -1,7 +1,7 @@
 # Factory/nodes/anchors.py
 import pandas as pd
-from infra.contracts.registry import register_calc
-from factory.process.nodes.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
+from infra.contracts.registry import register_calc, register_act
+from factory.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 from infra.support.time_utils import format_date_to_str
 
 def _safe_int(val, default):
@@ -12,14 +12,14 @@ def _safe_int(val, default):
         return default
 
 
-@register_calc(
+@register_act(
     name="find_d0",
     display_name="寻找D0锚点",
     category="锚点计算",
     inputs=["df"],
     outputs=["d0_idx", "d0_date", "d0_close", "d0_ma60", "has_d0"]
 )
-def node_find_d0(context, params):
+def find_d0(context, params):
     df = context.get("df")
     if df is None or df.empty:
         return {"has_d0": False}
@@ -54,14 +54,14 @@ def node_find_d0(context, params):
         "has_d0": True
     }
 
-@register_calc(
+@register_act(
     name="find_d1",
     display_name="寻找D1拐点",
     category="锚点计算",
     inputs=["df", "d0_idx"],
     outputs=["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"]
 )
-def node_find_d1(context, params):
+def find_d1(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
     
@@ -132,14 +132,14 @@ def node_find_d1(context, params):
         "has_d1": True
     }
 
-@register_calc(
+@register_act(
     name="find_d5",
     display_name="寻找D5高点",
     category="锚点计算",
     inputs=["df", "d0_idx"],
     outputs=["d5_idx", "d5_date", "d5_close", "d0_d5_gain", "has_d5"]
 )
-def node_find_d5(context, params):
+def find_d5(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
     
@@ -178,7 +178,7 @@ def node_find_d5(context, params):
     inputs=["df", "d0_idx", "d5_idx"],
     outputs=["cum_return"]
 )
-def node_calc_cum_return(context, params):
+def calc_cum_return(context, params):
     """特征计算节点：计算累计收益"""
     df = context.get("df")
     d0_idx = context.get("d0_idx")

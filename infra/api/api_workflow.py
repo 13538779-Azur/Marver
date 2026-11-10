@@ -11,12 +11,12 @@ from factory.common.dag_engine import execute_dag
 from infra.contracts.registry import CALC_REGISTRY, EVALUATE_REGISTRY
 
 # 🌟 核心动作：导入业务节点文件，触发新架构下的 @register_calc 自动注册！
-import factory.process.nodes.anchors
-import factory.process.nodes.basic_assessment
-import factory.process.nodes.R3_Logic_Branches.V_Reversal.step03_find_d2
-import factory.process.nodes.R3_Logic_Branches.V_Reversal.step04_find_d3
-import factory.process.nodes.calculators.standard_evaluator
-import factory.process.nodes.calculators.base_calculators
+import factory.process.anchors
+import factory.process.basic_assessment
+import factory.process.R3_Logic_Branches.V_Reversal.step03_find_d2
+import factory.process.R3_Logic_Branches.V_Reversal.step04_find_d3
+import factory.calculators.standard_evaluator
+import factory.calculators.base_calculators
 
 router = APIRouter()
 

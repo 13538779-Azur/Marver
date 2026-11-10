@@ -4,7 +4,7 @@ import sys, os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
 import pandas as pd
 from infra.core import db
-from factory.process.nodes.rally import step01_baseline_extract, step02_zigzag, step03_high_structure, step04_peak_correction
+from factory.process.rally import step01_baseline_extract, step02_zigzag, step03_high_structure, step04_peak_correction
 
 STOCKS = ['002900', '002141', '002212', '603823', '605179', '600721', '601086']
 

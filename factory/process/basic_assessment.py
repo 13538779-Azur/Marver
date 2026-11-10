@@ -1,6 +1,6 @@
 # Factory/nodes/basic_assessment.py
 from infra.contracts.registry import register_calc
-from factory.process.nodes.calculators.standard_evaluator import evaluate_zone
+from factory.calculators.standard_evaluator import evaluate_zone
 from infra.core import db
 
 @register_calc(
@@ -10,7 +10,7 @@ from infra.core import db
     inputs=["d0_close", "code"],
     outputs=["share_cap_value", "mkt_cap_value", "share_cap_zone", "d0_close_zone", "mkt_cap_zone"]
 )
-def node_basic_assessment(context, params):
+def basic_assessment(context, params):
     """业务宏节点：基本面综合评估"""
     d0_close = context.get("d0_close")
     code = context.get("code") or params.get("code")

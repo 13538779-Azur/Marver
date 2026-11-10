@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """Step 01：宏观基准与微观提取（客观事实）"""
 import pandas as pd
-from factory.process.nodes.anchors import node_find_d0, node_find_d5
+from factory.process.anchors import find_d0, find_d5
 
 def run(context):
     df = context["df"]
     
     # 1. 宏观锚点：D0 和 D5
-    res_d0 = node_find_d0(context, params={})
+    res_d0 = find_d0(context, params={})
     if not res_d0 or not res_d0.get("has_d0"): return context
     context["d0_idx"] = res_d0["d0_idx"]
     
-    res_d5 = node_find_d5(context, params={})
+    res_d5 = find_d5(context, params={})
     if not res_d5 or not res_d5.get("has_d5"): return context
     context["d5_idx"] = res_d5["d5_idx"]
     

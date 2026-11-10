@@ -8,6 +8,7 @@ infra/support/indicators.py —— 底层基础指标算子库
 
 import pandas as pd
 import numpy as np
+from infra.contracts.registry import register_calc
 
 
 # ============ 当日家族：TR / TP / daily_return / amplitude ============
@@ -129,35 +130,15 @@ def calc_ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     df['low_pct']  = ((df['low'] / safe_prev - 1) * 100).round(2)
     
     return df
-    
-    # 1. 算昨收
-    prev_close = df.groupby('code', sort=False)['close'].shift(1)
-    
-    # 2. 防呆：防止除以0，遇到0用当天的收盘价填
-    safe_prev = prev_close.replace(0, np.nan).fillna(df['close'])
-    
-    # 3. 计算四价
-    df['open_pct']  = ((df['open'] / safe_prev - 1) * 100).round(2)
-    df['high_pct']  = ((df['high'] / safe_prev - 1) * 100).round(2)
-    df['low_pct']   = ((df['low'] / safe_prev - 1) * 100).round(2)
-    df['close_pct'] = ((df['close'] / safe_prev - 1) * 100).round(2)
-    
-    # 4. 强制透传对齐
-    df['daily_return'] = df['close_pct']
-    # gap 在 K线形态算子里有自己的公式，但根据你的意图，让它对齐 open_pct
-    df['gap'] = df['open_pct']
-    
-    return df
 
 
-def calc_turnover_dod(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+def calc_turnover_daily(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """追加换手率日比较：TR_di / TR_di-1"""
-    if 'turnover_ratio' not in df.columns and 'turnover_ratio' not in df.columns:
+    if 'turnover_ratio' not in df.columns:
         raise KeyError('缺少换手率列')
-    col = 'turnover_ratio' if 'turnover_ratio' in df.columns else 'turnover_ratio'
-    if overwrite or 'turnover_dod' not in df.columns:
-        df['turnover_dod'] = (df.groupby('code')[col]
-                              .transform(lambda x: x / x.shift(1)).round(4))
+    if overwrite or 'turnover_daily' not in df.columns:
+        df['turnover_daily'] = (df.groupby('code')['turnover_ratio']
+                                .transform(lambda x: x / x.shift(1)).round(4))
     return df
 
 def calc_turnover_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
@@ -167,3 +148,115 @@ def calc_turnover_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame
     if overwrite or 'turnover_ma5_ratio' not in df.columns:
         df['turnover_ma5_ratio'] = (df[col] / df[ma_col]).round(4)
     return df
+
+
+# ============================================================
+# DAG 适配层：将纯 df 数学算子包装为 (context, params) -> dict
+# 注意：sync_data 模块仍直接调用上面的纯函数，不受影响
+# ============================================================
+
+@register_calc(
+    name="dag_calc_daily_indicators",
+    display_name="DAG-日常基础指标",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["turnover_ratio", "typical_price", "daily_return", "amplitude"]
+)
+def dag_calc_daily_indicators(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_daily_indicators(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+
+@register_calc(
+    name="dag_calc_mean_indicators",
+    display_name="DAG-均值指标",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["MA5", "MA10", "MA20", "MA40", "MA60", "turnover_ma3", "turnover_ma5"]
+)
+def dag_calc_mean_indicators(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_mean_indicators(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+
+@register_calc(
+    name="dag_calc_kline_indicators",
+    display_name="DAG-K线形态指标",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["gap", "upper_shadow", "upper_shadow_ratio", "lower_shadow", "lower_shadow_ratio", "body_change", "body_change_ratio"]
+)
+def dag_calc_kline_indicators(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_kline_indicators(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+
+@register_calc(
+    name="dag_calc_ohlc_pct",
+    display_name="DAG-四价涨跌幅",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["high_pct", "low_pct"]
+)
+def dag_calc_ohlc_pct(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_ohlc_pct(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+
+@register_calc(
+    name="dag_calc_turnover_daily",
+    display_name="DAG-换手率日比较",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["turnover_daily"]
+)
+def dag_calc_turnover_daily(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_turnover_daily(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+
+@register_calc(
+    name="dag_calc_turnover_ma5",
+    display_name="DAG-换手率均线比较",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["turnover_ma5_ratio"]
+)
+def dag_calc_turnover_ma5(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_turnover_ma5(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+
+@register_calc(
+    name="dag_calc_ta3_ta5",
+    display_name="DAG-换手率均值",
+    category="基础指标",
+    inputs=["df"],
+    outputs=["turnover_ma3", "turnover_ma5"]
+)
+def dag_calc_ta3_ta5(context, params):
+    df = context.get("df")
+    if df is None or df.empty:
+        return {}
+    df = calc_ta3_ta5(df, overwrite=params.get("overwrite", False))
+    context["df"] = df
+    return {"df": df}
+

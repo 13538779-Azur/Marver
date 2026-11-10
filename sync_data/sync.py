@@ -134,7 +134,7 @@ def run_metrics_sync(progress_cb=None):
                 df = df.groupby('code').tail(100).reset_index(drop=True)
                 df = df.merge(df_gaiyao, left_on='code', right_on='pcode', how='left')
 
-                from factory.process.nodes.calculators.indicators import calc_daily_indicators, calc_mean_indicators
+                from factory.calculators.indicators import calc_daily_indicators, calc_mean_indicators
                 df = calc_daily_indicators(df)
                 df = calc_mean_indicators(df)
 
@@ -191,7 +191,7 @@ def run_metrics_sync(progress_cb=None):
         return False
 
     # ===== [10/10] 补算 K线 + 四价 =====
-    from factory.process.nodes.calculators.indicators import calc_kline_indicators, calc_ohlc_pct
+    from factory.calculators.indicators import calc_kline_indicators, calc_ohlc_pct
     UPDATE_COLS = ['daily_return', 'amplitude', 'gap', 'upper_shadow', 'upper_shadow_ratio',
                    'lower_shadow', 'lower_shadow_ratio', 'body_change', 'body_change_ratio',
                    'open_pct', 'close_pct', 'high_pct', 'low_pct']

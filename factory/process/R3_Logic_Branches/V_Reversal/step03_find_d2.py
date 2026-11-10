@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 """step03_find_d2.py —— 寻找 D2 (V_reversal主线)"""
 import pandas as pd
-from infra.contracts.registry import register_calc
+from infra.contracts.registry import register_act
 
-@register_calc(
-    name="step03_find_d2",
+@register_act(
+    name="find_d2",
     display_name="寻找D2锚点",
     category="V反转主线",
     inputs=["df", "d1_idx", "d0_idx"],
     outputs=["d2_idx", "d2_date", "d2_role", "d2_offset", "has_d2"]
 )
-def step03_find_d2(context: dict, params: dict) -> dict:
+def find_d2(context: dict, params: dict) -> dict:
     # 1. 数据守卫：没数据直接抛错
     df = context.get("df")
     d1_idx = context.get("features", {}).get("d1_idx")

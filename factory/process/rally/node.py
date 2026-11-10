@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from infra.contracts.registry import register_calc
-from factory.process.nodes.rally.rally_shape import extract_rally_shape
+from factory.process.rally.rally_shape import extract_rally_shape
 
 @register_calc(
     name="calc_rally_shape",
@@ -9,7 +9,7 @@ from factory.process.nodes.rally.rally_shape import extract_rally_shape
     inputs=["df", "d0_idx", "d5_idx"],
     outputs=["rally_total_gain", "rally_peak_count", "rally_trend_break_date", "rally_structure"]
 )
-def node_calc_rally_shape(context, params):
+def calc_rally_shape(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
     d5_idx = context.get("d5_idx")

@@ -8,6 +8,7 @@ CALC_REGISTRY = {}
 CLASSIFY_REGISTRY = {}
 VERIFY_REGISTRY = {}
 EVALUATE_REGISTRY = {}
+ACT_REGISTRY = {}
 
 def _build_decorator(registry: dict, asset_type: str):
     def decorator(name: str, display_name: str = None, category: str = "", inputs: list = None, outputs: list = None):
@@ -34,6 +35,7 @@ register_calc = _build_decorator(CALC_REGISTRY, "function_calc")
 register_classify = _build_decorator(CLASSIFY_REGISTRY, "function_classify")
 register_verify = _build_decorator(VERIFY_REGISTRY, "function_verify")
 register_evaluate = _build_decorator(EVALUATE_REGISTRY, "function_evaluate")
+register_act = _build_decorator(ACT_REGISTRY, "function_act")
 
 def get_function(asset_type: str, name: str):
     """统一获取函数入口（供 DAG 和 标签引擎调用）"""
@@ -41,6 +43,7 @@ def get_function(asset_type: str, name: str):
     if asset_type == "classify": return CLASSIFY_REGISTRY.get(name)
     if asset_type == "verify": return VERIFY_REGISTRY.get(name)
     if asset_type == "evaluate": return EVALUATE_REGISTRY.get(name)
+    if asset_type == "act": return ACT_REGISTRY.get(name)
     return None
 
 def sync_registry_to_db():
@@ -51,7 +54,8 @@ def sync_registry_to_db():
         ("function_calc", CALC_REGISTRY),
         ("function_classify", CLASSIFY_REGISTRY),
         ("function_verify", VERIFY_REGISTRY),
-        ("function_evaluate", EVALUATE_REGISTRY)
+        ("function_evaluate", EVALUATE_REGISTRY),
+        ("function_act", ACT_REGISTRY)
     ]
     
     # 1. 从数据库拉取当前所有活跃的函数资产

@@ -11,7 +11,7 @@ if root_dir not in sys.path:
 
 import pandas as pd
 from infra.core import db
-from factory.process.nodes.calculators.indicators import calc_ohlc_pct
+from factory.calculators.indicators import calc_ohlc_pct
 
 # 这次只补这 2 列
 NEW_COLS = ['high_pct', 'low_pct']
