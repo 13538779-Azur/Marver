@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""volume_sync.py —— 5日均量比(ma) 与 单日环比(dod) 互算
+"""volume_convert.py —— 5日均量比(ma) 与 单日环比(dod) 互算
 
 假设前 4 天量均匀为 1，第 5 天量为 x：
   ma  = 5x / (4 + x)
@@ -24,7 +24,7 @@ def ma_to_dod(ma: float) -> float | None:
     return round(4 * ma / (5 - ma), 4)
 
 
-def sync_volume(params: dict, changed: str) -> dict:
+def convert_volume_params(params: dict, changed: str) -> dict:
     """按 changed 方向同步另一套。
 
     params: {"ma_extreme_expand": 3.0, "dod_extreme_expand": 2.0, ...}
