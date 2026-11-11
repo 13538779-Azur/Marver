@@ -16,7 +16,7 @@ def find_d0(context, params):
     if df is None or df.empty:
         return {}
 
-    df = df.copy()
+    df = df.reset_index(drop=True)
     end_pos = len(df) - 1
 
     segment1_days = params["segment_days"]["segment1_days"]

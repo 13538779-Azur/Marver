@@ -279,10 +279,12 @@ def run_test_func(node_name, mode="single"):
         raise ValueError("❌ User_daily 无数据")
 
     rows = []
+    groups = {str(c): g for c, g in df_all.groupby('code')}
     for code in codes:
-        df_code = df_all[df_all['code'] == code].copy()
-        if df_code.empty:
+        g = groups.get(str(code))
+        if g is None or g.empty:
             continue
+        df_code = g.reset_index(drop=True)
         ctx = {"df": df_code, "code": code}
         out = func(ctx, params)
         if not out:
