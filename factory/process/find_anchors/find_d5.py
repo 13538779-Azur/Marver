@@ -7,7 +7,7 @@ from factory.process.find_anchors._utils import _safe_int
 @register_act(
     name="find_d0",
     display_name="寻找D0锚点",
-    category="锚点计算",
+    category={"type": "function", "kind": "act", "group": "anchors"},
     inputs=["df"],
     outputs=["d0_idx", "d0_date", "d0_close", "d0_ma60", "has_d0"]
 )
@@ -49,7 +49,7 @@ def find_d0(context, params):
 @register_act(
     name="find_d1",
     display_name="寻找D1拐点",
-    category="锚点计算",
+    category={"type": "function", "kind": "act", "group": "anchors"},
     inputs=["df", "d0_idx"],
     outputs=["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"]
 )
@@ -127,7 +127,7 @@ def find_d1(context, params):
 @register_act(
     name="find_d5",
     display_name="寻找D5高点",
-    category="锚点计算",
+    category={"type": "function", "kind": "act", "group": "anchors"},
     inputs=["df", "d0_idx"],
     outputs=["d5_idx", "d5_date", "d5_close", "d0_d5_gain", "has_d5"]
 )

@@ -7,7 +7,7 @@ from factory.calculators.abu_tags import check_signal
 @register_act(
     name="find_d3",
     display_name="寻找D3锚点",
-    category="V反转主线",
+    category={"type": "function", "kind": "act", "group": "reversal"},
     inputs=["df", "d0_idx", "d5_idx"],
     outputs=["d3_idx", "d3_date", "d3_role", "d3_abu_signal", "has_d3"]
 )

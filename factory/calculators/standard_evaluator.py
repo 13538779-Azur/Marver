@@ -26,7 +26,7 @@ def evaluate_zone(field_name: str, val: float, params: dict) -> str:
 @register_evaluate(
     name="evaluate_zone",
     display_name="区间评价器",
-    category="通用评价",
+    category={"type": "function", "kind": "evaluate", "group": "standard_evaluator"},
     inputs=["field_name", "val", "params"],
     outputs=["zone_status"]
 )

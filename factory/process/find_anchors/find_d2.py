@@ -6,7 +6,7 @@ from infra.contracts.registry import register_act
 @register_act(
     name="find_d2",
     display_name="寻找D2锚点",
-    category="V反转主线",
+    category={"type": "function", "kind": "act", "group": "reversal"},
     inputs=["df", "d1_idx", "d0_idx"],
     outputs=["d2_idx", "d2_date", "d2_role", "d2_offset", "has_d2"]
 )

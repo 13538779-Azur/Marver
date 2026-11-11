@@ -7,7 +7,7 @@ from factory.process.find_anchors._utils import _safe_int
 @register_act(
     name="find_d0",
     display_name="寻找D0锚点",
-    category="锚点计算",
+    category={"type": "function", "kind": "act", "group": "anchors"},
     inputs=["df"],
     outputs=["d0_idx", "d0_date", "d0_close", "d0_ma60", "has_d0"]
 )

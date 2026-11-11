@@ -6,7 +6,7 @@ from infra.core import db
 @register_calc(
     name="basic_assessment",
     display_name="基本面综合评估",
-    category="业务宏节点",
+    category={"type": "function", "kind": "calculate", "group": "basic_assessment"},
     inputs=["d0_close", "code"],
     outputs=["share_cap_value", "mkt_cap_value", "share_cap_zone", "d0_close_zone", "mkt_cap_zone"]
 )

@@ -20,7 +20,7 @@ def calc_cum_return(df: pd.DataFrame, start_idx, end_idx):
 @register_calc(
     name="calc_cum_return",
     display_name="累计收益率计算",
-    category="基础计算",
+    category={"type": "function", "kind": "calculate", "group": "base_calculator"},
     inputs=["df", "d0_idx", "d5_idx"],
     outputs=["cum_return"]
 )

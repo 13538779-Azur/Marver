@@ -15,7 +15,7 @@ CURRENT_MODE = BusinessMode.PREV_TEST
 @register_verify(
     name="verify_business_mode",
     display_name="校验运行模式",
-    category="流程守卫",
+    category={"type": "function", "kind": "verify", "group": "business_mode"},
     inputs=[],
     outputs=["is_mode_valid", "mode_reason"]
 )

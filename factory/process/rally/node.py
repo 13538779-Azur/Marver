@@ -5,7 +5,7 @@ from factory.process.rally.rally_shape import extract_rally_shape
 @register_calc(
     name="calc_rally_shape",
     display_name="主升浪形态与骨架",
-    category="形态分类",
+    category={"type": "function", "kind": "classify", "group": "rally"},
     inputs=["df", "d0_idx", "d5_idx"],
     outputs=["rally_total_gain", "rally_peak_count", "rally_trend_break_date", "rally_structure"]
 )

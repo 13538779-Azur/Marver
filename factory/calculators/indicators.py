@@ -158,7 +158,7 @@ def calc_turnover_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame
 @register_calc(
     name="dag_calc_daily_indicators",
     display_name="DAG-日常基础指标",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["turnover_ratio", "typical_price", "daily_return", "amplitude"]
 )
@@ -173,7 +173,7 @@ def dag_calc_daily_indicators(context, params):
 @register_calc(
     name="dag_calc_mean_indicators",
     display_name="DAG-均值指标",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["MA5", "MA10", "MA20", "MA40", "MA60", "turnover_ma3", "turnover_ma5"]
 )
@@ -188,7 +188,7 @@ def dag_calc_mean_indicators(context, params):
 @register_calc(
     name="dag_calc_kline_indicators",
     display_name="DAG-K线形态指标",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["gap", "upper_shadow", "upper_shadow_ratio", "lower_shadow", "lower_shadow_ratio", "body_change", "body_change_ratio"]
 )
@@ -203,7 +203,7 @@ def dag_calc_kline_indicators(context, params):
 @register_calc(
     name="dag_calc_ohlc_pct",
     display_name="DAG-四价涨跌幅",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["high_pct", "low_pct"]
 )
@@ -218,7 +218,7 @@ def dag_calc_ohlc_pct(context, params):
 @register_calc(
     name="dag_calc_turnover_daily",
     display_name="DAG-换手率日比较",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["turnover_daily"]
 )
@@ -233,7 +233,7 @@ def dag_calc_turnover_daily(context, params):
 @register_calc(
     name="dag_calc_turnover_ma5",
     display_name="DAG-换手率均线比较",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["turnover_ma5_ratio"]
 )
@@ -248,7 +248,7 @@ def dag_calc_turnover_ma5(context, params):
 @register_calc(
     name="dag_calc_ta3_ta5",
     display_name="DAG-换手率均值",
-    category="基础指标",
+    category={"type": "function", "kind": "calculate", "group": "indicators"},
     inputs=["df"],
     outputs=["turnover_ma3", "turnover_ma5"]
 )
