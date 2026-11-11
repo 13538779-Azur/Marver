@@ -81,7 +81,7 @@ async def get_sync_status(task_id: str):
 @router.get("/api/stock_name/{code}")
 async def get_stock_name(code: str):
     try:
-        res = db.query("SELECT name FROM User_base WHERE code = %s LIMIT 1", (code,))
+        res = db.query("SELECT name FROM 概要 WHERE pcode = %s LIMIT 1", (code,))
         if res:
             return {"status": "success", "name": res[0]['name']}
         return {"status": "error", "msg": "未找到股票"}
