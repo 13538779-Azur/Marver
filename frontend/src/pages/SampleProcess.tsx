@@ -1,20 +1,45 @@
-import { DateGridPicker, DisplayValue, StatusBadge, Button, Feedback, Dropdown, TextInput , Title, Text } from "../components/widgets";
-import { Loader2, Play, CheckCircle2, Database, Layers, Star, Square, X } from "lucide-react";
-import { MetricsGrid } from "../components/MetricsGrid";
+import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, Title } from "../components/widgets";
+import { CheckCircle2, Database, Layers, X } from "lucide-react";
 import EvalAxis from "../components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../config/pipeline";
 import { useSampleTask } from "../hooks/useSampleTask";
+import { useState } from "react";
+import { SaveButton } from "../components/widgets/SaveButton";
 
 export function SampleProcess() {
   // 核心业务逻辑全部通过 Hook 引入
-  const {
-    stockCode, setStockCode, stockName,
-    startDate, setStartDate, endDate, setEndDate,
-    strategyId, setStrategyId, workOrderList,
-    taskStatus, resultData, isCollected,
-    showQlib, setShowQlib,
-    handleSaveCase, handleSubmit
-  } = useSampleTask();
+  const { taskStatus, resultData, showQlib, setShowQlib } = useSampleTask();
+
+  // ---- stock_input 股票池输入 ----
+  const [inputMode, setInputMode] = useState<"single" | "group" | "full_market">("single");
+  const [codesText, setCodesText] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState("");
+
+  const handleSaveStockList = async () => {
+    setSaving(true);
+    setSaveMsg("");
+    try {
+      const codes = codesText.split("\n").map(c => c.trim()).filter(Boolean);
+      const res = await fetch("/api/test/stock_list", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: inputMode, codes }),
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        setSaved(true);
+        setSaveMsg(`已写入 ${data.count} 个 code`);
+      } else {
+        setSaveMsg(`❌ ${data.msg || "保存失败"}`);
+      }
+    } catch (e: any) {
+      setSaveMsg(`❌ ${e.message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8">
@@ -28,89 +53,71 @@ export function SampleProcess() {
         <p className="text-xs text-[#94a3b8]">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
 
-      {/* 输入表单 */}
-      <div>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div>
-              <div className="text-xs text-[#94a3b8] mb-1">code</div>
-              <TextInput 
-                value={stockCode} 
-                onChange={setStockCode} 
-                disabled={taskStatus === "polling" || taskStatus === "submitting"} 
-                className="h-7 border-b border-t-0 border-l-0 border-r-0 rounded-none px-0 focus:ring-0 focus:border-[#255485] text-xs font-mono" 
-              />
-            </div>
-            <div>
-              <div className="text-xs text-[#94a3b8] mb-1">name</div>
-              <div className="text-xs font-semibold text-white h-7 flex items-center border-b border-border/50">{stockName}</div>
-            </div>
-            <div>
-              <div className="text-xs text-[#94a3b8] mb-1">选择工作单 (Strategy)</div>
-              <Dropdown 
-                value={strategyId} 
-                onChange={setStrategyId}
-                options={workOrderList.map(o => ({ value: o.name, label: o.name }))}
-                className="h-7"
-              />
-            </div>
-            <div>
-              <div className="text-xs text-[#94a3b8] mb-1">子形态</div>
-              <div className="text-xs font-semibold text-white h-7 flex items-center border-b border-border/50">(qlib回写)</div>
+      {/* 输入表单：股票池 stock_input */}
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <div className="text-xs text-[#94a3b8] mb-1">股票池模式</div>
+            <Dropdown
+              value={inputMode}
+              onChange={(v) => { setInputMode(v); setSaved(false); setSaveMsg(""); }}
+              options={[
+                { value: "single", label: "单票 single" },
+                { value: "group", label: "股票池 group" },
+                { value: "full_market", label: "全市场 full_market" },
+              ]}
+              className="h-7"
+            />
+          </div>
+          <div>
+            <div className="text-xs text-[#94a3b8] mb-1">保存状态</div>
+            <div className="text-xs font-semibold text-white h-7 flex items-center border-b border-border/50">
+              {saved ? "已写入 data/test/stock_list.txt" : "未保存"}
             </div>
           </div>
+        </div>
 
-          <MetricsGrid taskStatus={taskStatus} resultData={resultData} />
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="flex gap-6 w-full md:w-auto">
-              <div className="flex-1 md:w-[200px]">
-                <div className="text-xs text-[#94a3b8] mb-2">窗口期 from</div>
-                <DateGridPicker value={startDate} onChange={setStartDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
-              </div>
-              <div className="flex-1 md:w-[200px]">
-                <div className="text-xs text-[#94a3b8] mb-2">窗口期 until</div>
-                <DateGridPicker value={endDate} onChange={setEndDate} disabled={taskStatus === "polling" || taskStatus === "submitting"} />
-              </div>
-            </div>
-            <div className="flex justify-end items-center gap-3 h-[42px] shrink-0">
-              <Button 
-                type="button" 
-                variant="secondary"
-                onClick={handleSaveCase}
-                icon={<Star className={`${isCollected ? "fill-amber-500 text-amber-500" : ""}`} />}
-              >
-                {isCollected ? "已收藏" : "收藏案例"}
-              </Button>
-              
-              {taskStatus === "submitting" || taskStatus === "polling" ? (
-                <>
-                  <Button 
-                    type="button" 
-                    variant="secondary" 
-                    icon={<Square className="fill-current" />}
-                    disabled
-                  >
-                    中止
-                  </Button>
-                  <Feedback status={taskStatus === "submitting" ? "submitting" : "computing"} />
-                </>
-              ) : (
-                <>
-                  <Button 
-                    type="submit" 
-                    variant="primary"
-                    icon={<Play className="fill-current" />}
-                  >
-                    {taskStatus === "success" ? "重新运行" : "运行"}
-                  </Button>
-                  {taskStatus === "success" && <Feedback status="success" />}
-                  {taskStatus === "error" && <Feedback status="failed" />}
-                </>
-              )}
-            </div>
+        {inputMode === "single" && (
+          <div>
+            <div className="text-xs text-[#94a3b8] mb-1">code（单个）</div>
+            <TextInput
+              value={codesText}
+              onChange={(v: string) => { setCodesText(v); setSaved(false); }}
+              placeholder="如 605179"
+              className="h-7 border-b border-t-0 border-l-0 border-r-0 rounded-none px-0 focus:ring-0 focus:border-[#255485] text-xs font-mono"
+            />
           </div>
-        </form>
+        )}
+
+        {inputMode === "group" && (
+          <div>
+            <div className="text-xs text-[#94a3b8] mb-1">codes（每行一个）</div>
+            <Textarea
+              value={codesText}
+              onChange={(v: string) => { setCodesText(v); setSaved(false); }}
+              placeholder={"605179\n600519"}
+              className="min-h-[120px] text-xs font-mono"
+            />
+          </div>
+        )}
+
+        {inputMode === "full_market" && (
+          <div className="text-xs text-[#94a3b8]">
+            全市场模式不写本地文件，测试时直接读数据库。
+          </div>
+        )}
+
+        {inputMode !== "full_market" && (
+          <div className="flex justify-end items-center gap-3">
+            {saveMsg && <span className="text-xs text-[#94a3b8]">{saveMsg}</span>}
+            <SaveButton
+              isDirty={!saved}
+              saving={saving}
+              onClick={handleSaveStockList}
+              text="保存股票池"
+            />
+          </div>
+        )}
       </div>
 
       {/* 结果展示区 */}
