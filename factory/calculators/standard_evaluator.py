@@ -1,41 +1,44 @@
-# Factory/nodes/calculators/standard_evaluator.py
+# -*- coding: utf-8 -*-
+"""standard_evaluator.py —— 通用区间评价器"""
 from infra.contracts.registry import register_evaluate
+
 
 def _compare_thresholds(val, min_core, min_edge, max_core, max_edge):
     """底层判别：比较数值和阈值区间"""
-    if val is None: return "adversarial"
+    if val is None:
+        return "adversarial"
     if (min_edge is not None and val < min_edge) or (max_edge is not None and val > max_edge):
         return "adversarial"
     if (min_core is not None and val < min_core) or (max_core is not None and val > max_core):
         return "edge"
-    return "main"
+    return "valid"
 
-def evaluate_zone(field_name: str, val: float, params: dict) -> str:
+
+def evaluate_zone(val, thresholds: dict) -> str:
     """
-    标准评价器（纯函数）：根据字段名读取阈值，评价所处区间（对抗/边缘/合理）
-    供其他算子内部直接调用。
+    通用区间评价器（纯函数）：只做比较，不关心阈值从哪来。
+    thresholds: {"min_edge":.., "min_core":.., "max_core":.., "max_edge":..}
     """
-    min_core = params.get(f"{field_name}_min_core")
-    min_edge = params.get(f"{field_name}_min_edge")
-    max_core = params.get(f"{field_name}_max_core")
-    max_edge = params.get(f"{field_name}_max_edge")
-    
-    return _compare_thresholds(val, min_core, min_edge, max_core, max_edge)
+    return _compare_thresholds(
+        val,
+        thresholds["min_core"],
+        thresholds["min_edge"],
+        thresholds["max_core"],
+        thresholds["max_edge"],
+    )
 
 
 @register_evaluate(
     name="evaluate_zone",
     display_name="区间评价器",
     category={"type": "function", "kind": "evaluate", "group": "standard_evaluator"},
-    inputs=["field_name", "val", "params"],
+    inputs=["val", "thresholds"],
     outputs=["zone_status"]
 )
 def evaluate_zone_op(context: dict, params: dict) -> dict:
-    """DAG 算子入口：从 context 取 field_name 和 val，评价区间"""
-    field_name = context.get("field_name", "")
+    """DAG 算子入口：从 context 取 val 和 thresholds，评价区间"""
     val = context.get("val")
-    if val is None:
+    thresholds = context.get("thresholds")
+    if val is None or not thresholds:
         return {"zone_status": "adversarial"}
-    
-    zone = evaluate_zone(field_name, float(val), params)
-    return {"zone_status": zone}
+    return {"zone_status": evaluate_zone(float(val), thresholds)}

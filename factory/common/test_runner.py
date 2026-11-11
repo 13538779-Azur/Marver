@@ -218,7 +218,8 @@ def _build_stats(df_step, total_codes, primary_output, stats_cfg):
             while cur <= mx:
                 nxt = cur + bin_size
                 cnt = int(((vals >= cur) & (vals < nxt)).sum())
-                bins.append({"range": f"{cur}-{nxt}", "count": cnt})
+                pct = round(cnt / len(vals) * 100, 2) if len(vals) > 0 else 0.0
+                bins.append({"range": f"{cur}-{nxt}", "count": cnt, "pct": pct})
                 cur = nxt
             stats["distribution"] = {"field": field, "bin_size": bin_size, "bins": bins}
     return stats
