@@ -245,18 +245,4 @@ def dag_calc_turnover_ma5(context, params):
     context["df"] = df
     return {"df": df}
 
-@register_calc(
-    name="dag_calc_ta3_ta5",
-    display_name="DAG-换手率均值",
-    category={"type": "function", "kind": "calculate", "group": "indicators"},
-    inputs=["df"],
-    outputs=["turnover_ma3", "turnover_ma5"]
-)
-def dag_calc_ta3_ta5(context, params):
-    df = context.get("df")
-    if df is None or df.empty:
-        return {}
-    df = calc_ta3_ta5(df, overwrite=params.get("overwrite", False))
-    context["df"] = df
-    return {"df": df}
 

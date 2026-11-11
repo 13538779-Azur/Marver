@@ -12,6 +12,10 @@ VERIFY_REGISTRY = {}
 EVALUATE_REGISTRY = {}
 ACT_REGISTRY = {}
 
+# 全局追踪，用于内存级防呆
+_ALL_REGISTRIES = [CALC_REGISTRY, CLASSIFY_REGISTRY, VERIFY_REGISTRY, EVALUATE_REGISTRY, ACT_REGISTRY]
+_GLOBAL_OUTPUTS = {}  # {output_name: func_name}
+
 def _build_decorator(registry: dict):
     def decorator(name: str, display_name: str = None, category: dict = None, inputs: list = None, outputs: list = None):
         def register(func):
@@ -20,7 +24,21 @@ def _build_decorator(registry: dict):
             display_name_str = display_name or name
             cat = category or {}
             
-            # 只存入内存，不写数据库
+            # 防呆 1：同名函数（跨所有 registry）
+            for reg in _ALL_REGISTRIES:
+                if name in reg:
+                    raise ValueError(
+                        f"❌ 重复注册函数名: '{name}' 已存在于 {reg is CALC_REGISTRY and 'CALC' or 'OTHER'}_REGISTRY，拒绝启动。"
+                    )
+            
+            # 防呆 2：输出字段撞名
+            for out in outputs_list:
+                if out in _GLOBAL_OUTPUTS:
+                    raise ValueError(
+                        f"❌ 输出字段冲突: '{out}' 已被函数 '{_GLOBAL_OUTPUTS[out]}' 声明，函数 '{name}' 不能重复声明。"
+                    )
+            
+            # 注册
             registry[name] = {
                 "func": func,
                 "inputs": inputs_list,
@@ -30,6 +48,11 @@ def _build_decorator(registry: dict):
                 "asset_kind": cat.get("kind", "calculate"),
                 "asset_group": cat.get("group")
             }
+            
+            # 登记 outputs
+            for out in outputs_list:
+                _GLOBAL_OUTPUTS[out] = name
+                
             return func
         return register
     return decorator
