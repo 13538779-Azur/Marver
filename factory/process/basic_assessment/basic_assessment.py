@@ -16,11 +16,14 @@ def basic_assessment(context, params):
     if d0_close is None or code is None:
         raise ValueError("❌ 缺少输入：需要 d0_close 和 code")
 
-    res = db.query(f"SELECT float_share FROM 概要 WHERE pcode = '{code}' LIMIT 1")
-    if not res or res[0]['float_share'] is None:
-        raise ValueError(f"❌ 概要 中找不到 {code} 或 float_share 为空")
+    float_share = context.get("float_share")
+    if float_share is None:
+        res = db.query(f"SELECT float_share FROM 概要 WHERE pcode = '{code}' LIMIT 1")
+        if not res or res[0]['float_share'] is None:
+            raise ValueError(f"❌ 概要 中找不到 {code} 或 float_share 为空")
+        float_share = res[0]['float_share']
 
-    share_cap = round(float(res[0]['float_share']) / 1e6, 4)
+    share_cap = round(float(float_share) / 1e6, 4)
     mkt_cap = round(share_cap * d0_close, 2)
 
     share_cap_zone = evaluate_zone(share_cap, params["share_cap"])

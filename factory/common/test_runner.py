@@ -303,6 +303,15 @@ def run_test_func(node_name, mode="single"):
         except Exception as e:
             print(f"⚠️ 读取上游依赖失败: {e}")
 
+    # 一次性加载概要表流通股本（小表 3197 行，0.08s）
+    float_share_map = {}
+    cap_df = db.query("SELECT pcode, float_share FROM 概要", as_df=True)
+    if cap_df is not None and not cap_df.empty:
+        for _, r in cap_df.iterrows():
+            if r["float_share"] is not None:
+                float_share_map[str(r["pcode"])] = float(r["float_share"])
+    print(f"📋 概要表加载: {len(float_share_map)} 条流通股本")
+
     rows = []
     groups = {str(c): g for c, g in df_all.groupby('code')}
     for code in codes:
@@ -311,6 +320,8 @@ def run_test_func(node_name, mode="single"):
             continue
         df_code = g.reset_index(drop=True)
         ctx = {"df": df_code, "code": code}
+        if str(code) in float_share_map:
+            ctx["float_share"] = float_share_map[str(code)]
         if upstream_df is not None:
             row_up = upstream_df[upstream_df['code'].astype(str) == str(code)]
             if not row_up.empty:
