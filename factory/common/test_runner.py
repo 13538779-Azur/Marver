@@ -193,8 +193,9 @@ def _resolve_func(node_name):
     raise ValueError(f"❌ 未找到算子: {node_name}（registry 与 factory/process 均未命中）")
 
 
-def _build_stats(df_step, total_codes, primary_output, stats_cfg):
+def _build_stats(df_step, total_codes, primary_output, stats_cfg=None, params=None):
     """生成 stats.json"""
+    stats_cfg = stats_cfg or {}
     total = total_codes
     has_result = 0
     if primary_output and primary_output in df_step.columns:
@@ -222,6 +223,18 @@ def _build_stats(df_step, total_codes, primary_output, stats_cfg):
                 bins.append({"range": f"{cur}-{nxt}", "count": cnt, "pct": pct})
                 cur = nxt
             stats["distribution"] = {"field": field, "bin_size": bin_size, "bins": bins}
+
+    if params:
+        from factory.calculators.standard_evaluator import evaluate_zone_distribution
+        zone_dist = {}
+        for f in df_step.columns:
+            if f in params and isinstance(params[f], dict) and "min_edge" in params[f]:
+                vals = df_step[f].dropna().tolist()
+                if vals:
+                    zone_dist[f] = evaluate_zone_distribution(vals, params[f])
+        if zone_dist:
+            stats["zone_distribution"] = zone_dist
+
     return stats
 
 
@@ -279,6 +292,17 @@ def run_test_func(node_name, mode="single"):
     if df_all is None or df_all.empty:
         raise ValueError("❌ User_daily 无数据")
 
+    import glob
+    upstream_df = None
+    upstream_files = sorted(glob.glob(os.path.join(DATA_DIR, "test", "test_find_d0_*.parquet")))
+    if upstream_files:
+        latest_file = upstream_files[-1]
+        try:
+            upstream_df = pd.read_parquet(latest_file)
+            print(f"📥 读取上游依赖: {os.path.basename(latest_file)}")
+        except Exception as e:
+            print(f"⚠️ 读取上游依赖失败: {e}")
+
     rows = []
     groups = {str(c): g for c, g in df_all.groupby('code')}
     for code in codes:
@@ -287,6 +311,12 @@ def run_test_func(node_name, mode="single"):
             continue
         df_code = g.reset_index(drop=True)
         ctx = {"df": df_code, "code": code}
+        if upstream_df is not None:
+            row_up = upstream_df[upstream_df['code'].astype(str) == str(code)]
+            if not row_up.empty:
+                for col in row_up.columns:
+                    if col != 'code':
+                        ctx[col] = row_up[col].iloc[0]
         out = func(ctx, params)
         if not out:
             continue
@@ -314,7 +344,8 @@ def run_test_func(node_name, mode="single"):
     print(f"💾 {base}.parquet  ({len(df_step)} 只有结果)")
 
     if mode == "full_market":
-        stats = _build_stats(df_step, len(codes), "d0_idx", {"field": "d0_dist_end", "bin_size": params.get("bin_size_days", {}).get("bin_size_days")})
+        cfg = {"field": "d0_dist_end", "bin_size": params.get("bin_size_days", {}).get("bin_size_days")} if "bin_size_days" in params else {}
+        stats = _build_stats(df_step, len(codes), "d0_idx", cfg, params)
         with open(base + "_stats.json", "w", encoding="utf-8") as f:
             json.dump(stats, f, ensure_ascii=False, indent=2)
         print(f"📊 {base}_stats.json")
