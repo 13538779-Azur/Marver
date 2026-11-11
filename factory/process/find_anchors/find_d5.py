@@ -4,13 +4,6 @@ from infra.contracts.registry import register_act
 from infra.support.time_utils import format_date_to_str
 from factory.process.find_anchors._utils import _safe_int
 
-@register_act(
-    name="find_d5",
-    display_name="寻找D5高点",
-    category={"type": "function", "kind": "act", "group": "anchors"},
-    inputs=["df", "d0_idx"],
-    outputs=["d5_idx", "d5_date", "d5_close", "d0_d5_gain", "has_d5"]
-)
 def find_d5(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
@@ -30,7 +23,7 @@ def find_d5(context, params):
     df_scope = df.iloc[d0_idx + 1 : d0_idx + 1 + max_forward_days]
     
     if df_scope.empty:
-        return {"has_d5": False}
+        return {}
 
     d5_idx = df_scope['close'].idxmax()
     d0_d5_gain = pure_calc_cum_return(df, d0_idx, d5_idx)
@@ -39,6 +32,5 @@ def find_d5(context, params):
         "d5_idx": d5_idx,
         "d5_date": format_date_to_str(df.loc[d5_idx, 'date']),
         "d5_close": float(df.loc[d5_idx, 'close']),
-        "d0_d5_gain": d0_d5_gain,
-        "has_d5": True
+        "d0_d5_gain": d0_d5_gain
     }

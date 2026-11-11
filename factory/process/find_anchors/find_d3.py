@@ -4,13 +4,6 @@ import pandas as pd
 from infra.contracts.registry import register_act
 from factory.calculators.abu_tags import check_signal
 
-@register_act(
-    name="find_d3",
-    display_name="寻找D3锚点",
-    category={"type": "function", "kind": "act", "group": "reversal"},
-    inputs=["df", "d0_idx", "d5_idx"],
-    outputs=["d3_idx", "d3_date", "d3_role", "d3_abu_signal", "has_d3"]
-)
 def find_d3(context: dict, params: dict) -> dict:
     df = context.get("df")
     d0_idx = context.get("features", {}).get("d0_idx")
@@ -28,7 +21,7 @@ def find_d3(context: dict, params: dict) -> dict:
 
     df_seg = df.loc[d0_idx + 1 : d5_idx]
     if df_seg.empty:
-        return {"features": {"has_d3": False, "d3_role": "unknown"}}
+        return {"features": {"d3_role": "unknown"}}
 
     d3_idx = df_seg['high'].idxmax()
 
@@ -40,7 +33,6 @@ def find_d3(context: dict, params: dict) -> dict:
             "d3_idx": d3_idx,
             "d3_date": str(df.loc[d3_idx, 'date'].date()),
             "d3_role": "d5_prior_peak",
-            "d3_abu_signal": signal_tag,
-            "has_d3": True
+            "d3_abu_signal": signal_tag
         }
     }

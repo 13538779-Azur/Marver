@@ -3,14 +3,8 @@ import pandas as pd
 from infra.contracts.registry import register_act
 from infra.support.time_utils import format_date_to_str
 from factory.process.find_anchors._utils import _safe_int
+from factory.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 
-@register_act(
-    name="find_d1",
-    display_name="寻找D1拐点",
-    category={"type": "function", "kind": "act", "group": "anchors"},
-    inputs=["df", "d0_idx"],
-    outputs=["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain", "has_d1"]
-)
 def find_d1(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
@@ -19,21 +13,21 @@ def find_d1(context, params):
     lookback_days = _safe_int(params.get("lookback_days"), 60)
 
     if df is None or df.empty or d0_idx is None or d0_idx < lookback_days:
-        return {"has_d1": False}
+        return {}
 
     df = df.copy()
     A_val_raw = df.loc[d0_idx - lookback_days, 'ma60']
     C_val_raw = df.loc[d0_idx, 'ma60']
     
     if pd.isna(A_val_raw) or pd.isna(C_val_raw):
-        return {"has_d1": False, "main_class": "unknown"}
+        return {"main_class": "unknown"}
         
     A_val = float(A_val_raw)
     C_val = float(C_val_raw)
     interval = df.iloc[d0_idx - (lookback_days - 1) : d0_idx]
     
     if interval.empty:
-        return {"has_d1": False}
+        return {}
         
     d1_idx = None
     main_class = ""
@@ -68,7 +62,7 @@ def find_d1(context, params):
                 curr_idx -= 1
 
     if d1_idx is None:
-        return {"has_d1": False, "main_class": main_class}
+        return {"main_class": main_class}
 
     d0_d1_gain = pure_calc_cum_return(df, d1_idx, d0_idx)
 
@@ -78,6 +72,5 @@ def find_d1(context, params):
         "d1_ma60": float(df.loc[d1_idx, 'ma60']),
         "d1_d0_days": int(d0_idx - d1_idx),
         "main_class": main_class,
-        "d0_d1_gain": d0_d1_gain,
-        "has_d1": True
+        "d0_d1_gain": d0_d1_gain
     }

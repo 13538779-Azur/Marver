@@ -3,13 +3,6 @@
 import pandas as pd
 from infra.contracts.registry import register_act
 
-@register_act(
-    name="find_d2",
-    display_name="寻找D2锚点",
-    category={"type": "function", "kind": "act", "group": "reversal"},
-    inputs=["df", "d1_idx", "d0_idx"],
-    outputs=["d2_idx", "d2_date", "d2_role", "d2_offset", "has_d2"]
-)
 def find_d2(context: dict, params: dict) -> dict:
     # 1. 数据守卫：没数据直接抛错
     df = context.get("df")
@@ -24,7 +17,7 @@ def find_d2(context: dict, params: dict) -> dict:
     df['turnover_ratio'] = pd.to_numeric(df['turnover_ratio'], errors='coerce').astype(float)
     df_seg = df.loc[d1_idx : d0_idx]
     if df_seg.empty or df_seg['turnover_ratio'].isna().all():
-        return {"features": {"has_d2": False, "d2_role": "unknown"}}
+        return {"features": {"d2_role": "unknown"}}
 
     d2_idx = df_seg['turnover_ratio'].idxmin()
 
@@ -62,7 +55,6 @@ def find_d2(context: dict, params: dict) -> dict:
             "d2_idx": d2_idx,
             "d2_date": str(df.loc[d2_idx, 'date'].date()),
             "d2_role": "absolute_volume_floor",
-            "d2_offset": d2_offset,
-            "has_d2": True
+            "d2_offset": d2_offset
         }
     }
