@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""step04_find_d3.py —— 寻找 D3 (V_reversal主线)"""
+"""find_d3.py —— 寻找 D3 (V_reversal主线)"""
 import pandas as pd
 from infra.contracts.registry import register_act
 from factory.calculators.abu_tags import check_signal

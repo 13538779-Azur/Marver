@@ -18,10 +18,11 @@ def basic_assessment(context, params):
     if d0_close is None or code is None:
         raise ValueError("❌ 缺少输入：需要 d0_close 和 code")
 
-    res = db.query(f"SELECT 流通股本 FROM User_base WHERE 代码 = '{code}' LIMIT 1")
-    if not res:
-        raise ValueError(f"❌ User_base 中找不到 {code}")
-    share_cap = float(res[0]['float_share'])
+    res = db.query(f"SELECT float_share FROM 概要 WHERE pcode = '{code}' LIMIT 1")
+    if not res or res[0]['float_share'] is None:
+        raise ValueError(f"❌ 概要 中找不到 {code} 或 float_share 为空")
+    # 概要的 float_share 是"手"，除以 1e8 换算为"亿股"
+    share_cap = float(res[0]['float_share']) / 1e8
 
     mkt_cap = round(share_cap * d0_close, 2)
 

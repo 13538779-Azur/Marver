@@ -8,15 +8,21 @@ import json
 
 from infra.core import db
 from factory.common.dag_engine import execute_dag
-from infra.contracts.registry import CALC_REGISTRY, EVALUATE_REGISTRY
+from infra.contracts.registry import (
+    CALC_REGISTRY, ACT_REGISTRY, VERIFY_REGISTRY, EVALUATE_REGISTRY, CLASSIFY_REGISTRY,
+    auto_load_all_calculators
+)
 
-# 🌟 核心动作：导入业务节点文件，触发新架构下的 @register_calc 自动注册！
-import factory.process.anchors
-import factory.process.basic_assessment
-import factory.process.R3_Logic_Branches.V_Reversal.step03_find_d2
-import factory.process.R3_Logic_Branches.V_Reversal.step04_find_d3
-import factory.calculators.standard_evaluator
-import factory.calculators.base_calculators
+# 🌟 自动扫描并注册所有算子
+auto_load_all_calculators()
+
+# 合并所有注册表，供 DAG 调度使用
+ALL_REGISTRY = {}
+ALL_REGISTRY.update(CALC_REGISTRY)
+ALL_REGISTRY.update(ACT_REGISTRY)
+ALL_REGISTRY.update(VERIFY_REGISTRY)
+ALL_REGISTRY.update(EVALUATE_REGISTRY)
+ALL_REGISTRY.update(CLASSIFY_REGISTRY)
 
 router = APIRouter()
 
@@ -63,7 +69,7 @@ async def execute_dag_api(req: DagRequest):
         }
         
         # 3. 拍平新注册表（将 {key: {func, inputs...}} 压成 {key: func}）
-        flat_registry = {k: v["func"] for k, v in CALC_REGISTRY.items()}
+        flat_registry = {k: v["func"] for k, v in ALL_REGISTRY.items()}
         flat_registry.update({k: v["func"] for k, v in EVALUATE_REGISTRY.items()})
         
         # 4. 执行 DAG
