@@ -3,11 +3,25 @@ import os
 import sys
 import time
 import glob
+import re
 import pandas as pd
 import numpy as np
 sys.path.insert(0, os.path.expanduser("~/Desktop/Marver"))
 from infra.core import db
 from infra.core.paths import DATA_DIR
+from datetime import datetime
+
+def _check_date(s, where):
+    """严格校验 YYYY-MM-DD（两位月/日），失败即整批终止。"""
+    txt = str(s)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", txt):
+        raise ValueError(f"❌ 日期格式非法（{where}）: {s!r}，期望 YYYY-MM-DD")
+    try:
+        datetime.strptime(txt, "%Y-%m-%d")
+    except ValueError:
+        raise ValueError(f"❌ 日期非法（{where}）: {s!r}，非有效日历日")
+    return txt
+
 
 def run_metrics_sync(progress_cb=None):
     def log(msg):
@@ -44,7 +58,7 @@ def run_metrics_sync(progress_cb=None):
     if not dates:
         log("      ❌ 文件中无有效日期，终止。")
         return False
-    trade_date_str = max(dates)
+    trade_date_str = _check_date(max(dates), "交易日.trade_date")
     exists = db.query("SELECT 1 FROM 交易日 WHERE trade_date=%s", (trade_date_str,))
     if exists:
         log(f"      ✅ 交易日已存在: {trade_date_str}")
@@ -78,6 +92,7 @@ def run_metrics_sync(progress_cb=None):
             date_str = parts[31].strip()
             if not code or not date_str:
                 continue
+            date_str = _check_date(date_str, f"日线.date code={code}")
             try:
                 vol = float(parts[9]) if parts[9] else 0
             except ValueError:
@@ -124,13 +139,21 @@ def run_metrics_sync(progress_cb=None):
         if not max_daily_date or (max_ud_date and max_daily_date <= max_ud_date):
             log("      ✅ 无新数据，跳过均线计算。")
         else:
-            date_filter = f"AND date > '{max_ud_date.date()}'" if max_ud_date else ""
+            if max_ud_date:
+                date_filter = "AND date > %s"
+                date_params = (max_ud_date.date(),)
+            else:
+                date_filter = ""
+                date_params = None
             new_stocks_query = f"SELECT DISTINCT code FROM 日线 WHERE 1=1 {date_filter}"
-            new_codes = [r['code'] for r in db.query(new_stocks_query)]
+            new_codes = [r['code'] for r in db.query(new_stocks_query, date_params)]
 
             if new_codes:
-                codes_str = "','".join(new_codes)
-                df = db.query(f"SELECT day_id, code, date, high, low, close, volume FROM 日线 WHERE code IN ('{codes_str}') ORDER BY code, date ASC", as_df=True)
+                ph = ",".join(["%s"] * len(new_codes))
+                df = db.query(
+                    f"SELECT day_id, code, date, high, low, close, volume FROM 日线 "
+                    f"WHERE code IN ({ph}) ORDER BY code, date ASC",
+                    new_codes, as_df=True)
                 df = df.groupby('code').tail(100).reset_index(drop=True)
                 df = df.merge(df_gaiyao, left_on='code', right_on='pcode', how='left')
 
@@ -152,7 +175,6 @@ def run_metrics_sync(progress_cb=None):
     # ===== [7/10] 用户白名单 =====
     log("[7/10] 查用户表白名单 (User_daily)...")
     user_whitelist = [r['code'] for r in db.query("SELECT DISTINCT code FROM User_daily")]
-    codes_ud_str = "','".join(user_whitelist)
     log(f"      🚨 当前白名单数量: {len(user_whitelist)} 只")
 
     # ===== [8/10] 准备拼装 =====
@@ -164,28 +186,32 @@ def run_metrics_sync(progress_cb=None):
         if not max_daily_date or (max_ud_date and max_daily_date <= max_ud_date):
             log("      ✅ 宽表无需新增数据。")
         else:
-            sql_sync = f"""
-                INSERT IGNORE INTO User_daily (
-                    code, date, day_id, open, high, low, close,
-                    volume, post_volume, amount,
-                    ma5, ma10, ma20, ma40, ma60, turnover_ratio,
-                    turnover_ma3, turnover_ma5, vwap, typical_price, post_market_anomaly
-                )
-                SELECT
-                    d.code, d.date, d.day_id, d.open, d.high, d.low, d.close,
-                    d.volume, d.post_volume, d.amount,
-                    a.ma5, a.ma10, a.ma20, a.ma40, a.ma60, a.turnover_ratio,
-                    a.turnover_ma3 AS TA3, a.turnover_ma5 AS TA5,
-                    ROUND(d.amount / NULLIF(d.volume, 0), 4) AS CP,
-                    ROUND((d.high + d.low + d.close) / 3, 4) AS TP,
-                    ROUND(IFNULL(d.post_volume, 0) / NULLIF(d.volume + IFNULL(d.post_volume, 0), 0), 2) AS post_market_anomaly
-                FROM 日线 d
-                JOIN 日均线 a ON d.day_id = a.day_id
-                WHERE d.code IN ('{codes_ud_str}')
-                  AND d.date > '{max_ud_date.date()}'
-            """
-            inserted = db.execute(sql_sync)
-            log(f"      ✅ 宽表追加成功: {inserted} 行。")
+            if not user_whitelist:
+                log("      ⚠️ 用户白名单为空，跳过宽表追加。")
+            else:
+                ph = ",".join(["%s"] * len(user_whitelist))
+                sql_sync = f"""
+                    INSERT IGNORE INTO User_daily (
+                        code, date, day_id, open, high, low, close,
+                        volume, post_volume, amount,
+                        ma5, ma10, ma20, ma40, ma60, turnover_ratio,
+                        turnover_ma3, turnover_ma5, vwap, typical_price, post_market_anomaly
+                    )
+                    SELECT
+                        d.code, d.date, d.day_id, d.open, d.high, d.low, d.close,
+                        d.volume, d.post_volume, d.amount,
+                        a.ma5, a.ma10, a.ma20, a.ma40, a.ma60, a.turnover_ratio,
+                        a.turnover_ma3 AS TA3, a.turnover_ma5 AS TA5,
+                        ROUND(d.amount / NULLIF(d.volume, 0), 4) AS CP,
+                        ROUND((d.high + d.low + d.close) / 3, 4) AS TP,
+                        ROUND(IFNULL(d.post_volume, 0) / NULLIF(d.volume + IFNULL(d.post_volume, 0), 0), 2) AS post_market_anomaly
+                    FROM 日线 d
+                    JOIN 日均线 a ON d.day_id = a.day_id
+                    WHERE d.code IN ({ph})
+                      AND d.date > %s
+                """
+                inserted = db.execute(sql_sync, (*user_whitelist, max_ud_date.date()))
+                log(f"      ✅ 宽表追加成功: {inserted} 行。")
     except Exception as e:
         log(f"      ❌ 宽表追加失败: {e}")
         return False
@@ -202,7 +228,8 @@ def run_metrics_sync(progress_cb=None):
             base = ['day_id', 'code', 'date', 'open', 'high', 'low', 'close']
             rows = db.query(
                 f"SELECT {', '.join(base)} FROM User_daily "
-                f"WHERE date > '{max_ud_date.date()}' AND upper_shadow IS NULL")
+                f"WHERE date > %s AND upper_shadow IS NULL",
+                (max_ud_date.date(),))
             if not rows:
                 log("[10/10] 无新增行，跳过 9 列补算。")
             else:
@@ -210,8 +237,9 @@ def run_metrics_sync(progress_cb=None):
                     f"SELECT u.day_id, u.code, u.date, u.open, u.high, u.low, u.close "
                     f"FROM User_daily u "
                     f"JOIN (SELECT MAX(day_id) AS mid FROM User_daily "
-                    f"      WHERE date <= '{max_ud_date.date()}' GROUP BY code) t "
-                    f"ON u.day_id = t.mid")
+                    f"      WHERE date <= %s GROUP BY code) t "
+                    f"ON u.day_id = t.mid",
+                    (max_ud_date.date(),))
                 adf = pd.DataFrame(arows)
                 adf['_new'] = 0
                 df = pd.DataFrame(rows)
@@ -260,8 +288,6 @@ def run_metrics_sync(progress_cb=None):
                                 params += [chunk[i], vals[c][k + i]]
                         params += chunk
                         db.execute(sql, tuple(params))
-                        if hasattr(db, 'commit'):
-                            db.commit()
                         done += m
                         log(f" ⏳ 9 列已写回 {done}/{n} ...")
                     log(f" ✅ [10/10] 9 列补算完成，共 {n} 行。")
