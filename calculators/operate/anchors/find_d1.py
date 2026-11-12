@@ -2,7 +2,7 @@
 import pandas as pd
 from infra.contracts.registry import register_act
 from infra.support.time_utils import format_date_to_str
-from factory.process.find_anchors._utils import _safe_int
+from calculators.operate.anchors._utils import _safe_int
 from factory.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 
 def find_d1(context, params):
