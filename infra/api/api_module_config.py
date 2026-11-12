@@ -2,10 +2,10 @@
 from fastapi import APIRouter
 from infra.core import db
 from infra.support import module_config_temp
+from infra.support.time_utils import make_timestamp
 from pathlib import Path
 import json
 import re
-from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 
 router = APIRouter()
@@ -59,8 +59,7 @@ async def save_config(module: str, body: dict):
                         except Exception:
                             pass
             
-        now_str = datetime.now().strftime('%y%m%d_%H%M')
-        def_version = f"{module}_{now_str}"
+        def_version = f"{module}_{make_timestamp()}"
         
         # 【自动写入 label_mapping.py】如果是 label_params 且包含 labels
         if module == "label_params" and "labels" in payload:

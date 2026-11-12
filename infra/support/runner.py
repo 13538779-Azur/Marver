@@ -2,18 +2,17 @@
 """core/runner.py —— 业务调度中心 (包工头)"""
 import json
 import os
-from datetime import datetime
 from pathlib import Path
 import pandas as pd
 import threading
 
 from infra.core import db
 from infra.core.paths import DATA_RUNS
+from infra.support.time_utils import make_timestamp
 
 def gen_run_id(run_type="T"):
     """生成精确到分钟的 run_id"""
-    now = datetime.now()
-    return f"{run_type}_{now.strftime('%y%m%d_%H%M')}"
+    return f"{run_type}_{make_timestamp()}"
 
 def create_run_dirs(run_id):
     """创建双轨目录：正式档案区 + 调试输出区"""

@@ -20,3 +20,7 @@ def format_date_to_str(val) -> str | None:
         return pd.to_datetime(val).strftime('%Y-%m-%d')
     except Exception:
         return str(val)  # 兜底，防止报错
+
+def make_timestamp() -> str:
+    """纯底层算子：返回分钟级时间戳，格式 YYMMDD_HHMM。"""
+    return datetime.now().strftime('%y%m%d_%H%M')

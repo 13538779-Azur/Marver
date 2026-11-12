@@ -11,9 +11,9 @@ test_runner.py —— 节点级测试执行器
 import os
 import json
 import pandas as pd
-from datetime import datetime
 
 from infra.core import db
+from infra.support.time_utils import make_timestamp
 from infra.core.paths import DATA_DIR
 from infra.contracts.registry import (
     CALC_REGISTRY, ACT_REGISTRY, VERIFY_REGISTRY, EVALUATE_REGISTRY, CLASSIFY_REGISTRY
@@ -29,7 +29,7 @@ FLAT_REGISTRY = {k: v["func"] for k, v in ALL_REGISTRY.items()}
 
 
 def _gen_test_id():
-    return datetime.now().strftime("%y%m%d_%H%M")
+    return make_timestamp()
 
 
 def _topo_sort(nodes, edges):
@@ -348,7 +348,7 @@ def run_test_func(node_name, mode="single"):
         print("  ".join(str(v) for v in rows[0].values()))
         return
 
-    test_id = datetime.now().strftime("%y%m%d_%H%M")
+    test_id = _gen_test_id()
     base = os.path.join(DATA_DIR, "test", f"test_{node_name}_{test_id}")
     os.makedirs(os.path.dirname(base), exist_ok=True)
     df_step.to_parquet(base + ".parquet", index=False)
