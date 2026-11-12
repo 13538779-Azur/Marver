@@ -8,6 +8,7 @@ import json
 
 from infra.core import db
 from factory.common.dag_engine import execute_dag
+from factory.process import executor
 from infra.contracts.registry import (
     CALC_REGISTRY, ACT_REGISTRY, VERIFY_REGISTRY, EVALUATE_REGISTRY, CLASSIFY_REGISTRY,
     auto_load_all_calculators
@@ -89,3 +90,36 @@ async def execute_dag_api(req: DagRequest):
 async def get_work_orders_compat():
     """兼容旧版前端的请求，返回空列表"""
     return {"status": "success", "data": []}
+
+# ==========================================
+# 3. 案例池
+# ==========================================
+class CaseStockRequest(BaseModel):
+    code: str
+    name: str
+    tag: str = "default"
+    note: str = ""
+
+@router.post("/api/case_stocks")
+async def add_case(payload: CaseStockRequest):
+    try:
+        executor.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
+        return {"status": "success", "msg": "已加入案例池"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@router.get("/api/case_stocks")
+async def list_cases(tag: str = None):
+    try:
+        df = executor.list_case_stocks(tag)
+        return {"status": "success", "data": [] if df is None else df.to_dict("records")}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@router.delete("/api/case_stocks/{code}")
+async def remove_case(code: str, tag: str = "default"):
+    try:
+        executor.remove_case_stock(code, tag)
+        return {"status": "success", "msg": "已移出案例池"}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from fastapi import APIRouter
 from infra.core import db
+from infra.support import module_config_temp
 from pathlib import Path
 import json
 import re
@@ -84,7 +85,7 @@ async def save_config(module: str, body: dict):
                         mapping_file.write_text(content, encoding="utf-8")
 
         # 调用底层落盘（底层做 JSON 全量精度清洗）
-        clean_payload = db.save_module_config(
+        clean_payload = module_config_temp.save_module_config(
             module=module, 
             def_version=def_version, 
             payload=payload, 

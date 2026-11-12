@@ -6,7 +6,6 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
 from infra.core import db
-from factory.common import temp
 from infra.core.task_control import request_stop, clear_stop, is_stop_requested
 # 从 api_tasks 导入共享的任务状态字典
 from infra.api.api_tasks import TASKS_DB 
@@ -95,38 +94,5 @@ async def get_latest_date():
         if res and res[0]['max_date']:
             return {"status": "success", "date": str(res[0]['max_date'])}
         return {"status": "error", "msg": "数据库为空"}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-# ==========================================
-# 3. 案例池
-# ==========================================
-class CaseStockRequest(BaseModel):
-    code: str
-    name: str
-    tag: str = "default"
-    note: str = ""
-
-@router.post("/api/case_stocks")
-async def add_case(payload: CaseStockRequest):
-    try:
-        temp.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
-        return {"status": "success", "msg": "已加入案例池"}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-@router.get("/api/case_stocks")
-async def list_cases(tag: str = None):
-    try:
-        df = temp.list_case_stocks(tag)
-        return {"status": "success", "data": [] if df is None else df.to_dict("records")}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-@router.delete("/api/case_stocks/{code}")
-async def remove_case(code: str, tag: str = "default"):
-    try:
-        temp.remove_case_stock(code, tag)
-        return {"status": "success", "msg": "已移出案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
