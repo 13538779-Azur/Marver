@@ -2,7 +2,7 @@ import React from "react";
 
 // 1. 页面大标题
 export function Title({ children, className = "" }: { children: React.ReactNode, className?: string }) {
-  return <h1 className={`text-[18px] font-semibold text-white tracking-tight ${className}`}>{children}</h1>;
+  return <h1 className={`text-[20px] font-semibold text-white tracking-tight ${className}`}>{children}</h1>;
 }
 
 // 2. 区块标题 / 一级菜单

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { SubTitle } from "../components/widgets";
 
 type HistoryItem = {
   time: string;
@@ -220,9 +221,9 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         <div className="pt-4 pb-2">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-1.5 h-6 bg-[#79a1d4] rounded-full"></div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
+            <SubTitle className="tracking-tight">
               {displayTitle}
-            </h1>
+            </SubTitle>
           </div>
           <p className="text-sm text-[#94a3b8] pl-[18px]">当前执行目标</p>
         </div>
