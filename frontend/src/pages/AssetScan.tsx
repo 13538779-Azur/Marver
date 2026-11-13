@@ -60,10 +60,8 @@ function TreeNode({
   
   const currentState = node.path ? taskData[node.path] : undefined;
   
-  // 只有自己真正被设为了模块，才显示 [锁定] 标签
   const isModuleTarget = currentState?.level === "module";
 
-  // 只要子文件被监控，就强制展开（但不打标签）
   const filesInDir = useMemo(() => node.type === "directory" ? getFilesInDir(node) : [], [node]);
   const hasActiveChild = filesInDir.some(f => taskData[f]);
   const forceExpand = isModuleTarget || hasActiveChild;
@@ -98,12 +96,14 @@ function TreeNode({
     if (!currentState) {
       if (node.type === "directory") {
         if (activeMain) {
-          return []; // 全局有主，文件夹不给选项
+          // 全局有主，且当前是文件夹，只给关联模块选项
+          return [{ value: "related_module", label: "设为关联(模块)" }];
         }
         return [{ value: "main_module", label: "设为主(模块)" }];
       } else {
         if (activeMain) {
-          return [{ value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }];
+          // 全局有主，且当前是文件，只给关联文件选项
+          return [{ value: "related_file", label: "设为关联(文件)" }];
         } else {
           return [
             { value: "main_file", label: "设为主(文件)" },
@@ -190,7 +190,6 @@ function TreeNode({
           {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569] shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />}
           {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
           <span className="text-sm text-white truncate">{node.name}</span>
-          {/* 仅对设为模块的文件夹展示锁定徽章 */}
           {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
         </div>
         
@@ -328,12 +327,13 @@ export function AssetScan() {
         };
       });
 
-    } else if (action === "related_file") {
+    // 🌟 修复：同时处理 related_file 和 related_module
+    } else if (action === "related_file" || action === "related_module") {
       const activeMainKey = Object.keys(newData).find(k => newData[k].role === "main" && newData[k].status === "modifying");
       if (!activeMainKey) return;
       newData[path] = {
         role: "related",
-        level: "file",
+        level: action === "related_file" ? "file" : "module",
         status: "modifying",
         group_id: newData[activeMainKey].group_id,
       };
@@ -431,6 +431,8 @@ export function AssetScan() {
           {treeData && (
             <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto">
               <TreeNode node={treeData} taskData={taskData} activeMenuPath={activeMenuPath} setActiveMenuPath={setActiveMenuPath} onAction={handleAction} />
+              {/* 🌟 关键：底部留出 300px 的绝对空行，让靠近底部的下拉框有空间展开，防止撑开页面 */}
+              <div style={{ height: '300px' }}></div>
             </div>
           )}
         </div>
