@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Title } from "../components/widgets";
 import { Button } from "../components/widgets/Button";
 import { Dropdown, DropdownOption } from "../components/widgets/Dropdown";
-import { Folder, FolderOpen, FileCode2, RefreshCw, ChevronRight, ChevronDown, Save } from "lucide-react";
+import { RefreshButton } from "../components/widgets/RefreshButton";
+import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown, Save } from "lucide-react";
 import { TaskBoard, TaskBoardRef } from "./TaskBoard";
 
 type Asset = { category: string; file: string; func: string; };
@@ -248,23 +249,17 @@ export function AssetScan() {
         
         <div className="flex gap-2 pb-1">
           {activeTab === "list" && (
-            <Button variant="secondary" onClick={(e) => { e.stopPropagation(); handleScan(); }} disabled={loading}>
-              {loading ? "扫描中…" : "扫描资产"}
-            </Button>
+            <RefreshButton loading={loading} onClick={(e) => { e.stopPropagation(); handleScan(); }} />
           )}
           {activeTab === "tree" && (
-            <Button variant="secondary" onClick={(e) => { e.stopPropagation(); handleLoadTree(); }} disabled={treeLoading} icon={<RefreshCw />}>
-              {treeLoading ? "生成中…" : "刷新架构树"}
-            </Button>
+            <RefreshButton loading={treeLoading} onClick={(e) => { e.stopPropagation(); handleLoadTree(); }} />
           )}
           {activeTab === "board" && (
             <>
               <Button variant="primary" onClick={(e) => { e.stopPropagation(); taskBoardRef.current?.save(); }} icon={<Save />}>
                 保存任务
               </Button>
-              <Button variant="secondary" onClick={(e) => { e.stopPropagation(); taskBoardRef.current?.refresh(); }} icon={<RefreshCw />}>
-                刷新数据
-              </Button>
+              <RefreshButton loading={false} onClick={(e) => { e.stopPropagation(); taskBoardRef.current?.refresh(); }} />
             </>
           )}
         </div>
@@ -315,7 +310,7 @@ export function AssetScan() {
                         </td>
                         <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.category}</td>
                         <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.file}</td>
-                        <td className="py-1.5 px-3 font-mono">{a.func}</td>
+                        <td className="py-1.5 font-mono">{a.func}</td>
                       </tr>
                     );
                   })}
