@@ -27,6 +27,19 @@ type TaskState = {
 
 type TaskData = Record<string, TaskState>;
 
+// 辅助：获取某个目录下的所有文件路径
+function getFilesInDir(node: TreeNodeData): string[] {
+  let files: string[] = [];
+  if (node.type === "file" && node.path) {
+    files.push(node.path);
+  } else if (node.children) {
+    for (const child of node.children) {
+      files = files.concat(getFilesInDir(child));
+    }
+  }
+  return files;
+}
+
 // ================= 树形组件 =================
 function TreeNode({ 
   node, 
@@ -37,19 +50,17 @@ function TreeNode({
   node: TreeNodeData; 
   level?: number;
   taskData: TaskData;
-  onAction: (path: string, action: string) => void;
+  onAction: (path: string, action: string, node?: TreeNodeData) => void;
 }) {
   const [expanded, setExpanded] = useState(level < 2);
   const [activeNode, setActiveNode] = useState<string | null>(null);
   
   const currentState = node.path ? taskData[node.path] : undefined;
   
-  // 检查该目录（或节点）本身及所有子节点是否包含状态
-  const isLocked = node.type === "directory" && Object.keys(taskData).some(k => k.startsWith((node.path || "") + "/"));
-  const forceExpand = isLocked || !!currentState;
-  
-  // 如果有状态强制展开，否则使用手动控制的状态
-  const isExpanded = forceExpand ? true : expanded;
+  // 锁定检查：如果当前目录或其中任何一个子文件在状态机里，就强制展开
+  const filesInDir = useMemo(() => node.type === "directory" ? getFilesInDir(node) : [], [node]);
+  const isLocked = filesInDir.some(f => taskData[f]);
+  const isExpanded = isLocked ? true : expanded;
 
   const activeMainKey = Object.keys(taskData).find(k => taskData[k].role === "main" && taskData[k].status === "modifying");
   const activeMain = activeMainKey ? taskData[activeMainKey] : null;
@@ -77,19 +88,25 @@ function TreeNode({
   };
 
   const getMenuOptions = (): DropdownOption[] => {
+    // 如果节点没有任何状态
     if (!currentState) {
-      if (activeMain) {
-        return [
-          { value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }
-        ];
+      if (node.type === "directory") {
+        // 文件夹初始态：只能设为主模块
+        return [{ value: "main_module", label: "设为主(模块)" }];
       } else {
-        return [
-          { value: "main_file", label: "设为主(文件)" },
-          { value: "main_module", label: "设为主(模块)" },
-        ];
+        // 文件初始态
+        if (activeMain) {
+          return [{ value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }];
+        } else {
+          return [
+            { value: "main_file", label: "设为主(文件)" },
+            { value: "main_module", label: "设为主(模块)" },
+          ];
+        }
       }
     }
     
+    // 如果是主方块
     if (currentState.role === "main") {
       if (currentState.status === "modifying") {
         return [
@@ -105,6 +122,7 @@ function TreeNode({
       }
     }
     
+    // 如果是关联
     if (currentState.role === "related") {
       return [{ value: "cancel_related", label: "取消关联" }];
     }
@@ -129,16 +147,15 @@ function TreeNode({
           <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
         </div>
 
-        {/* 右侧：下拉框与信号灯同行 */}
         <div className="flex items-center justify-end shrink-0 gap-2">
           {activeNode === node.path && node.path && (
-            <div className="w-24" onClick={(e) => e.stopPropagation()}>
+            <div className="w-36" onClick={(e) => e.stopPropagation()}>
               <Dropdown
                 value=""
                 placeholder="操作..."
                 options={getMenuOptions()}
                 onChange={(action) => {
-                  onAction(node.path!, action);
+                  onAction(node.path!, action, node);
                   setActiveNode(null);
                 }}
                 className="h-6"
@@ -154,17 +171,41 @@ function TreeNode({
   return (
     <div className="flex flex-col">
       <div 
-        className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none ${forceExpand ? "cursor-default" : "cursor-pointer"}`} 
+        className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none ${isLocked ? "cursor-default" : "cursor-pointer"}`} 
         style={{ paddingLeft: `${level * 16}px`, paddingRight: '16px' }}
-        onClick={() => { if (!forceExpand) setExpanded(!expanded); }}
+        onClick={(e) => {
+           if (isLocked) {
+             // 锁定时不允许折叠，但可以打开菜单
+             e.stopPropagation();
+             setActiveNode(activeNode === node.path ? null : (node.path || null));
+           } else {
+             setExpanded(!expanded);
+             setActiveNode(activeNode === node.path ? null : (node.path || null));
+           }
+        }}
       >
         <div className="flex items-center gap-2 flex-1 overflow-hidden">
           {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569] shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />}
           {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
           <span className="text-sm text-white truncate">{node.name}</span>
-          {forceExpand && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2">锁定展开</span>}
+          {isLocked && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2">锁定</span>}
         </div>
-        <div className="flex items-center justify-end shrink-0 w-8">
+        
+        <div className="flex items-center justify-end shrink-0 gap-2">
+          {activeNode === node.path && node.path && (
+            <div className="w-36" onClick={(e) => e.stopPropagation()}>
+              <Dropdown
+                value=""
+                placeholder="操作..."
+                options={getMenuOptions()}
+                onChange={(action) => {
+                  onAction(node.path!, action, node);
+                  setActiveNode(null);
+                }}
+                className="h-6"
+              />
+            </div>
+          )}
           {getIcon()}
         </div>
       </div>
@@ -213,7 +254,7 @@ export function AssetScan() {
   };
 
   const saveTaskData = async (newData: TaskData) => {
-    setTaskData({ ...newData }); // 展开新引用，确保 React 重渲染
+    setTaskData({ ...newData }); 
     try {
       await fetch("/api/assets/tasks", {
         method: "POST",
@@ -245,10 +286,11 @@ export function AssetScan() {
     } catch (e: any) { setError(e.message || String(e)); } finally { setLoading(false); }
   };
 
-  const handleAction = (path: string, action: string) => {
+  const handleAction = (path: string, action: string, node?: TreeNodeData) => {
     let newData = { ...taskData };
 
-    if (action === "main_file" || action === "main_module") {
+    // 1. 设为主文件
+    if (action === "main_file") {
       const hasModifying = Object.values(newData).some(s => s.status === "modifying");
       if (hasModifying) {
         if (!window.confirm("当前有正在修改的组，是否将其挂起（变紫）并开启新组？")) return;
@@ -258,40 +300,79 @@ export function AssetScan() {
       }
       
       const newGroupId = `g_${Date.now()}`;
-      newData[path] = {
-        role: "main",
-        level: action === "main_file" ? "file" : "module",
-        status: "modifying",
-        group_id: newGroupId,
-      };
+      newData[path] = { role: "main", level: "file", status: "modifying", group_id: newGroupId };
       
-    } else if (action === "related_file" || action === "related_module") {
-      const activeMainKey = Object.keys(newData).find(k => newData[k].role === "main" && newData[k].status === "modifying");
-      if (!activeMainKey) {
-        alert("当前没有处于修改中的主方块，无法设为关联。请先设置一个主方块。");
-        return;
+    // 2. 设为主模块（文件夹排队）
+    } else if (action === "main_module" && node) {
+      const hasModifying = Object.values(newData).some(s => s.status === "modifying");
+      if (hasModifying) {
+        if (!window.confirm("当前有正在修改的组，是否将其挂起（变紫）并开启新组？")) return;
+        Object.keys(newData).forEach(k => {
+          if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" };
+        });
       }
+
+      const newGroupId = `g_${Date.now()}`;
+      // 文件夹本身作为主模块
+      newData[path] = { role: "main", level: "module", status: "modifying", group_id: newGroupId };
       
+      // 读取内部的所有文件，排队
+      const files = getFilesInDir(node).sort(); // 按字母顺序排
+      files.forEach((f, idx) => {
+        newData[f] = {
+          role: idx === 0 ? "main" : "related",
+          level: "file",
+          status: idx === 0 ? "modifying" : "hung", // 第一个修改，其余挂起
+          group_id: newGroupId
+        };
+      });
+
+    // 3. 关联文件
+    } else if (action === "related_file") {
+      const activeMainKey = Object.keys(newData).find(k => newData[k].role === "main" && newData[k].status === "modifying");
+      if (!activeMainKey) return;
       newData[path] = {
         role: "related",
-        level: action === "related_file" ? "file" : "module",
+        level: "file",
         status: "modifying",
         group_id: newData[activeMainKey].group_id,
       };
       
+    // 4. 切为待冒烟（核心：父子级联推平 vs 文件滚动）
     } else if (action === "smoke") {
       const gid = newData[path]?.group_id;
-      if (gid) {
+      if (!gid) return;
+
+      const isCurrentModule = newData[path].level === "module";
+
+      if (isCurrentModule) {
+        // --- 文件夹级：强制推平 ---
         Object.keys(newData).forEach(k => {
           if (newData[k].group_id === gid) {
             newData[k] = { ...newData[k], status: "smoking" };
           }
         });
+      } else {
+        // --- 文件级：滚动排队 ---
+        // 当前文件变冒烟
+        newData[path] = { ...newData[path], status: "smoking", role: "related" };
+
+        // 找这个组里是否有下一个挂起的文件
+        const nextHungFile = Object.keys(newData).find(k => 
+          newData[k].group_id === gid && newData[k].status === "hung" && newData[k].level === "file"
+        );
+        
+        if (nextHungFile) {
+           // 接力：下一个变主修改
+           newData[nextHungFile] = { ...newData[nextHungFile], status: "modifying", role: "main" };
+        }
       }
-      
+
+    // 5. 挂起
     } else if (action === "hung") {
       const gid = newData[path]?.group_id;
       if (gid) {
+        // 挂起也是推平
         Object.keys(newData).forEach(k => {
           if (newData[k].group_id === gid) {
             newData[k] = { ...newData[k], status: "hung" };
@@ -299,18 +380,17 @@ export function AssetScan() {
         });
       }
       
+    // 6. 完成并归档（全员消失）
     } else if (action === "done") {
-      // 修复：无论有没有 gid，都确保删除自身及同组
       const gid = newData[path]?.group_id;
       if (gid) {
         Object.keys(newData).forEach(k => {
-          if (newData[k].group_id === gid) {
-            delete newData[k];
-          }
+          if (newData[k].group_id === gid) delete newData[k];
         });
       }
-      delete newData[path]; // 兜底强制删除自身
+      delete newData[path];
       
+    // 7. 取消关联（只删自己，同时如果自己之前是主，要提下一个）
     } else if (action === "cancel_related") {
       delete newData[path];
     }
