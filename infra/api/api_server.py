@@ -12,7 +12,7 @@ import uvicorn
 from infra.api.api_app import create_app
 
 # 导入路由（暂时移除 api_workflow，因为它带有旧依赖）
-from infra.api import api_sync_data, api_tasks, api_module_config, api_asset_registry, api_test, api_asset_scan
+from infra.api import api_sync_data, api_tasks, api_module_config, api_asset_registry, api_test, api_asset_scan, api_task_board
 # 如果你还有其他强依赖旧逻辑的路由，也先注释掉
 
 app = create_app()
@@ -29,6 +29,7 @@ app.include_router(api_module_config.router)
 app.include_router(api_asset_registry.router)  
 app.include_router(api_test.router)
 app.include_router(api_asset_scan.router)    # 保留我们的资产清单扫描接口
+app.include_router(api_task_board.router)  # 重构过程任务看板
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8899)

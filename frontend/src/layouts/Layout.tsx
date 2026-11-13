@@ -33,6 +33,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
         { to: "/settings/sync", label: "数据导入" },
         { to: "/settings/asset-registry", label: "数据资产" },
         { to: "/settings/asset-scan", label: "资产清单" },
+        { to: "/settings/task-board", label: "重构看板" },
       ]
     }
   ];

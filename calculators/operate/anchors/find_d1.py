@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import pandas as pd
 from infra.contracts.registry import register_act
-from infra.support.time_utils import format_date_to_str
+from calculators.utils.time_utils import format_date_to_str
 from calculators.operate.anchors._utils import _safe_int
 from factory.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
 

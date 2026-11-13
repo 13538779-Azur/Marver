@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from infra.support.asset_scanner import scan_assets
 from infra.support.asset_plan_writer import write_asset_plan
+from infra.support.architect_scanner import generate_architect_tree
 
 router = APIRouter()
 
@@ -30,5 +31,17 @@ async def export_asset_plan(req: ExportPlanRequest):
         items = [i.model_dump() for i in req.items]
         path = write_asset_plan(items)
         return {"status": "success", "path": str(path), "count": len(items)}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@router.get("/api/assets/architect")
+async def get_architect_tree():
+    """生成并返回项目树形架构（物理目录扫描）"""
+    try:
+        # 每次请求都重新扫描覆盖，保证永远是最新
+        path = generate_architect_tree()
+        import json
+        tree_data = json.loads(path.read_text(encoding="utf-8"))
+        return {"status": "success", "tree": tree_data}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
