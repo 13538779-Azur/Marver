@@ -22,18 +22,10 @@ type TaskState = {
   role: "main" | "related";
   level: "file" | "module";
   status: "modifying" | "hung" | "smoking" | "done";
+  group_id?: string;
 };
 
 type TaskData = Record<string, TaskState>;
-
-const ACTION_OPTIONS: DropdownOption[] = [
-  { value: "main_file", label: "设为主(文件)" },
-  { value: "main_module", label: "设为主(模块)" },
-  { value: "related_file", label: "设为关联(文件)" },
-  { value: "related_module", label: "设为关联(模块)" },
-  { value: "smoke", label: "切为待冒烟" },
-  { value: "done", label: "完成并归档" },
-];
 
 // ================= 树形组件 =================
 function TreeNode({ 
@@ -45,13 +37,23 @@ function TreeNode({
   node: TreeNodeData; 
   level?: number;
   taskData: TaskData;
-  onAction: (path: string, action: string, isModule: boolean) => void;
+  onAction: (path: string, action: string) => void;
 }) {
   const [expanded, setExpanded] = useState(level < 2);
   const [activeNode, setActiveNode] = useState<string | null>(null);
   
   const currentState = node.path ? taskData[node.path] : undefined;
   
+  // 检查该目录（或节点）本身及所有子节点是否包含状态
+  const isLocked = node.type === "directory" && Object.keys(taskData).some(k => k.startsWith((node.path || "") + "/"));
+  const forceExpand = isLocked || !!currentState;
+  
+  // 如果有状态强制展开，否则使用手动控制的状态
+  const isExpanded = forceExpand ? true : expanded;
+
+  const activeMainKey = Object.keys(taskData).find(k => taskData[k].role === "main" && taskData[k].status === "modifying");
+  const activeMain = activeMainKey ? taskData[activeMainKey] : null;
+
   const getIcon = () => {
     if (!currentState) return null;
     const isMain = currentState.role === "main";
@@ -66,7 +68,6 @@ function TreeNode({
     
     if (!bgClass) return null;
     
-    // 方块为主，圆点为关联
     return (
       <span 
         className={`inline-block w-2.5 h-2.5 shrink-0 ${bgClass} ${isMain ? "rounded-none" : "rounded-full"}`} 
@@ -75,39 +76,77 @@ function TreeNode({
     );
   };
 
+  const getMenuOptions = (): DropdownOption[] => {
+    if (!currentState) {
+      if (activeMain) {
+        return [
+          { value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }
+        ];
+      } else {
+        return [
+          { value: "main_file", label: "设为主(文件)" },
+          { value: "main_module", label: "设为主(模块)" },
+        ];
+      }
+    }
+    
+    if (currentState.role === "main") {
+      if (currentState.status === "modifying") {
+        return [
+          { value: "smoke", label: "切为待冒烟" },
+          { value: "hung", label: "挂起" }
+        ];
+      }
+      if (currentState.status === "smoking") {
+        return [{ value: "done", label: "完成并归档" }];
+      }
+      if (currentState.status === "hung") {
+         return [{ value: "smoke", label: "恢复并切为待冒烟" }];
+      }
+    }
+    
+    if (currentState.role === "related") {
+      return [{ value: "cancel_related", label: "取消关联" }];
+    }
+    
+    return [];
+  };
+
   if (node.type === "file") {
     return (
       <div 
-        className="relative flex items-center justify-between py-1 hover:bg-white/5 rounded px-2 group" 
-        style={{ paddingLeft: `${level * 16 + 8}px` }}
+        className="relative flex items-center py-1 hover:bg-white/5 rounded px-2 group" 
+        style={{ paddingLeft: `${level * 16 + 8}px`, paddingRight: '16px' }}
       >
         <div 
-          className="flex items-center gap-2 cursor-pointer flex-1"
+          className="flex items-center gap-2 cursor-pointer flex-1 overflow-hidden"
           onClick={(e) => {
             e.stopPropagation();
             setActiveNode(activeNode === node.path ? null : (node.path || null));
           }}
         >
           <FileCode2 className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
-          <span className="text-sm font-mono text-[#94a3b8]">{node.name}</span>
-          {getIcon()}
+          <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
         </div>
 
-        {/* 使用标准的 Dropdown 替换手写菜单 */}
-        {activeNode === node.path && node.path && (
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 z-50" onClick={(e) => e.stopPropagation()}>
-            <Dropdown
-              value=""
-              placeholder="操作..."
-              options={currentState ? ACTION_OPTIONS : ACTION_OPTIONS.slice(0, 4)}
-              onChange={(action) => {
-                onAction(node.path!, action, false);
-                setActiveNode(null); // 选择后自动收起
-              }}
-              className="w-32"
-            />
-          </div>
-        )}
+        {/* 右侧：下拉框与信号灯同行 */}
+        <div className="flex items-center justify-end shrink-0 gap-2">
+          {activeNode === node.path && node.path && (
+            <div className="w-24" onClick={(e) => e.stopPropagation()}>
+              <Dropdown
+                value=""
+                placeholder="操作..."
+                options={getMenuOptions()}
+                onChange={(action) => {
+                  onAction(node.path!, action);
+                  setActiveNode(null);
+                }}
+                className="h-6"
+              />
+            </div>
+          )}
+          {getIcon()}
+        </div>
       </div>
     );
   }
@@ -115,19 +154,22 @@ function TreeNode({
   return (
     <div className="flex flex-col">
       <div 
-        className="flex items-center justify-between py-1 hover:bg-white/5 rounded px-2 cursor-pointer select-none" 
-        style={{ paddingLeft: `${level * 16}px` }}
-        onClick={() => setExpanded(!expanded)}
+        className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none ${forceExpand ? "cursor-default" : "cursor-pointer"}`} 
+        style={{ paddingLeft: `${level * 16}px`, paddingRight: '16px' }}
+        onClick={() => { if (!forceExpand) setExpanded(!expanded); }}
       >
-        <div className="flex items-center gap-2">
-          {expanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569] shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />}
-          {expanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
-          <span className="text-sm text-white">{node.name}</span>
+        <div className="flex items-center gap-2 flex-1 overflow-hidden">
+          {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569] shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />}
+          {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
+          <span className="text-sm text-white truncate">{node.name}</span>
+          {forceExpand && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2">锁定展开</span>}
+        </div>
+        <div className="flex items-center justify-end shrink-0 w-8">
           {getIcon()}
         </div>
       </div>
       
-      {expanded && node.children && (
+      {isExpanded && node.children && (
         <div className="flex flex-col">
           {node.children.map((child, idx) => (
             <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} />
@@ -171,7 +213,7 @@ export function AssetScan() {
   };
 
   const saveTaskData = async (newData: TaskData) => {
-    setTaskData(newData);
+    setTaskData({ ...newData }); // 展开新引用，确保 React 重渲染
     try {
       await fetch("/api/assets/tasks", {
         method: "POST",
@@ -203,7 +245,7 @@ export function AssetScan() {
     } catch (e: any) { setError(e.message || String(e)); } finally { setLoading(false); }
   };
 
-  const handleAction = (path: string, action: string, _isModule: boolean) => {
+  const handleAction = (path: string, action: string) => {
     let newData = { ...taskData };
 
     if (action === "main_file" || action === "main_module") {
@@ -215,20 +257,61 @@ export function AssetScan() {
         });
       }
       
+      const newGroupId = `g_${Date.now()}`;
       newData[path] = {
         role: "main",
         level: action === "main_file" ? "file" : "module",
         status: "modifying",
+        group_id: newGroupId,
       };
+      
     } else if (action === "related_file" || action === "related_module") {
+      const activeMainKey = Object.keys(newData).find(k => newData[k].role === "main" && newData[k].status === "modifying");
+      if (!activeMainKey) {
+        alert("当前没有处于修改中的主方块，无法设为关联。请先设置一个主方块。");
+        return;
+      }
+      
       newData[path] = {
         role: "related",
         level: action === "related_file" ? "file" : "module",
         status: "modifying",
+        group_id: newData[activeMainKey].group_id,
       };
+      
     } else if (action === "smoke") {
-      if (newData[path]) newData[path] = { ...newData[path], status: "smoking" };
+      const gid = newData[path]?.group_id;
+      if (gid) {
+        Object.keys(newData).forEach(k => {
+          if (newData[k].group_id === gid) {
+            newData[k] = { ...newData[k], status: "smoking" };
+          }
+        });
+      }
+      
+    } else if (action === "hung") {
+      const gid = newData[path]?.group_id;
+      if (gid) {
+        Object.keys(newData).forEach(k => {
+          if (newData[k].group_id === gid) {
+            newData[k] = { ...newData[k], status: "hung" };
+          }
+        });
+      }
+      
     } else if (action === "done") {
+      // 修复：无论有没有 gid，都确保删除自身及同组
+      const gid = newData[path]?.group_id;
+      if (gid) {
+        Object.keys(newData).forEach(k => {
+          if (newData[k].group_id === gid) {
+            delete newData[k];
+          }
+        });
+      }
+      delete newData[path]; // 兜底强制删除自身
+      
+    } else if (action === "cancel_related") {
       delete newData[path];
     }
 
@@ -303,7 +386,7 @@ export function AssetScan() {
                 <thead className="bg-muted/10 text-[#94a3b8]">
                   <tr>
                     <th className="py-2 px-3 w-8"></th>
-                    <th className="py-2 px-3">状态</th>
+                    <th className="py-2 px-3 w-12">状态</th>
                     <th className="py-2 px-3">category</th>
                     <th className="py-2 px-3">文件</th>
                     <th className="py-2 px-3">函数</th>
