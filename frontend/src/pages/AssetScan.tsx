@@ -4,6 +4,7 @@ import { Button } from "../components/widgets/Button";
 import { ExportButton } from "../components/widgets/ExportButton";
 import { Dropdown, DropdownOption } from "../components/widgets/Dropdown";
 import { Folder, FolderOpen, FileCode2, RefreshCw, ChevronRight, ChevronDown } from "lucide-react";
+import { TaskBoard } from "./TaskBoard";
 
 type Asset = {
   category: string;
@@ -27,7 +28,6 @@ type TaskState = {
 
 type TaskData = Record<string, TaskState>;
 
-// 辅助：获取某个目录下的所有文件路径
 function getFilesInDir(node: TreeNodeData): string[] {
   let files: string[] = [];
   if (node.type === "file" && node.path) {
@@ -40,28 +40,16 @@ function getFilesInDir(node: TreeNodeData): string[] {
   return files;
 }
 
-// ================= 树形组件 =================
 function TreeNode({ 
-  node, 
-  level = 0,
-  taskData,
-  activeMenuPath,
-  setActiveMenuPath,
-  onAction
+  node, level = 0, taskData, activeMenuPath, setActiveMenuPath, onAction
 }: { 
-  node: TreeNodeData; 
-  level?: number;
-  taskData: TaskData;
-  activeMenuPath: string | null;
+  node: TreeNodeData; level?: number; taskData: TaskData; activeMenuPath: string | null;
   setActiveMenuPath: (path: string | null) => void;
   onAction: (path: string, action: string, node?: TreeNodeData) => void;
 }) {
   const [expanded, setExpanded] = useState(level < 2);
-  
   const currentState = node.path ? taskData[node.path] : undefined;
-  
   const isModuleTarget = currentState?.level === "module";
-
   const filesInDir = useMemo(() => node.type === "directory" ? getFilesInDir(node) : [], [node]);
   const hasActiveChild = filesInDir.some(f => taskData[f]);
   const forceExpand = isModuleTarget || hasActiveChild;
@@ -76,62 +64,33 @@ function TreeNode({
     const isMod = currentState.status === "modifying";
     const isSmoke = currentState.status === "smoking";
     const isHung = currentState.status === "hung";
-    
     let bgClass = "";
     if (isHung) bgClass = "bg-purple-500";
     else if (isMod) bgClass = currentState.level === "file" ? "bg-orange-500" : "bg-red-500";
     else if (isSmoke) bgClass = currentState.level === "file" ? "bg-blue-500" : "bg-green-500";
-    
     if (!bgClass) return null;
-    
-    return (
-      <span 
-        className={`inline-block w-2.5 h-2.5 shrink-0 ${bgClass} ${isMain ? "rounded-none" : "rounded-full"}`} 
-        title={isMain ? "主修改标的" : "关联文件"} 
-      />
-    );
+    return <span className={`inline-block w-2.5 h-2.5 shrink-0 ${bgClass} ${isMain ? "rounded-none" : "rounded-full"}`} />;
   };
 
   const getMenuOptions = (): DropdownOption[] => {
     if (!currentState) {
       if (node.type === "directory") {
-        if (activeMain) {
-          // 全局有主，且当前是文件夹，只给关联模块选项
-          return [{ value: "related_module", label: "设为关联(模块)" }];
-        }
+        if (activeMain) return [{ value: "related_module", label: "设为关联(模块)" }];
         return [{ value: "main_module", label: "设为主(模块)" }];
       } else {
         if (activeMain) {
-          // 全局有主，且当前是文件，只给关联文件选项
-          return [{ value: "related_file", label: "设为关联(文件)" }];
+          return [{ value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }];
         } else {
-          return [
-            { value: "main_file", label: "设为主(文件)" },
-            { value: "main_module", label: "设为主(模块)" },
-          ];
+          return [{ value: "main_file", label: "设为主(文件)" }, { value: "main_module", label: "设为主(模块)" }];
         }
       }
     }
-    
     if (currentState.role === "main") {
-      if (currentState.status === "modifying") {
-        return [
-          { value: "smoke", label: "切为待冒烟" },
-          { value: "hung", label: "挂起" }
-        ];
-      }
-      if (currentState.status === "smoking") {
-        return [{ value: "done", label: "完成并归档" }];
-      }
-      if (currentState.status === "hung") {
-         return [{ value: "smoke", label: "恢复并切为待冒烟" }];
-      }
+      if (currentState.status === "modifying") return [{ value: "smoke", label: "切为待冒烟" }, { value: "hung", label: "挂起" }];
+      if (currentState.status === "smoking") return [{ value: "done", label: "完成并归档" }];
+      if (currentState.status === "hung") return [{ value: "smoke", label: "恢复并切为待冒烟" }];
     }
-    
-    if (currentState.role === "related") {
-      return [{ value: "cancel_related", label: "取消关联" }];
-    }
-    
+    if (currentState.role === "related") return [{ value: "cancel_related", label: "取消关联" }];
     return [];
   };
 
@@ -139,34 +98,15 @@ function TreeNode({
 
   if (node.type === "file") {
     return (
-      <div 
-        className="relative flex items-center py-1 hover:bg-white/5 rounded px-2 group w-full" 
-        style={{ paddingLeft: `${level * 16 + 8}px`, paddingRight: '16px' }}
-      >
-        <div 
-          className="flex items-center gap-2 cursor-pointer flex-1 overflow-hidden"
-          onClick={(e) => {
-            e.stopPropagation();
-            setActiveMenuPath(isActive ? null : (node.path || null));
-          }}
-        >
+      <div className="relative flex items-center py-1 hover:bg-white/5 rounded px-2 group w-full" style={{ paddingLeft: `${level * 16 + 8}px`, paddingRight: '16px' }}>
+        <div className="flex items-center gap-2 cursor-pointer flex-1 overflow-hidden" onClick={(e) => { e.stopPropagation(); setActiveMenuPath(isActive ? null : (node.path || null)); }}>
           <FileCode2 className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
           <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
         </div>
-
         <div className="flex items-center justify-end shrink-0 gap-2">
           {isActive && node.path && getMenuOptions().length > 0 && (
             <div className="w-36" onClick={(e) => e.stopPropagation()}>
-              <Dropdown
-                value=""
-                placeholder="操作..."
-                options={getMenuOptions()}
-                onChange={(action) => {
-                  onAction(node.path!, action, node);
-                  setActiveMenuPath(null);
-                }}
-                className="h-6"
-              />
+              <Dropdown value="" placeholder="操作..." options={getMenuOptions()} onChange={(action) => { onAction(node.path!, action, node); setActiveMenuPath(null); }} className="h-6" />
             </div>
           )}
           {getIcon()}
@@ -177,41 +117,22 @@ function TreeNode({
 
   return (
     <div className="flex flex-col w-full">
-      <div 
-        className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none w-full ${forceExpand ? "cursor-default" : "cursor-pointer"}`} 
-        style={{ paddingLeft: `${level * 16}px`, paddingRight: '16px' }}
-        onClick={(e) => {
-           e.stopPropagation();
-           if (!forceExpand) setExpanded(!expanded);
-           setActiveMenuPath(isActive ? null : (node.path || null));
-        }}
-      >
+      <div className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none w-full ${forceExpand ? "cursor-default" : "cursor-pointer"}`} style={{ paddingLeft: `${level * 16}px`, paddingRight: '16px' }} onClick={(e) => { e.stopPropagation(); if (!forceExpand) setExpanded(!expanded); setActiveMenuPath(isActive ? null : (node.path || null)); }}>
         <div className="flex items-center gap-2 flex-1 overflow-hidden">
           {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569] shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />}
           {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
           <span className="text-sm text-white truncate">{node.name}</span>
           {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
         </div>
-        
         <div className="flex items-center justify-end shrink-0 gap-2">
           {isActive && node.path && getMenuOptions().length > 0 && (
             <div className="w-36" onClick={(e) => e.stopPropagation()}>
-              <Dropdown
-                value=""
-                placeholder="操作..."
-                options={getMenuOptions()}
-                onChange={(action) => {
-                  onAction(node.path!, action, node);
-                  setActiveMenuPath(null);
-                }}
-                className="h-6"
-              />
+              <Dropdown value="" placeholder="操作..." options={getMenuOptions()} onChange={(action) => { onAction(node.path!, action, node); setActiveMenuPath(null); }} className="h-6" />
             </div>
           )}
           {getIcon()}
         </div>
       </div>
-      
       {isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {node.children.map((child, idx) => (
@@ -223,9 +144,8 @@ function TreeNode({
   );
 }
 
-// ================= 主页面 =================
 export function AssetScan() {
-  const [activeTab, setActiveTab] = useState<"list" | "tree">("tree");
+  const [activeTab, setActiveTab] = useState<"tree" | "list" | "board">("tree");
   
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(false);
@@ -239,15 +159,16 @@ export function AssetScan() {
 
   const [taskData, setTaskData] = useState<TaskData>({});
   const [activeMenuPath, setActiveMenuPath] = useState<string | null>(null);
+  
+  // 专门用于刷新 TaskBoard
+  const [taskBoardRefreshKey, setTaskBoardRefreshKey] = useState(0);
 
   useEffect(() => {
     loadTaskData();
     handleLoadTree();
   }, []);
 
-  const handleGlobalClick = () => {
-    setActiveMenuPath(null);
-  };
+  const handleGlobalClick = () => { setActiveMenuPath(null); };
 
   const loadTaskData = async () => {
     try {
@@ -265,9 +186,7 @@ export function AssetScan() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newData),
       });
-    } catch(e) {
-      console.error("保存状态失败", e);
-    }
+    } catch(e) { console.error("保存状态失败", e); }
   };
 
   const handleLoadTree = async () => {
@@ -301,7 +220,6 @@ export function AssetScan() {
           if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" };
         });
       }
-      
       const newGroupId = `g_${Date.now()}`;
       newData[path] = { role: "main", level: "file", status: "modifying", group_id: newGroupId };
       
@@ -313,76 +231,42 @@ export function AssetScan() {
           if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" };
         });
       }
-
       const newGroupId = `g_${Date.now()}`;
       newData[path] = { role: "main", level: "module", status: "modifying", group_id: newGroupId };
-      
       const files = getFilesInDir(node).sort();
       files.forEach((f, idx) => {
-        newData[f] = {
-          role: idx === 0 ? "main" : "related",
-          level: "file",
-          status: idx === 0 ? "modifying" : "hung",
-          group_id: newGroupId
-        };
+        newData[f] = { role: idx === 0 ? "main" : "related", level: "file", status: idx === 0 ? "modifying" : "hung", group_id: newGroupId };
       });
 
-    // 🌟 修复：同时处理 related_file 和 related_module
     } else if (action === "related_file" || action === "related_module") {
       const activeMainKey = Object.keys(newData).find(k => newData[k].role === "main" && newData[k].status === "modifying");
       if (!activeMainKey) return;
-      newData[path] = {
-        role: "related",
-        level: action === "related_file" ? "file" : "module",
-        status: "modifying",
-        group_id: newData[activeMainKey].group_id,
-      };
+      newData[path] = { role: "related", level: action === "related_file" ? "file" : "module", status: "modifying", group_id: newData[activeMainKey].group_id };
       
     } else if (action === "smoke") {
       const gid = newData[path]?.group_id;
       if (!gid) return;
-
       const isCurrentModule = newData[path].level === "module";
-
       if (isCurrentModule) {
-        Object.keys(newData).forEach(k => {
-          if (newData[k].group_id === gid) {
-            newData[k] = { ...newData[k], status: "smoking" };
-          }
-        });
+        Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) newData[k] = { ...newData[k], status: "smoking" }; });
       } else {
         newData[path] = { ...newData[path], status: "smoking", role: "related" };
-        const nextHungFile = Object.keys(newData).find(k => 
-          newData[k].group_id === gid && newData[k].status === "hung" && newData[k].level === "file"
-        );
-        if (nextHungFile) {
-           newData[nextHungFile] = { ...newData[nextHungFile], status: "modifying", role: "main" };
-        }
+        const nextHungFile = Object.keys(newData).find(k => newData[k].group_id === gid && newData[k].status === "hung" && newData[k].level === "file");
+        if (nextHungFile) newData[nextHungFile] = { ...newData[nextHungFile], status: "modifying", role: "main" };
       }
 
     } else if (action === "hung") {
       const gid = newData[path]?.group_id;
-      if (gid) {
-        Object.keys(newData).forEach(k => {
-          if (newData[k].group_id === gid) {
-            newData[k] = { ...newData[k], status: "hung" };
-          }
-        });
-      }
+      if (gid) Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) newData[k] = { ...newData[k], status: "hung" }; });
       
     } else if (action === "done") {
       const gid = newData[path]?.group_id;
-      if (gid) {
-        Object.keys(newData).forEach(k => {
-          if (newData[k].group_id === gid) delete newData[k];
-        });
-      }
+      if (gid) Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) delete newData[k]; });
       delete newData[path];
       
     } else if (action === "cancel_related") {
       delete newData[path];
     }
-
     saveTaskData(newData);
   };
 
@@ -397,6 +281,10 @@ export function AssetScan() {
     } catch (e: any) { setExportMsg(`导出失败：${e.message || String(e)}`); } finally { setExporting(false); }
   };
 
+  const triggerBoardRefresh = () => {
+    setTaskBoardRefreshKey(prev => prev + 1);
+  };
+
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6" onClick={handleGlobalClick}>
       <div className="flex items-end justify-between">
@@ -404,7 +292,17 @@ export function AssetScan() {
           <Title>calculators 资产与架构</Title>
           <p className="text-sm text-[#94a3b8]">物理目录扫描 ｜ 数据永远是本地最新状态</p>
         </div>
-        <div className="flex gap-2">
+      </div>
+
+      {/* 🌟 调整：Tab 与按钮同行 */}
+      <div className="flex items-center justify-between border-b border-border/50 pb-1">
+        <div className="flex">
+          <button className={`px-4 py-2 text-sm transition-colors border-b-2 ${activeTab === "tree" ? "border-[#79a1d4] text-[#79a1d4] font-medium" : "border-transparent text-[#94a3b8] hover:text-white"}`} onClick={() => setActiveTab("tree")}>项目架构</button>
+          <button className={`px-4 py-2 text-sm transition-colors border-b-2 ${activeTab === "list" ? "border-[#79a1d4] text-[#79a1d4] font-medium" : "border-transparent text-[#94a3b8] hover:text-white"}`} onClick={() => setActiveTab("list")}>资产清单</button>
+          <button className={`px-4 py-2 text-sm transition-colors border-b-2 ${activeTab === "board" ? "border-[#79a1d4] text-[#79a1d4] font-medium" : "border-transparent text-[#94a3b8] hover:text-white"}`} onClick={() => setActiveTab("board")}>任务看板</button>
+        </div>
+        
+        <div className="flex gap-2 pb-1">
           {activeTab === "list" && (
             <>
               <Button variant="secondary" onClick={(e) => { e.stopPropagation(); handleScan(); }} disabled={loading}>{loading ? "扫描中…" : "扫描资产"}</Button>
@@ -416,12 +314,12 @@ export function AssetScan() {
               {treeLoading ? "生成中…" : "刷新架构树"}
             </Button>
           )}
+          {activeTab === "board" && (
+            <Button variant="secondary" onClick={(e) => { e.stopPropagation(); triggerBoardRefresh(); }} icon={<RefreshCw />}>
+              刷新数据
+            </Button>
+          )}
         </div>
-      </div>
-
-      <div className="flex border-b border-border/50">
-        <button className={`px-4 py-2 text-sm transition-colors border-b-2 ${activeTab === "tree" ? "border-[#79a1d4] text-[#79a1d4] font-medium" : "border-transparent text-[#94a3b8] hover:text-white"}`} onClick={() => setActiveTab("tree")}>项目架构</button>
-        <button className={`px-4 py-2 text-sm transition-colors border-b-2 ${activeTab === "list" ? "border-[#79a1d4] text-[#79a1d4] font-medium" : "border-transparent text-[#94a3b8] hover:text-white"}`} onClick={() => setActiveTab("list")}>资产清单</button>
       </div>
 
       {activeTab === "tree" && (
@@ -431,7 +329,6 @@ export function AssetScan() {
           {treeData && (
             <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto">
               <TreeNode node={treeData} taskData={taskData} activeMenuPath={activeMenuPath} setActiveMenuPath={setActiveMenuPath} onAction={handleAction} />
-              {/* 🌟 关键：底部留出 300px 的绝对空行，让靠近底部的下拉框有空间展开，防止撑开页面 */}
               <div style={{ height: '300px' }}></div>
             </div>
           )}
@@ -462,7 +359,6 @@ export function AssetScan() {
                     const filePath = `calculators/${a.file}`;
                     const catPath = `calculators/${a.category}`;
                     const st = taskData[funcPath] || taskData[filePath] || taskData[catPath];
-                    
                     return (
                       <tr key={`${a.file}::${a.func}`} className="border-b border-border/40 hover:bg-muted/10">
                         <td className="py-1.5 px-3 text-center">
@@ -481,6 +377,10 @@ export function AssetScan() {
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === "board" && (
+        <TaskBoard refreshKey={taskBoardRefreshKey} />
       )}
     </div>
   );
