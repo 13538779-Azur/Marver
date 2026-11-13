@@ -21,10 +21,16 @@ export default {
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
-        // Display serif for the hero greeting only — system stack, no webfont.
-        // Deliberately NOT used for answers/tables (numeric content stays sans/mono).
         serif: ["Georgia", "Songti SC", "Noto Serif SC", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+      },
+      fontSize: {
+        // 把默认的 12px 放大到 13.5px，行高稍微拉开，看着不挤
+        'xs': ['0.84375rem', { lineHeight: '1.5rem' }], 
+        // 把默认的 14px 放大到 15px
+        'sm': ['0.9375rem', { lineHeight: '1.625rem' }],
+        // 基础字体 16px 变为 16.5px，行高 1.75
+        'base': ['1.03125rem', { lineHeight: '1.75rem' }],
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" },
     },

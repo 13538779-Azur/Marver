@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """api_asset_scan.py —— calculators 物理目录扫描接口"""
-from fastapi import APIRouter
+from fastapi import APIRouter, Body
 from pydantic import BaseModel
 from infra.support.asset_scanner import scan_assets
 from infra.support.asset_plan_writer import write_asset_plan
 from infra.support.architect_scanner import generate_architect_tree
+from infra.support.task_state import get_tasks, save_tasks
 
 router = APIRouter()
 
@@ -43,5 +44,19 @@ async def get_architect_tree():
         import json
         tree_data = json.loads(path.read_text(encoding="utf-8"))
         return {"status": "success", "tree": tree_data}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@router.get("/api/assets/tasks")
+async def read_asset_tasks():
+    """获取当前的信号灯状态"""
+    return {"status": "success", "data": get_tasks()}
+
+@router.post("/api/assets/tasks")
+async def update_asset_tasks(data: dict = Body(...)):
+    """保存信号灯状态"""
+    try:
+        save_tasks(data)
+        return {"status": "success"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

@@ -8,7 +8,6 @@ ALLOWED_SUFFIXES = {".py", ".tsx", ".ts", ".js", ".json", ".yaml", ".yml", ".md"
 TRUNCATE_DIRS = {"Qlib_src"}
 
 def _find_root() -> Path:
-    """定位项目根目录（包含 calculators 和 infra 的目录）"""
     for p in Path(__file__).resolve().parents:
         if (p / "calculators").is_dir() and (p / "infra").is_dir():
             return p
@@ -16,7 +15,11 @@ def _find_root() -> Path:
 
 def _build_tree(directory: Path, root_path: Path, is_truncated: bool = False) -> dict:
     node_name = directory.name if directory != root_path else root_path.name
-    node = {"name": node_name, "type": "directory", "children": []}
+    
+    # 新增：计算相对路径作为唯一标识
+    rel_path = str(directory.relative_to(root_path)).replace("\\", "/") if directory != root_path else "."
+    
+    node = {"name": node_name, "type": "directory", "path": rel_path, "children": []}
     
     if is_truncated:
         return node
@@ -30,7 +33,12 @@ def _build_tree(directory: Path, root_path: Path, is_truncated: bool = False) ->
                 node["children"].append(_build_tree(item, root_path, child_truncated))
             else:
                 if item.suffix.lower() in ALLOWED_SUFFIXES:
-                    node["children"].append({"name": item.name, "type": "file"})
+                    file_rel_path = str(item.relative_to(root_path)).replace("\\", "/")
+                    node["children"].append({
+                        "name": item.name, 
+                        "type": "file",
+                        "path": file_rel_path
+                    })
     except PermissionError:
         pass
         
@@ -43,10 +51,8 @@ def _data_dir() -> Path:
     return rebuild_dir
 
 def generate_architect_tree() -> Path:
-    """生成树形结构并覆盖写入 data/rebuild/architect.json"""
     root = _find_root()
     tree = _build_tree(root, root)
-    
     target = _data_dir() / "architect.json"
     target.write_text(json.dumps(tree, ensure_ascii=False, indent=2), encoding="utf-8")
     return target
