@@ -1,31 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Title } from "../components/widgets";
 import { Button } from "../components/widgets/Button";
-import { ExportButton } from "../components/widgets/ExportButton";
 import { Dropdown, DropdownOption } from "../components/widgets/Dropdown";
-import { Folder, FolderOpen, FileCode2, RefreshCw, ChevronRight, ChevronDown } from "lucide-react";
-import { TaskBoard } from "./TaskBoard";
+import { Folder, FolderOpen, FileCode2, RefreshCw, ChevronRight, ChevronDown, Save } from "lucide-react";
+import { TaskBoard, TaskBoardRef } from "./TaskBoard";
 
-type Asset = {
-  category: string;
-  file: string;
-  func: string;
-};
-
-type TreeNodeData = {
-  name: string;
-  type: "directory" | "file";
-  children?: TreeNodeData[];
-  path?: string;
-};
-
-type TaskState = {
-  role: "main" | "related";
-  level: "file" | "module";
-  status: "modifying" | "hung" | "smoking" | "done";
-  group_id?: string;
-};
-
+type Asset = { category: string; file: string; func: string; };
+type TreeNodeData = { name: string; type: "directory" | "file"; children?: TreeNodeData[]; path?: string; };
+type TaskState = { role: "main" | "related"; level: "file" | "module"; status: "modifying" | "hung" | "smoking" | "done"; group_id?: string; };
 type TaskData = Record<string, TaskState>;
 
 function getFilesInDir(node: TreeNodeData): string[] {
@@ -78,11 +60,8 @@ function TreeNode({
         if (activeMain) return [{ value: "related_module", label: "设为关联(模块)" }];
         return [{ value: "main_module", label: "设为主(模块)" }];
       } else {
-        if (activeMain) {
-          return [{ value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }];
-        } else {
-          return [{ value: "main_file", label: "设为主(文件)" }, { value: "main_module", label: "设为主(模块)" }];
-        }
+        if (activeMain) return [{ value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }];
+        else return [{ value: "main_file", label: "设为主(文件)" }, { value: "main_module", label: "设为主(模块)" }];
       }
     }
     if (currentState.role === "main") {
@@ -146,22 +125,17 @@ function TreeNode({
 
 export function AssetScan() {
   const [activeTab, setActiveTab] = useState<"tree" | "list" | "board">("tree");
-  
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
-  const [exportMsg, setExportMsg] = useState<string | null>(null);
-
   const [treeData, setTreeData] = useState<TreeNodeData | null>(null);
   const [treeLoading, setTreeLoading] = useState(false);
   const [treeError, setTreeError] = useState<string | null>(null);
-
   const [taskData, setTaskData] = useState<TaskData>({});
   const [activeMenuPath, setActiveMenuPath] = useState<string | null>(null);
   
-  // 专门用于刷新 TaskBoard
   const [taskBoardRefreshKey, setTaskBoardRefreshKey] = useState(0);
+  const taskBoardRef = useRef<TaskBoardRef>(null);
 
   useEffect(() => {
     loadTaskData();
@@ -211,78 +185,49 @@ export function AssetScan() {
 
   const handleAction = (path: string, action: string, node?: TreeNodeData) => {
     let newData = { ...taskData };
-
     if (action === "main_file") {
       const hasModifying = Object.values(newData).some(s => s.status === "modifying");
       if (hasModifying) {
         if (!window.confirm("当前有正在修改的组，是否将其挂起（变紫）并开启新组？")) return;
-        Object.keys(newData).forEach(k => {
-          if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" };
-        });
+        Object.keys(newData).forEach(k => { if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" }; });
       }
       const newGroupId = `g_${Date.now()}`;
       newData[path] = { role: "main", level: "file", status: "modifying", group_id: newGroupId };
-      
     } else if (action === "main_module" && node) {
       const hasModifying = Object.values(newData).some(s => s.status === "modifying");
       if (hasModifying) {
         if (!window.confirm("当前有正在修改的组，是否将其挂起（变紫）并开启新组？")) return;
-        Object.keys(newData).forEach(k => {
-          if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" };
-        });
+        Object.keys(newData).forEach(k => { if (newData[k].status === "modifying") newData[k] = { ...newData[k], status: "hung" }; });
       }
       const newGroupId = `g_${Date.now()}`;
       newData[path] = { role: "main", level: "module", status: "modifying", group_id: newGroupId };
       const files = getFilesInDir(node).sort();
-      files.forEach((f, idx) => {
-        newData[f] = { role: idx === 0 ? "main" : "related", level: "file", status: idx === 0 ? "modifying" : "hung", group_id: newGroupId };
-      });
-
+      files.forEach((f, idx) => { newData[f] = { role: idx === 0 ? "main" : "related", level: "file", status: idx === 0 ? "modifying" : "hung", group_id: newGroupId }; });
     } else if (action === "related_file" || action === "related_module") {
       const activeMainKey = Object.keys(newData).find(k => newData[k].role === "main" && newData[k].status === "modifying");
       if (!activeMainKey) return;
       newData[path] = { role: "related", level: action === "related_file" ? "file" : "module", status: "modifying", group_id: newData[activeMainKey].group_id };
-      
     } else if (action === "smoke") {
       const gid = newData[path]?.group_id;
       if (!gid) return;
       const isCurrentModule = newData[path].level === "module";
-      if (isCurrentModule) {
-        Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) newData[k] = { ...newData[k], status: "smoking" }; });
-      } else {
+      if (isCurrentModule) Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) newData[k] = { ...newData[k], status: "smoking" }; });
+      else {
         newData[path] = { ...newData[path], status: "smoking", role: "related" };
         const nextHungFile = Object.keys(newData).find(k => newData[k].group_id === gid && newData[k].status === "hung" && newData[k].level === "file");
         if (nextHungFile) newData[nextHungFile] = { ...newData[nextHungFile], status: "modifying", role: "main" };
       }
-
     } else if (action === "hung") {
       const gid = newData[path]?.group_id;
       if (gid) Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) newData[k] = { ...newData[k], status: "hung" }; });
-      
     } else if (action === "done") {
       const gid = newData[path]?.group_id;
       if (gid) Object.keys(newData).forEach(k => { if (newData[k].group_id === gid) delete newData[k]; });
       delete newData[path];
-      
     } else if (action === "cancel_related") {
       delete newData[path];
     }
     saveTaskData(newData);
-  };
-
-  const handleExport = async () => {
-    setExporting(true); setExportMsg(null);
-    try {
-      const res = await fetch("/api/assets/export-plan", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: assets }),
-      });
-      const d = await res.json();
-      setExportMsg(d.status === "success" ? `已导出 ${d.count} 项 → ${d.path}` : `导出失败：${d.msg}`);
-    } catch (e: any) { setExportMsg(`导出失败：${e.message || String(e)}`); } finally { setExporting(false); }
-  };
-
-  const triggerBoardRefresh = () => {
-    setTaskBoardRefreshKey(prev => prev + 1);
   };
 
   return (
@@ -294,7 +239,6 @@ export function AssetScan() {
         </div>
       </div>
 
-      {/* 🌟 调整：Tab 与按钮同行 */}
       <div className="flex items-center justify-between border-b border-border/50 pb-1">
         <div className="flex">
           <button className={`px-4 py-2 text-sm transition-colors border-b-2 ${activeTab === "tree" ? "border-[#79a1d4] text-[#79a1d4] font-medium" : "border-transparent text-[#94a3b8] hover:text-white"}`} onClick={() => setActiveTab("tree")}>项目架构</button>
@@ -304,10 +248,9 @@ export function AssetScan() {
         
         <div className="flex gap-2 pb-1">
           {activeTab === "list" && (
-            <>
-              <Button variant="secondary" onClick={(e) => { e.stopPropagation(); handleScan(); }} disabled={loading}>{loading ? "扫描中…" : "扫描资产"}</Button>
-              <ExportButton disabled={assets.length === 0 || exporting} onClick={(e) => { e.stopPropagation(); handleExport(); }} text={exporting ? "导出中…" : "导出全量"} />
-            </>
+            <Button variant="secondary" onClick={(e) => { e.stopPropagation(); handleScan(); }} disabled={loading}>
+              {loading ? "扫描中…" : "扫描资产"}
+            </Button>
           )}
           {activeTab === "tree" && (
             <Button variant="secondary" onClick={(e) => { e.stopPropagation(); handleLoadTree(); }} disabled={treeLoading} icon={<RefreshCw />}>
@@ -315,9 +258,14 @@ export function AssetScan() {
             </Button>
           )}
           {activeTab === "board" && (
-            <Button variant="secondary" onClick={(e) => { e.stopPropagation(); triggerBoardRefresh(); }} icon={<RefreshCw />}>
-              刷新数据
-            </Button>
+            <>
+              <Button variant="primary" onClick={(e) => { e.stopPropagation(); taskBoardRef.current?.save(); }} icon={<Save />}>
+                保存任务
+              </Button>
+              <Button variant="secondary" onClick={(e) => { e.stopPropagation(); taskBoardRef.current?.refresh(); }} icon={<RefreshCw />}>
+                刷新数据
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -338,7 +286,6 @@ export function AssetScan() {
       {activeTab === "list" && (
         <div className="space-y-4">
           <div className="text-sm text-[#94a3b8]">共 {assets.length} 个函数</div>
-          {exportMsg && <div className="text-sm text-[#79a1d4]">{exportMsg}</div>}
           {error && <div className="text-sm text-red-400">报错：{error}</div>}
           {!loading && !error && assets.length === 0 && <div className="text-sm text-[#94a3b8]">暂无数据，请点击“扫描资产”</div>}
 
@@ -380,7 +327,7 @@ export function AssetScan() {
       )}
 
       {activeTab === "board" && (
-        <TaskBoard refreshKey={taskBoardRefreshKey} />
+        <TaskBoard ref={taskBoardRef} refreshKey={taskBoardRefreshKey} />
       )}
     </div>
   );

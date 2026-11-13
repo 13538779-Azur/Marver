@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 type HistoryItem = {
@@ -28,7 +28,12 @@ const DEFAULT_DATA: BoardData = {
   history: []
 };
 
-export function TaskBoard({ refreshKey = 0 }: { refreshKey?: number }) {
+export type TaskBoardRef = {
+  save: () => void;
+  refresh: () => void;
+};
+
+export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ refreshKey = 0 }, ref) => {
   const [data, setData] = useState<BoardData>(DEFAULT_DATA);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -43,7 +48,16 @@ export function TaskBoard({ refreshKey = 0 }: { refreshKey?: number }) {
   useEffect(() => {
     fetchData();
     fetchActiveAssets();
-  }, [refreshKey]); // 监听 refreshKey 的变化，触发重新加载
+  }, [refreshKey]);
+
+  // 暴露给父组件的方法
+  useImperativeHandle(ref, () => ({
+    save: () => handleSaveBoard(data),
+    refresh: () => {
+      fetchData();
+      fetchActiveAssets();
+    }
+  }));
 
   const fetchData = async () => {
     setLoading(true);
@@ -78,7 +92,7 @@ export function TaskBoard({ refreshKey = 0 }: { refreshKey?: number }) {
         body: JSON.stringify(newData),
       });
       setData(newData);
-      setMsg("保存成功");
+      setMsg("已保存到本地 JSON");
     } catch (e) {
       setMsg(String(e));
     } finally {
@@ -339,4 +353,4 @@ export function TaskBoard({ refreshKey = 0 }: { refreshKey?: number }) {
       </div>
     </div>
   );
-}
+});
