@@ -19,6 +19,7 @@ import re
 
 from infra.core import db
 from infra.support.time_utils import make_timestamp
+from factory import conflict
 
 
 # ═══════════ 区块 1：校验 + 查重 ═══════════
@@ -140,6 +141,11 @@ def declarer(name, display_name=None, category=None, inputs=None, outputs=None):
             return func
 
         if status == "none":
+            if conflict.is_active():
+                conflict.record("new", name, {
+                    "category": category, "inputs": inputs_l, "outputs": outputs_l,
+                })
+                return func
             print(f"\n❓ 新函数 {name}")
             print(f"   category: {category}")
             print(f"   inputs  : {inputs_l}")
@@ -150,6 +156,14 @@ def declarer(name, display_name=None, category=None, inputs=None, outputs=None):
             _write_registry(name, display_name, category, inputs_l, outputs_l)
             return func
 
+        if conflict.is_active():
+            conflict.record("different", name, {
+                "db_outputs": existing["outputs"],
+                "new_outputs": outputs_l,
+                "category": category,
+                "inputs": inputs_l,
+            })
+            return func
         print(f"\n⚠️ 函数 {name} 已存在，契约有差异：")
         print(f"   库中 outputs: {existing['outputs']}")
         print(f"   声明 outputs: {outputs_l}")
@@ -164,3 +178,29 @@ def declarer(name, display_name=None, category=None, inputs=None, outputs=None):
         return func
 
     return register
+
+# ═══════════ 函数登记（轻量，只查重，不做 DAG 契约校验） ═══════════
+def register_function(name, display_name=None):
+    def decorator(func):
+        if not name or not _NAME_RE.match(name):
+            raise ValueError(f"❌ 函数名须为小写字母开头的字母数字下划线: {name!r}")
+        rows = db.query(
+            "SELECT `key`, def_version FROM asset_registry "
+            "WHERE asset_type='functions' AND `key`=%s "
+            "ORDER BY def_version DESC LIMIT 1",
+            (name,))
+        if not rows:
+            _write_function_registry(name, display_name or name)
+            return func
+        return func  # 已登记，幂等
+    return decorator
+
+
+def _write_function_registry(name, display_name):
+    db.execute(
+        "INSERT INTO asset_registry "
+        "(asset_type, `key`, def_version, display_name, origin) "
+        "VALUES ('functions', %s, %s, %s, 'preset') "
+        "ON DUPLICATE KEY UPDATE display_name=VALUES(display_name)",
+        (name, make_timestamp(), display_name),
+    )

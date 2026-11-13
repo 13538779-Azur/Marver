@@ -3,7 +3,7 @@
 import pandas as pd
 
 
-def calc_kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFrame:
+def _kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFrame:
     """追加 dominance / edge / max_type / mid_type 四列。
 
     body   = 收盘 - 开盘（带符号）
@@ -53,7 +53,7 @@ def calc_kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFrame:
     return out
 
 
-def classify_kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFrame:
+def _classify_kline_shape(df: pd.DataFrame, p: dict | None = None) -> pd.DataFrame:
     """在 calc_kline_shape 的基础上，追加 9 个 k_* 布尔列。
 
     阈值：

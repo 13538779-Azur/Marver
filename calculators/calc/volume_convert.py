@@ -10,21 +10,21 @@
 """
 
 
-def dod_to_ma(dod: float) -> float | None:
+def _dod_to_ma(dod: float) -> float | None:
     """单日环比 → 5日均量比。dod <= 0 时无意义，返回 None。"""
     if dod is None or dod <= 0:
         return None
     return round(5 * dod / (4 + dod), 4)
 
 
-def ma_to_dod(ma: float) -> float | None:
+def _ma_to_dod(ma: float) -> float | None:
     """5日均量比 → 单日环比。ma >= 5 时分母 <= 0，返回 None。"""
     if ma is None or ma <= 0 or ma >= 5:
         return None
     return round(4 * ma / (5 - ma), 4)
 
 
-def convert_volume_params(params: dict, changed: str) -> dict:
+def _convert_volume_params(params: dict, changed: str) -> dict:
     """按 changed 方向同步另一套。
 
     params: {"ma_extreme_expand": 3.0, "dod_extreme_expand": 2.0, ...}

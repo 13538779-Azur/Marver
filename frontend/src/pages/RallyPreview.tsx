@@ -1,166 +1,101 @@
-import { useState } from "react";
-import { Title, Text, Label, Button } from "../components/widgets";
-import { Activity, Layers, Calendar, TrendingUp } from "lucide-react";
+import { Title } from "../components/widgets";
+
+type Row = {
+  oldFile: string;
+  oldFunc: string;
+  newFile: string;
+  newFunc: string;
+  status: "改名" | "不变" | "已删" | "移走" | "改名+移文件";
+};
+
+const ROWS: Row[] = [
+  { oldFile: "indicators.py", oldFunc: "calc_daily_indicators", newFile: "indicators_lib.py", newFunc: "_daily_indicators", status: "改名" },
+  { oldFile: "indicators.py", oldFunc: "calc_ta3_ta5", newFile: "indicators_lib.py", newFunc: "_ta3_ta5", status: "改名" },
+  { oldFile: "indicators.py", oldFunc: "calc_mean_indicators", newFile: "indicators_lib.py", newFunc: "_mean_indicators", status: "改名" },
+  { oldFile: "indicators.py", oldFunc: "calc_turnover_daily", newFile: "indicators_lib.py", newFunc: "_turnover_daily", status: "改名" },
+  { oldFile: "indicators.py", oldFunc: "calc_turnover_ma5", newFile: "indicators_lib.py", newFunc: "_turnover_ma5", status: "改名" },
+  { oldFile: "indicators.py", oldFunc: "calc_kline_indicators", newFile: "kline_lib.py", newFunc: "_kline_indicators", status: "改名+移文件" },
+  { oldFile: "indicators.py", oldFunc: "calc_ohlc_pct", newFile: "kline_lib.py", newFunc: "_ohlc_pct", status: "改名+移文件" },
+  { oldFile: "indicators.py", oldFunc: "dag_calc_daily_indicators", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "indicators.py", oldFunc: "dag_calc_mean_indicators", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "indicators.py", oldFunc: "dag_calc_kline_indicators", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "indicators.py", oldFunc: "dag_calc_ohlc_pct", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "indicators.py", oldFunc: "dag_calc_turnover_daily", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "indicators.py", oldFunc: "dag_calc_turnover_ma5", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "base_calculators.py", oldFunc: "calc_cum_return", newFile: "cum_return.py", newFunc: "_cum_return", status: "改名" },
+  { oldFile: "base_calculators.py", oldFunc: "op_calc_cum_return", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "standard_evaluator.py", oldFunc: "_compare_thresholds", newFile: "evaluate_zone_lib.py", newFunc: "_compare_thresholds", status: "不变" },
+  { oldFile: "standard_evaluator.py", oldFunc: "evaluate_zone", newFile: "evaluate_zone_lib.py", newFunc: "_evaluate_zone", status: "改名" },
+  { oldFile: "standard_evaluator.py", oldFunc: "evaluate_zone_distribution", newFile: "evaluate_zone_lib.py", newFunc: "_evaluate_zone_distribution", status: "改名" },
+  { oldFile: "standard_evaluator.py", oldFunc: "evaluate_zone_op", newFile: "—", newFunc: "—", status: "已删" },
+  { oldFile: "standard_stats.py", oldFunc: "standard_stats", newFile: "standard_stats.py", newFunc: "_standard_stats", status: "改名" },
+  { oldFile: "abu_tags.py", oldFunc: "check_signal", newFile: "abu_tags.py", newFunc: "_check_signal", status: "改名" },
+  { oldFile: "abu_tags.py", oldFunc: "find_d3_by_abu", newFile: "abu_tags.py", newFunc: "_find_d3_by_abu", status: "改名" },
+  { oldFile: "abu_tags.py", oldFunc: "scan_false_signals", newFile: "abu_tags.py", newFunc: "_scan_false_signals", status: "改名" },
+  { oldFile: "abu_tags.py", oldFunc: "check_feature_u", newFile: "abu_tags.py", newFunc: "_check_feature_u", status: "改名" },
+  { oldFile: "kline_shape.py", oldFunc: "calc_kline_shape", newFile: "kline_shape.py", newFunc: "_kline_shape", status: "改名" },
+  { oldFile: "kline_shape.py", oldFunc: "classify_kline_shape", newFile: "kline_shape.py", newFunc: "_classify_kline_shape", status: "改名" },
+  { oldFile: "volume_convert.py", oldFunc: "dod_to_ma", newFile: "volume_convert.py", newFunc: "_dod_to_ma", status: "改名" },
+  { oldFile: "volume_convert.py", oldFunc: "ma_to_dod", newFile: "volume_convert.py", newFunc: "_ma_to_dod", status: "改名" },
+  { oldFile: "volume_convert.py", oldFunc: "convert_volume_params", newFile: "volume_convert.py", newFunc: "_convert_volume_params", status: "改名" },
+  { oldFile: "eval_axis.py", oldFunc: "_calc_eval_axis", newFile: "eval_axis.py", newFunc: "_calc_eval_axis", status: "不变" },
+  { oldFile: "features.py", oldFunc: "calc_cumulative_return", newFile: "—", newFunc: "—", status: "移走" },
+  { oldFile: "features.py", oldFunc: "calc_phase_stats", newFile: "—", newFunc: "—", status: "移走" },
+  { oldFile: "features.py", oldFunc: "calc_daily_probes", newFile: "—", newFunc: "—", status: "移走" },
+  { oldFile: "features.py", oldFunc: "calc_refine_features", newFile: "—", newFunc: "—", status: "移走" },
+  { oldFile: "features.py", oldFunc: "is_d0x_feature", newFile: "—", newFunc: "—", status: "移走" },
+];
+
+const STATUS_STYLE: Record<Row["status"], string> = {
+  改名: "text-blue-400",
+  不变: "text-gray-400",
+  "改名+移文件": "text-amber-400",
+  已删: "text-red-400",
+  移走: "text-purple-400",
+};
 
 export function RallyPreview() {
-  const [selectedRow, setSelectedRow] = useState<any>(null);
-
-  // 模拟后端传来的三层数据 (基于 601086 的真实数据)
-  const mockData = {
-    top_layer: {
-      pattern: "主浪 + 鱼尾",
-      main_rally_start: "2026-08-24",
-      main_rally_end: "2026-09-08",
-      main_rally_return: 100.94,
-      main_rally_daily: 9.18,
-      total_return: 173.91,
-      top1_ratio: 65.68,
-      top3_ratio: 89.72,
-    },
-    mid_layer: [
-      { id: 1, day_id: 1, date: "2026-06-29", node_type: "起点", segment_return: 0, desc: "D0 基准起点" },
-      { id: 2, day_id: 5, date: "2026-07-03", node_type: "segment_high", segment_return: 4.37, desc: "阶段高点" },
-      { id: 3, day_id: 15, date: "2026-07-16", node_type: "segment_high", segment_return: 9.13, desc: "阶段高点" },
-      { id: 4, day_id: 25, date: "2026-07-30", node_type: "segment_high", segment_return: 19.20, desc: "阶段高点" },
-      { id: 5, day_id: 35, date: "2026-08-12", node_type: "segment_low", segment_return: -9.16, desc: "最大回撤段 (阻断)" },
-      { id: 6, day_id: 45, date: "2026-08-24", node_type: "segment_high", segment_return: 100.94, desc: "Top1 阵眼 (主升浪起点)" },
-      { id: 7, day_id: 52, date: "2026-09-08", node_type: "segment_high", segment_return: 20.90, desc: "主升浪顶" },
-      { id: 8, day_id: 58, date: "2026-09-14", node_type: "segment_low", segment_return: -19.01, desc: "深坑回撤" },
-      { id: 9, day_id: 62, date: "2026-09-22", node_type: "segment_high", segment_return: 24.64, desc: "鱼尾" },
-    ],
-    bottom_layer: [
-      { day_id: 1, date: "2026-06-29", open: 6.6, high: 6.8, low: 6.5, close: 6.63, ma5: 6.6, daily_return: 0 },
-      { day_id: 5, date: "2026-07-03", open: 6.8, high: 7.0, low: 6.7, close: 6.92, ma5: 6.7, daily_return: 2.1 },
-      // ... 此处省略大量的每日数据
-    ]
-  };
-
-  // 当点击中层某一行，底层去匹配那一天及前后的明细
-  const handleRowClick = (row: any) => {
-    // 模拟根据 day_id 去底层表捞附近的数据（比如前后各2天）
-    const startId = Math.max(1, row.day_id - 2);
-    const endId = row.day_id + 2;
-    const detail = mockData.bottom_layer.filter(b => b.day_id >= startId && b.day_id <= endId);
-    setSelectedRow({ row, detail });
-  };
-
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      {/* ================= 顶层表：极稀疏，全局结论 ================= */}
-      <div className="p-6 rounded-lg border border-border bg-card shadow-sm">
-        <Title className="flex items-center gap-2 mb-4">
-          <Activity className="w-5 h-5 text-primary" /> 主升浪全局体检报告
-        </Title>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 bg-muted/10 rounded-md border border-border/50">
-            <Label className="block mb-1">形态定性</Label>
-            <Text className="text-lg font-semibold text-primary">{mockData.top_layer.pattern}</Text>
-          </div>
-          <div className="p-4 bg-muted/10 rounded-md border border-border/50">
-            <Label className="block mb-1">主升浪区间</Label>
-            <Text className="text-sm font-medium">{mockData.top_layer.main_rally_start} ~ {mockData.top_layer.main_rally_end}</Text>
-          </div>
-          <div className="p-4 bg-muted/10 rounded-md border border-border/50">
-            <Label className="block mb-1">主升浪斩获</Label>
-            <Text className="text-lg font-bold text-red-400">+{mockData.top_layer.main_rally_return}%</Text>
-            <Text className="text-xs text-muted-foreground">日均: {mockData.top_layer.main_rally_daily}%</Text>
-          </div>
-          <div className="p-4 bg-muted/10 rounded-md border border-border/50">
-            <Label className="block mb-1">主浪集中度 (Top1)</Label>
-            <Text className="text-lg font-bold">{mockData.top_layer.top1_ratio}%</Text>
-            <Text className="text-xs text-muted-foreground">Top3: {mockData.top_layer.top3_ratio}%</Text>
-          </div>
-        </div>
+      <div>
+        <Title>calculators 重构对比</Title>
+        <p className="text-xs text-[#94a3b8]">
+          旧包 factory/calculators.bak → 新包 calculators/ ｜ 共 {ROWS.length} 条
+        </p>
       </div>
 
-      {/* ================= 中层表：稀疏，结构节点列表 ================= */}
       <div className="border border-border rounded-lg bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b border-border bg-muted/5 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#94a3b8]" />
-          <Text className="font-semibold">结构节点明细 (点击行查看底层数据)</Text>
-        </div>
-        <table className="w-full text-left border-collapse">
-          <thead className="bg-muted/10 text-xs text-[#94a3b8]">
+        <table className="w-full text-left border-collapse text-xs">
+          <thead className="bg-muted/10 text-[#94a3b8]">
             <tr>
-              <th className="py-2 px-4">日期</th>
-              <th className="py-2 px-4">节点类型</th>
-              <th className="py-2 px-4">段涨幅</th>
-              <th className="py-2 px-4">特征描述</th>
+              <th className="py-2 px-3">旧文件</th>
+              <th className="py-2 px-3">旧函数</th>
+              <th className="py-2 px-3">→</th>
+              <th className="py-2 px-3">新文件</th>
+              <th className="py-2 px-3">新函数</th>
+              <th className="py-2 px-3">状态</th>
             </tr>
           </thead>
-          <tbody className="text-sm">
-            {mockData.mid_layer.map((row) => (
-              <tr 
-                key={row.id} 
-                className="border-b border-border/50 hover:bg-muted/20 cursor-pointer transition-colors"
-                onClick={() => handleRowClick(row)}
-              >
-                <td className="py-2 px-4 font-mono">{row.date}</td>
-                <td className="py-2 px-4">
-                  <span className={`px-2 py-0.5 rounded text-xs ${
-                    row.node_type === 'segment_high' ? 'bg-red-500/10 text-red-500' : 
-                    row.node_type === 'segment_low' ? 'bg-green-500/10 text-green-500' : 
-                    'bg-gray-500/10 text-gray-400'
-                  }`}>
-                    {row.node_type}
-                  </span>
-                </td>
-                <td className={`py-2 px-4 font-mono ${row.segment_return >= 0 ? 'text-red-400' : 'text-green-400'}`}>
-                  {row.segment_return > 0 ? '+' : ''}{row.segment_return}%
-                </td>
-                <td className="py-2 px-4 text-[#94a3b8]">{row.desc}</td>
+          <tbody>
+            {ROWS.map((r, i) => (
+              <tr key={i} className="border-b border-border/40 hover:bg-muted/10">
+                <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{r.oldFile}</td>
+                <td className="py-1.5 px-3 font-mono">{r.oldFunc}</td>
+                <td className="py-1.5 px-3 text-[#475569]">→</td>
+                <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{r.newFile}</td>
+                <td className="py-1.5 px-3 font-mono">{r.newFunc}</td>
+                <td className={`py-1.5 px-3 ${STATUS_STYLE[r.status]}`}>{r.status}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {/* ================= 底层表：稠密，右侧抽屉/弹窗显示 ================= */}
-      {selectedRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-lg shadow-2xl w-full max-w-xl flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <Title className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-primary" /> 
-                底层数据明细 (锚点: {selectedRow.row.date})
-              </Title>
-              <Button variant="ghost" onClick={() => setSelectedRow(null)}>关闭</Button>
-            </div>
-            <div className="p-4 overflow-y-auto">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead className="text-xs text-[#94a3b8] border-b border-border">
-                  <tr>
-                    <th className="py-2">日期</th>
-                    <th className="py-2">开盘</th>
-                    <th className="py-2">最高</th>
-                    <th className="py-2">最低</th>
-                    <th className="py-2">收盘</th>
-                    <th className="py-2">涨跌幅</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedRow.detail.map((d: any) => (
-                    <tr key={d.day_id} className="border-b border-border/30">
-                      <td className="py-2 font-mono">{d.date}</td>
-                      <td className="py-2">{d.open}</td>
-                      <td className="py-2 text-red-400">{d.high}</td>
-                      <td className="py-2 text-green-400">{d.low}</td>
-                      <td className="py-2 font-bold">{d.close}</td>
-                      <td className={`py-2 ${d.daily_return >= 0 ? 'text-red-400' : 'text-green-400'}`}>
-                        {d.daily_return > 0 ? '+' : ''}{d.daily_return}%
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="text-xs text-[#94a3b8] mt-4">
-                * 底层表展示了从该节点往前推 2 天、往后推 2 天的原始日线数据。
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      <div className="text-xs text-[#94a3b8] flex gap-4">
+        {Object.entries(STATUS_STYLE).map(([k, v]) => (
+          <span key={k} className={v}>● {k}</span>
+        ))}
+      </div>
     </div>
   );
 }

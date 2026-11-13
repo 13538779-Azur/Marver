@@ -5,25 +5,28 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel
 from typing import List, Dict, Any
 import json
+import importlib
+import pkgutil
+import calculators
 
 from infra.core import db
 from factory.common.dag_engine import execute_dag
 from factory.process import executor
-from infra.contracts.registry import (
-    CALC_REGISTRY, ACT_REGISTRY, VERIFY_REGISTRY, EVALUATE_REGISTRY, CLASSIFY_REGISTRY,
-    auto_load_all_calculators
-)
 
-# 🌟 自动扫描并注册所有算子
-auto_load_all_calculators()
+# 🌟 动态扫描 calculators 物理目录，加载所有带 _ 前缀的算子
+def load_all_calculators():
+    registry = {}
+    for loader, module_name, is_pkg in pkgutil.walk_packages(calculators.__path__, calculators.__name__ + '.'):
+        try:
+            module = importlib.import_module(module_name)
+            for attr_name in dir(module):
+                if attr_name.startswith('_') and callable(getattr(module, attr_name)):
+                    registry[attr_name] = getattr(module, attr_name)
+        except Exception as e:
+            print(f"加载模块 {module_name} 失败: {e}")
+    return registry
 
-# 合并所有注册表，供 DAG 调度使用
-ALL_REGISTRY = {}
-ALL_REGISTRY.update(CALC_REGISTRY)
-ALL_REGISTRY.update(ACT_REGISTRY)
-ALL_REGISTRY.update(VERIFY_REGISTRY)
-ALL_REGISTRY.update(EVALUATE_REGISTRY)
-ALL_REGISTRY.update(CLASSIFY_REGISTRY)
+ALL_REGISTRY = load_all_calculators()
 
 router = APIRouter()
 
@@ -69,10 +72,9 @@ async def execute_dag_api(req: DagRequest):
             "edges": [e.model_dump() for e in req.edges]
         }
         
-        # 3. 拍平新注册表（将 {key: {func, inputs...}} 压成 {key: func}）
-        flat_registry = {k: v["func"] for k, v in ALL_REGISTRY.items()}
-        flat_registry.update({k: v["func"] for k, v in EVALUATE_REGISTRY.items()})
-        
+        # 3. 直接使用动态加载的物理函数注册表
+        flat_registry = ALL_REGISTRY
+                
         # 4. 执行 DAG
         result = execute_dag(dag_graph, flat_registry, initial_context)
         final_context = result["context"]

@@ -29,7 +29,7 @@ ABU_DEFAULT_PARAMS = {
 # ==========================================
 # 二、 核心判定函数
 # ==========================================
-def check_signal(df, i, p: dict):
+def _check_signal(df, i, p: dict):
     """
     判定第 i 日是否触发 A/B 起涨信号。
     返回："A" / "B" / None
@@ -60,7 +60,7 @@ def check_signal(df, i, p: dict):
 
     return None
 
-def find_d3_by_abu(df, d0x_idx, p: dict):
+def _find_d3_by_abu(df, d0x_idx, p: dict):
     """
     正向找 D3 (基于 A/B 规则)。
     从 D0x 次日开始，返回第一个触发的日期。
@@ -72,7 +72,7 @@ def find_d3_by_abu(df, d0x_idx, p: dict):
             return i, sig, None
     return None, "rule_not_found", None
 
-def scan_false_signals(df, d1_idx, d0x_idx, p: dict):
+def _scan_false_signals(df, d1_idx, d0x_idx, p: dict):
     """
     反向回测 [D1+1, D0x] 的反例窗口，寻找假突破。
     """
@@ -107,7 +107,7 @@ def scan_false_signals(df, d1_idx, d0x_idx, p: dict):
             })
     return false_signals
 
-def check_feature_u(df, d0x_idx, d4_idx, p: dict):
+def _check_feature_u(df, d0x_idx, d4_idx, p: dict):
     """
     特征 U：D4 步回溯确认。
     在 [D0x, D4] 区间内，寻找最接近量价齐升的那天。

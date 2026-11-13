@@ -11,19 +11,24 @@ if ROOT_DIR not in sys.path:
 import uvicorn
 from infra.api.api_app import create_app
 
-# 统一使用 api_sync_data
-from infra.api import api_workflow, api_sync_data, api_tasks, api_module_config, api_asset_registry, api_test
-from infra.contracts.registry import sync_registry_to_db
+# 导入路由（暂时移除 api_workflow，因为它带有旧依赖）
+from infra.api import api_sync_data, api_tasks, api_module_config, api_asset_registry, api_test, api_asset_scan
+# 如果你还有其他强依赖旧逻辑的路由，也先注释掉
 
 app = create_app()
-sync_registry_to_db()
 
-app.include_router(api_workflow.router)      
-app.include_router(api_sync_data.router)     # 已修改
+# 暂时注释掉旧的同步逻辑
+# from infra.contracts.registry import sync_registry_to_db
+# sync_registry_to_db()
+
+# 注册路由
+# app.include_router(api_workflow.router)  # 先不让它启动，避免报错阻断服务
+app.include_router(api_sync_data.router)
 app.include_router(api_tasks.router)         
 app.include_router(api_module_config.router)
 app.include_router(api_asset_registry.router)  
 app.include_router(api_test.router)
+app.include_router(api_asset_scan.router)    # 保留我们的资产清单扫描接口
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8899)

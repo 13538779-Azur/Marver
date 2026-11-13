@@ -13,7 +13,7 @@ def _compare_thresholds(val, min_valid, min_edge, max_valid, max_edge):
     return "valid"
 
 
-def evaluate_zone(val, thresholds: dict) -> str:
+def _evaluate_zone(val, thresholds: dict) -> str:
     """通用区间评价器：只做比较，不关心阈值从哪来。
     thresholds: {"min_edge":.., "min_valid":.., "max_valid":.., "max_edge":..}
     """
@@ -26,7 +26,7 @@ def evaluate_zone(val, thresholds: dict) -> str:
     )
 
 
-def evaluate_zone_distribution(values, thresholds: dict) -> list:
+def _evaluate_zone_distribution(values, thresholds: dict) -> list:
     """通用区间分布统计：统计落在 5 个区间的数量与占比。"""
     min_edge = thresholds["min_edge"]
     min_valid = thresholds["min_valid"]

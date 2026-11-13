@@ -8,7 +8,7 @@ import pandas as pd
 import numpy as np
 
 
-def calc_kline_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+def _kline_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """追加 7 个 K 线形态指标（全 round(2)）：
     gap、upper_shadow、upper_shadow_ratio、lower_shadow、lower_shadow_ratio、
     body_change、body_change_ratio。
@@ -47,7 +47,7 @@ def calc_kline_indicators(df: pd.DataFrame, overwrite: bool = False) -> pd.DataF
     return df
 
 
-def calc_ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
+def _ohlc_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
     """计算最高、最低相对于前一日收盘的涨跌幅(%)"""
     if not overwrite and 'high_pct' in df.columns:
         return df
