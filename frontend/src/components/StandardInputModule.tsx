@@ -13,29 +13,33 @@ export function StandardInputModule({
   onBlur,
   placeholder
 }: StandardInputModuleProps) {
-  // 精确匹配 text-sm(14px) 的视觉，设定 26px 行高
-  const lineHeight = 26;
-  const paddingY = 8;
-  const minHeight = rows * lineHeight + paddingY * 2;
-
+  const lineHeight = 28; // 统一行高
+  
   return (
     <div className="border border-border rounded-lg bg-card overflow-hidden">
-      <textarea
-        className="w-full bg-transparent text-sm text-[#e2e8f0] outline-none resize-none overflow-y-auto font-mono"
-        style={{
-          lineHeight: `${lineHeight}px`,
-          minHeight: `${minHeight}px`,
-          padding: `${paddingY}px 16px`,
-          // 用 repeating-linear-gradient 确保线条严格对齐
-          backgroundImage: `repeating-linear-gradient(transparent, transparent ${lineHeight - 1}px, rgba(255,255,255,0.06) ${lineHeight - 1}px, rgba(255,255,255,0.06) ${lineHeight}px)`,
-          backgroundAttachment: "local",
-        }}
-        rows={rows}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onBlur={onBlur}
-        placeholder={placeholder}
-      />
+      {/* 外层 div 负责内边距，让文字不贴边框 */}
+      <div className="p-3">
+        <textarea
+          className="w-full bg-transparent text-sm text-[#e2e8f0] outline-none resize-none overflow-y-auto font-mono"
+          style={{
+            lineHeight: `${lineHeight}px`,
+            minHeight: `${rows * lineHeight}px`,
+            // 上下内边距设为 0，保证文字和背景线 1:1 贴合
+            padding: "0 8px",
+            backgroundImage: `repeating-linear-gradient(transparent, transparent ${lineHeight - 1}px, rgba(255,255,255,0.06) ${lineHeight - 1}px, rgba(255,255,255,0.06) ${lineHeight}px)`,
+            backgroundAttachment: "local",
+            // 让文本从第一行开始就清晰可见
+            paddingTop: "0px",
+            paddingBottom: "0px"
+          }}
+          rows={rows}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
+          placeholder={placeholder}
+          spellCheck={false}
+        />
+      </div>
     </div>
   );
 }
