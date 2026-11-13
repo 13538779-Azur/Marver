@@ -3,7 +3,7 @@ import pandas as pd
 from infra.contracts.registry import register_act
 from calculators.utils.time_utils import format_date_to_str
 from calculators.operate.anchors._utils import _safe_int
-from factory.calculators.base_calculators import calc_cum_return as pure_calc_cum_return
+from calculators.calc.derived_indicators import _cum_return
 
 def find_d1(context, params):
     df = context.get("df")
@@ -64,7 +64,7 @@ def find_d1(context, params):
     if d1_idx is None:
         return {"main_class": main_class}
 
-    d0_d1_gain = pure_calc_cum_return(df, d1_idx, d0_idx)
+    d0_d1_gain = _cum_return(df, d1_idx, d0_idx)
 
     return {
         "d1_idx": d1_idx,

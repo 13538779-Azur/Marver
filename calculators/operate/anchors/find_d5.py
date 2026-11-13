@@ -26,7 +26,7 @@ def find_d5(context, params):
         return {}
 
     d5_idx = df_scope['close'].idxmax()
-    d0_d5_gain = pure_calc_cum_return(df, d0_idx, d5_idx)
+    d0_d5_gain = _cum_return(df, d0_idx, d5_idx)
 
     return {
         "d5_idx": d5_idx,
