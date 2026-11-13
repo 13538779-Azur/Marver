@@ -19,12 +19,11 @@ import re
 
 from infra.core import db
 from calculators.utils.time_utils import make_timestamp
-from factory import conflict
+from infra.support import conflict
 
 
 # ═══════════ 区块 1：校验 + 查重 ═══════════
-_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-
+_NAME_RE = re.compile(r"^_?[a-z][a-z0-9_]*$")
 
 def _validate(name, category, inputs, outputs):
     """格式校验，不合格直接 raise。"""

@@ -11,7 +11,7 @@ if root_dir not in sys.path:
 
 import pandas as pd
 from infra.core import db
-from factory.calculators.indicators import calc_ohlc_pct
+from calculators.calc.indicators.daily_indicators import _ohlc_pct
 
 # 这次只补这 2 列
 NEW_COLS = ['high_pct', 'low_pct']
@@ -78,7 +78,7 @@ def _do_patch() -> int:
                         kind='stable').reset_index(drop=True)
 
     # 3.2 调算子计算（内部会算 high_pct 和 low_pct）
-    df = calc_ohlc_pct(df, overwrite=True)
+    df = _ohlc_pct(df, overwrite=True)
 
     # 3.3 剥离合成行
     df = df[df['_syn'] == 0].drop(columns='_syn').reset_index(drop=True)

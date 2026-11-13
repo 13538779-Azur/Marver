@@ -156,10 +156,35 @@ def run_metrics_sync(progress_cb=None):
                     new_codes, as_df=True)
                 df = df.groupby('code').tail(100).reset_index(drop=True)
                 df = df.merge(df_gaiyao, left_on='code', right_on='pcode', how='left')
+                num_cols = ['high', 'low', 'close', 'volume', 'float_share']
+                for c in num_cols:
+                    if c in df.columns:
+                        df[c] = pd.to_numeric(df[c], errors='coerce')
 
-                from factory.calculators.indicators import calc_daily_indicators, calc_mean_indicators
-                df = calc_daily_indicators(df)
-                df = calc_mean_indicators(df)
+                from calculators.calc.indicators.daily_indicators import (
+                    _turnover_ratio, _typical_price, _daily_return, _amplitude,
+                    _ma5, _ma10, _ma20, _ma40, _ma60,
+                    _turnover_ma3, _turnover_ma5, _turnover_vs_dod, _turnover_vs_ma5
+                )
+                
+                # 基础指标
+                df = _turnover_ratio(df)
+                df = _typical_price(df)
+                df = _daily_return(df)
+                df = _amplitude(df)
+                
+                # 均线组
+                df = _ma5(df)
+                df = _ma10(df)
+                df = _ma20(df)
+                df = _ma40(df)
+                df = _ma60(df)
+                
+                # 换手率均线组
+                df = _turnover_ma3(df)
+                df = _turnover_ma5(df)
+                df = _turnover_vs_dod(df)
+                df = _turnover_vs_ma5(df)
 
                 df_insert = df[pd.to_datetime(df['date']) > max_ud_date] if max_ud_date else df
 
@@ -217,7 +242,7 @@ def run_metrics_sync(progress_cb=None):
         return False
 
     # ===== [10/10] 补算 K线 + 四价 =====
-    from factory.calculators.indicators import calc_kline_indicators, calc_ohlc_pct
+    from calculators.calc.indicators.daily_indicators import _kline_indicators, _ohlc_pct
     UPDATE_COLS = ['daily_return', 'amplitude', 'gap', 'upper_shadow', 'upper_shadow_ratio',
                    'lower_shadow', 'lower_shadow_ratio', 'body_change', 'body_change_ratio',
                    'open_pct', 'close_pct', 'high_pct', 'low_pct']
@@ -253,8 +278,8 @@ def run_metrics_sync(progress_cb=None):
                 rng = df['high'] - df['low']
                 df['daily_return'] = ((df['close'] / prev_close - 1) * 100).round(2)
                 df['amplitude'] = (rng / prev_close * 100).round(2)
-                df = calc_kline_indicators(df, overwrite=True)
-                df = calc_ohlc_pct(df, overwrite=True)
+                df = _kline_indicators(df, overwrite=True)
+                df = _ohlc_pct(df, overwrite=True)
                 df['open_pct']  = df['gap']
                 df['close_pct'] = df['daily_return']
                 df = df[df['_new'] == 1].drop(columns='_new').reset_index(drop=True)

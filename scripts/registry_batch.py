@@ -12,7 +12,7 @@ import traceback
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
-from factory import conflict
+from infra.support import conflict
 
 
 def main():
