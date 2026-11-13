@@ -60,10 +60,14 @@ function TreeNode({
   
   const currentState = node.path ? taskData[node.path] : undefined;
   
-  // 锁定检查
+  // 只有自己真正被设为了模块，才显示 [锁定] 标签
+  const isModuleTarget = currentState?.level === "module";
+
+  // 只要子文件被监控，就强制展开（但不打标签）
   const filesInDir = useMemo(() => node.type === "directory" ? getFilesInDir(node) : [], [node]);
-  const isLocked = filesInDir.some(f => taskData[f]);
-  const isExpanded = isLocked ? true : expanded;
+  const hasActiveChild = filesInDir.some(f => taskData[f]);
+  const forceExpand = isModuleTarget || hasActiveChild;
+  const isExpanded = forceExpand ? true : expanded;
 
   const activeMainKey = Object.keys(taskData).find(k => taskData[k].role === "main" && taskData[k].status === "modifying");
   const activeMain = activeMainKey ? taskData[activeMainKey] : null;
@@ -93,6 +97,9 @@ function TreeNode({
   const getMenuOptions = (): DropdownOption[] => {
     if (!currentState) {
       if (node.type === "directory") {
+        if (activeMain) {
+          return []; // 全局有主，文件夹不给选项
+        }
         return [{ value: "main_module", label: "设为主(模块)" }];
       } else {
         if (activeMain) {
@@ -133,7 +140,7 @@ function TreeNode({
   if (node.type === "file") {
     return (
       <div 
-        className="relative flex items-center py-1 hover:bg-white/5 rounded px-2 group" 
+        className="relative flex items-center py-1 hover:bg-white/5 rounded px-2 group w-full" 
         style={{ paddingLeft: `${level * 16 + 8}px`, paddingRight: '16px' }}
       >
         <div 
@@ -148,7 +155,7 @@ function TreeNode({
         </div>
 
         <div className="flex items-center justify-end shrink-0 gap-2">
-          {isActive && node.path && (
+          {isActive && node.path && getMenuOptions().length > 0 && (
             <div className="w-36" onClick={(e) => e.stopPropagation()}>
               <Dropdown
                 value=""
@@ -169,13 +176,13 @@ function TreeNode({
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full">
       <div 
-        className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none ${isLocked ? "cursor-default" : "cursor-pointer"}`} 
+        className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none w-full ${forceExpand ? "cursor-default" : "cursor-pointer"}`} 
         style={{ paddingLeft: `${level * 16}px`, paddingRight: '16px' }}
         onClick={(e) => {
            e.stopPropagation();
-           if (!isLocked) setExpanded(!expanded);
+           if (!forceExpand) setExpanded(!expanded);
            setActiveMenuPath(isActive ? null : (node.path || null));
         }}
       >
@@ -183,11 +190,12 @@ function TreeNode({
           {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569] shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569] shrink-0" />}
           {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
           <span className="text-sm text-white truncate">{node.name}</span>
-          {isLocked && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2">锁定</span>}
+          {/* 仅对设为模块的文件夹展示锁定徽章 */}
+          {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
         </div>
         
         <div className="flex items-center justify-end shrink-0 gap-2">
-          {isActive && node.path && (
+          {isActive && node.path && getMenuOptions().length > 0 && (
             <div className="w-36" onClick={(e) => e.stopPropagation()}>
               <Dropdown
                 value=""
@@ -206,7 +214,7 @@ function TreeNode({
       </div>
       
       {isExpanded && node.children && (
-        <div className="flex flex-col">
+        <div className="flex flex-col w-full">
           {node.children.map((child, idx) => (
             <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} activeMenuPath={activeMenuPath} setActiveMenuPath={setActiveMenuPath} onAction={onAction} />
           ))}
@@ -238,7 +246,6 @@ export function AssetScan() {
     handleLoadTree();
   }, []);
 
-  // 全局点击，关闭下拉菜单
   const handleGlobalClick = () => {
     setActiveMenuPath(null);
   };
@@ -422,7 +429,7 @@ export function AssetScan() {
           {treeError && <div className="text-sm text-red-400">报错：{treeError}</div>}
           {treeLoading && !treeData && <div className="text-sm text-[#94a3b8]">生成中…</div>}
           {treeData && (
-            <div className="border border-border rounded-lg bg-card p-4 overflow-auto max-h-[70vh]">
+            <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto">
               <TreeNode node={treeData} taskData={taskData} activeMenuPath={activeMenuPath} setActiveMenuPath={setActiveMenuPath} onAction={handleAction} />
             </div>
           )}
@@ -449,12 +456,9 @@ export function AssetScan() {
                 </thead>
                 <tbody>
                   {assets.map((a) => {
-                    // 路径匹配逻辑
                     const funcPath = `calculators/${a.file}::${a.func}`;
                     const filePath = `calculators/${a.file}`;
                     const catPath = `calculators/${a.category}`;
-
-                    // 优先级：函数级 > 文件级 > 模块级
                     const st = taskData[funcPath] || taskData[filePath] || taskData[catPath];
                     
                     return (

@@ -15,8 +15,6 @@ def _find_root() -> Path:
 
 def _build_tree(directory: Path, root_path: Path, is_truncated: bool = False) -> dict:
     node_name = directory.name if directory != root_path else root_path.name
-    
-    # 新增：计算相对路径作为唯一标识
     rel_path = str(directory.relative_to(root_path)).replace("\\", "/") if directory != root_path else "."
     
     node = {"name": node_name, "type": "directory", "path": rel_path, "children": []}
@@ -33,6 +31,9 @@ def _build_tree(directory: Path, root_path: Path, is_truncated: bool = False) ->
                 node["children"].append(_build_tree(item, root_path, child_truncated))
             else:
                 if item.suffix.lower() in ALLOWED_SUFFIXES:
+                    # 过滤掉 __init__.py
+                    if item.name == "__init__.py":
+                        continue
                     file_rel_path = str(item.relative_to(root_path)).replace("\\", "/")
                     node["children"].append({
                         "name": item.name, 
