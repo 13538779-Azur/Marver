@@ -17,6 +17,8 @@ export * from "./inputs/Textarea";
 // 3. 选择类
 export * from "./selects/Dropdown";
 export * from "./selects/Checkbox";
+export * from "./selects/Radio";
+export * from "./selects/Switch";
 export * from "./selects/DateGridPicker";
 
 // 4. 状态反馈类
