@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
+import { useEffect, useRef, useState, forwardRef, useImperativeHandle, useCallback } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { SubTitle } from "../components/widgets/Typography";
-import { StandardInputModule } from "../components/StandardInputModule";
-import { ReadOnlyModule } from "../components/ReadOnlyModule";
-import { UI_TEXT } from "../layouts/uiText";
+import { SubTitle } from "../../config/Typography";
+import { StandardInputModule } from "@/components/StandardInputModule";
+import { ReadOnlyModule } from "@/components/ReadOnlyModule";
 
 type HistoryItem = {
   time: string;
@@ -26,7 +25,7 @@ type BoardData = {
 };
 
 const DEFAULT_DATA: BoardData = {
-  plan_spec: "", // 彻底清空，不写死
+  plan_spec: "",
   current_task: { title: "", intent: "", start_git: "" },
   last_git: "",
   history: []
@@ -48,13 +47,13 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
   const [showHistory, setShowHistory] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     fetchData();
     fetchActiveAssets();
   }, [refreshKey]);
 
-  // 🌟 核心修复：把 data 放进依赖数组，确保父组件拿到最新的数据
   useImperativeHandle(ref, () => ({
     save: () => handleSaveBoard(data),
     refresh: () => {
@@ -109,7 +108,14 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
     }
   };
 
-  // 提取任务逻辑
+  // 防抖自动保存：输入停止 1 秒后自动触发
+  const autoSave = useCallback((newData: BoardData) => {
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    saveTimeoutRef.current = setTimeout(() => {
+      handleSaveBoard(newData);
+    }, 1000);
+  }, []);
+
   const handleExtractTask = () => {
     if (!textareaRef.current) return;
     const cursorPos = textareaRef.current.selectionStart;
@@ -148,12 +154,10 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         start_git: data.current_task.start_git || data.last_git 
       }
     };
-    // 提取后立刻保存一次
     setData(newData);
     handleSaveBoard(newData);
   };
 
-  // 闭环归档逻辑
   const handleArchive = () => {
     if (!data.current_task.title) {
       alert("当前没有选中的任务，无法归档。");
@@ -221,101 +225,103 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
             提取光标行设为任务
           </button>
         </div>
-        {/* 使用标准输入组件，9行 */}
         <div ref={textareaRef as any}>
           <StandardInputModule
             rows={9}
             value={data.plan_spec}
-            onChange={(val) => setData({ ...data, plan_spec: val })}
+            onChange={(val) => {
+              const newData = { ...data, plan_spec: val };
+              setData(newData);
+              autoSave(newData);
+            }}
             placeholder="使用 1. 2. 或 a. b. 格式..."
           />
         </div>
       </div>
 
-      {/* 第二层：当前任务大标题 */}
-      {displayTitle && (
-        <div className="pt-4 pb-2">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-1.5 h-6 bg-[#79a1d4] rounded-full"></div>
-            <SubTitle className="tracking-tight">{displayTitle}</SubTitle>
-          </div>
-          <p className="text-sm text-[#94a3b8] pl-[18px]">当前执行目标</p>
+      {/* 第二层：当前任务大标题 (去掉了条件渲染，永远显示) */}
+      <div className="pt-4 pb-2">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-1.5 h-6 bg-[#79a1d4] rounded-full"></div>
+          <SubTitle className="tracking-tight">
+            {displayTitle || "未提取任务"}
+          </SubTitle>
         </div>
-      )}
+        <p className="text-sm text-[#94a3b8] pl-[18px]">当前执行目标</p>
+      </div>
 
-      {/* 第二层（续）：任务意图与起始 Git */}
-      {displayTitle && (
-        <div className="space-y-3">
-          <div className="text-sm text-[#94a3b8]">任务要求</div>
-          {/* 使用标准输入组件，3行 */}
-          <StandardInputModule
-            rows={3}
-            value={data.current_task.intent}
-            onChange={(val) => setData({ ...data, current_task: { ...data.current_task, intent: val } })}
-            placeholder="写下本次任务的具体意图..."
+      {/* 第二层（续）：任务意图与起始 Git (去掉了条件渲染) */}
+      <div className="space-y-3">
+        <div className="text-sm text-[#94a3b8]">任务要求</div>
+        <StandardInputModule
+          rows={3}
+          value={data.current_task.intent}
+          onChange={(val) => {
+            const newData = { ...data, current_task: { ...data.current_task, intent: val } };
+            setData(newData);
+            autoSave(newData);
+          }}
+          placeholder="写下本次任务的具体意图..."
+        />
+        
+        {/* 动态高度只读状态 */}
+        <div className="mt-4 border border-border/50 rounded-lg p-4 bg-[#1a1d24]/50">
+          <ReadOnlyModule 
+            content={
+              Object.keys(activeAssets).length === 0 ? (
+                <div className="text-sm text-[#475569]">当前无进行中的重构资产</div>
+              ) : (
+                <div className="space-y-3 font-mono text-sm">
+                  {Object.entries(activeAssets).map(([path, st]: [string, any]) => {
+                    const isMod = st.status === "modifying";
+                    const isSmoke = st.status === "smoking";
+                    const isHung = st.status === "hung";
+                    let colorClass = "bg-gray-500";
+                    if (isMod) colorClass = st.level === "file" ? "bg-orange-500" : "bg-red-500";
+                    if (isSmoke) colorClass = st.level === "file" ? "bg-blue-500" : "bg-green-500";
+                    if (isHung) colorClass = "bg-purple-500";
+                    
+                    return (
+                      <div key={path} className="flex items-center gap-3">
+                        <span className={`w-2.5 h-2.5 shrink-0 ${colorClass} ${st.role === "related" ? "rounded-full" : ""}`} />
+                        <span className="text-[#94a3b8]">{path}</span>
+                        <span className="text-xs text-[#475569]">
+                          ({isMod ? "修改中" : isSmoke ? "待冒烟" : isHung ? "挂起" : ""})
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            }
           />
-          
-          {/* 动态高度只读状态 */}
-          <div className="mt-4 border border-border/50 rounded-lg p-4 bg-[#1a1d24]/50">
-            <ReadOnlyModule 
-              content={
-                Object.keys(activeAssets).length === 0 ? (
-                  <div className="text-sm text-[#475569]">当前无进行中的重构资产</div>
-                ) : (
-                  <div className="space-y-3 font-mono text-sm">
-                    {Object.entries(activeAssets).map(([path, st]: [string, any]) => {
-                      const isMod = st.status === "modifying";
-                      const isSmoke = st.status === "smoking";
-                      const isHung = st.status === "hung";
-                      let colorClass = "bg-gray-500";
-                      if (isMod) colorClass = st.level === "file" ? "bg-orange-500" : "bg-red-500";
-                      if (isSmoke) colorClass = st.level === "file" ? "bg-blue-500" : "bg-green-500";
-                      if (isHung) colorClass = "bg-purple-500";
-                      
-                      return (
-                        <div key={path} className="flex items-center gap-3">
-                          <span className={`w-2.5 h-2.5 shrink-0 ${colorClass} ${st.role === "related" ? "rounded-full" : ""}`} />
-                          <span className="text-[#94a3b8]">{path}</span>
-                          <span className="text-xs text-[#475569]">
-                            ({isMod ? "修改中" : isSmoke ? "待冒烟" : isHung ? "挂起" : ""})
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )
-              }
-            />
-          </div>
         </div>
-      )}
+      </div>
 
-      {/* 第三层：成果归档 */}
-      {displayTitle && (
-        <div className="space-y-3 pt-4 border-t border-border/50">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-5 bg-[#79a1d4] rounded-full"></div>
-            <SubTitle className="tracking-tight">3. 成果归档</SubTitle>
-          </div>
-          <div className="text-sm text-[#94a3b8]">上一次 Git：{data.last_git || "暂无"}</div>
-          <div className="flex gap-4">
-            <input
-              type="text"
-              className="flex-1 bg-[#1a1d24] border border-border/50 rounded-md px-3 py-2 text-sm text-white outline-none focus:border-[#255485] font-mono"
-              value={endGit}
-              onChange={(e) => setEndGit(e.target.value)}
-              placeholder="输入本次结束的 Git Commit..."
-            />
-            <button 
-              onClick={handleArchive} 
-              disabled={saving || !data.current_task.title}
-              className="h-10 px-6 rounded-md bg-[#255485] text-white text-sm hover:bg-[#1e446d] disabled:opacity-50 transition-colors shrink-0"
-            >
-              记录成果并闭环
-            </button>
-          </div>
+      {/* 第三层：成果归档 (去掉了条件渲染) */}
+      <div className="space-y-3 pt-4 border-t border-border/50">
+        <div className="flex items-center gap-3">
+          <div className="w-1.5 h-5 bg-[#79a1d4] rounded-full"></div>
+          <SubTitle className="tracking-tight">3. 成果归档</SubTitle>
         </div>
-      )}
+        <div className="text-sm text-[#94a3b8]">上一次 Git：{data.last_git || "暂无"}</div>
+        <div className="flex gap-4">
+          <input
+            type="text"
+            className="flex-1 bg-[#1a1d24] border border-border/50 rounded-md px-3 py-2 text-sm text-white outline-none focus:border-[#255485] font-mono"
+            value={endGit}
+            onChange={(e) => setEndGit(e.target.value)}
+            placeholder="输入本次结束的 Git Commit..."
+          />
+          <button 
+            onClick={handleArchive} 
+            disabled={saving || !data.current_task.title}
+            className="h-10 px-6 rounded-md bg-[#255485] text-white text-sm hover:bg-[#1e446d] disabled:opacity-50 transition-colors shrink-0"
+          >
+            记录成果并闭环
+          </button>
+        </div>
+      </div>
 
       {/* 第四层：历史记录 */}
       <div className="space-y-3 pt-4">
