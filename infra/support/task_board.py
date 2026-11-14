@@ -1,37 +1,29 @@
 # -*- coding: utf-8 -*-
 """task_board.py —— 任务看板文件读写"""
 import json
-from pathlib import Path
+import os
+from infra.core.paths import REBUILD_DIR
 
-def _data_dir() -> Path:
-    for p in Path(__file__).resolve().parents:
-        cand = p / "data"
-        if cand.is_dir() and (p / "calculators").is_dir():
-            return cand
-    raise RuntimeError("未找到 Marver/data/ 目录")
-
-def _board_file() -> Path:
-    return _data_dir() / "task_board.json"
+def _board_file() -> str:
+    return os.path.join(REBUILD_DIR, "task_board.json")
 
 def get_board() -> dict:
-    """读取看板，如果不存在则返回默认结构"""
     target = _board_file()
-    if not target.exists():
+    if not os.path.exists(target):
         return {
-            "progress": "当前主攻：A 模块\n- 进行中...",
-            "architecture": [],
-            "ripples": []
+            "plan_spec": "",
+            "current_task": {"title": "", "intent": "", "start_git": ""},
+            "last_git": "",
+            "history": []
         }
     try:
-        return json.loads(target.read_text(encoding="utf-8"))
+        with open(target, "r", encoding="utf-8") as f:
+            return json.load(f)
     except Exception:
-        return {"progress": "读取失败，请检查 JSON 格式", "architecture": [], "ripples": []}
+        return {"plan_spec": "读取失败，请检查 JSON 格式", "current_task": {}, "last_git": "", "history": []}
 
-def save_board(data: dict) -> Path:
-    """覆盖保存看板"""
+def save_board(data: dict) -> str:
     target = _board_file()
-    target.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
     return target

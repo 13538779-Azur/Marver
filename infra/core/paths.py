@@ -7,6 +7,10 @@ CORE_DIR = os.path.join(BASE_DIR, 'core')
 DOCS_DIR = os.path.join(BASE_DIR, 'docs')
 DATA_DIR = os.path.join(BASE_DIR, 'data')
 
+# 🌟 新增：重构工作区（统一存放所有重构过程 JSON）
+REBUILD_DIR = os.path.join(DATA_DIR, 'rebuild')
+os.makedirs(REBUILD_DIR, exist_ok=True)
+
 # 双轨目录规范
 DATA_RUNS    = os.path.join(DATA_DIR, 'runs')     # 正式档案
 OUTPUT_DIR   = os.path.join(DATA_DIR, 'output')   # 临时中间结果

@@ -42,7 +42,12 @@ async def get_architect_tree():
         # 每次请求都重新扫描覆盖，保证永远是最新
         path = generate_architect_tree()
         import json
-        tree_data = json.loads(path.read_text(encoding="utf-8"))
+        # 兼容 str 路径和 Path 对象
+        if isinstance(path, str):
+            with open(path, "r", encoding="utf-8") as f:
+                tree_data = json.load(f)
+        else:
+            tree_data = json.loads(path.read_text(encoding="utf-8"))
         return {"status": "success", "tree": tree_data}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
