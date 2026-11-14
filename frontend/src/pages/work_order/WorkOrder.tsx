@@ -1,4 +1,4 @@
-import { Button, Feedback, SaveButton, SaveStatusToast , Title } from "../components/widgets";
+import { Button, Feedback, SaveButton, SaveStatusToast , Title } from "@/components/widgets";
 import { useState, useCallback, useEffect } from "react";
 import {
   useNodesState,
@@ -10,9 +10,9 @@ import {
   ReactFlowProvider
 } from "@xyflow/react";
 import { Settings, Play, ChevronDown, ChevronUp, Square } from "lucide-react";
-import { NodeLibrary } from "../components/workorder/NodeLibrary";
-import { DagCanvas } from "../components/workorder/DagCanvas";
-import { NodeParamsPanel } from "../components/workorder/NodeParamsPanel";
+import { NodeLibrary } from "@/components/workorder/NodeLibrary";
+import { DagCanvas } from "@/components/workorder/DagCanvas";
+import { NodeParamsPanel } from "@/components/workorder/NodeParamsPanel";
 
 function WorkflowEditorContent() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);

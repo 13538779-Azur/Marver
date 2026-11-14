@@ -2,16 +2,16 @@ import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Layout } from "@/layouts/Layout";
 
-const LabelParams = lazy(() => import("@/pages/LabelParams").then(m => ({ default: m.LabelParams })));
-const LabelEditor = lazy(() => import("@/pages/LabelEditor").then(m => ({ default: m.LabelEditor })));
-const SampleProcess = lazy(() => import("@/pages/SampleProcess").then(m => ({ default: m.SampleProcess })));
-const WorkOrderEditor = lazy(() => import("@/pages/WorkOrder").then(m => ({ default: m.WorkOrderEditor })));
-const GlobalParams = lazy(() => import("@/pages/GlobalParams").then(m => ({ default: m.GlobalParams })));
-const SyncData = lazy(() => import("@/pages/SyncData").then(m => ({ default: m.SyncData })));
-const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
-const AssetScan = lazy(() => import("@/pages/AssetScan").then(m => ({ default: m.AssetScan })));
+const LabelParams = lazy(() => import("@/pages/label/LabelParams").then(m => ({ default: m.LabelParams })));
+const LabelEditor = lazy(() => import("@/pages/label/LabelEditor").then(m => ({ default: m.LabelEditor })));
+const SampleProcess = lazy(() => import("@/pages/process/SampleProcess").then(m => ({ default: m.SampleProcess })));
+const WorkOrderEditor = lazy(() => import("@/pages/work_order/WorkOrder").then(m => ({ default: m.WorkOrderEditor })));
+const GlobalParams = lazy(() => import("@/pages/system/GlobalParams").then(m => ({ default: m.GlobalParams })));
+const SyncData = lazy(() => import("@/pages/system/SyncData").then(m => ({ default: m.SyncData })));
+const AssetRegistry = lazy(() => import("@/pages/asset/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
+const AssetScan = lazy(() => import("@/pages/asset/AssetScan").then(m => ({ default: m.AssetScan })));
 const TaskBoard = lazy(() => import("@/pages/TaskBoard").then(m => ({ default: m.TaskBoard })));
-const RallyPreview = lazy(() => import("@/pages/RallyPreview").then(m => ({ default: m.RallyPreview })));
+const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
 
 const wrap = (Component: any) => (
   <Layout>

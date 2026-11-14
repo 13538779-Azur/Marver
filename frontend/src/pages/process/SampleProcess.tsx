@@ -1,10 +1,10 @@
-import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, Title } from "../components/widgets";
+import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, Title } from "@/components/widgets";
 import { CheckCircle2, Database, Layers, X } from "lucide-react";
-import EvalAxis from "../components/EvalAxisDisplay";
-import { ROUNDS_CONFIG } from "../../config/pipeline";
-import { useSampleTask } from "../hooks/useSampleTask";
+import EvalAxis from "@/components/EvalAxisDisplay";
+import { ROUNDS_CONFIG } from "../@/config/pipeline";
+import { useSampleTask } from "../components/hooks/useSampleTask";
 import { useState } from "react";
-import { SaveButton } from "../components/widgets/SaveButton";
+import { SaveButton } from "@/components/widgets/SaveButton";
 
 export function SampleProcess() {
   // 核心业务逻辑全部通过 Hook 引入

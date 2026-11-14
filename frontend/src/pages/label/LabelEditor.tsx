@@ -1,7 +1,7 @@
-import { Title } from "../components/widgets";
+import { Title } from "@/components/widgets";
 import { useState, useEffect } from "react";
 import { GitMerge } from "lucide-react";
-import { RuleBuilder } from "../components/label/RuleBuilder";
+import { RuleBuilder } from "@/components/label/RuleBuilder";
 
 export function LabelEditor() {
   const [groups, setGroups] = useState<any[]>([]);

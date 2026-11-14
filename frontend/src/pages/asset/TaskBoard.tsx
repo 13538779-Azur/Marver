@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle, useCallback } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { SubTitle } from "../../config/Typography";
-import { StandardInputModule } from "@/components/StandardInputModule";
+import { SubTitle } from "../@/config/Typography";
+import { StandardInputModule } from "@/components/complex/StandardInputModule";
 import { ReadOnlyModule } from "@/components/ReadOnlyModule";
 
 type HistoryItem = {
