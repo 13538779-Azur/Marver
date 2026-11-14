@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { SubTitle, Label } from "../components/widgets";
+import { SubTitle, Label } from "../../config/Typography";
 import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";

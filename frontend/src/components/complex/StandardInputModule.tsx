@@ -1,4 +1,4 @@
-import { Textarea } from "./widgets/forms";
+import { Textarea } from "@/components/widgets";
 
 interface StandardInputModuleProps {
   rows?: number;

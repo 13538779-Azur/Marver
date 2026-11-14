@@ -1,4 +1,4 @@
-import { Title } from "@/components/widgets";
+import { Title } from "../../../config/Typography";
 
 type Row = {
   oldFile: string;

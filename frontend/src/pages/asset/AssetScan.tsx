@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Title } from "@/components/widgets";
-import { Button } from "@/components/widgets/Button";
-import { Dropdown, DropdownOption } from "@/components/widgets/Dropdown";
-import { RefreshButton } from "@/components/widgets/RefreshButton";
+import { Title } from "../../../config/Typography";
+import { Button } from "@/components/widgets";
+import { Dropdown, DropdownOption } from "@/components/widgets";
+import { RefreshButton } from "@/components/widgets";
 import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown, Save } from "lucide-react";
 import { TaskBoard, TaskBoardRef } from "./TaskBoard";
 

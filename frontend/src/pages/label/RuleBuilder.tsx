@@ -1,4 +1,4 @@
-import { Button, Dropdown, TextInput, Checkbox } from "@/components/widgets";
+import { Button, Dropdown, TextInput, Checkbox } from "../../../config/Typography";
 import { useState } from "react";
 import { Code2, Trash2 } from "lucide-react";
 import { buildRuleJson } from "./buildRuleJson";

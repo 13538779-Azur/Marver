@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
 """api_asset_scan.py —— calculators 物理目录扫描接口"""
-from fastapi import APIRouter, Body
+from fastapi import APIRouter
 from pydantic import BaseModel
 from infra.support.asset_scanner import scan_assets
 from infra.support.asset_plan_writer import write_asset_plan
 from infra.support.architect_scanner import generate_architect_tree
-from infra.support.rebuild_task_state import get_tasks, save_tasks
 
 router = APIRouter()
 
@@ -27,11 +26,11 @@ async def scan_calculator_assets():
 
 @router.post("/api/assets/export-plan")
 async def export_asset_plan(req: ExportPlanRequest):
-    """导出勾选的待修改项到 Marver/data/asset_plan.json"""
+    """导出勾选的待修改项到 Marver/data/asset_latest.json"""
     try:
         items = [i.model_dump() for i in req.items]
         path = write_asset_plan(items)
-        return {"status": "success", "path": str(path), "count": len(items)}
+        return {"status": "success", "path": path, "count": len(items)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
@@ -39,29 +38,10 @@ async def export_asset_plan(req: ExportPlanRequest):
 async def get_architect_tree():
     """生成并返回项目树形架构（物理目录扫描）"""
     try:
-        # 每次请求都重新扫描覆盖，保证永远是最新
         path = generate_architect_tree()
         import json
-        # 兼容 str 路径和 Path 对象
-        if isinstance(path, str):
-            with open(path, "r", encoding="utf-8") as f:
-                tree_data = json.load(f)
-        else:
-            tree_data = json.loads(path.read_text(encoding="utf-8"))
+        with open(path, "r", encoding="utf-8") as f:
+            tree_data = json.load(f)
         return {"status": "success", "tree": tree_data}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-@router.get("/api/assets/tasks")
-async def read_asset_tasks():
-    """获取当前的信号灯状态"""
-    return {"status": "success", "data": get_tasks()}
-
-@router.post("/api/assets/tasks")
-async def update_asset_tasks(data: dict = Body(...)):
-    """保存信号灯状态"""
-    try:
-        save_tasks(data)
-        return {"status": "success"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
