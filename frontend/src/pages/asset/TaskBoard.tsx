@@ -1,35 +1,11 @@
-import { useEffect, useRef, useState, forwardRef, useImperativeHandle, useCallback } from "react";
+import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { SubTitle } from "../@/config/Typography";
+import { SubTitle } from "../../../config/Typography"; // 修复路径：config 在 frontend 根目录下
 import { StandardInputModule } from "@/components/complex/StandardInputModule";
-import { ReadOnlyModule } from "@/components/ReadOnlyModule";
+import { ReadOnlyModule } from "@/components/widgets"; // 因为 index.ts 已经统一导出了
 
-type HistoryItem = {
-  time: string;
-  title: string;
-  intent: string;
-  start_git: string;
-  end_git: string;
-  assets: string[];
-};
-
-type BoardData = {
-  plan_spec: string;
-  current_task: {
-    title: string;
-    intent: string;
-    start_git: string;
-  };
-  last_git: string;
-  history: HistoryItem[];
-};
-
-const DEFAULT_DATA: BoardData = {
-  plan_spec: "",
-  current_task: { title: "", intent: "", start_git: "" },
-  last_git: "",
-  history: []
-};
+// 使用 Hook 提供的数据类型
+import { useRebuildTask, BoardData } from "@/components/hooks/useRebuildTask";
 
 export type TaskBoardRef = {
   save: () => void;
@@ -37,89 +13,41 @@ export type TaskBoardRef = {
 };
 
 export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ refreshKey = 0 }, ref) => {
-  const [data, setData] = useState<BoardData>(DEFAULT_DATA);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  // 1. 状态与业务逻辑，全权交给 Hook
+  const {
+    boardData,
+    activeTasks,
+    loading,
+    saving,
+    error,
+    fetchData,
+    saveBoard,
+    autoSave,
+    extractTask,
+    archiveTask,
+  } = useRebuildTask();
 
-  const [activeAssets, setActiveAssets] = useState<Record<string, any>>({});
+  // 2. 纯前端 UI 状态（只留在组件里）
   const [endGit, setEndGit] = useState("");
   const [showHistory, setShowHistory] = useState(false);
-
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // 3. 挂载时拉取数据
   useEffect(() => {
     fetchData();
-    fetchActiveAssets();
-  }, [refreshKey]);
+  }, [fetchData, refreshKey]);
 
+  // 4. 暴露给父组件的动作
   useImperativeHandle(ref, () => ({
-    save: () => handleSaveBoard(data),
-    refresh: () => {
-      fetchData();
-      fetchActiveAssets();
-    }
-  }), [data]);
+    save: () => saveBoard(boardData),
+    refresh: () => fetchData(),
+  }), [boardData, saveBoard, fetchData]);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/task-board");
-      const d = await res.json();
-      if (d.status === "success" && d.data) {
-        setData({ ...DEFAULT_DATA, ...d.data });
-      }
-    } catch (e) {
-      setMsg(String(e));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchActiveAssets = async () => {
-    try {
-      const res = await fetch("/api/assets/tasks");
-      const d = await res.json();
-      if (d.status === "success") setActiveAssets(d.data || {});
-    } catch (e) { console.error(e); }
-  };
-
-  const handleSaveBoard = async (newData: BoardData) => {
-    setSaving(true);
-    setMsg(null);
-    try {
-      const res = await fetch("/api/task-board", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newData),
-      });
-      const d = await res.json();
-      if (d.status === "success") {
-        setMsg("✅ 已保存到本地 JSON 存档");
-      } else {
-        setMsg(`❌ 保存失败: ${d.msg}`);
-      }
-    } catch (e) {
-      setMsg(`❌ 网络错误: ${String(e)}`);
-    } finally {
-      setSaving(false);
-      setTimeout(() => setMsg(null), 3000);
-    }
-  };
-
-  // 防抖自动保存：输入停止 1 秒后自动触发
-  const autoSave = useCallback((newData: BoardData) => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    saveTimeoutRef.current = setTimeout(() => {
-      handleSaveBoard(newData);
-    }, 1000);
-  }, []);
-
+  // 5. 光标提取任务（只负责拿光标所在行的内容，交给 Hook 处理）
   const handleExtractTask = () => {
     if (!textareaRef.current) return;
     const cursorPos = textareaRef.current.selectionStart;
-    const text = data.plan_spec;
+    const text = boardData.plan_spec;
     
     const lines = text.split("\n");
     let charCount = 0;
@@ -139,77 +67,27 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
       return;
     }
 
-    const taskTitle = lineContent.trim();
-    
-    let newLines = [...lines];
-    newLines = newLines.map(l => l.replace(/^▶️\s*/, ""));
-    newLines[targetLineIdx] = `▶️ ${newLines[targetLineIdx]}`;
-
-    const newData = {
-      ...data,
-      plan_spec: newLines.join("\n"),
-      current_task: {
-        title: taskTitle,
-        intent: "", 
-        start_git: data.current_task.start_git || data.last_git 
-      }
-    };
-    setData(newData);
-    handleSaveBoard(newData);
+    extractTask(lineContent);
   };
 
-  const handleArchive = () => {
-    if (!data.current_task.title) {
-      alert("当前没有选中的任务，无法归档。");
-      return;
-    }
-    
-    const assets = Object.keys(activeAssets);
-    if (assets.length > 0) {
-      if (!window.confirm(`当前还有进行中的重构任务（共 ${assets.length} 个文件）。归档将自动清理它们，确认吗？`)) {
-        return;
-      }
-    }
-
-    const now = new Date();
-    const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    
-    const historyItem: HistoryItem = {
-      time: timeStr,
-      title: data.current_task.title.replace(/^▶️\s*/, ""),
-      intent: data.current_task.intent,
-      start_git: data.current_task.start_git,
-      end_git: endGit,
-      assets: assets
-    };
-
-    const newLines = data.plan_spec.split("\n").map(l => l.replace(/^▶️\s*/, ""));
-    
-    const newData: BoardData = {
-      plan_spec: newLines.join("\n"),
-      current_task: { title: "", intent: "", start_git: "" },
-      last_git: endGit || data.last_git,
-      history: [historyItem, ...data.history]
-    };
-
-    setData(newData);
-    handleSaveBoard(newData);
-    setEndGit("");
-    
-    if (assets.length > 0) {
-      fetch("/api/assets/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      }).then(() => setActiveAssets({}));
+  // 6. 触发归档
+  const handleArchiveClick = async () => {
+    const success = await archiveTask(endGit);
+    if (success) {
+      setEndGit(""); // 归档成功，清空本地 Git 输入框
     }
   };
 
-  const displayTitle = data.current_task.title ? data.current_task.title.replace(/^▶️\s*/, "") : "";
+  const displayTitle = boardData.current_task.title ? boardData.current_task.title.replace(/^▶️\s*/, "") : "";
+
+  if (loading) {
+    return <div className="text-sm text-[#94a3b8] py-8 text-center">加载中...</div>;
+  }
 
   return (
     <div className="space-y-8 py-4">
-      {msg && <div className="text-sm font-medium text-[#79a1d4] mb-2">{msg}</div>}
+      {/* 错误提示 */}
+      {error && <div className="text-sm font-medium text-red-500 mb-2">{error}</div>}
 
       {/* 第一层：Spec 规划区 */}
       <div className="space-y-3">
@@ -228,18 +106,14 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         <div ref={textareaRef as any}>
           <StandardInputModule
             rows={9}
-            value={data.plan_spec}
-            onChange={(val) => {
-              const newData = { ...data, plan_spec: val };
-              setData(newData);
-              autoSave(newData);
-            }}
+            value={boardData.plan_spec}
+            onChange={(val) => autoSave({ ...boardData, plan_spec: val })}
             placeholder="使用 1. 2. 或 a. b. 格式..."
           />
         </div>
       </div>
 
-      {/* 第二层：当前任务大标题 (去掉了条件渲染，永远显示) */}
+      {/* 第二层：当前任务大标题 */}
       <div className="pt-4 pb-2">
         <div className="flex items-center gap-3 mb-2">
           <div className="w-1.5 h-6 bg-[#79a1d4] rounded-full"></div>
@@ -250,17 +124,13 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         <p className="text-sm text-[#94a3b8] pl-[18px]">当前执行目标</p>
       </div>
 
-      {/* 第二层（续）：任务意图与起始 Git (去掉了条件渲染) */}
+      {/* 第二层（续）：任务意图与状态展示 */}
       <div className="space-y-3">
         <div className="text-sm text-[#94a3b8]">任务要求</div>
         <StandardInputModule
           rows={3}
-          value={data.current_task.intent}
-          onChange={(val) => {
-            const newData = { ...data, current_task: { ...data.current_task, intent: val } };
-            setData(newData);
-            autoSave(newData);
-          }}
+          value={boardData.current_task.intent}
+          onChange={(val) => autoSave({ ...boardData, current_task: { ...boardData.current_task, intent: val } })}
           placeholder="写下本次任务的具体意图..."
         />
         
@@ -268,11 +138,11 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         <div className="mt-4 border border-border/50 rounded-lg p-4 bg-[#1a1d24]/50">
           <ReadOnlyModule 
             content={
-              Object.keys(activeAssets).length === 0 ? (
+              Object.keys(activeTasks).length === 0 ? (
                 <div className="text-sm text-[#475569]">当前无进行中的重构资产</div>
               ) : (
                 <div className="space-y-3 font-mono text-sm">
-                  {Object.entries(activeAssets).map(([path, st]: [string, any]) => {
+                  {Object.entries(activeTasks).map(([path, st]: [string, any]) => {
                     const isMod = st.status === "modifying";
                     const isSmoke = st.status === "smoking";
                     const isHung = st.status === "hung";
@@ -298,13 +168,13 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         </div>
       </div>
 
-      {/* 第三层：成果归档 (去掉了条件渲染) */}
+      {/* 第三层：成果归档 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
         <div className="flex items-center gap-3">
           <div className="w-1.5 h-5 bg-[#79a1d4] rounded-full"></div>
           <SubTitle className="tracking-tight">3. 成果归档</SubTitle>
         </div>
-        <div className="text-sm text-[#94a3b8]">上一次 Git：{data.last_git || "暂无"}</div>
+        <div className="text-sm text-[#94a3b8]">上一次 Git：{boardData.last_git || "暂无"}</div>
         <div className="flex gap-4">
           <input
             type="text"
@@ -314,11 +184,11 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
             placeholder="输入本次结束的 Git Commit..."
           />
           <button 
-            onClick={handleArchive} 
-            disabled={saving || !data.current_task.title}
+            onClick={handleArchiveClick} 
+            disabled={saving || !boardData.current_task.title}
             className="h-10 px-6 rounded-md bg-[#255485] text-white text-sm hover:bg-[#1e446d] disabled:opacity-50 transition-colors shrink-0"
           >
-            记录成果并闭环
+            {saving ? "归档中..." : "记录成果并闭环"}
           </button>
         </div>
       </div>
@@ -331,17 +201,17 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
         >
           <div className="flex items-center gap-3">
             <div className="w-1.5 h-5 bg-[#79a1d4] rounded-full"></div>
-            <SubTitle className="tracking-tight">📁 历史重构记录 (共 {data.history.length} 次)</SubTitle>
+            <SubTitle className="tracking-tight">📁 历史重构记录 (共 {boardData.history.length} 次)</SubTitle>
           </div>
           {showHistory ? <ChevronDown className="w-5 h-5 text-[#94a3b8]" /> : <ChevronRight className="w-5 h-5 text-[#94a3b8]" />}
         </div>
         
         {showHistory && (
           <div className="border border-border rounded-lg bg-card p-5 space-y-6">
-            {data.history.length === 0 && (
+            {boardData.history.length === 0 && (
               <div className="text-sm text-[#475569]">暂无历史记录</div>
             )}
-            {data.history.map((item, idx) => (
+            {boardData.history.map((item: any, idx: number) => (
               <div key={idx} className="relative pl-6 border-l-2 border-border/50">
                 <div className="absolute w-3 h-3 bg-[#255485] rounded-full -left-[7.5px] top-1"></div>
                 <div className="text-xs text-[#475569] mb-1.5">{item.time}</div>
