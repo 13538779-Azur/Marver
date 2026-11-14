@@ -39,10 +39,10 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
 
   // 4. 暴露给父组件的动作
   useImperativeHandle(ref, () => ({
-    save: () => saveBoard(boardData),
+    save: () => saveBoard(boardData, true), // 传入 true，强制弹 Toast 提示
     refresh: () => fetchData(),
   }), [boardData, saveBoard, fetchData]);
-
+  
   // 5. 光标提取任务（只负责拿光标所在行的内容，交给 Hook 处理）
   const handleExtractTask = () => {
     if (!textareaRef.current) return;

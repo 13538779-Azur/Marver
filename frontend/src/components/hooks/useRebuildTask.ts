@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { RebuildTaskService } from "../../../services/RebuildTaskService";
+import { useToast } from "@/components/widgets"; // 🌟 引入全局 Toast
 
-// 定义数据类型
 export interface BoardData {
   plan_spec: string;
   current_task: {
@@ -21,21 +21,16 @@ const DEFAULT_DATA: BoardData = {
 };
 
 export function useRebuildTask() {
-  // ================= 1. 初始态 =================
+  const { showToast } = useToast(); // 🌟 获取 Toast 方法
+
   const [boardData, setBoardData] = useState<BoardData>(DEFAULT_DATA);
   const [activeTasks, setActiveTasks] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ================= 3. 运行态 =================
-  const [saving, setSaving] = useState(false);
-
-  // ================= 辅助：防抖计时器 =================
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // ================= 核心动作 =================
-
-  // 1. 拉取数据（初始态）
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -52,36 +47,38 @@ export function useRebuildTask() {
       }
     } catch (e: any) {
       setError(e.message || "加载失败");
+      showToast({ type: "error", title: "加载失败", message: e.message }); // 🌟 报错提示
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showToast]);
 
-  // 2. 强制保存（运行态）
-  const saveBoard = useCallback(async (newData: BoardData) => {
+  const saveBoard = useCallback(async (newData: BoardData, showMessage = false) => {
     setSaving(true);
     try {
       await RebuildTaskService.saveBoard(newData);
-      setBoardData(newData); // 同步本地状态
+      setBoardData(newData); 
+      if (showMessage) {
+        showToast({ type: "success", title: "保存成功", message: "任务已存入本地 JSON 快照" }); // 🌟 成功提示
+      }
       return true;
     } catch (e: any) {
       setError(e.message || "保存失败");
+      showToast({ type: "error", title: "保存失败", message: e.message }); // 🌟 报错提示
       return false;
     } finally {
       setSaving(false);
     }
-  }, []);
+  }, [showToast]);
 
-  // 3. 防抖自动保存（编辑态）
   const autoSave = useCallback((newData: BoardData) => {
-    setBoardData(newData); // 立刻更新 UI
+    setBoardData(newData); 
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(() => {
-      saveBoard(newData); // 1秒后无输入，自动保存
+      saveBoard(newData, false); // 防抖自动保存不弹Toast，防止烦人
     }, 1000);
   }, [saveBoard]);
 
-  // 4. 提取任务（把某一行文字变成当前任务）
   const extractTask = useCallback((lineContent: string) => {
     const taskTitle = lineContent.trim();
     let newLines = boardData.plan_spec.split("\n");
@@ -102,10 +99,9 @@ export function useRebuildTask() {
       }
     };
     
-    saveBoard(newData); // 提取任务必须立刻保存
+    saveBoard(newData, true); // 手动提取，弹Toast
   }, [boardData, saveBoard]);
 
-  // 5. 闭环归档（记录成果并清空当前任务和红绿灯）
   const archiveTask = useCallback(async (endGit: string) => {
     if (!boardData.current_task.title) return false;
     
@@ -137,36 +133,25 @@ export function useRebuildTask() {
       history: [historyItem, ...boardData.history]
     };
 
-    const success = await saveBoard(newData);
+    const success = await saveBoard(newData, false);
     
     if (success && assets.length > 0) {
-      // 清空后端的红绿灯状态
       await RebuildTaskService.updateActiveTasks({});
       setActiveTasks({});
     }
+    if (success) {
+      showToast({ type: "success", title: "闭环成功", message: "历史记录已归档，红绿灯已清空" });
+    }
     return success;
-  }, [boardData, activeTasks, saveBoard]);
+  }, [boardData, activeTasks, saveBoard, showToast]);
 
-  // 6. 更新红绿灯（供外层如果需要在看板操作时使用）
   const updateActiveTasks = useCallback(async (newData: Record<string, any>) => {
     await RebuildTaskService.updateActiveTasks(newData);
     setActiveTasks(newData);
   }, []);
 
   return {
-    // 状态
-    boardData,
-    activeTasks,
-    loading,
-    saving,
-    error,
-    
-    // 动作
-    fetchData,
-    saveBoard,
-    autoSave,
-    extractTask,
-    archiveTask,
-    updateActiveTasks,
+    boardData, activeTasks, loading, saving, error,
+    fetchData, saveBoard, autoSave, extractTask, archiveTask, updateActiveTasks,
   };
 }

@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle, X } from "lucide-react";
+import { CheckCircle2, XCircle, Info, X } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "../buttons/Button";
 
@@ -24,14 +24,15 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
   const isError = type === "error";
 
   return (
-    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] animate-in zoom-in-95 fade-in duration-200">
-      {/* 使用全局颜色变量替换写死色值 */}
-      <div className="flex items-start gap-3 w-[320px] p-4 bg-card border border-border rounded-lg shadow-2xl relative">
+    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] animate-in zoom-in-95 fade-in duration-200">
+      {/* 🌟 强制写死深色背景和颜色，脱离全局 dark 依赖 */}
+      <div className="flex items-start gap-3 w-[320px] p-4 bg-[#0b0f19] border border-[#2e3545] rounded-lg shadow-2xl relative">
         
         {/* 图标 */}
         <div className={`mt-0.5 shrink-0 ${isSuccess ? 'text-green-500' : isError ? 'text-red-500' : 'text-blue-500'}`}>
           {isSuccess && <CheckCircle2 className="w-5 h-5" />}
           {isError && <XCircle className="w-5 h-5" />}
+          {!isSuccess && !isError && <Info className="w-5 h-5" />}
         </div>
         
         {/* 文字区 */}
@@ -44,7 +45,7 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
         <Button 
           variant="ghost" 
           onClick={onClose} 
-          className="absolute top-2 right-2 px-1.5 h-6 w-6 text-[#475569] hover:text-white" 
+          className="absolute top-2 right-2 px-1.5 h-6 w-6 text-[#475569] hover:text-white hover:bg-white/10" 
           icon={<X className="w-4 h-4" />} 
         />
       </div>
