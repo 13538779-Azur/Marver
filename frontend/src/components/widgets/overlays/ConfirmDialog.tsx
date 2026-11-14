@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "../buttons/Button";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -7,21 +8,13 @@ interface ConfirmDialogProps {
   description?: string;
   confirmLabel: string;
   cancelLabel: string;
-  /** "destructive" for irreversible/high-risk actions (red confirm button); "primary" otherwise. */
   tone?: "primary" | "destructive";
   onConfirm: () => void;
   onCancel: () => void;
-  /** Keeps the confirm button disabled until the dialog's content is complete. */
   confirmDisabled?: boolean;
-  /** Extra summary content rendered between the description and the action buttons. */
   children?: ReactNode;
 }
 
-/**
- * Minimal dependency-free confirmation modal. Used for actions that need a
- * second, explicit step before firing (e.g. committing a real trading mandate)
- * without pulling in a dialog library for a single use case.
- */
 export function ConfirmDialog({
   open,
   title,
@@ -41,10 +34,11 @@ export function ConfirmDialog({
 
   useEffect(() => {
     if (!open) return;
-    const previouslyFocused = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    confirmRef.current?.focus();
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    
+    // 尝试聚焦确认按钮（由于 Button 内部封装，这里使用 setTimeout 或者直接聚焦容器）
+    setTimeout(() => confirmRef.current?.focus(), 0);
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -58,10 +52,7 @@ export function ConfirmDialog({
       const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ));
-      if (focusable.length === 0) {
-        e.preventDefault();
-        return;
-      }
+      if (focusable.length === 0) return;
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -84,45 +75,32 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onCancel}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onCancel}>
       <div
         ref={dialogRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-sm rounded-2xl border bg-background p-4 shadow-lg"
+        className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="confirm-dialog-title" className="text-xs font-semibold text-white">
+        <h2 id="confirm-dialog-title" className="text-sm font-semibold text-white">
           {title}
         </h2>
-        {description && <p className="mt-1 text-xs leading-relaxed text-[#94a3b8]">{description}</p>}
+        {description && <p className="mt-2 text-xs leading-relaxed text-[#94a3b8]">{description}</p>}
         {children && <div className="mt-3">{children}</div>}
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg border px-3 py-1.5 text-xs font-medium text-[#94a3b8] transition-colors hover:text-white"
-          >
+        <div className="mt-5 flex justify-end gap-3">
+          <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            ref={confirmRef}
-            type="button"
+          </Button>
+          <Button 
+            ref={confirmRef as any}
+            variant={tone === "destructive" ? "danger" : "primary"} 
             onClick={onConfirm}
             disabled={confirmDisabled}
-            className={[
-              "rounded-lg px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-90 disabled:opacity-40",
-              tone === "destructive"
-                ? "bg-destructive text-destructive-foreground"
-                : "bg-primary text-primary-foreground",
-            ].join(" ")}
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

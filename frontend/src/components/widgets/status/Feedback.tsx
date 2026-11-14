@@ -12,7 +12,7 @@ export function Feedback({
   const baseStyle = "inline-flex items-center gap-1.5 text-xs px-2 h-8";
   
   let Icon = Loader2;
-  let color = "text-[#94a3b8]";
+  let color = "text-[#94a3b8]"; // 默认灰
   let defaultText = "";
 
   switch (status) {
@@ -28,12 +28,12 @@ export function Feedback({
       break;
     case "success":
       Icon = CheckCircle2;
-      color = "text-green-500";
+      color = "text-success"; // 🌟 改用全局色
       defaultText = "运行成功";
       break;
     case "failed":
       Icon = XCircle;
-      color = "text-red-500";
+      color = "text-danger"; // 🌟 改用全局色
       defaultText = "运行报错";
       break;
     case "stopped":
