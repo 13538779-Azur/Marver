@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { Layout } from "./layouts/Layout";
+import { Layout } from "@/layouts/Layout";
 
 const LabelParams = lazy(() => import("@/pages/LabelParams").then(m => ({ default: m.LabelParams })));
 const LabelEditor = lazy(() => import("@/pages/LabelEditor").then(m => ({ default: m.LabelEditor })));

@@ -2,7 +2,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { SubTitle, Label } from "../components/widgets";
 import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/utils";
 
 export function Layout({ children }: { children?: React.ReactNode }) {
   const location = useLocation();

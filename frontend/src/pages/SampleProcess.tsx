@@ -1,7 +1,7 @@
 import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, Title } from "../components/widgets";
 import { CheckCircle2, Database, Layers, X } from "lucide-react";
 import EvalAxis from "../components/EvalAxisDisplay";
-import { ROUNDS_CONFIG } from "../config/pipeline";
+import { ROUNDS_CONFIG } from "../../config/pipeline";
 import { useSampleTask } from "../hooks/useSampleTask";
 import { useState } from "react";
 import { SaveButton } from "../components/widgets/SaveButton";
