@@ -1,35 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
-
-export function TextInput({ value, onChange, placeholder, className = "", disabled, ...props }: any) {
-  return (
-    <input 
-      type="text" 
-      value={value ?? ""} 
-      onChange={(e) => onChange(e.target.value)} 
-      placeholder={placeholder} 
-      disabled={disabled}
-      className={`w-full h-8 px-3 bg-transparent border border-border/50 rounded-md text-xs text-white outline-none transition-all placeholder:text-[#94a3b8] hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] disabled:opacity-50 disabled:cursor-not-allowed ${className}`} 
-      {...props}
-    />
-  );
-}
-
-export function NumberInput({ value, onChange, placeholder, className = "", disabled, ...props }: any) {
-  return (
-    <input 
-      type="number" 
-      value={value ?? ""} 
-      onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} 
-      placeholder={placeholder}
-      disabled={disabled}
-      className={`w-full h-8 px-3 bg-transparent border border-border/50 rounded-md text-xs text-white outline-none transition-all placeholder:text-[#94a3b8] hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] disabled:opacity-50 disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${className}`} 
-      {...props}
-    />
-  );
-}
-
-
 
 export function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -89,17 +59,5 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
         </div>
       )}
     </div>
-  );
-}
-export function Textarea({ value, onChange, placeholder, className = "", disabled, ...props }: any) {
-  return (
-    <textarea 
-      value={value ?? ""} 
-      onChange={(e) => onChange(e.target.value)} 
-      placeholder={placeholder}
-      disabled={disabled}
-      className={`w-full min-h-[80px] p-3 bg-transparent border border-border/50 rounded-md text-xs text-white outline-none transition-all placeholder:text-[#94a3b8] hover:bg-white/5 hover:border-border focus:border-[#255485] focus:ring-1 focus:ring-[#255485] resize-y disabled:opacity-50 disabled:cursor-not-allowed ${className}`} 
-      {...props}
-    />
   );
 }
