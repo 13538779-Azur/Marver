@@ -1,12 +1,11 @@
 // 资产清单容器（骨架：数据本地占位，只继承状态展示；信号灯计算后续剥离到 use）
 import { useState } from "react";
 import { RefreshButton } from "@/components/widgets";
-import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildTaskData, AssetRebuildAsset } from "@/types/typesAssetRebuild";
 
-type Asset = { category: string; file: string; func: string; };
 
 export function AssetList() {
-  const [assets] = useState<Asset[]>([]);
+  const [assets] = useState<AssetRebuildAsset[]>([]);
   const [taskData] = useState<AssetRebuildTaskData>({});
   const [loading] = useState(false);
 
