@@ -1,12 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Title } from "../../config/Typography";
 import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";
 import { RebuildTask } from "./asset_rebuild/RebuildTask";
+import { useAssetRebuild } from "./asset_rebuild/useAssetRebuild";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("tree");
+  const {
+    treeData, loadingTree, taskData,
+    fetchTree, fetchTasks, handleTaskAction,
+  } = useAssetRebuild();
+
+  useEffect(() => {
+    fetchTree();
+    fetchTasks();
+  }, [fetchTree, fetchTasks]);
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
@@ -24,7 +34,15 @@ export function AssetRebuild() {
         ))}
       </div>
 
-      {activeTab === "tree" && <ArchitectTree />}
+      {activeTab === "tree" && (
+        <ArchitectTree
+          treeData={treeData}
+          taskData={taskData}
+          loading={loadingTree}
+          onRefresh={fetchTree}
+          onAction={handleTaskAction}
+        />
+      )}
       {activeTab === "list" && <AssetList />}
       {activeTab === "board" && <RebuildTask />}
     </div>

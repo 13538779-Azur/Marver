@@ -102,24 +102,30 @@ function TreeNode({ node, level = 0, taskData, activeMenuPath, setActiveMenuPath
   );
 }
 
-export function ArchitectTree() {
-  const [treeData] = useState<AssetRebuildTreeNodeData | null>(null);
-  const [taskData] = useState<AssetRebuildTaskData>({});
+export function ArchitectTree({
+  treeData,
+  taskData,
+  loading,
+  onRefresh,
+  onAction,
+}: {
+  treeData: AssetRebuildTreeNodeData | null;
+  taskData: AssetRebuildTaskData;
+  loading: boolean;
+  onRefresh: () => void;
+  onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
+}) {
   const [activeMenuPath, setActiveMenuPath] = useState<string | null>(null);
-
-  const handleAction = (_path: string, _action: string, _node?: AssetRebuildTreeNodeData) => {
-    // TODO: 接后端状态机
-  };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <RefreshButton loading={false} onClick={() => { /* TODO */ }} />
+        <RefreshButton loading={loading} onClick={onRefresh} />
       </div>
-      {!treeData && <div className="text-sm text-[#94a3b8]">暂无架构树（待接入）</div>}
+      {!treeData && !loading && <div className="text-sm text-[#94a3b8]">暂无架构树</div>}
       {treeData && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto" onClick={() => setActiveMenuPath(null)}>
-          <TreeNode node={treeData} taskData={taskData} activeMenuPath={activeMenuPath} setActiveMenuPath={setActiveMenuPath} onAction={handleAction} />
+          <TreeNode node={treeData} taskData={taskData} activeMenuPath={activeMenuPath} setActiveMenuPath={setActiveMenuPath} onAction={onAction} />
         </div>
       )}
     </div>
