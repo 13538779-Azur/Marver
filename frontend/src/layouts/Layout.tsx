@@ -3,6 +3,7 @@ import { SubTitle, Label } from "../../config/Typography";
 import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
+import { uiText } from "./uiText";
 
 export function Layout({ children }: { children?: React.ReactNode }) {
   const location = useLocation();
@@ -22,7 +23,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
       group: "标签管理",
       icon: Tags,
       items: [
-        { to: "/labels/params", label: "标签参数" },
+        { to: "/labels/params", label: "阈值设置" },
         { to: "/labels/editor", label: "标签编辑" }, 
       ]
     },
@@ -32,8 +33,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
       items: [
         { to: "/settings/sync", label: "数据导入" },
         { to: "/settings/asset-registry", label: "数据资产" },
-        { to: "/settings/asset-scan", label: "资产清单" },
-        { to: "/settings/task-board", label: "重构看板" },
+        { to: "/settings/asset-rebuild", label: "资产重构" },
       ]
     }
   ];

@@ -1,14 +1,19 @@
-export const UI_TEXT = {
-  // 页面标题
-  pageTitle: "资产重构过程管理",
-  pageDesc: "将物理存在作为唯一事实重构系统",
+export const uiText = {
+  // 菜单项
+  menuAssetRebuild: "重构管理", // 👈 你斟酌这里叫什么
   
-  // 默认的 Spec 文本（如果你希望初始为空，改成 "" 即可）
-  defaultPlanSpec: "", 
+  // 大页面
+  pageTitle: "Asset Rebuild Processing",
+  pageDesc: "系统重构管理",
   
-  // 其他标题
-  module1Title: "阶段目标 ",
-  module2Title: "任务要求",
-  module3Title: "成果归档",
-  historyTitle: "历史记录",
+  // 三个 Tab
+  tabTree: "项目架构",
+  tabList: "资产清单",
+  tabBoard: "任务看板",
+  
+  // 看板内部
+  boardPlan: "任务规划",
+  boardIntent: "任务要求",
+  boardActive: "当前标的",
+  boardGit: "Git 记录",
 };

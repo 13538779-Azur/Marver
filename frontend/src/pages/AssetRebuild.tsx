@@ -5,6 +5,7 @@ import { AssetList } from "./asset_rebuild/AssetList";
 import { RebuildTask } from "./asset_rebuild/RebuildTask";
 import { useAssetRebuild } from "./asset_rebuild/useAssetRebuild";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
+import { uiText } from "@/layouts/uiText";
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("tree");
@@ -29,10 +30,10 @@ export function AssetRebuild() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <Title>calculators 资产与架构</Title>
+      <Title>{uiText.pageTitle}</Title>
 
       <div className="flex border-b border-border/50">
-        {([["tree", "项目架构"], ["list", "资产清单"], ["board", "任务看板"]] as [AssetRebuildTab, string][]).map(([key, label]) => (
+        {([["tree", uiText.tabTree], ["list", uiText.tabList], ["board", uiText.tabBoard]] as [AssetRebuildTab, string][]).map(([key, label]) => (
           <button
             key={key}
             className={`px-4 py-2 text-sm border-b-2 ${activeTab === key ? "border-[#79a1d4] text-[#79a1d4]" : "border-transparent text-[#94a3b8]"}`}
