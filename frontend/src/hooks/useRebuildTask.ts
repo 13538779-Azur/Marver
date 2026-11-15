@@ -79,7 +79,7 @@ export function useRebuildTask() {
     }, 1000);
   }, [saveBoard]);
 
-  const extractTask = useCallback((lineContent: string) => {
+  const setCurrentTask = useCallback((lineContent: string) => {
     const taskTitle = lineContent.trim();
     let newLines = boardData.plan_spec.split("\n");
     newLines = newLines.map(l => l.replace(/^▶️\s*/, ""));
@@ -152,6 +152,6 @@ export function useRebuildTask() {
 
   return {
     boardData, activeTasks, loading, saving, error,
-    fetchData, saveBoard, autoSave, extractTask, archiveTask, updateActiveTasks,
+    fetchData, saveBoard, autoSave, setCurrentTask, archiveTask, updateActiveTasks,
   };
 }

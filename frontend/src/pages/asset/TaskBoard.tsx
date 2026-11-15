@@ -23,7 +23,7 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
     fetchData,
     saveBoard,
     autoSave,
-    extractTask,
+    setCurrentTask,
     archiveTask,
   } = useRebuildTask();
 
@@ -67,7 +67,7 @@ export const TaskBoard = forwardRef<TaskBoardRef, { refreshKey?: number }>(({ re
       return;
     }
 
-    extractTask(lineContent);
+    setCurrentTask(lineContent);
   };
 
   // 6. 触发归档
