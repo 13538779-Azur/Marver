@@ -12,13 +12,15 @@ export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "",
+  activeClassName = "bg-[#2a2d35] rounded-md",// 系统高亮色
+  isActive = false,
   children,
 }: {
   options: SetAsOption[];
   onSelect: (value: string) => void;
   disabled?: boolean;
   activeClassName?: string;
+  isActive?: boolean;
   children: React.ReactNode;
 }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -54,7 +56,8 @@ export function SetAs({
   };
 
   return (
-    <div onContextMenu={handleContextMenu} className={pos ? activeClassName : ""}>
+    // 只要 pos 存在（打开了菜单）或者 isActive 为 true（被设为当前任务），就一直保持高亮
+    <div onContextMenu={handleContextMenu} className={(pos || isActive) ? activeClassName : ""}>
       {children}
       {pos && (
         <div

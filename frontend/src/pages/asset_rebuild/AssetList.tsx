@@ -1,30 +1,25 @@
-// 资产清单容器
-import { RefreshButton, StateLight } from "@/components/widgets";
+// 资产清单容器（纯展示，数据与状态由 useAssetRebuild 提供）
+import { StateLight } from "@/components/widgets";
 import type { AssetRebuildTaskData, AssetRebuildAsset } from "@/types/typesAssetRebuild";
 
 export function AssetList({
   assets,
   taskData,
-  loading,
-  onRefresh,
 }: {
   assets: AssetRebuildAsset[];
   taskData: AssetRebuildTaskData;
-  loading: boolean;
-  onRefresh: () => void;
 }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="text-sm text-[#94a3b8]">共 {assets.length} 个函数</div>
-        <RefreshButton loading={loading} onClick={onRefresh} />
       </div>
 
-      {!loading && assets.length === 0 && (
-        <div className="text-sm text-[#94a3b8]">暂无数据，请点击“扫描资产”</div>
+      {assets.length === 0 && (
+        <div className="text-sm text-[#94a3b8]">暂无数据，请点击右上角刷新</div>
       )}
 
-      {!loading && assets.length > 0 && (
+      {assets.length > 0 && (
         <div className="border border-border rounded-lg bg-card overflow-hidden">
           <table className="w-full text-left border-collapse text-sm">
             <thead className="bg-muted/10 text-[#94a3b8]">

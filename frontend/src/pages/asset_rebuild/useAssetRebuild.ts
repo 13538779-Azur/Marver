@@ -22,6 +22,7 @@ export function useAssetRebuild() {
 
   // ===== 3. 任务要求 =====
   const [taskRequirementData, setTaskRequirementData] = useState({ plan_spec: "", intent: "" });
+  const [activeTaskLine, setActiveTaskLine] = useState(""); // 当前高亮选中的任务行
   
   // ===== 4. Git 记录 =====
   const [gitLogsData, setGitLogsData] = useState<AssetRebuildGitLogItem[]>([]);
@@ -33,8 +34,6 @@ export function useAssetRebuild() {
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ===== 动作区 =====
-  
-  // 1. 标的物
   const fetchTree = useCallback(async () => {
     setLoadingTreeData(true);
     try {
@@ -57,7 +56,6 @@ export function useAssetRebuild() {
     } finally { setLoadingAssetsData(false); }
   }, [showToast]);
 
-  // 2. 状态
   const fetchActiveTaskState = useCallback(async () => {
     try {
       const d = await serviceAssetRebuild.fetchActiveTaskState();
@@ -78,7 +76,6 @@ export function useAssetRebuild() {
     }
   }, [showToast]);
 
-  // 3 & 4. 任务要求与看板数据
   const fetchBoardData = useCallback(async () => {
     setLoadingBoardData(true);
     try {
@@ -88,6 +85,9 @@ export function useAssetRebuild() {
           plan_spec: d.data.plan_spec || "",
           intent: d.data.current_task?.intent || ""
         });
+        if (d.data.current_task?.title) {
+          setActiveTaskLine(d.data.current_task.title); // 恢复高亮
+        }
       }
     } catch (e: any) {
       showToast({ type: "error", title: "加载任务数据失败", message: e.message });
@@ -97,16 +97,15 @@ export function useAssetRebuild() {
   const saveTaskRequirement = useCallback(async (newReqData: { plan_spec: string, intent: string }, showMessage = false) => {
     setSavingBoardData(true);
     try {
-      // 兼容目前后端 POST /task-board 需要整份数据
       const payload = {
         plan_spec: newReqData.plan_spec,
-        current_task: { title: "", intent: newReqData.intent, start_git: "" },
+        current_task: { title: activeTaskLine, intent: newReqData.intent, start_git: "" },
         last_git: gitLogsData[0]?.hash || "",
-        history: [] // 后端现在统一走 git 记录，这里传空
+        history: [] 
       };
       await serviceAssetRebuild.saveTaskBoard(payload);
       setTaskRequirementData(newReqData);
-      if (showMessage) showToast({ type: "success", title: "保存成功", message: "任务已保存并记录 mark_git" });
+      if (showMessage) showToast({ type: "success", title: "保存成功", message: "任务已保存" });
       return true;
     } catch (e: any) {
       showToast({ type: "error", title: "保存失败", message: e.message });
@@ -114,7 +113,7 @@ export function useAssetRebuild() {
     } finally {
       setSavingBoardData(false);
     }
-  }, [gitLogsData, showToast]);
+  }, [activeTaskLine, gitLogsData, showToast]);
 
   const autoSaveTaskRequirement = useCallback((newReqData: { plan_spec: string, intent: string }) => {
     setTaskRequirementData(newReqData);
@@ -124,7 +123,6 @@ export function useAssetRebuild() {
     }, 1000);
   }, [saveTaskRequirement]);
 
-  // 5. Git 记录
   const fetchGitLogs = useCallback(async () => {
     setLoadingGitLogs(true);
     try {
@@ -138,12 +136,10 @@ export function useAssetRebuild() {
   const executeGit = useCallback(async () => {
     setExecutingGit(true);
     try {
-      // 拿当前最新的一条 hash 作为增量起点
       const lastHash = gitLogsData[0]?.hash || "";
       const d = await serviceAssetRebuild.executeGitCommit(lastHash);
       if (d.status === "success") {
         const newLogs = d.data.logs || [];
-        // 增量追加到头部
         setGitLogsData(prev => [...newLogs, ...prev]);
         showToast({ type: "success", title: "Git 执行成功", message: `新增 ${newLogs.length} 条记录` });
       } else {
@@ -154,10 +150,34 @@ export function useAssetRebuild() {
     } finally { setExecutingGit(false); }
   }, [gitLogsData, showToast]);
 
-  // ===== 其他 =====
-  const setCurrentTask = useCallback((lineContent: string) => {
-    console.log("待接后端 setCurrentTask:", lineContent);
-  }, []);
+  // ===== 核心：设为当前任务（打通前后端，带高亮和状态灯） =====
+  const setCurrentTask = useCallback(async (lineContent: string) => {
+    try {
+      const d = await serviceAssetRebuild.setCurrentTask(lineContent);
+      if (d.status === "success" && d.data) {
+        setActiveTaskLine(lineContent);
+        setTaskRequirementData({
+          plan_spec: d.data.plan_spec || "",
+          intent: d.data.current_task?.intent || ""
+        });
+        showToast({ type: "success", title: "已设为当前任务", message: "状态标记成功" });
+      }
+    } catch (e: any) {
+      showToast({ type: "error", title: "网络错误", message: e.message });
+    }
+  }, [showToast]);
+
+  const getContextMenuOptions = useCallback((node: any) => {
+    if (!node || !node.rawLine.trim()) return [];
+    if (node.rawLine.trim() === activeTaskLine) {
+      return [{ value: "none", label: "已是当前任务" }];
+    }
+    return [{ 
+      value: "set_current", 
+      label: "设为当前任务",
+      light: { color: "text-blue-500", shape: "circle" as const }
+    }];
+  }, [activeTaskLine]);
 
   const getStateLight = useCallback((path: string) => {
     const currentState = activeTaskState[path];
@@ -190,18 +210,10 @@ export function useAssetRebuild() {
   }, [activeTaskState]);
 
   return {
-    // 标的物
-    treeData, loadingTreeData, assetsData, loadingAssetsData,
-    fetchTree, fetchAssets, getStateLight, getMenuOptions,
-    
-    // 状态
+    treeData, loadingTreeData, assetsData, loadingAssetsData, fetchTree, fetchAssets, getStateLight, getMenuOptions,
     activeTaskState, fetchActiveTaskState, handleTaskAction,
-    
-    // 任务要求 & 历史
-    taskRequirementData, loadingBoardData, savingBoardData,
-    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, setCurrentTask,
-
-    // Git
+    taskRequirementData, activeTaskLine, loadingBoardData, savingBoardData,
+    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, setCurrentTask, getContextMenuOptions,
     gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit,
   };
 }

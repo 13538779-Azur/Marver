@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
 import { uiText } from "@/layouts/uiText";
 import { StandardInputModule } from "@/components";
-import { ReadOnlyModule, Button, RefreshButton } from "@/components/widgets";
+import { ReadOnlyModule, RefreshButton, Button } from "@/components/widgets"; // 👈 补上了 Button
 import { MarkdownTreeEditor } from "@/components/MarkdownTreeEditor";
 import type { 
   AssetRebuildGitLogItem, 
@@ -15,26 +15,30 @@ export function RebuildTask({
   taskRequirementData,
   activeTaskState,
   loading,
-  saving,
   onAutoSaveRequirement,
   onSetCurrentTask,
+  activeTaskLine,
+  getContextMenuOptions,
   gitLogsData,
   loadingGitLogs,
   executingGit,
   onFetchGitLogs,
   onExecuteGit,
+  onEditingChange,
 }: {
   taskRequirementData: { plan_spec: string; intent: string };
   activeTaskState: AssetRebuildTaskData;
   loading: boolean;
-  saving: boolean;
   onAutoSaveRequirement: (data: { plan_spec: string; intent: string }) => void;
   onSetCurrentTask: (lineContent: string) => void;
+  activeTaskLine: string;
+  getContextMenuOptions: (node: any) => any[];
   gitLogsData: AssetRebuildGitLogItem[];
   loadingGitLogs: boolean;
   executingGit: boolean;
   onFetchGitLogs: () => void;
   onExecuteGit: () => void;
+  onEditingChange: (isEditing: boolean) => void;
 }) {
   const [expandedGit, setExpandedGit] = useState<number | null>(null);
 
@@ -51,18 +55,7 @@ export function RebuildTask({
       {/* ① 规划任务 + 明细 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <SubTitle>{uiText.boardPlan}</SubTitle>
-          {/* 把存储任务的 Widget 还回来 */}
-          <Button 
-            type="button"
-            variant="primary" 
-            disabled={saving}
-            onClick={() => {
-              onAutoSaveRequirement(safeReqData); 
-            }}
-          >
-            {saving ? "保存中..." : "存储任务"}
-          </Button>
+          <SubTitle>{uiText.boardPlan || "任务规划"}</SubTitle>
         </div>
         
         <MarkdownTreeEditor
@@ -70,20 +63,17 @@ export function RebuildTask({
           onChange={(newVal) => {
             onAutoSaveRequirement({ ...safeReqData, plan_spec: newVal });
           }}
-          contextMenuOptions={(node) => {
-            if (node && node.rawLine.trim()) {
-              return [{ value: "set_current", label: "设为当前任务" }];
-            }
-            return [];
-          }}
+          activeTaskLine={activeTaskLine}
+          contextMenuOptions={getContextMenuOptions}
           onContextMenuSelect={(action, node) => {
             if (action === "set_current" && node) {
               onSetCurrentTask(node.rawLine.trim());
             }
           }}
+          onEditingChange={onEditingChange}
         />
 
-        <div className="text-sm text-[#94a3b8] mt-6">{uiText.boardIntent}</div>
+        <div className="text-sm text-[#94a3b8] mt-6">{uiText.boardIntent || "任务明细"}</div>
         <StandardInputModule
           rows={3}
           value={safeReqData.intent}
@@ -94,7 +84,7 @@ export function RebuildTask({
 
       {/* ② activeTaskState 只读 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
-        <SubTitle>{uiText.boardActive}</SubTitle>
+        <SubTitle>{uiText.boardActive || "当前标的"}</SubTitle>
         <ReadOnlyModule
           content={
             Object.keys(safeActiveTaskState).length === 0 ? (
@@ -116,7 +106,7 @@ export function RebuildTask({
       {/* ③ Git 记录 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
         <div className="flex items-center justify-between">
-          <SubTitle>{uiText.boardGit}</SubTitle>
+          <SubTitle>{uiText.boardGit || "Git 记录"}</SubTitle>
           <div className="flex gap-2">
             <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
             <Button 

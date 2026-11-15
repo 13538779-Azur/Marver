@@ -12,9 +12,9 @@ const SHAPE_ICON: Record<StateLightShape, React.ElementType> = {
 };
 
 const SIZE_PX: Record<StateLightSize, number> = {
-  sm: 8,
-  md: 10,
-  lg: 12,
+  sm: 12,
+  md: 14,
+  lg: 16,
 };
 
 export function StateLight({
