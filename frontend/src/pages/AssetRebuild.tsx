@@ -13,7 +13,7 @@ export function AssetRebuild() {
     // 标的物
     treeData, loadingTreeData, assetsData, loadingAssetsData, fetchTree, fetchAssets,
     // 状态
-    activeTaskState, fetchActiveTaskState, handleTaskAction,
+    activeTaskState, fetchActiveTaskState, handleTaskAction, getStateLight, getMenuOptions,
     // 任务要求 & 历史
     taskRequirementData, gitHistoryData, loadingBoardData, savingBoardData,
     fetchBoardData, autoSaveTaskRequirement, setCurrentTask
@@ -48,6 +48,8 @@ export function AssetRebuild() {
           loading={loadingTreeData}
           onRefresh={fetchTree}
           onAction={handleTaskAction}
+          getStateLight={getStateLight}
+          getMenuOptions={getMenuOptions}
         />
       )}
       

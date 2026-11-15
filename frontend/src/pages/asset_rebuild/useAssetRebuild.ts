@@ -132,10 +132,40 @@ export function useAssetRebuild() {
     console.log("待接后端 archiveTask");
   }, []);
 
+  const getStateLight = useCallback((path: string) => {
+    const currentState = activeTaskState[path];
+    if (!currentState) return null;
+    let color = "";
+    if (currentState.status === "hung") color = "text-purple-500";
+    else if (currentState.status === "modifying") color = currentState.level === "file" ? "text-orange-500" : "text-red-500";
+    else if (currentState.status === "smoking") color = currentState.level === "file" ? "text-blue-500" : "text-green-500";
+    if (!color) return null;
+    return { color, shape: currentState.role === "main" ? ("square" as const) : ("circle" as const) };
+  }, [activeTaskState]);
+
+  const getMenuOptions = useCallback((path: string, isDirectory: boolean) => {
+    const currentState = activeTaskState[path];
+    const activeMainKey = Object.keys(activeTaskState).find(k => activeTaskState[k].role === "main" && activeTaskState[k].status === "modifying");
+    const activeMain = activeMainKey ? activeTaskState[activeMainKey] : null;
+
+    if (!currentState) {
+      if (isDirectory) return [{ value: activeMain ? "related_module" : "main_module", label: activeMain ? "设为关联(模块)" : "设为主(模块)" }];
+      if (activeMain) return [{ value: activeMain.level === "file" ? "related_file" : "related_module", label: activeMain.level === "file" ? "设为关联(文件)" : "设为关联(模块)" }];
+      return [{ value: "main_file", label: "设为主(文件)" }, { value: "main_module", label: "设为主(模块)" }];
+    }
+    if (currentState.role === "main") {
+      if (currentState.status === "modifying") return [{ value: "smoke", label: "切为待冒烟" }, { value: "hung", label: "挂起" }];
+      if (currentState.status === "smoking") return [{ value: "done", label: "完成并归档" }];
+      if (currentState.status === "hung") return [{ value: "smoke", label: "恢复并切为待冒烟" }];
+    }
+    if (currentState.role === "related") return [{ value: "cancel_related", label: "取消关联" }];
+    return [];
+  }, [activeTaskState]);
+
   return {
     // 标的物
     treeData, loadingTreeData, assetsData, loadingAssetsData,
-    fetchTree, fetchAssets,
+    fetchTree, fetchAssets,getStateLight, getMenuOptions,
     
     // 状态
     activeTaskState, fetchActiveTaskState, handleTaskAction,
