@@ -22,12 +22,14 @@ export * from "./selects/Checkbox";
 export * from "./selects/Dropdown";
 export * from "./selects/Radio";
 export * from "./selects/Switch";
+export * from "./selects/SetAs";
 export * from "./selects/DateGridPicker";
 
 // ==================== 5. 状态反馈类 (Status) ====================
 export * from "./status/Feedback";
 export * from "./status/Skeleton";
 export * from "./status/StatusBadge";
+export * from "./status/StateLight";
 
 // ==================== 6. 展示类 (Display) ====================
 export * from "./display/CodeTag";
