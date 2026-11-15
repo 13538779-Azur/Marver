@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { serviceAssetRebuild } from "../../../services/serviceAssetRebuild";
+import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
 import { useToast } from "@/components/widgets";
 
 // ===== 类型定义 =====

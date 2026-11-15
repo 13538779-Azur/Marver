@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { AssetScanService } from "../../services/AssetScanService";
+import { AssetScanService } from "@/services/AssetScanService";
 import { TreeNodeData, TaskData } from "../pages/asset/AssetTree";
 
 export function useAssetWorkspace() {

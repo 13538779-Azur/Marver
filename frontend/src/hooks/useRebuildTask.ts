@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from "react";
-import { RebuildTaskService } from "../../services/RebuildTaskService";
+import { RebuildTaskService } from "@/services/RebuildTaskService";
 import { useToast } from "@/components/widgets"; // 🌟 引入全局 Toast
 
 export interface BoardData {
