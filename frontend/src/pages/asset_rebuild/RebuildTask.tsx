@@ -4,8 +4,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
 import { StandardInputModule } from "@/components";
 import { ReadOnlyModule } from "@/components/widgets";
-
-type HistoryItem = { time: string; title: string; git_hash: string; files: string[] };
+import type { AssetRebuildHistoryItem } from "@/types/typesAssetRebuild";
 
 export function RebuildTask() {
   // ① 规划任务（本地占位）
@@ -16,7 +15,7 @@ export function RebuildTask() {
   const [activeTasks] = useState<Record<string, any>>({});
 
   // ③ git 结果只读（本地占位）
-  const [history] = useState<HistoryItem[]>([]);
+  const [history] = useState<AssetRebuildHistoryItem[]>([]);
   const [expandedGit, setExpandedGit] = useState<number | null>(null);
 
   return (
@@ -79,7 +78,7 @@ export function RebuildTask() {
             </div>
             {expandedGit === idx && (
               <div className="mt-2 pt-2 border-t border-border/40 font-mono text-xs text-[#94a3b8]">
-                {item.files.length === 0 ? "无文件变更" : item.files.map(f => <div key={f}>{f}</div>)}
+                {item.files.length === 0 ? "无文件变更" : item.files.map((f) => <div key={f}>{f}</div>)}
               </div>
             )}
           </div>
