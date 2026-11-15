@@ -1,19 +1,23 @@
-// 资产清单容器（骨架：数据本地占位，只继承状态展示；信号灯计算后续剥离到 use）
-import { useState } from "react";
-import { RefreshButton } from "@/components/widgets";
+// 资产清单容器
+import { RefreshButton, StateLight } from "@/components/widgets";
 import type { AssetRebuildTaskData, AssetRebuildAsset } from "@/types/typesAssetRebuild";
 
-
-export function AssetList() {
-  const [assets] = useState<AssetRebuildAsset[]>([]);
-  const [taskData] = useState<AssetRebuildTaskData>({});
-  const [loading] = useState(false);
-
+export function AssetList({
+  assets,
+  taskData,
+  loading,
+  onRefresh,
+}: {
+  assets: AssetRebuildAsset[];
+  taskData: AssetRebuildTaskData;
+  loading: boolean;
+  onRefresh: () => void;
+}) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="text-sm text-[#94a3b8]">共 {assets.length} 个函数</div>
-        <RefreshButton loading={loading} onClick={() => { /* TODO */ }} />
+        <RefreshButton loading={loading} onClick={onRefresh} />
       </div>
 
       {!loading && assets.length === 0 && (
@@ -37,12 +41,19 @@ export function AssetList() {
                 const filePath = `calculators/${a.file}`;
                 const catPath = `calculators/${a.category}`;
                 const st = taskData[funcPath] || taskData[filePath] || taskData[catPath];
+
+                let color = "";
+                let shape: "square" | "circle" = st?.role === "related" ? "circle" : "square";
+                if (st) {
+                  if (st.status === "hung") color = "text-purple-500";
+                  else if (st.status === "modifying") color = st.level === "file" ? "text-orange-500" : "text-red-500";
+                  else if (st.status === "smoking") color = st.level === "file" ? "text-blue-500" : "text-green-500";
+                }
+
                 return (
                   <tr key={`${a.file}::${a.func}`} className="border-b border-border/40 hover:bg-muted/10">
-                    <td className="py-1.5 px-3 text-center">
-                      {st && (
-                        <span className={`inline-block w-2.5 h-2.5 ${st.status === "modifying" ? (st.level === "file" ? "bg-orange-500" : "bg-red-500") : st.status === "hung" ? "bg-purple-500" : st.status === "smoking" ? (st.level === "file" ? "bg-blue-500" : "bg-green-500") : "bg-transparent"} ${st.role === "related" ? "rounded-full" : ""}`} />
-                      )}
+                    <td className="py-1.5 px-3 flex justify-center items-center">
+                      {st && <StateLight color={color} shape={shape} size="md" />}
                     </td>
                     <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.category}</td>
                     <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.file}</td>

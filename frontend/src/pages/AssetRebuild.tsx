@@ -8,8 +8,10 @@ import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("tree");
+  
   const {
     treeData, loadingTree, taskData,
+    assets, loadingAssets, fetchAssets,
     fetchTree, fetchTasks, handleTaskAction,
   } = useAssetRebuild();
 
@@ -43,7 +45,16 @@ export function AssetRebuild() {
           onAction={handleTaskAction}
         />
       )}
-      {activeTab === "list" && <AssetList />}
+      
+      {activeTab === "list" && (
+        <AssetList
+          assets={assets}
+          taskData={taskData}
+          loading={loadingAssets}
+          onRefresh={fetchAssets}
+        />
+      )}
+      
       {activeTab === "board" && <RebuildTask />}
     </div>
   );
