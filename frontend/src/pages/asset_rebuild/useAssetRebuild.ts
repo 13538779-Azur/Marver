@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from "react";
-import { AssetRebuildService } from "../../../services/AssetRebuildService";
+import { serviceAssetRebuild } from "../../../services/serviceAssetRebuild";
 import { useToast } from "@/components/widgets";
 
 // ===== 类型定义 =====
@@ -48,7 +48,7 @@ export function useAssetRebuild() {
   const fetchTree = useCallback(async () => {
     setLoadingTree(true);
     try {
-      const d = await AssetRebuildService.fetchArchitectTree();
+      const d = await serviceAssetRebuild.fetchArchitectTree();
       if (d.status === "success") setTreeData(d.tree);
       else showToast({ type: "error", title: "获取架构树失败", message: d.msg });
     } catch (e: any) {
@@ -60,7 +60,7 @@ export function useAssetRebuild() {
   const fetchAssets = useCallback(async () => {
     setLoadingAssets(true);
     try {
-      const d = await AssetRebuildService.scanAssets();
+      const d = await serviceAssetRebuild.scanAssets();
       if (d.status === "success") setAssets(d.assets);
       else showToast({ type: "error", title: "扫描失败", message: d.msg });
     } catch (e: any) {
@@ -71,7 +71,7 @@ export function useAssetRebuild() {
   // 3. 拉取红绿灯状态
   const fetchTasks = useCallback(async () => {
     try {
-      const d = await AssetRebuildService.fetchActiveTasks();
+      const d = await serviceAssetRebuild.fetchActiveTasks();
       if (d.status === "success") setTaskData(d.data || {});
     } catch (e) { console.error(e); }
   }, []);
@@ -79,7 +79,7 @@ export function useAssetRebuild() {
   // 4. 更新红绿灯（直接交给后端状态机，后端返回最新全量状态）
   const handleTaskAction = useCallback(async (path: string, action: string, node?: TreeNodeData) => {
     try {
-      const d = await AssetRebuildService.updateActiveTasks(action, path, node);
+      const d = await serviceAssetRebuild.updateActiveTasks(action, path, node);
       if (d.status === "success") {
         setTaskData(d.data);
       } else {
@@ -94,7 +94,7 @@ export function useAssetRebuild() {
   const fetchBoard = useCallback(async () => {
     setLoadingBoard(true);
     try {
-      const d = await AssetRebuildService.fetchBoard();
+      const d = await serviceAssetRebuild.fetchBoard();
       if (d.status === "success" && d.data) {
         setBoardData({ ...DEFAULT_DATA, ...d.data });
       }
@@ -107,7 +107,7 @@ export function useAssetRebuild() {
   const saveBoard = useCallback(async (newData: BoardData, showMessage = false) => {
     setSavingBoard(true);
     try {
-      await AssetRebuildService.saveBoard(newData);
+      await serviceAssetRebuild.saveBoard(newData);
       setBoardData(newData);
       if (showMessage) showToast({ type: "success", title: "保存成功", message: "任务已存入本地 JSON" });
       return true;
