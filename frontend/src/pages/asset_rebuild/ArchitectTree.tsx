@@ -105,7 +105,7 @@ function TreeNode({ node, level = 0, taskData, activeMenuPath, setActiveMenuPath
   );
 }
 
-export function AssetTree() {
+export function ArchitectTree() {
   const [treeData] = useState<TreeNodeData | null>(null);
   const [taskData] = useState<TaskData>({});
   const [activeMenuPath, setActiveMenuPath] = useState<string | null>(null);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Title } from "../../config/Typography";
-import { AssetTree } from "./asset_rebuild/AssetTree";
+import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";
 import { RebuildTask } from "./asset_rebuild/RebuildTask";
 
@@ -25,7 +25,7 @@ export function AssetRebuild() {
         ))}
       </div>
 
-      {activeTab === "tree" && <AssetTree />}
+      {activeTab === "tree" && <ArchitectTree />}
       {activeTab === "list" && <AssetList />}
       {activeTab === "board" && <RebuildTask />}
     </div>

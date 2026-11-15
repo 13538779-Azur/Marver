@@ -1,7 +1,7 @@
 // 资产清单容器（骨架：数据本地占位，只继承状态展示；信号灯计算后续剥离到 use）
 import { useState } from "react";
 import { RefreshButton } from "@/components/widgets";
-import type { TaskData } from "./AssetTree";
+import type { TaskData } from "./ArchitectTree";
 
 type Asset = { category: string; file: string; func: string; };
 
