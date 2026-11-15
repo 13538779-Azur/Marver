@@ -2,8 +2,10 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
+import { uiText } from "@/layouts/uiText";
 import { StandardInputModule } from "@/components";
 import { ReadOnlyModule, Button, RefreshButton } from "@/components/widgets";
+import { MarkdownTreeEditor } from "@/components/MarkdownTreeEditor";
 import type { 
   AssetRebuildGitLogItem, 
   AssetRebuildTaskData 
@@ -36,95 +38,70 @@ export function RebuildTask({
 }) {
   const [expandedGit, setExpandedGit] = useState<number | null>(null);
 
-  const handleExtractTask = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const activeTextarea = document.activeElement as HTMLTextAreaElement;
-    if (!activeTextarea || activeTextarea.tagName !== "TEXTAREA") {
-      alert("请先在文本框中点击一下，把光标放到要提取的行");
-      return;
-    }
-    const cursorPos = activeTextarea.selectionStart;
-    const text = taskRequirementData.plan_spec;
-    const lines = text.split("\n");
-    let charCount = 0;
-    let targetLineIdx = 0;
-    for (let i = 0; i < lines.length; i++) {
-      charCount += lines[i].length + 1;
-      if (charCount > cursorPos) {
-        targetLineIdx = i;
-        break;
-      }
-    }
-    const lineContent = lines[targetLineIdx];
-    if (lineContent && lineContent.trim()) {
-      onSetCurrentTask(lineContent.trim());
-    } else {
-      alert("当前行没有内容");
-    }
-  };
-
   if (loading) {
     return <div className="text-sm text-[#94a3b8] py-8 text-center">加载看板数据中...</div>;
   }
 
-  // 加上这层默认值兜底
   const safeReqData = taskRequirementData || { plan_spec: "", intent: "" };
   const safeActiveTaskState = activeTaskState || {};
   const safeGitLogsData = gitLogsData || [];
+
   return (
     <div className="space-y-8 py-4">
       {/* ① 规划任务 + 明细 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <SubTitle>1. 规划任务</SubTitle>
-          <div className="flex gap-2">
-            <Button 
-              type="button"
-              variant="secondary" 
-              onMouseDown={(e) => e.preventDefault()} 
-              onClick={handleExtractTask} 
-              disabled={saving}
-            >
-              提取光标行
-            </Button>
-            <Button 
-              type="button"
-              variant="primary" 
-              disabled={saving}
-              onClick={() => {
-                onAutoSaveRequirement(taskRequirementData); 
-              }}
-            >
-              {saving ? "保存中..." : "存储任务"}
-            </Button>
-          </div>
+          <SubTitle>{uiText.boardPlan}</SubTitle>
+          {/* 把存储任务的 Widget 还回来 */}
+          <Button 
+            type="button"
+            variant="primary" 
+            disabled={saving}
+            onClick={() => {
+              onAutoSaveRequirement(safeReqData); 
+            }}
+          >
+            {saving ? "保存中..." : "存储任务"}
+          </Button>
         </div>
-        <StandardInputModule
-          rows={9}
-          value={taskRequirementData.plan_spec}
-          onChange={(val) => onAutoSaveRequirement({ ...taskRequirementData, plan_spec: val })}
-          placeholder="使用 1. 2. 或 a. b. 格式..."
+        
+        <MarkdownTreeEditor
+          value={safeReqData.plan_spec}
+          onChange={(newVal) => {
+            onAutoSaveRequirement({ ...safeReqData, plan_spec: newVal });
+          }}
+          contextMenuOptions={(node) => {
+            if (node && node.rawLine.trim()) {
+              return [{ value: "set_current", label: "设为当前任务" }];
+            }
+            return [];
+          }}
+          onContextMenuSelect={(action, node) => {
+            if (action === "set_current" && node) {
+              onSetCurrentTask(node.rawLine.trim());
+            }
+          }}
         />
-        <div className="text-sm text-[#94a3b8] mt-4">任务明细</div>
+
+        <div className="text-sm text-[#94a3b8] mt-6">{uiText.boardIntent}</div>
         <StandardInputModule
           rows={3}
-          value={taskRequirementData.intent}
-          onChange={(val) => onAutoSaveRequirement({ ...taskRequirementData, intent: val })}
+          value={safeReqData.intent}
+          onChange={(val) => onAutoSaveRequirement({ ...safeReqData, intent: val })}
           placeholder="写下本次任务的具体意图..."
         />
       </div>
 
       {/* ② activeTaskState 只读 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
-        <SubTitle>2. 当前标的</SubTitle>
+        <SubTitle>{uiText.boardActive}</SubTitle>
         <ReadOnlyModule
           content={
-            Object.keys(activeTaskState).length === 0 ? (
+            Object.keys(safeActiveTaskState).length === 0 ? (
               <div className="text-sm text-[#475569]">当前无进行中的重构资产</div>
             ) : (
               <div className="space-y-2 font-mono text-sm">
-                {Object.entries(activeTaskState).map(([path, st]) => (
+                {Object.entries(safeActiveTaskState).map(([path, st]) => (
                   <div key={path} className="flex items-center gap-3">
                     <span className="text-[#94a3b8]">{path}</span>
                     <span className="text-xs text-[#475569]">({st.status})</span>
@@ -139,7 +116,7 @@ export function RebuildTask({
       {/* ③ Git 记录 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
         <div className="flex items-center justify-between">
-          <SubTitle>3. Git 记录</SubTitle>
+          <SubTitle>{uiText.boardGit}</SubTitle>
           <div className="flex gap-2">
             <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
             <Button 
@@ -154,8 +131,8 @@ export function RebuildTask({
           </div>
         </div>
         
-        {gitLogsData.length === 0 && <div className="text-sm text-[#475569]">暂无记录</div>}
-        {gitLogsData.map((item, idx) => (
+        {safeGitLogsData.length === 0 && <div className="text-sm text-[#475569]">暂无记录</div>}
+        {safeGitLogsData.map((item, idx) => (
           <div key={item.hash} className="border border-border rounded-lg bg-card p-3">
             <div
               className="flex items-center justify-between cursor-pointer select-none"
