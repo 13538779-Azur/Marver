@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+"""asset_rebuild.py —— 架构树扫描、资产扫描、重构快照读写"""
+import ast
+import glob
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+from infra.core.paths import BASE_DIR, REBUILD_DIR
+from calculators.utils.time_utils import make_timestamp
+
+# ==================== 架构树扫描 ====================
+EXCLUDE_DIRS = {"venv", "__pycache__", ".git", "node_modules", "data", "dist", "build", ".vscode"}
+ALLOWED_SUFFIXES = {".py", ".tsx", ".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt", ".rst"}
+TRUNCATE_DIRS = {"Qlib_src"}
+
+def _build_tree(directory: Path, root_path: Path, is_truncated: bool = False) -> dict:
+    node_name = directory.name if directory != root_path else root_path.name
+    rel_path = str(directory.relative_to(root_path)).replace("\\", "/") if directory != root_path else "."
+    node = {"name": node_name, "type": "directory", "path": rel_path, "children": []}
+    if is_truncated:
+        return node
+    try:
+        for item in sorted(directory.iterdir(), key=lambda x: (not x.is_dir(), x.name)):
+            if item.is_dir():
+                if item.name in EXCLUDE_DIRS:
+                    continue
+                child_truncated = item.name in TRUNCATE_DIRS
+                node["children"].append(_build_tree(item, root_path, child_truncated))
+            else:
+                if item.suffix.lower() in ALLOWED_SUFFIXES:
+                    if item.name == "__init__.py":
+                        continue
+                    file_rel_path = str(item.relative_to(root_path)).replace("\\", "/")
+                    node["children"].append({
+                        "name": item.name, 
+                        "type": "file",
+                        "path": file_rel_path
+                    })
+    except PermissionError:
+        pass
+    return node
+
+def generate_architect_tree() -> str:
+    root_path = Path(BASE_DIR)
+    tree = _build_tree(root_path, root_path)
+    target = os.path.join(REBUILD_DIR, "architect.json")
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(tree, f, ensure_ascii=False, indent=2)
+    return target
+
+# ==================== 资产扫描 ====================
+def _find_calc_root() -> Path:
+    for p in Path(__file__).resolve().parents:
+        cand = p / "calculators"
+        if cand.is_dir():
+            return cand
+    raise RuntimeError("未找到 calculators/ 目录")
+
+def scan_assets() -> list[dict]:
+    root = _find_calc_root()
+    result = []
+    for py in sorted(root.rglob("*.py")):
+        rel = py.relative_to(root)
+        if len(rel.parts) < 2:
+            continue
+        category = rel.parts[0]
+        try:
+            tree = ast.parse(py.read_text(encoding="utf-8"))
+        except SyntaxError:
+            continue
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                result.append({
+                    "category": category,
+                    "file": str(rel),
+                    "func": node.name,
+                })
+    return result
+
+# ==================== 快照读写 ====================
+def get_latest_snapshot() -> dict:
+    pattern = os.path.join(REBUILD_DIR, "*", "rebuild_task_*.json")
+    files = glob.glob(pattern)
+    if not files:
+        return {
+            "board": {
+                "plan_spec": "",
+                "current_task": {"title": "", "intent": "", "start_git": ""},
+                "last_git": "",
+                "history": []
+            },
+            "active_tasks": {}
+        }
+    files.sort(reverse=True)
+    latest_file = files[0]
+    try:
+        with open(latest_file, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {
+            "board": {"plan_spec": "读取失败", "current_task": {}, "last_git": "", "history": []},
+            "active_tasks": {}
+        }
+
+def save_snapshot(board_data: dict, active_tasks_data: dict) -> str:
+    ts = make_timestamp()
+    today_str = datetime.now().strftime("%Y%m%d")
+    daily_dir = os.path.join(REBUILD_DIR, today_str)
+    os.makedirs(daily_dir, exist_ok=True)
+    payload = {
+        "board": board_data,
+        "active_tasks": active_tasks_data
+    }
+    filename = f"rebuild_task_{ts}.json"
+    target = os.path.join(daily_dir, filename)
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    return target
