@@ -5,7 +5,7 @@ import { StandardInputModule } from "@/components/complex/StandardInputModule";
 import { ReadOnlyModule } from "@/components/widgets"; // 因为 index.ts 已经统一导出了
 
 // 使用 Hook 提供的数据类型
-import { useRebuildTask, BoardData } from "@/components/hooks/useRebuildTask";
+import { useRebuildTask, BoardData } from "@/hooks/useRebuildTask";
 
 export type TaskBoardRef = {
   save: () => void;

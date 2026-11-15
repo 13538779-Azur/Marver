@@ -1,4 +1,6 @@
 // frontend/services/AssetScanService.ts
+const BASE_URL = "/api";
+
 export const AssetScanService = {
   // ... 其他方法
   updateActiveTasks: async (action: string, path: string, node?: any) => {
@@ -10,3 +12,4 @@ export const AssetScanService = {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },
+};

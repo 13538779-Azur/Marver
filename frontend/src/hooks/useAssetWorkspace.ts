@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
-import { AssetScanService } from "../../../services/AssetScanService";
-import { TreeNodeData, TaskData } from "../../pages/asset/AssetTree";
+import { AssetScanService } from "../../services/AssetScanService";
+import { TreeNodeData, TaskData } from "../pages/asset/AssetTree";
 
 export function useAssetWorkspace() {
   const [assets, setAssets] = useState<{ category: string; file: string; func: string; }[]>([]);
