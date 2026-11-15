@@ -10,15 +10,20 @@ export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("tree");
   
   const {
-    treeData, loadingTree, taskData,
-    assets, loadingAssets, fetchAssets,
-    fetchTree, fetchTasks, handleTaskAction,
+    // 标的物
+    treeData, loadingTreeData, assetsData, loadingAssetsData, fetchTree, fetchAssets,
+    // 状态
+    activeTaskState, fetchActiveTaskState, handleTaskAction,
+    // 任务要求 & 历史
+    taskRequirementData, gitHistoryData, loadingBoardData, savingBoardData,
+    fetchBoardData, autoSaveTaskRequirement, setCurrentTask
   } = useAssetRebuild();
 
   useEffect(() => {
     fetchTree();
-    fetchTasks();
-  }, [fetchTree, fetchTasks]);
+    fetchActiveTaskState();
+    fetchBoardData();
+  }, [fetchTree, fetchActiveTaskState, fetchBoardData]);
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
@@ -39,8 +44,8 @@ export function AssetRebuild() {
       {activeTab === "tree" && (
         <ArchitectTree
           treeData={treeData}
-          taskData={taskData}
-          loading={loadingTree}
+          taskData={activeTaskState}
+          loading={loadingTreeData}
           onRefresh={fetchTree}
           onAction={handleTaskAction}
         />
@@ -48,14 +53,24 @@ export function AssetRebuild() {
       
       {activeTab === "list" && (
         <AssetList
-          assets={assets}
-          taskData={taskData}
-          loading={loadingAssets}
+          assets={assetsData}
+          taskData={activeTaskState}
+          loading={loadingAssetsData}
           onRefresh={fetchAssets}
         />
       )}
       
-      {activeTab === "board" && <RebuildTask />}
+      {activeTab === "board" && (
+        <RebuildTask
+          taskRequirementData={taskRequirementData}
+          activeTaskState={activeTaskState}
+          gitHistoryData={gitHistoryData}
+          loading={loadingBoardData}
+          saving={savingBoardData}
+          onAutoSaveRequirement={autoSaveTaskRequirement}
+          onSetCurrentTask={setCurrentTask}
+        />
+      )}
     </div>
   );
 }
