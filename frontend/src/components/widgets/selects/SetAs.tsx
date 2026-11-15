@@ -12,11 +12,13 @@ export function SetAs({
   options,
   onSelect,
   disabled = false,
+  activeClassName = "",
   children,
 }: {
   options: SetAsOption[];
   onSelect: (value: string) => void;
   disabled?: boolean;
+  activeClassName?: string;
   children: React.ReactNode;
 }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -25,9 +27,12 @@ export function SetAs({
   useEffect(() => {
     if (!pos) return;
     const close = () => setPos(null);
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPos(null); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPos(null);
+    };
     const onClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setPos(null);
+      if (menuRef.current && !menuRef.current.contains(e.target as Node))
+        setPos(null);
     };
     window.addEventListener("click", close);
     window.addEventListener("keydown", onKey);
@@ -65,9 +70,18 @@ export function SetAs({
             <button
               key={opt.value}
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-foreground hover:bg-muted/30"
-              onClick={() => { onSelect(opt.value); setPos(null); }}
+              onClick={() => {
+                onSelect(opt.value);
+                setPos(null);
+              }}
             >
-              {opt.light && <StateLight color={opt.light.color} shape={opt.light.shape} size="sm" />}
+              {opt.light && (
+                <StateLight
+                  color={opt.light.color}
+                  shape={opt.light.shape}
+                  size="sm"
+                />
+              )}
               <span className="truncate">{opt.label}</span>
             </button>
           ))}
