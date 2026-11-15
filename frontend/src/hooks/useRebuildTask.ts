@@ -80,6 +80,13 @@ export function useRebuildTask() {
   }, [saveBoard]);
 
   const setCurrentTask = useCallback((lineContent: string) => {
+    // TODO: E 块业务已归后端。
+    // 前端仅传递原始行文本，等待后端接口就绪后替换为：
+    // const d = await serviceRebuildTask.setCurrentTask(lineContent);
+    // setBoardData(d.data);
+    console.log("待接后端 setCurrentTask:", lineContent);
+  }, []);
+  
     const taskTitle = lineContent.trim();
     let newLines = boardData.plan_spec.split("\n");
     newLines = newLines.map(l => l.replace(/^▶️\s*/, ""));
