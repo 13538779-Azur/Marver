@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { SubTitle } from "../../../config/Typography"; // 修复路径：config 在 frontend 根目录下
-import { StandardInputModule } from "@/components/complex/StandardInputModule";
+import { StandardInputModule } from "@/components";
 import { ReadOnlyModule } from "@/components/widgets"; // 因为 index.ts 已经统一导出了
 
 // 使用 Hook 提供的数据类型

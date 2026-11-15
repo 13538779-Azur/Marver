@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
-import { StandardInputModule } from "@/components/complex/StandardInputModule";
+import { StandardInputModule } from "@/components";
 import { ReadOnlyModule } from "@/components/widgets";
 
 type HistoryItem = { time: string; title: string; git_hash: string; files: string[] };
