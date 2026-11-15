@@ -1,39 +1,51 @@
 // 看板容器（纯显示层，数据与动作由 AssetRebuild 传入）
-import { useState, useRef } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
 import { StandardInputModule } from "@/components";
-import { ReadOnlyModule, Button } from "@/components/widgets";
+import { ReadOnlyModule, Button, RefreshButton } from "@/components/widgets";
 import type { 
-  AssetRebuildHistoryItem, 
+  AssetRebuildGitLogItem, 
   AssetRebuildTaskData 
 } from "@/types/typesAssetRebuild";
 
 export function RebuildTask({
   taskRequirementData,
   activeTaskState,
-  gitHistoryData,
   loading,
   saving,
   onAutoSaveRequirement,
   onSetCurrentTask,
+  gitLogsData,
+  loadingGitLogs,
+  executingGit,
+  onFetchGitLogs,
+  onExecuteGit,
 }: {
   taskRequirementData: { plan_spec: string; intent: string };
   activeTaskState: AssetRebuildTaskData;
-  gitHistoryData: AssetRebuildHistoryItem[];
   loading: boolean;
   saving: boolean;
   onAutoSaveRequirement: (data: { plan_spec: string; intent: string }) => void;
   onSetCurrentTask: (lineContent: string) => void;
+  gitLogsData: AssetRebuildGitLogItem[];
+  loadingGitLogs: boolean;
+  executingGit: boolean;
+  onFetchGitLogs: () => void;
+  onExecuteGit: () => void;
 }) {
   const [expandedGit, setExpandedGit] = useState<number | null>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleExtractTask = () => {
-    if (!textareaRef.current) return;
-    const cursorPos = textareaRef.current.selectionStart;
+  const handleExtractTask = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const activeTextarea = document.activeElement as HTMLTextAreaElement;
+    if (!activeTextarea || activeTextarea.tagName !== "TEXTAREA") {
+      alert("请先在文本框中点击一下，把光标放到要提取的行");
+      return;
+    }
+    const cursorPos = activeTextarea.selectionStart;
     const text = taskRequirementData.plan_spec;
-    
     const lines = text.split("\n");
     let charCount = 0;
     let targetLineIdx = 0;
@@ -45,31 +57,55 @@ export function RebuildTask({
       }
     }
     const lineContent = lines[targetLineIdx];
-    if (lineContent) onSetCurrentTask(lineContent);
+    if (lineContent && lineContent.trim()) {
+      onSetCurrentTask(lineContent.trim());
+    } else {
+      alert("当前行没有内容");
+    }
   };
 
   if (loading) {
     return <div className="text-sm text-[#94a3b8] py-8 text-center">加载看板数据中...</div>;
   }
 
+  // 加上这层默认值兜底
+  const safeReqData = taskRequirementData || { plan_spec: "", intent: "" };
+  const safeActiveTaskState = activeTaskState || {};
+  const safeGitLogsData = gitLogsData || [];
   return (
     <div className="space-y-8 py-4">
       {/* ① 规划任务 + 明细 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <SubTitle>1. 规划任务</SubTitle>
-          <Button variant="secondary" onClick={handleExtractTask} disabled={saving}>
-            提取光标行设为任务
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              type="button"
+              variant="secondary" 
+              onMouseDown={(e) => e.preventDefault()} 
+              onClick={handleExtractTask} 
+              disabled={saving}
+            >
+              提取光标行
+            </Button>
+            <Button 
+              type="button"
+              variant="primary" 
+              disabled={saving}
+              onClick={() => {
+                onAutoSaveRequirement(taskRequirementData); 
+              }}
+            >
+              {saving ? "保存中..." : "存储任务"}
+            </Button>
+          </div>
         </div>
-        <div ref={textareaRef as any}>
-          <StandardInputModule
-            rows={9}
-            value={taskRequirementData.plan_spec}
-            onChange={(val) => onAutoSaveRequirement({ ...taskRequirementData, plan_spec: val })}
-            placeholder="使用 1. 2. 或 a. b. 格式..."
-          />
-        </div>
+        <StandardInputModule
+          rows={9}
+          value={taskRequirementData.plan_spec}
+          onChange={(val) => onAutoSaveRequirement({ ...taskRequirementData, plan_spec: val })}
+          placeholder="使用 1. 2. 或 a. b. 格式..."
+        />
         <div className="text-sm text-[#94a3b8] mt-4">任务明细</div>
         <StandardInputModule
           rows={3}
@@ -77,7 +113,6 @@ export function RebuildTask({
           onChange={(val) => onAutoSaveRequirement({ ...taskRequirementData, intent: val })}
           placeholder="写下本次任务的具体意图..."
         />
-        {saving && <div className="text-xs text-[#79a1d4]">自动保存中...</div>}
       </div>
 
       {/* ② activeTaskState 只读 */}
@@ -101,26 +136,41 @@ export function RebuildTask({
         />
       </div>
 
-      {/* ③ git 结果只读 */}
+      {/* ③ Git 记录 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
-        <SubTitle>3. Git 结果</SubTitle>
-        {gitHistoryData.length === 0 && <div className="text-sm text-[#475569]">暂无记录</div>}
-        {gitHistoryData.map((item, idx) => (
-          <div key={idx} className="border border-border rounded-lg bg-card p-3">
+        <div className="flex items-center justify-between">
+          <SubTitle>3. Git 记录</SubTitle>
+          <div className="flex gap-2">
+            <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
+            <Button 
+              type="button"
+              variant="primary" 
+              icon={<GitCommit className="w-4 h-4" />}
+              onClick={onExecuteGit}
+              disabled={executingGit}
+            >
+              {executingGit ? "执行中..." : "执行 Git"}
+            </Button>
+          </div>
+        </div>
+        
+        {gitLogsData.length === 0 && <div className="text-sm text-[#475569]">暂无记录</div>}
+        {gitLogsData.map((item, idx) => (
+          <div key={item.hash} className="border border-border rounded-lg bg-card p-3">
             <div
               className="flex items-center justify-between cursor-pointer select-none"
               onClick={() => setExpandedGit(expandedGit === idx ? null : idx)}
             >
               <div className="text-sm">
                 <span className="text-[#94a3b8] mr-2">{item.time}</span>
-                <span className="text-white">{item.title}</span>
-                <span className="ml-2 font-mono text-xs text-[#475569]">{item.git_hash}</span>
+                <span className="text-white">{item.message}</span>
+                <span className="ml-2 font-mono text-xs text-[#475569]">{item.hash}</span>
               </div>
               {expandedGit === idx ? <ChevronDown className="w-4 h-4 text-[#94a3b8]" /> : <ChevronRight className="w-4 h-4 text-[#94a3b8]" />}
             </div>
             {expandedGit === idx && (
               <div className="mt-2 pt-2 border-t border-border/40 font-mono text-xs text-[#94a3b8]">
-                {item.files.length === 0 ? "无文件变更" : item.files.map((f) => <div key={f}>{f}</div>)}
+                完整记录未加载（等待后续接文件 diff）
               </div>
             )}
           </div>

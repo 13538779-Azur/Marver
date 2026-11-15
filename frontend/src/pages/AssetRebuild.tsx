@@ -14,16 +14,18 @@ export function AssetRebuild() {
     treeData, loadingTreeData, assetsData, loadingAssetsData, fetchTree, fetchAssets,
     // 状态
     activeTaskState, fetchActiveTaskState, handleTaskAction, getStateLight, getMenuOptions,
-    // 任务要求 & 历史
-    taskRequirementData, gitHistoryData, loadingBoardData, savingBoardData,
-    fetchBoardData, autoSaveTaskRequirement, setCurrentTask
+    // 任务要求 & Git
+    taskRequirementData, loadingBoardData, savingBoardData,
+    fetchBoardData, autoSaveTaskRequirement, setCurrentTask,
+    gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit
   } = useAssetRebuild();
 
   useEffect(() => {
     fetchTree();
     fetchActiveTaskState();
     fetchBoardData();
-  }, [fetchTree, fetchActiveTaskState, fetchBoardData]);
+    fetchGitLogs();
+  }, [fetchTree, fetchActiveTaskState, fetchBoardData, fetchGitLogs]);
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
@@ -66,11 +68,16 @@ export function AssetRebuild() {
         <RebuildTask
           taskRequirementData={taskRequirementData}
           activeTaskState={activeTaskState}
-          gitHistoryData={gitHistoryData}
           loading={loadingBoardData}
           saving={savingBoardData}
           onAutoSaveRequirement={autoSaveTaskRequirement}
           onSetCurrentTask={setCurrentTask}
+          
+          gitLogsData={gitLogsData}
+          loadingGitLogs={loadingGitLogs}
+          executingGit={executingGit}
+          onFetchGitLogs={fetchGitLogs}
+          onExecuteGit={executeGit}
         />
       )}
     </div>

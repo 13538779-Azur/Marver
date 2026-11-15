@@ -5,7 +5,7 @@ import type {
   AssetRebuildTreeNodeData,
   AssetRebuildTaskData,
   AssetRebuildAsset,
-  AssetRebuildHistoryItem
+  AssetRebuildGitLogItem
 } from "@/types/typesAssetRebuild";
 
 export function useAssetRebuild() {
@@ -23,8 +23,10 @@ export function useAssetRebuild() {
   // ===== 3. 任务要求 =====
   const [taskRequirementData, setTaskRequirementData] = useState({ plan_spec: "", intent: "" });
   
-  // ===== 4. 历史记录 =====
-  const [gitHistoryData, setGitHistoryData] = useState<AssetRebuildHistoryItem[]>([]);
+  // ===== 4. Git 记录 =====
+  const [gitLogsData, setGitLogsData] = useState<AssetRebuildGitLogItem[]>([]);
+  const [loadingGitLogs, setLoadingGitLogs] = useState(false);
+  const [executingGit, setExecutingGit] = useState(false);
   
   const [loadingBoardData, setLoadingBoardData] = useState(false);
   const [savingBoardData, setSavingBoardData] = useState(false);
@@ -76,7 +78,7 @@ export function useAssetRebuild() {
     }
   }, [showToast]);
 
-  // 3 & 4. 任务要求与历史 (后端同一接口)
+  // 3 & 4. 任务要求与看板数据
   const fetchBoardData = useCallback(async () => {
     setLoadingBoardData(true);
     try {
@@ -86,7 +88,6 @@ export function useAssetRebuild() {
           plan_spec: d.data.plan_spec || "",
           intent: d.data.current_task?.intent || ""
         });
-        setGitHistoryData(d.data.history || []);
       }
     } catch (e: any) {
       showToast({ type: "error", title: "加载任务数据失败", message: e.message });
@@ -99,13 +100,13 @@ export function useAssetRebuild() {
       // 兼容目前后端 POST /task-board 需要整份数据
       const payload = {
         plan_spec: newReqData.plan_spec,
-        current_task: { title: "", intent: newReqData.intent, start_git: "" }, 
-        last_git: gitHistoryData[0]?.git_hash || "",
-        history: gitHistoryData
+        current_task: { title: "", intent: newReqData.intent, start_git: "" },
+        last_git: gitLogsData[0]?.hash || "",
+        history: [] // 后端现在统一走 git 记录，这里传空
       };
       await serviceAssetRebuild.saveTaskBoard(payload);
       setTaskRequirementData(newReqData);
-      if (showMessage) showToast({ type: "success", title: "保存成功", message: "任务已保存" });
+      if (showMessage) showToast({ type: "success", title: "保存成功", message: "任务已保存并记录 mark_git" });
       return true;
     } catch (e: any) {
       showToast({ type: "error", title: "保存失败", message: e.message });
@@ -113,7 +114,7 @@ export function useAssetRebuild() {
     } finally {
       setSavingBoardData(false);
     }
-  }, [gitHistoryData, showToast]);
+  }, [gitLogsData, showToast]);
 
   const autoSaveTaskRequirement = useCallback((newReqData: { plan_spec: string, intent: string }) => {
     setTaskRequirementData(newReqData);
@@ -123,13 +124,39 @@ export function useAssetRebuild() {
     }, 1000);
   }, [saveTaskRequirement]);
 
-  // E 块占位（待后端）
+  // 5. Git 记录
+  const fetchGitLogs = useCallback(async () => {
+    setLoadingGitLogs(true);
+    try {
+      const d = await serviceAssetRebuild.fetchGitLogs();
+      if (d.status === "success") setGitLogsData(d.data || []);
+    } catch (e: any) {
+      showToast({ type: "error", title: "获取 Git 记录失败", message: e.message });
+    } finally { setLoadingGitLogs(false); }
+  }, [showToast]);
+
+  const executeGit = useCallback(async () => {
+    setExecutingGit(true);
+    try {
+      // 拿当前最新的一条 hash 作为增量起点
+      const lastHash = gitLogsData[0]?.hash || "";
+      const d = await serviceAssetRebuild.executeGitCommit(lastHash);
+      if (d.status === "success") {
+        const newLogs = d.data.logs || [];
+        // 增量追加到头部
+        setGitLogsData(prev => [...newLogs, ...prev]);
+        showToast({ type: "success", title: "Git 执行成功", message: `新增 ${newLogs.length} 条记录` });
+      } else {
+        showToast({ type: "error", title: "Git 执行失败", message: d.msg });
+      }
+    } catch (e: any) {
+      showToast({ type: "error", title: "网络错误", message: e.message });
+    } finally { setExecutingGit(false); }
+  }, [gitLogsData, showToast]);
+
+  // ===== 其他 =====
   const setCurrentTask = useCallback((lineContent: string) => {
     console.log("待接后端 setCurrentTask:", lineContent);
-  }, []);
-
-  const archiveTask = useCallback(() => {
-    console.log("待接后端 archiveTask");
   }, []);
 
   const getStateLight = useCallback((path: string) => {
@@ -165,13 +192,16 @@ export function useAssetRebuild() {
   return {
     // 标的物
     treeData, loadingTreeData, assetsData, loadingAssetsData,
-    fetchTree, fetchAssets,getStateLight, getMenuOptions,
+    fetchTree, fetchAssets, getStateLight, getMenuOptions,
     
     // 状态
     activeTaskState, fetchActiveTaskState, handleTaskAction,
     
     // 任务要求 & 历史
-    taskRequirementData, gitHistoryData, loadingBoardData, savingBoardData,
-    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, setCurrentTask, archiveTask,
+    taskRequirementData, loadingBoardData, savingBoardData,
+    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, setCurrentTask,
+
+    // Git
+    gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit,
   };
 }

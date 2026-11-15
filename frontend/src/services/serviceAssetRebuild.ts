@@ -31,9 +31,18 @@ export const serviceAssetRebuild = {
     return res.json();
   },
 
-  // ===== 3. 任务要求 & 4. 历史记录（由后端同一接口提供） =====
+  // ===== 3. 任务要求 & 4. 历史记录 =====
   fetchTaskBoard: async () => {
     const res = await fetch(`${BASE_URL}/task-board`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
+  setCurrentTask: async (lineContent: string) => {
+    const res = await fetch(`${BASE_URL}/task-board/set-current-task`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line_content: lineContent }),
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },
@@ -42,6 +51,23 @@ export const serviceAssetRebuild = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
+
+  // ===== 5. Git 记录 =====
+  fetchGitLogs: async (lastHash: string = "") => {
+    const url = lastHash ? `${BASE_URL}/git/log?last_hash=${lastHash}` : `${BASE_URL}/git/log`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
+  executeGitCommit: async (lastHash: string = "") => {
+    const res = await fetch(`${BASE_URL}/git/execute`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ last_hash: lastHash }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();

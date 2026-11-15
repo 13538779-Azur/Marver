@@ -31,3 +31,15 @@ export type AssetRebuildHistoryItem = {
 };
 
 export type AssetRebuildTab = "tree" | "list" | "board";
+
+export type AssetRebuildGitLogItem = {
+  hash: string;
+  time: string;
+  message: string;
+};
+
+export type AssetRebuildGitLogItem = {
+  hash: string;
+  time: string;
+  message: string;
+};

@@ -54,7 +54,7 @@ export function SetAs({
   };
 
   return (
-    <div onContextMenu={handleContextMenu}>
+    <div onContextMenu={handleContextMenu} className={pos ? activeClassName : ""}>
       {children}
       {pos && (
         <div

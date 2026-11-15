@@ -80,7 +80,7 @@ function TreeNode({
         <div
           className={`flex items-center py-1 hover:bg-white/5 rounded px-2 select-none w-full ${forceExpand ? "cursor-default" : "cursor-pointer"}`}
           style={{ paddingLeft: `${level * 16}px`, paddingRight: "16px" }}
-          onClick={(e) => {
+          onClick={() => {
             if (!forceExpand) setExpanded(!expanded);
           }}
         >

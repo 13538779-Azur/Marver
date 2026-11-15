@@ -9,10 +9,8 @@ const WorkOrderEditor = lazy(() => import("@/pages/work_order/WorkOrder").then(m
 const GlobalParams = lazy(() => import("@/pages/system/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const SyncData = lazy(() => import("@/pages/system/SyncData").then(m => ({ default: m.SyncData })));
 const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
-const AssetScan = lazy(() => import("@/pages/asset/AssetScan").then(m => ({ default: m.AssetScan })));
-const AssetRebuild = lazy(() => import("@/pages/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
-const TaskBoard = lazy(() => import("@/pages/asset/TaskBoard").then(m => ({ default: m.TaskBoard })));
 const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
+const AssetRebuild = lazy(() => import("@/pages/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
 
 const wrap = (Component: any) => (
   <Layout>
@@ -47,15 +45,8 @@ export const router = createBrowserRouter([
     children: [
       { path: "sync", element: wrap(SyncData) },
       { path: "asset-registry", element: wrap(AssetRegistry) },
-      { path: "asset-scan", element: wrap(AssetScan) },
-      { path: "task-board", element: wrap(TaskBoard) },
-      { path: "global", element: wrap(GlobalParams) },
-    ]
-  }
-  ,{
-    path: "/tmp",
-    children: [
       { path: "asset-rebuild", element: wrap(AssetRebuild) },
+      { path: "global", element: wrap(GlobalParams) },
     ]
   }
 ]);
