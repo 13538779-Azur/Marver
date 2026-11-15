@@ -2,12 +2,9 @@
 import { useMemo, useState } from "react";
 import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown } from "lucide-react";
 import { Dropdown, DropdownOption, RefreshButton } from "@/components/widgets";
+import type { AssetRebuildTreeNodeData, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 
-export type TreeNodeData = { name: string; type: "directory" | "file"; children?: TreeNodeData[]; path?: string; };
-export type TaskState = { role: "main" | "related"; level: "file" | "module"; status: "modifying" | "hung" | "smoking" | "done"; group_id?: string; };
-export type TaskData = Record<string, TaskState>;
-
-function getFilesInDir(node: TreeNodeData): string[] {
+function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];
   if (node.type === "file" && node.path) files.push(node.path);
   else if (node.children) for (const c of node.children) files = files.concat(getFilesInDir(c));
@@ -15,9 +12,9 @@ function getFilesInDir(node: TreeNodeData): string[] {
 }
 
 function TreeNode({ node, level = 0, taskData, activeMenuPath, setActiveMenuPath, onAction }: {
-  node: TreeNodeData; level?: number; taskData: TaskData; activeMenuPath: string | null;
+  node: AssetRebuildTreeNodeData; level?: number; taskData: AssetRebuildTaskData; activeMenuPath: string | null;
   setActiveMenuPath: (p: string | null) => void;
-  onAction: (path: string, action: string, node?: TreeNodeData) => void;
+  onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
 }) {
   const [expanded, setExpanded] = useState(level < 2);
   const currentState = node.path ? taskData[node.path] : undefined;
@@ -106,11 +103,11 @@ function TreeNode({ node, level = 0, taskData, activeMenuPath, setActiveMenuPath
 }
 
 export function ArchitectTree() {
-  const [treeData] = useState<TreeNodeData | null>(null);
-  const [taskData] = useState<TaskData>({});
+  const [treeData] = useState<AssetRebuildTreeNodeData | null>(null);
+  const [taskData] = useState<AssetRebuildTaskData>({});
   const [activeMenuPath, setActiveMenuPath] = useState<string | null>(null);
 
-  const handleAction = (_path: string, _action: string, _node?: TreeNodeData) => {
+  const handleAction = (_path: string, _action: string, _node?: AssetRebuildTreeNodeData) => {
     // TODO: 接后端状态机
   };
 
