@@ -68,17 +68,19 @@ export function RebuildTask({
           renderRight={(node) => {
             const config = getMarkdownNodeLight(node.rawLine);
             if (!config) return null;
-
+            const isMainTask = node.rawLine === activeTaskLine;
             return (
               <div 
-                className={`pointer-events-auto flex items-center justify-center ${nextMainTaskStatus ? "cursor-pointer hover:opacity-80" : ""}`}
+                // 只有主任务才显示手型，其他行都是默认鼠标
+                className={`pointer-events-auto flex items-center justify-center ${isMainTask && nextMainTaskStatus ? "cursor-pointer hover:opacity-80" : ""}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (nextMainTaskStatus) {
+                  // 只有主任务才响应点击
+                  if (isMainTask && nextMainTaskStatus) {
                     onUpdateMainTaskStatus(nextMainTaskStatus);
                   }
                 }}
-                title={nextMainTaskStatus ? `点击切换为 ${nextMainTaskStatus}` : "已完成"}
+                title={isMainTask && nextMainTaskStatus ? `点击切换为 ${nextMainTaskStatus}` : ""}
               >
                 <LightSlot config={config} />
               </div>

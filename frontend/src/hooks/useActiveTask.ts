@@ -32,13 +32,13 @@ export function useActiveTask(
     return getStateLightConfig("main", status);
   }, [viewTaskData, activeTaskLine]);
 
-  // 3. 计算主任务的下一个状态
+  // 3. 计算主任务的下一个状态（向后端发请求的动作）
   const nextMainTaskStatus = useMemo(() => {
     if (!activeTaskLine) return null;
     const currentStatus = viewTaskData[activeTaskLine]?.status || "modifying";
-    if (currentStatus === "modifying") return "smoking";
+    if (currentStatus === "modifying") return "smoke"; // 改为 smoke
     if (currentStatus === "smoking") return "done";
-    return null; // done 之后不可点
+    return null;
   }, [viewTaskData, activeTaskLine]);
 
   // 4. 派生关联文件列表（从纯视图中过滤）
