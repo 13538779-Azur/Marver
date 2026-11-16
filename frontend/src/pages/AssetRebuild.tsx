@@ -73,8 +73,10 @@ export function AssetRebuild() {
         <ArchitectTree 
           treeData={treeData} 
           taskData={activeTaskComputed.viewTaskData} 
-          onAction={() => {}} // 树暂不操作
-          getMenuOptions={() => []} 
+          onAction={(path, action) => {
+            taskBoard.updateActiveTaskState(action, path);
+          }}
+          getMenuOptions={taskBoard.getArchitectMenuOptions}
         />
       )}
       
@@ -92,6 +94,8 @@ export function AssetRebuild() {
           activeTaskLine={taskBoard.activeTaskLine}
           mainTaskLight={activeTaskComputed.mainTaskLight}
           getMarkdownNodeLight={activeTaskComputed.getMarkdownNodeLight}
+          nextMainTaskStatus={activeTaskComputed.nextMainTaskStatus}
+          onUpdateMainTaskStatus={taskBoard.updateMainTaskStatus}
           loading={taskBoard.loadingBoardData}
           onAutoSaveRequirement={taskBoard.autoSaveTaskRequirement}
           onSetCurrentTask={taskBoard.setCurrentTask}

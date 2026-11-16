@@ -62,6 +62,10 @@ class StateLightLogic:
             if not active_main:
                 return None 
             
+            # 如果主任务没有 group_id（比如老数据），这里自动补一个
+            if "group_id" not in new_tasks[active_main]:
+                new_tasks[active_main]["group_id"] = f"g_{int(datetime.now().timestamp() * 1000)}"
+                
             group_id = new_tasks[active_main]["group_id"]
             new_tasks[path] = {
                 "role": "related", 
@@ -70,6 +74,15 @@ class StateLightLogic:
                 "group_id": group_id
             }
 
+        # ================= 规则 2：设置备忘文件 =================
+        elif clean_action == "memo_file":
+            # 备忘文件不依赖主任务，直接独立标记
+            new_tasks[path] = {
+                "role": "memo",
+                "level": "file",
+                "status": "modifying"
+            }
+            
         # ================= 规则 3 & 5：状态流转 =================
         elif clean_action == "smoke":
             if path not in new_tasks or new_tasks[path].get("status") != "modifying":
@@ -112,6 +125,15 @@ class StateLightLogic:
 
         elif clean_action == "cancel_related":
             if path in new_tasks:
+                del new_tasks[path]
+        
+        # ================= 备忘文件流转 =================
+        elif clean_action == "memo_done":
+            if path in new_tasks and new_tasks[path].get("role") == "memo":
+                new_tasks[path]["status"] = "done"
+
+        elif clean_action == "cancel_memo":
+            if path in new_tasks and new_tasks[path].get("role") == "memo":
                 del new_tasks[path]
 
         return new_tasks

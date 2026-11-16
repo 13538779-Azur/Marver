@@ -137,8 +137,9 @@ def set_current_task_logic(line_content: str) -> dict:
     active_tasks = snapshot.get("active_tasks", {})
     
     line = line_content.strip()
+    group_id = f"g_{int(datetime.now().timestamp() * 1000)}"
 
-    # 1. 遍历并挂起所有正在修改的旧任务（无论 role 是什么，只要状态是 modifying/doing 一律挂起）
+    # 1. 遍历并挂起所有正在修改的旧任务
     for key, state in active_tasks.items():
         if state.get("status") in ["modifying", "doing"]:
             state["status"] = "hung"
@@ -147,12 +148,17 @@ def set_current_task_logic(line_content: str) -> dict:
     if line not in active_tasks:
         active_tasks[line] = {
             "role": "main",
-            "level": "file",
-            "status": "modifying"
+            "level": "task", 
+            "status": "modifying",
+            "group_id": group_id
         }
     else:
         active_tasks[line]["role"] = "main"
         active_tasks[line]["status"] = "modifying"
+        if active_tasks[line].get("level") == "file":
+            active_tasks[line]["level"] = "task"
+        if "group_id" not in active_tasks[line]:
+            active_tasks[line]["group_id"] = group_id
 
     # 3. 更新 board 数据
     board["current_task"] = {
@@ -186,3 +192,19 @@ def execute_git_logic(last_hash: str) -> dict:
     
     new_logs = get_recent_logs(last_hash)
     return {"hash": new_hash, "logs": new_logs}
+    
+def update_task_state_logic(action: str, path: str, node: dict = None) -> dict:
+    """调度状态机并落盘保存（唯一的任务状态调用口）"""
+    from infra.support.state_light_logic import StateLightLogic
+    
+    snapshot = get_latest_snapshot()
+    current_tasks = snapshot.get("active_tasks", {})
+    
+    # 调用纯逻辑状态机
+    new_tasks = StateLightLogic.process_action(current_tasks, path, action, node)
+    if new_tasks is None:
+        raise ValueError("动作在当前状态下不被允许")
+        
+    board = snapshot.get("board", {})
+    save_snapshot(board, new_tasks)
+    return new_tasks

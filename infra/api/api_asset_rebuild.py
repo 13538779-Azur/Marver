@@ -11,6 +11,7 @@ from infra.support.asset_rebuild import (
     save_snapshot,
     update_board_logic,
     set_current_task_logic,
+    update_task_state_logic,
     get_git_logs_data,
     execute_git_logic
 )
@@ -90,12 +91,14 @@ async def update_active_tasks(
     node: dict = Body(None, embed=True)
 ):
     try:
-        snapshot = get_latest_snapshot()
-        current_tasks = snapshot.get("active_tasks", {})
-        new_tasks = StateLightLogic.process_action(current_tasks, path, action, node)
-        if new_tasks is None:
-             return {"status": "error", "msg": "动作在当前状态下不被允许"}
-        
+        # 直接调用 asset_rebuild 里的调度器
+        new_tasks = update_task_state_logic(action, path, node)
+        return {"status": "success", "data": new_tasks}
+    except ValueError as e:
+        return {"status": "error", "msg": str(e)}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+                
         # 👈 增加落盘保存
         board = snapshot.get("board", {})
         save_snapshot(board, new_tasks)
