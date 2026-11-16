@@ -51,7 +51,7 @@ export function SetAs({
   };
 
   return (
-    <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
+      <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
       {children}
       {pos && (
         <div

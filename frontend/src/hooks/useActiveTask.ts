@@ -41,12 +41,14 @@ export function useActiveTask(
     return null;
   }, [viewTaskData, activeTaskLine]);
 
-  // 4. 派生关联文件列表（从纯视图中过滤）
+  // 4. 派生关联文件列表
   const relatedFiles = useMemo(() => {
     return Object.entries(viewTaskData)
-      .filter(([path, state]) => state.role === "related" && state.level !== "task" && 
-              (path.includes("/") || path.includes("."))
-      )  
+      .filter(([path, state]) => 
+        state.role === "related" && 
+        state.level !== "task" &&
+        (path.includes("/") || path.includes("."))
+      )
       .map(([path, state]) => ({
         path,
         status: state.status,
@@ -54,12 +56,14 @@ export function useActiveTask(
       }));
   }, [viewTaskData]);
 
-  // 5. 派生备忘文件列表（从纯视图中过滤）
+  // 5. 派生备忘文件列表
   const memoFiles = useMemo(() => {
     return Object.entries(viewTaskData)
-      .filter(([_, state]) => state.role === "memo" && state.level !== "task" && 
-              (path.includes("/") || path.includes("."))
-      )        
+      .filter(([path, state]) => 
+        state.role === "memo" && 
+        state.level !== "task" &&
+        (path.includes("/") || path.includes("."))
+      )
       .map(([path, state]) => ({
         path,
         status: state.status,

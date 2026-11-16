@@ -7,6 +7,14 @@ import { MarkdownText } from "@/components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 import { GitHistory } from "@/components/GitHistory";
 
+// 拆分路径：fileName 为文件名，dirPath 为弱化的目录
+const formatPath = (path: string) => {
+  const parts = path.split("/");
+  const fileName = parts.pop() || path;
+  const dirPath = parts.length > 0 ? parts.join("/") + "/" : "";
+  return { fileName, dirPath };
+};
+
 export function RebuildTask({
   markdown,
   taskRequirementData,
@@ -75,7 +83,6 @@ export function RebuildTask({
                 className={`pointer-events-auto flex items-center justify-center ${isMainTask && nextMainTaskStatus ? "cursor-pointer hover:opacity-80" : ""}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  console.log("【灯被点击了】", isMainTask, nextMainTaskStatus);
                   if (isMainTask && nextMainTaskStatus) {
                     onUpdateMainTaskStatus(nextMainTaskStatus);
                   }
@@ -112,10 +119,17 @@ export function RebuildTask({
               relatedFiles.length === 0 ? (
                 <div className="text-sm text-[#475569]">暂无关联文件</div>
               ) : (
-                <div className="space-y-3">
-                  {relatedFiles.map((item: any, idx: number) => (
-                    <div key={idx} className="text-sm font-mono text-[#94a3b8]">{item.path || item}</div>
-                  ))}
+                <div className="space-y-3 font-mono text-sm">
+                  {relatedFiles.map((item: any, idx: number) => {
+                    const { fileName, dirPath } = formatPath(item.path);
+                    return (
+                      <div key={idx} className="flex items-center gap-3">
+                        <LightSlot config={item.lightConfig} />
+                        <span className="text-white font-medium">{fileName}</span>
+                        <span className="text-xs text-[#475569]">{dirPath}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               )
             }
@@ -127,18 +141,22 @@ export function RebuildTask({
             content={
               memoFiles.length === 0 ? <div className="text-sm text-[#475569]">暂无备忘</div> : (
                 <div className="space-y-2 font-mono text-sm">
-                  {memoFiles.map((f: any) => (
-                    <div key={f.path} className="flex items-center justify-between group">
-                      <div className="flex items-center gap-3">
-                        <LightSlot config={f.lightConfig} />
-                        <span className="text-[#94a3b8]">{f.path}</span>
+                  {memoFiles.map((f: any) => {
+                    const { fileName, dirPath } = formatPath(f.path);
+                    return (
+                      <div key={f.path} className="flex items-center justify-between group">
+                        <div className="flex items-center gap-3">
+                          <LightSlot config={f.lightConfig} />
+                          <span className="text-white font-medium">{fileName}</span>
+                          <span className="text-xs text-[#475569]">{dirPath}</span>
+                        </div>
+                        <div className="flex gap-2 opacity-0 group-hover:opacity-100">
+                          <button onClick={() => onMemoDone(f.path)} className="text-xs text-green-400">完成</button>
+                          <button onClick={() => onRemoveMemo(f.path)} className="text-xs text-red-400">移除</button>
+                        </div>
                       </div>
-                      <div className="flex gap-2 opacity-0 group-hover:opacity-100">
-                        <button onClick={() => onMemoDone(f.path)} className="text-xs text-green-400">完成</button>
-                        <button onClick={() => onRemoveMemo(f.path)} className="text-xs text-red-400">移除</button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )
             }

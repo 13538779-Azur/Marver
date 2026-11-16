@@ -15,7 +15,7 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
 function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   node: AssetRebuildTreeNodeData; 
   level?: number; 
-  taskData: AssetRebuildViewData; // 👈 类型变更为 ViewData
+  taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
@@ -27,46 +27,63 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   const isExpanded = forceExpand ? true : expanded;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
-  
-  // 👈 直接拿取翻译好的配置
   const lightConfig = currentState?.lightConfig;
 
-  const content = node.type === "file" ? (
-    <div className="relative flex items-stretch w-full hover:bg-white/5 rounded transition-colors min-h-[32px]">
-      {/* 左侧缩进和竖线 */}
-      <div className="relative shrink-0" style={{ width: `${level * 24 + 8}px` }}>
-         {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 24 - 8}px` }} />}
+  // 统一的高亮区包装（排除左侧缩进）
+  const rightContent = (
+    <div className="flex-1 min-w-0 relative flex items-stretch hover:bg-white/5 transition-colors">
+      <div className="flex-1 min-w-0">
+        <SetAs 
+          options={menuOptions} 
+          onSelect={(action) => { if (node.path) onAction(node.path, action, node); }} 
+          disabled={!node.path || menuOptions.length === 0}
+          activeClassName="bg-white/10"
+        >
+          {node.type === "file" ? (
+            <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-[32px]">
+              <FileCode2 className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
+              <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-[32px]">
+              <div className="w-5 flex items-center justify-center shrink-0">
+                {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />}
+              </div>
+              {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
+              <span className="text-sm text-white truncate">{node.name}</span>
+              {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
+            </div>
+          )}
+        </SetAs>
       </div>
-      {/* 内容 */}
-      <div className="flex items-center gap-2 flex-1 overflow-hidden py-1 pr-2">
-        <FileCode2 className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
-        <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
-      </div>
-      <div className="pr-2">
-        <LightSlot config={lightConfig} />
-      </div>
-    </div>
-  ) : (
-    <div className="flex flex-col w-full">
-      <div className={`relative flex items-stretch hover:bg-white/5 rounded transition-colors min-h-[32px] ${forceExpand ? "cursor-default" : "cursor-pointer"}`} onClick={() => { if (!forceExpand) setExpanded(!expanded); }}>
-        {/* 左侧缩进和竖线 */}
-        <div className="relative shrink-0" style={{ width: `${level * 24}px` }}>
-           {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 24 - 8}px` }} />}
-        </div>
-        {/* 内容 */}
-        <div className="flex items-center gap-2 flex-1 overflow-hidden py-1 pr-2">
-          <div className="w-5 flex items-center justify-center shrink-0">
-            {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />}
-          </div>
-          {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
-          <span className="text-sm text-white truncate">{node.name}</span>
-          {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
-        </div>
-        <div className="pr-2">
+
+      {/* 状态灯绝对定位，完美垂直居中 */}
+      {lightConfig && (
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
           <LightSlot config={lightConfig} />
         </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="w-full flex flex-col">
+      <div className={`relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${node.type === "directory" && !forceExpand ? "cursor-pointer" : ""}`}>
+        {/* 左侧缩进区：纯粹用来画线，永远透明 */}
+        <div 
+          className="relative shrink-0" 
+          style={{ width: `${level * 24 + (node.type === "file" ? 8 : 0)}px` }}
+          onClick={() => { if (node.type === "directory" && !forceExpand) setExpanded(!expanded); }}
+        >
+           {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 24 - 8}px` }} />}
+        </div>
+        
+        {/* 右侧高亮与内容区 */}
+        {rightContent}
       </div>
-      {isExpanded && node.children && (
+
+      {/* 子节点递归 */}
+      {node.type === "directory" && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {node.children.map((child, idx) => (
             <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
@@ -75,24 +92,13 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
       )}
     </div>
   );
-
-  return (
-    <SetAs 
-      options={menuOptions} 
-      onSelect={(action) => { if (node.path) onAction(node.path, action, node); }} 
-      disabled={!node.path || menuOptions.length === 0}
-      activeClassName="bg-white/10 rounded"
-    >
-      {content}
-    </SetAs>
-  );
 }
 
 export function ArchitectTree({
   treeData, taskData, onAction, getMenuOptions,
 }: {
   treeData: AssetRebuildTreeNodeData | null;
-  taskData: AssetRebuildViewData; // 👈 类型变更为 ViewData
+  taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
