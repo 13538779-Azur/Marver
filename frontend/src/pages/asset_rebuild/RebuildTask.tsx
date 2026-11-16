@@ -3,8 +3,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
 import { uiText } from "@/layouts/uiText";
-import { StandardInputModule } from "@/components";
-import { ReadOnlyModule, RefreshButton, Button } from "@/components/widgets"; // 👈 补上了 Button
+import { ReadOnlyModule, RefreshButton, Button } from "@/components/widgets";
 import { MarkdownTreeEditor } from "@/components/MarkdownTreeEditor";
 import type { 
   AssetRebuildGitLogItem, 
@@ -52,7 +51,7 @@ export function RebuildTask({
 
   return (
     <div className="space-y-8 py-4">
-      {/* ① 规划任务 + 明细 */}
+      {/* ① 规划任务（仅保留 Markdown 树编辑器） */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <SubTitle>{uiText.boardPlan || "任务规划"}</SubTitle>
@@ -61,6 +60,7 @@ export function RebuildTask({
         <MarkdownTreeEditor
           value={safeReqData.plan_spec}
           onChange={(newVal) => {
+            // 因为不再有 intent 输入，这里可以传空字符串或保留原值
             onAutoSaveRequirement({ ...safeReqData, plan_spec: newVal });
           }}
           activeTaskLine={activeTaskLine}
@@ -71,14 +71,6 @@ export function RebuildTask({
             }
           }}
           onEditingChange={onEditingChange}
-        />
-
-        <div className="text-sm text-[#94a3b8] mt-6">{uiText.boardIntent || "任务明细"}</div>
-        <StandardInputModule
-          rows={3}
-          value={safeReqData.intent}
-          onChange={(val) => onAutoSaveRequirement({ ...safeReqData, intent: val })}
-          placeholder="写下本次任务的具体意图..."
         />
       </div>
 
