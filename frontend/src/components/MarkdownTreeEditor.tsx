@@ -1,4 +1,3 @@
-import { useState, useEffect, useRef } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { useMarkdownTree, MarkdownTreeNode } from "@/hooks/useMarkdownTree";
 import { SetAs, SetAsOption } from "@/components/widgets";
@@ -20,43 +19,18 @@ export function MarkdownTreeEditor({
   onContextMenuSelect,
   onEditingChange
 }: MarkdownTreeEditorProps) {
-  const { treeData } = useMarkdownTree(value);
-  const [isEditing, setIsEditing] = useState(false);
-  const [draftText, setDraftText] = useState(value);
-  const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (!isEditing) setDraftText(value);
-  }, [value, isEditing]);
-
-  useEffect(() => {
-    if (isEditing && textareaRef.current) {
-      textareaRef.current.focus();
-      const len = textareaRef.current.value.length;
-      textareaRef.current.setSelectionRange(len, len);
-    }
-  }, [isEditing]);
-
-  const enterEditMode = () => {
-    if (!isEditing) {
-      setIsEditing(true);
-      onEditingChange?.(true);
-    }
-  };
-
-  const toggleExpand = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setExpandedNodes(prev => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleBlur = () => {
-    setIsEditing(false);
-    onEditingChange?.(false);
-    if (draftText !== value) {
-      onChange(draftText);
-    }
-  };
+  // 👈 所有逻辑统统交给底层的 Hook
+  const {
+    treeData,
+    isEditing,
+    draftText,
+    setDraftText,
+    expandedNodes,
+    textareaRef,
+    enterEditMode,
+    handleBlur,
+    toggleExpand
+  } = useMarkdownTree(value, onChange, onEditingChange);
 
   const renderNode = (node: MarkdownTreeNode) => {
     const hasChildren = node.children.length > 0;
@@ -68,17 +42,14 @@ export function MarkdownTreeEditor({
     const lineLeft = node.level > 0 ? (node.level * indentStep) - 8 : 0;
 
     const nodeContent = (
-      // 外层只负责缩进和相对定位
       <div className="relative w-full" style={{ paddingLeft: `${paddingLeft}px` }}>
-        {/* 层级细竖线 */}
         {node.level > 0 && (
           <div className="absolute top-0 bottom-0 w-px bg-border/40 z-10" style={{ left: `${lineLeft}px` }} />
         )}
         
-        {/* 内容区：把行高和间距放在这里，高亮就会完全包裹它 */}
         <div 
           className="flex items-start hover:bg-white/5 rounded cursor-text transition-colors w-full py-1.5"
-          onClick={enterEditMode}
+          onClick={enterEditMode} // 👈 调用 Hook 的方法
         >
           <div className="w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 cursor-pointer" onClick={(e) => hasChildren && toggleExpand(node.id, e)}>
             {hasChildren && (isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />)}
@@ -126,10 +97,10 @@ export function MarkdownTreeEditor({
     return (
       <div className="relative w-full">
         <textarea
-          ref={textareaRef}
-          value={draftText}
-          onChange={(e) => setDraftText(e.target.value)}
-          onBlur={handleBlur}
+          ref={textareaRef} // 👈 来自 Hook
+          value={draftText} // 👈 来自 Hook
+          onChange={(e) => setDraftText(e.target.value)} // 👈 来自 Hook
+          onBlur={handleBlur} // 👈 来自 Hook
           spellCheck={false}
           className="w-full bg-transparent p-4 text-sm font-mono text-[#e2e8f0] outline-none resize-none focus:ring-0"
           style={{

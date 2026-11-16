@@ -11,13 +11,13 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   return files;
 }
 
-function TreeNode({ node, level = 0, taskData, onAction, getStateLight, getMenuOptions }: {
+function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, getLightConfig }: {
   node: AssetRebuildTreeNodeData; 
   level?: number; 
   taskData: AssetRebuildTaskData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
-  getStateLight: (path: string) => { color: string; shape: "square" | "circle" } | null;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
+  getLightConfig: (role?: string, status?: string) => { color: string, shape: any, size: any } | null;
 }) {
   const [expanded, setExpanded] = useState(level < 2);
   const currentState = node.path ? taskData[node.path] : undefined;
@@ -26,8 +26,10 @@ function TreeNode({ node, level = 0, taskData, onAction, getStateLight, getMenuO
   const forceExpand = isModuleTarget || filesInDir.some(f => taskData[f]);
   const isExpanded = forceExpand ? true : expanded;
 
-  const light = node.path ? getStateLight(node.path) : null;
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
+  
+  // 👈 拿配置，包组件
+  const lightConfig = currentState ? getLightConfig(currentState.role, currentState.status) : null;
 
   const content = node.type === "file" ? (
     <div className="relative flex items-center py-1 hover:bg-white/5 rounded px-2 w-full" style={{ paddingLeft: `${level * 16 + 8}px`, paddingRight: '16px' }}>
@@ -36,7 +38,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getStateLight, getMenuO
         <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
       </div>
       <div className="flex items-center justify-end shrink-0 gap-2">
-        {light && <StateLight color={light.color} shape={light.shape} size="md" />}
+        {lightConfig && <StateLight color={lightConfig.color} shape={lightConfig.shape} size={lightConfig.size} />}
       </div>
     </div>
   ) : (
@@ -49,13 +51,13 @@ function TreeNode({ node, level = 0, taskData, onAction, getStateLight, getMenuO
           {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
         </div>
         <div className="flex items-center justify-end shrink-0 gap-2">
-          {light && <StateLight color={light.color} shape={light.shape} size="md" />}
+          {lightConfig && <StateLight color={lightConfig.color} shape={lightConfig.shape} size={lightConfig.size} />}
         </div>
       </div>
       {isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {node.children.map((child, idx) => (
-            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getStateLight={getStateLight} getMenuOptions={getMenuOptions} />
+            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} getLightConfig={getLightConfig} />
           ))}
         </div>
       )}
@@ -75,21 +77,20 @@ function TreeNode({ node, level = 0, taskData, onAction, getStateLight, getMenuO
 }
 
 export function ArchitectTree({
-  treeData, taskData, onAction, getStateLight, getMenuOptions,
+  treeData, taskData, onAction, getMenuOptions, getLightConfig,
 }: {
   treeData: AssetRebuildTreeNodeData | null;
   taskData: AssetRebuildTaskData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
-  getStateLight: (path: string) => { color: string; shape: "square" | "circle" } | null;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
+  getLightConfig: (role?: string, status?: string) => { color: string, shape: any, size: any } | null;
 }) {
   return (
     <div className="space-y-4">
-      {/* 移除了顶部的刷新按钮 */}
       {!treeData && <div className="text-sm text-[#94a3b8]">暂无架构树</div>}
       {treeData && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto">
-          <TreeNode node={treeData} taskData={taskData} onAction={onAction} getStateLight={getStateLight} getMenuOptions={getMenuOptions} />
+          <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} getLightConfig={getLightConfig} />
         </div>
       )}
     </div>

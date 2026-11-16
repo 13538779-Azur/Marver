@@ -4,30 +4,53 @@ import { uiText } from "@/layouts/uiText";
 import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";
 import { RebuildTask } from "./asset_rebuild/RebuildTask";
-import { useAssetRebuild } from "./asset_rebuild/useAssetRebuild";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 import { Button, RefreshButton } from "@/components/widgets";
+
+// 👈 引入四个独立的小 Hook
+import { useAssetTrees } from "@/hooks/useAssetTrees";
+import { useActiveTasks } from "@/hooks/useActiveTasks";
+import { useTaskBoard } from "@/hooks/useTaskBoard";
+import { useGitLogs } from "@/hooks/useGitLogs";
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("tree");
   const [isBoardEditing, setIsBoardEditing] = useState(false); 
   
+  // 1. 组装标的物 Hook
   const {
-    treeData, loadingTreeData, assetsData, loadingAssetsData, fetchTree, fetchAssets,
-    activeTaskState, fetchActiveTaskState, handleTaskAction, getStateLight, getMenuOptions,
-    taskRequirementData, loadingBoardData, savingBoardData,
-    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, setCurrentTask,
-    activeTaskLine, getContextMenuOptions,
-    gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit
-  } = useAssetRebuild();
+    treeData, loadingTreeData, fetchTree,
+    assetsData, loadingAssetsData, fetchAssets
+  } = useAssetTrees();
 
+  // 2. 组装状态灯/红绿灯 Hook
+  const {
+    activeTaskState, fetchActiveTaskState, handleTaskAction,
+    getLightConfig, getMenuOptions
+  } = useActiveTasks();
+
+  // 3. 组装看板文本 Hook
+  const {
+    taskRequirementData, activeTaskLine, loadingBoardData, savingBoardData,
+    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, 
+    setCurrentTask, getContextMenuOptions
+  } = useTaskBoard();
+
+  // 4. 组装 Git 记录 Hook
+  const {
+    gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit
+  } = useGitLogs();
+
+  // 初始化拉取所有数据
   useEffect(() => {
     fetchTree();
+    fetchAssets();
     fetchActiveTaskState();
     fetchBoardData();
     fetchGitLogs();
-  }, [fetchTree, fetchActiveTaskState, fetchBoardData, fetchGitLogs]);
+  }, [fetchTree, fetchAssets, fetchActiveTaskState, fetchBoardData, fetchGitLogs]);
 
+  // 切换 Tab 时，重置看板编辑态
   useEffect(() => {
     setIsBoardEditing(false);
   }, [activeTab]);
@@ -36,6 +59,7 @@ export function AssetRebuild() {
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <Title>{uiText.pageTitle || "calculators 资产与架构"}</Title>
 
+      {/* 顶部 Tab 与 工具按钮栏 */}
       <div className="flex items-center justify-between border-b border-border/50">
         <div className="flex">
           {([
@@ -73,13 +97,14 @@ export function AssetRebuild() {
         </div>
       </div>
 
+      {/* 子页面容器渲染区 */}
       {activeTab === "tree" && (
         <ArchitectTree
           treeData={treeData}
           taskData={activeTaskState}
           onAction={handleTaskAction}
-          getStateLight={getStateLight}
           getMenuOptions={getMenuOptions}
+          getLightConfig={getLightConfig}
         />
       )}
       
@@ -87,6 +112,7 @@ export function AssetRebuild() {
         <AssetList
           assets={assetsData}
           taskData={activeTaskState}
+          getLightConfig={getLightConfig}
         />
       )}
       

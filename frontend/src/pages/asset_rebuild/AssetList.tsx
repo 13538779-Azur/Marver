@@ -5,9 +5,11 @@ import type { AssetRebuildTaskData, AssetRebuildAsset } from "@/types/typesAsset
 export function AssetList({
   assets,
   taskData,
+  getLightConfig,
 }: {
   assets: AssetRebuildAsset[];
   taskData: AssetRebuildTaskData;
+  getLightConfig: (role?: string, status?: string) => { color: string, shape: any, size: any } | null;
 }) {
   return (
     <div className="space-y-4">
@@ -37,18 +39,15 @@ export function AssetList({
                 const catPath = `calculators/${a.category}`;
                 const st = taskData[funcPath] || taskData[filePath] || taskData[catPath];
 
-                let color = "";
-                let shape: "square" | "circle" = st?.role === "related" ? "circle" : "square";
-                if (st) {
-                  if (st.status === "hung") color = "text-purple-500";
-                  else if (st.status === "modifying") color = st.level === "file" ? "text-orange-500" : "text-red-500";
-                  else if (st.status === "smoking") color = st.level === "file" ? "text-blue-500" : "text-green-500";
-                }
+                // 👈 从 use 里拿配置，自己包组件
+                const lightConfig = st ? getLightConfig(st.role, st.status) : null;
 
                 return (
                   <tr key={`${a.file}::${a.func}`} className="border-b border-border/40 hover:bg-muted/10">
                     <td className="py-1.5 px-3 flex justify-center items-center">
-                      {st && <StateLight color={color} shape={shape} size="md" />}
+                      {lightConfig && (
+                        <StateLight color={lightConfig.color} shape={lightConfig.shape} size={lightConfig.size} />
+                      )}
                     </td>
                     <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.category}</td>
                     <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.file}</td>
