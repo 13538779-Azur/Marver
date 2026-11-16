@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown } from "lucide-react";
 import { SetAs, StateLight } from "@/components/widgets";
-import type { AssetRebuildTreeNodeData, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];
@@ -11,13 +12,12 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   return files;
 }
 
-function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, getLightConfig }: {
+function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   node: AssetRebuildTreeNodeData; 
   level?: number; 
-  taskData: AssetRebuildTaskData;
+  taskData: AssetRebuildViewData; // 👈 类型变更为 ViewData
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
-  getLightConfig: (role?: string, status?: string) => { color: string, shape: any, size: any } | null;
 }) {
   const [expanded, setExpanded] = useState(level < 2);
   const currentState = node.path ? taskData[node.path] : undefined;
@@ -28,7 +28,8 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, getLigh
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
   
-  const lightConfig = currentState ? getLightConfig(currentState.role, currentState.status) : null;
+  // 👈 直接拿取翻译好的配置
+  const lightConfig = currentState?.lightConfig;
 
   const content = node.type === "file" ? (
     <div className="relative flex items-stretch w-full hover:bg-white/5 rounded transition-colors min-h-[32px]">
@@ -68,7 +69,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, getLigh
       {isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {node.children.map((child, idx) => (
-            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} getLightConfig={getLightConfig} />
+            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
           ))}
         </div>
       )}
@@ -88,13 +89,12 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, getLigh
 }
 
 export function ArchitectTree({
-  treeData, taskData, onAction, getMenuOptions, getLightConfig,
+  treeData, taskData, onAction, getMenuOptions,
 }: {
   treeData: AssetRebuildTreeNodeData | null;
-  taskData: AssetRebuildTaskData;
+  taskData: AssetRebuildViewData; // 👈 类型变更为 ViewData
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
-  getLightConfig: (role?: string, status?: string) => { color: string, shape: any, size: any } | null;
 }) {
   return (
     <div className="space-y-4">
@@ -104,7 +104,7 @@ export function ArchitectTree({
           {/* 最左侧一根线贯穿，不断开 */}
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border/60 z-0 pointer-events-none" />
           <div className="relative z-10">
-            <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} getLightConfig={getLightConfig} />
+            <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
           </div>
         </div>
       )}

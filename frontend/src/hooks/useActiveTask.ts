@@ -1,42 +1,58 @@
 import { useMemo, useCallback } from "react";
 import { getStateLightConfig } from "./useStateLight";
-import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildTaskData, AssetRebuildTaskState } from "@/types/typesAssetRebuild";
+
+// 定义视觉洗净后的视图类型
+export type AssetRebuildViewState = AssetRebuildTaskState & {
+  lightConfig: ReturnType<typeof getStateLightConfig>;
+};
+export type AssetRebuildViewData = Record<string, AssetRebuildViewState>;
 
 export function useActiveTask(
   activeTaskState: AssetRebuildTaskData,
   activeTaskLine: string
 ) {
-  // 1. 当前主任务的灯
+  // 1. 全量翻译为视图数据（干净数据，附带 lightConfig）
+  const viewTaskData = useMemo(() => {
+    const result: AssetRebuildViewData = {};
+    for (const [path, state] of Object.entries(activeTaskState)) {
+      result[path] = {
+        ...state,
+        lightConfig: getStateLightConfig(state.role, state.status),
+      };
+    }
+    return result;
+  }, [activeTaskState]);
+
+  // 2. 当前主任务的灯
   const mainTaskLight = useMemo(() => {
     if (!activeTaskLine) return null;
-    const state = activeTaskState[activeTaskLine];
-    // 假设主任务的状态也是存在 activeTaskState 里的
-    return getStateLightConfig("main", state?.status as any || "doing");
-  }, [activeTaskState, activeTaskLine]);
+    return viewTaskData[activeTaskLine]?.lightConfig || null;
+  }, [viewTaskData, activeTaskLine]);
 
-  // 2. 派生关联文件列表（带灯）
+  // 3. 派生关联文件列表（从纯视图中过滤，带灯）
   const relatedFiles = useMemo(() => {
-    return Object.entries(activeTaskState)
+    return Object.entries(viewTaskData)
       .filter(([_, state]) => state.role === "related")
       .map(([path, state]) => ({
         path,
         status: state.status,
-        light: getStateLightConfig("related", state.status as any)
+        light: state.lightConfig,
       }));
-  }, [activeTaskState]);
+  }, [viewTaskData]);
 
-  // 3. 派生备忘文件列表（带灯）
+  // 4. 派生备忘文件列表（从纯视图中过滤，带灯）
   const memoFiles = useMemo(() => {
-    return Object.entries(activeTaskState)
+    return Object.entries(viewTaskData)
       .filter(([_, state]) => state.role === "memo")
       .map(([path, state]) => ({
         path,
         status: state.status,
-        light: getStateLightConfig("memo", state.status as any)
+        light: state.lightConfig,
       }));
-  }, [activeTaskState]);
+  }, [viewTaskData]);
 
-  // 4. 任务规划区的右键菜单
+  // 5. 任务规划区的右键菜单
   const getContextMenuOptions = useCallback((node: any) => {
     if (!node || !node.rawLine.trim()) return [];
     const line = node.rawLine.trim();
@@ -44,8 +60,9 @@ export function useActiveTask(
     if (line === activeTaskLine) {
       return [
         { value: "none", label: "当前任务" },
-        { value: "status_doing", label: "标记进行中" },
-        { value: "status_paused", label: "标记挂起" },
+        { value: "status_modifying", label: "标记进行中" },
+        { value: "status_hung", label: "标记挂起" },
+        { value: "status_smoking", label: "标记冒烟" },
         { value: "status_done", label: "标记完成" },
       ];
     }
@@ -53,6 +70,7 @@ export function useActiveTask(
   }, [activeTaskLine]);
 
   return {
+    viewTaskData, // 👈 向外暴露洗净的数据
     mainTaskLight,
     relatedFiles,
     memoFiles,

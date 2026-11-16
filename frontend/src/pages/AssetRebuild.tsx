@@ -23,7 +23,7 @@ export function AssetRebuild() {
   const taskBoard = useTaskBoard();
   
   // 👈 纯计算层
-  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
+  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine, activeTaskComputed.viewTaskData);
   
   const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
 
@@ -73,10 +73,9 @@ export function AssetRebuild() {
       {activeTab === "tree" && (
         <ArchitectTree 
           treeData={treeData} 
-          taskData={taskBoard.activeTaskState} 
+          taskData={activeTaskComputed.viewTaskData} 
           onAction={() => {}} // 树暂不操作
           getMenuOptions={() => []} 
-          getLightConfig={getStateLightConfig} 
         />
       )}
       

@@ -1,15 +1,14 @@
 // 资产清单容器（纯展示，数据与状态由 useAssetRebuild 提供）
 import { StateLight } from "@/components/widgets";
-import type { AssetRebuildTaskData, AssetRebuildAsset } from "@/types/typesAssetRebuild";
+import type { AssetRebuildAsset } from "@/types/typesAssetRebuild";
+import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 
 export function AssetList({
   assets,
   taskData,
-  getLightConfig,
 }: {
   assets: AssetRebuildAsset[];
-  taskData: AssetRebuildTaskData;
-  getLightConfig: (role?: string, status?: string) => { color: string, shape: any, size: any } | null;
+  taskData: AssetRebuildViewData; // 👈 类型变更为 ViewData
 }) {
   return (
     <div className="space-y-4">
@@ -39,8 +38,8 @@ export function AssetList({
                 const catPath = `calculators/${a.category}`;
                 const st = taskData[funcPath] || taskData[filePath] || taskData[catPath];
 
-                // 👈 从 use 里拿配置，自己包组件
-                const lightConfig = st ? getLightConfig(st.role, st.status) : null;
+                // 👈 直接拿取翻译好的配置
+                const lightConfig = st?.lightConfig;
 
                 return (
                   <tr key={`${a.file}::${a.func}`} className="border-b border-border/40 hover:bg-muted/10">
