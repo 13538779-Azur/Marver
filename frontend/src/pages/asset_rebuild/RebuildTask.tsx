@@ -75,7 +75,7 @@ export function RebuildTask({
                 className={`pointer-events-auto flex items-center justify-center ${isMainTask && nextMainTaskStatus ? "cursor-pointer hover:opacity-80" : ""}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  // 只有主任务才响应点击
+                  console.log("【灯被点击了】", isMainTask, nextMainTaskStatus);
                   if (isMainTask && nextMainTaskStatus) {
                     onUpdateMainTaskStatus(nextMainTaskStatus);
                   }

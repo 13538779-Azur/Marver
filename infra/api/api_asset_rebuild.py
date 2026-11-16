@@ -8,6 +8,7 @@ from infra.support.asset_rebuild import (
     scan_assets,
     get_architect_tree_data,
     get_latest_snapshot,
+    save_snapshot,
     update_board_logic,
     set_current_task_logic,
     get_git_logs_data,
@@ -81,7 +82,7 @@ async def read_active_tasks():
         return {"status": "success", "data": snapshot.get("active_tasks", {})}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
-
+        
 @router.post("/api/assets/tasks")
 async def update_active_tasks(
     action: str = Body(..., embed=True),
@@ -94,6 +95,11 @@ async def update_active_tasks(
         new_tasks = StateLightLogic.process_action(current_tasks, path, action, node)
         if new_tasks is None:
              return {"status": "error", "msg": "动作在当前状态下不被允许"}
+        
+        # 👈 增加落盘保存
+        board = snapshot.get("board", {})
+        save_snapshot(board, new_tasks)
+        
         return {"status": "success", "data": new_tasks}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

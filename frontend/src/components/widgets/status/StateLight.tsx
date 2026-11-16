@@ -29,7 +29,7 @@ export function StateLight({ color, shape, size = "md" }: StateLightProps) {
 
   return (
     <Icon 
-      className={`shrink-0 ${color}`} 
+      className={`shrink-0 ${color} ${shape === "triangle" ? "rotate-90" : ""}`} 
       size={px} 
       strokeWidth={0} 
       fill="currentColor" 

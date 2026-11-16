@@ -97,7 +97,7 @@ export function MarkdownText({
 
           {/* 4. 状态灯：绝对定位叠加在最右侧，不占位、不打断背景 */}
           {renderRight && (
-            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center z-10">
               {renderRight(node)}
             </div>
           )}
