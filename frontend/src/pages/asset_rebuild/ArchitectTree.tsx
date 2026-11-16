@@ -1,7 +1,7 @@
 // 架构树容器（纯显示层，逻辑由 useAssetRebuild 提供）
 import { useState } from "react";
 import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown } from "lucide-react";
-import { SetAs, StateLight } from "@/components/widgets";
+import { SetAs, LightSlot } from "@/components/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 
@@ -42,8 +42,8 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
         <FileCode2 className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
         <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
       </div>
-      <div className="flex items-center justify-end shrink-0 gap-2 pr-2">
-        {lightConfig && <StateLight color={lightConfig.color} shape={lightConfig.shape} size={lightConfig.size} />}
+      <div className="pr-2">
+        <LightSlot config={lightConfig} />
       </div>
     </div>
   ) : (
@@ -62,8 +62,8 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           <span className="text-sm text-white truncate">{node.name}</span>
           {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
         </div>
-        <div className="flex items-center justify-end shrink-0 gap-2 pr-2">
-          {lightConfig && <StateLight color={lightConfig.color} shape={lightConfig.shape} size={lightConfig.size} />}
+        <div className="pr-2">
+          <LightSlot config={lightConfig} />
         </div>
       </div>
       {isExpanded && node.children && (

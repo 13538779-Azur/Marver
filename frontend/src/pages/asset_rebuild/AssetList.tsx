@@ -1,5 +1,5 @@
 // 资产清单容器（纯展示，数据与状态由 useAssetRebuild 提供）
-import { StateLight } from "@/components/widgets";
+import { LightSlot } from "@/components/widgets";
 import type { AssetRebuildAsset } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 
@@ -44,9 +44,7 @@ export function AssetList({
                 return (
                   <tr key={`${a.file}::${a.func}`} className="border-b border-border/40 hover:bg-muted/10">
                     <td className="py-1.5 px-3 flex justify-center items-center">
-                      {lightConfig && (
-                        <StateLight color={lightConfig.color} shape={lightConfig.shape} size={lightConfig.size} />
-                      )}
+                      <LightSlot config={lightConfig} />
                     </td>
                     <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.category}</td>
                     <td className="py-1.5 px-3 font-mono text-[#94a3b8]">{a.file}</td>

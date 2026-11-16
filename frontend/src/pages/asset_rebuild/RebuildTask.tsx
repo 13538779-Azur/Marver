@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
 import { uiText } from "@/layouts/uiText";
-import { ReadOnlyModule, RefreshButton, Button, StateLight } from "@/components/widgets";
+import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/components/widgets";
 import { MarkdownText } from "@/components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 import { GitHistory } from "@/components/GitHistory";
@@ -65,7 +65,7 @@ export function RebuildTask({
           renderRight={(node) => {
             // 👈 只有当前行亮出主任务灯
             if (node.rawLine === activeTaskLine && mainTaskLight) {
-              return <StateLight color={mainTaskLight.color} shape={mainTaskLight.shape} size={mainTaskLight.size} />;
+              return <LightSlot config={mainTaskLight} />;
             }
             return null;
           }}
@@ -113,7 +113,7 @@ export function RebuildTask({
                   {memoFiles.map((f: any) => (
                     <div key={f.path} className="flex items-center justify-between group">
                       <div className="flex items-center gap-3">
-                        {f.lightConfig && <StateLight color={f.lightConfig.color} shape={f.lightConfig.shape} size={f.lightConfig.size} />}
+                        <LightSlot config={f.lightConfig} />
                         <span className="text-[#94a3b8]">{f.path}</span>
                       </div>
                       <div className="flex gap-2 opacity-0 group-hover:opacity-100">

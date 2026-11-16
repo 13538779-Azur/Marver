@@ -30,6 +30,7 @@ export * from "./status/Feedback";
 export * from "./status/Skeleton";
 export * from "./status/StatusBadge";
 export * from "./status/StateLight";
+export * from "./status/LightSlot";
 
 // ==================== 6. 展示类 (Display) ====================
 export * from "./display/CodeTag";
