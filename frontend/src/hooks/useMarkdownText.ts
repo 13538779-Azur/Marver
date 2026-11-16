@@ -14,7 +14,6 @@ export function useMarkdownText(
   onChange: (val: string) => void,
   onEditingChange?: (isEditing: boolean) => void
 ) {
-  // ===== 1. 文本解析逻辑 =====
   const treeData = useMemo(() => {
     if (!value) return [];
     const lines = value.split("\n");
@@ -59,7 +58,6 @@ export function useMarkdownText(
     return rootNodes;
   }, [value]);
 
-  // ===== 2. 状态与 Ref =====
   const [isEditing, setIsEditing] = useState(false);
   const [draftText, setDraftText] = useState(value);
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
@@ -69,15 +67,6 @@ export function useMarkdownText(
     if (!isEditing) setDraftText(value);
   }, [value, isEditing]);
 
-  useEffect(() => {
-    if (isEditing && textareaRef.current) {
-      textareaRef.current.focus();
-      const len = textareaRef.current.value.length;
-      textareaRef.current.setSelectionRange(len, len);
-    }
-  }, [isEditing]);
-
-  // ===== 3. 动作控制 =====
   const enterEditMode = () => {
     if (!isEditing) {
       setIsEditing(true);
@@ -85,37 +74,21 @@ export function useMarkdownText(
     }
   };
 
-  const exitEditMode = () => {
-    if (!isEditing) return;
-    setIsEditing(false);
-    onEditingChange?.(false);
-    if (draftText !== value) {
-      onChange(draftText);
-    }
+  const handleBlur = () => {
+    // 核心：只退出，不在这里做保存。用 setTimeout 避开 React 的渲染焦点冲突
+    setTimeout(() => {
+      setIsEditing(false);
+      onEditingChange?.(false);
+      if (draftText !== value) {
+        onChange(draftText);
+      }
+    }, 100);
   };
 
   const toggleExpand = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setExpandedNodes(prev => ({ ...prev, [id]: !prev[id] }));
   };
-
-  // ===== 4. 核心：监听全局点击，判断是否失焦 =====
-  useEffect(() => {
-    if (!isEditing) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      // 如果点击的不是 textarea 区域，则退出编辑
-      if (textareaRef.current && !textareaRef.current.contains(event.target as Node)) {
-        exitEditMode();
-      }
-    };
-
-    // 使用 mousedown 确保在点击瞬间就判断，避免 click 的延迟
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isEditing, draftText, value]); // 依赖 draftText 和 value 以便拿到最新值执行 exit
 
   return {
     treeData,
@@ -125,7 +98,7 @@ export function useMarkdownText(
     expandedNodes,
     textareaRef,
     enterEditMode,
-    handleBlur: exitEditMode, // 暴露出去让原生 onBlur 也能用
+    handleBlur,
     toggleExpand,
   };
 }
