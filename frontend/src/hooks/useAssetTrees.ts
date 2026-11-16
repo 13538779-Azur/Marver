@@ -6,6 +6,31 @@ import type {
   AssetRebuildAsset
 } from "@/types/typesAssetRebuild";
 
+// 前端硬编码过滤名单（路径相对根目录）
+const EXCLUDE_PATHS = [
+  "frontend/package-lock.json",
+  "frontend/package.json",
+  "frontend/postcss.config.js",
+  "frontend/tailwind.config.ts",
+  "frontend/tsconfig.json",
+  "frontend/vite.config.ts",
+  "frontend/vitest.config.ts",
+  "docs"
+];
+
+function filterTree(node: AssetRebuildTreeNodeData): AssetRebuildTreeNodeData | null {
+  if (EXCLUDE_PATHS.includes(node.path)) {
+    return null;
+  }
+  if (node.children) {
+    const filteredChildren = node.children
+      .map(filterTree)
+      .filter((child): child is AssetRebuildTreeNodeData => child !== null);
+    return { ...node, children: filteredChildren };
+  }
+  return node;
+}
+
 export function useAssetTrees() {
   const { showToast } = useToast();
 
@@ -19,8 +44,12 @@ export function useAssetTrees() {
     setLoadingTreeData(true);
     try {
       const d = await serviceAssetRebuild.fetchArchitectTree();
-      if (d.status === "success") setTreeData(d.tree);
-      else showToast({ type: "error", title: "获取架构树失败", message: d.msg });
+      if (d.status === "success") {
+        const filteredData = filterTree(d.tree);
+        setTreeData(filteredData);
+      } else {
+        showToast({ type: "error", title: "获取架构树失败", message: d.msg });
+      }
     } catch (e: any) {
       showToast({ type: "error", title: "网络错误", message: e.message });
     } finally {
