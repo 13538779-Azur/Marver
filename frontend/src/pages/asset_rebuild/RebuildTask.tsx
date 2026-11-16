@@ -113,7 +113,7 @@ export function RebuildTask({
                   {memoFiles.map((f: any) => (
                     <div key={f.path} className="flex items-center justify-between group">
                       <div className="flex items-center gap-3">
-                        <StateLight color={f.light.color} shape={f.light.shape} size={f.light.size} />
+                        {f.lightConfig && <StateLight color={f.lightConfig.color} shape={f.lightConfig.shape} size={f.lightConfig.size} />}
                         <span className="text-[#94a3b8]">{f.path}</span>
                       </div>
                       <div className="flex gap-2 opacity-0 group-hover:opacity-100">

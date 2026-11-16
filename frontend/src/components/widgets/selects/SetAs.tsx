@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { StateLight } from "../status/StateLight";
 
 export type SetAsOption = {
   value: string;
   label: string;
-  light?: { color: string; shape: "square" | "circle" | "triangle" | "pause" };
+  icon?: React.ReactNode; // 👈 只保留通用插槽
 };
 
 export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "bg-white/10 rounded-md", // 👈 高亮底色
+  activeClassName = "bg-white/10 rounded-md",
   isActive = false,
   children,
 }: {
@@ -52,7 +51,6 @@ export function SetAs({
   };
 
   return (
-    // 使用 relative 确保高亮只限制在当前容器内
     <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
       {children}
       {pos && (
@@ -74,13 +72,7 @@ export function SetAs({
                 setPos(null);
               }}
             >
-              {opt.light && (
-                <StateLight
-                  color={opt.light.color}
-                  shape={opt.light.shape}
-                  size="sm"
-                />
-              )}
+              {opt.icon && <div className="shrink-0">{opt.icon}</div>}
               <span className="truncate">{opt.label}</span>
             </button>
           ))}

@@ -37,7 +37,7 @@ export function useActiveTask(
       .map(([path, state]) => ({
         path,
         status: state.status,
-        light: state.lightConfig,
+        lightConfig: state.lightConfig,
       }));
   }, [viewTaskData]);
 
@@ -48,7 +48,7 @@ export function useActiveTask(
       .map(([path, state]) => ({
         path,
         status: state.status,
-        light: state.lightConfig,
+        lightConfig: state.lightConfig,
       }));
   }, [viewTaskData]);
 
