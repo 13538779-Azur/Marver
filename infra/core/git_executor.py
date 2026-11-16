@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""git_executor.py —— 负责执行 git 命令并解析输出"""
+"""git_executor.py —— 纯底层工具：只负责执行 git 命令并解析输出，绝不操作业务数据"""
 import subprocess
 from infra.core.paths import BASE_DIR
 
 def run_git(args: list[str]) -> str:
+    """在项目根目录执行 git 命令，返回 stdout 字符串"""
     try:
         result = subprocess.run(
             ["git"] + args,
@@ -14,7 +15,7 @@ def run_git(args: list[str]) -> str:
         )
         return result.stdout.strip()
     except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"Git 执行失败: {e.stderr.strip()}")
+        raise RuntimeError(f"Git 执行失败: {e.stderr.strip() or e.stdout.strip()}")
 
 def get_current_hash() -> str:
     """获取当前 HEAD 的短 hash"""

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""asset_rebuild.py —— 架构树扫描、资产扫描、重构快照读写"""
+"""asset_rebuild.py —— 资产扫描、重构快照读写、核心业务支撑"""
 import ast
 import glob
 import json
@@ -8,8 +8,10 @@ from datetime import datetime
 from pathlib import Path
 from infra.core.paths import BASE_DIR, REBUILD_DIR
 from calculators.utils.time_utils import make_timestamp
+# 👈 业务层唯一允许调用 core 的地方
+from infra.core.git_executor import get_current_hash, get_recent_logs, commit_all
 
-# ==================== 架构树扫描 ====================
+# ==================== 架构树与资产扫描 ====================
 EXCLUDE_DIRS = {"venv", "__pycache__", ".git", "node_modules", "data", "dist", "build", ".vscode"}
 ALLOWED_SUFFIXES = {".py", ".tsx", ".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt", ".rst"}
 TRUNCATE_DIRS = {"Qlib_src"}
@@ -41,15 +43,16 @@ def _build_tree(directory: Path, root_path: Path, is_truncated: bool = False) ->
         pass
     return node
 
-def generate_architect_tree() -> str:
+def get_architect_tree_data() -> dict:
+    """生成并读取架构树数据"""
     root_path = Path(BASE_DIR)
     tree = _build_tree(root_path, root_path)
     target = os.path.join(REBUILD_DIR, "architect.json")
     with open(target, "w", encoding="utf-8") as f:
         json.dump(tree, f, ensure_ascii=False, indent=2)
-    return target
+    with open(target, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-# ==================== 资产扫描 ====================
 def _find_calc_root() -> Path:
     for p in Path(__file__).resolve().parents:
         cand = p / "calculators"
@@ -117,3 +120,55 @@ def save_snapshot(board_data: dict, active_tasks_data: dict) -> str:
     with open(target, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     return target
+
+# ==================== 业务逻辑调度区 ====================
+
+def update_board_logic(data: dict) -> dict:
+    """更新看板数据，并自动拉取当前 hash 打标记"""
+    snapshot = get_latest_snapshot()
+    board = data
+    
+    current_hash = get_current_hash()
+    if current_hash and "current_task" in board and board["current_task"]:
+        board["current_task"]["mark_git"] = current_hash
+        
+    snapshot["board"] = board
+    save_snapshot(board, snapshot.get("active_tasks", {}))
+    return board
+
+def set_current_task_logic(line_content: str) -> dict:
+    """纯业务逻辑：只将指定行设为当前任务，不碰任何文本解析"""
+    snapshot = get_latest_snapshot()
+    board = snapshot.get("board", {})
+    
+    # 文本原样保留，只记录当前任务
+    board["current_task"] = {
+        "title": line_content.strip(),
+        "intent": "",
+        "start_git": board.get("last_git", "")
+    }
+    
+    snapshot["board"] = board
+    save_snapshot(board, snapshot.get("active_tasks", {}))
+    return board
+
+def get_git_logs_data(last_hash: str) -> list:
+    """获取 Git 日志（唯一的 git 调用口）"""
+    return get_recent_logs(last_hash)
+
+def execute_git_logic(last_hash: str) -> dict:
+    """执行 Git 提交，并更新快照（唯一的 git 调用口）"""
+    new_hash = commit_all("auto commit")
+    
+    snapshot = get_latest_snapshot()
+    board = snapshot.get("board", {})
+    
+    if "current_task" in board and board["current_task"]:
+        board["current_task"]["mark_git"] = new_hash
+        
+    board["last_git"] = new_hash
+    snapshot["board"] = board
+    save_snapshot(board, snapshot.get("active_tasks", {}))
+    
+    new_logs = get_recent_logs(last_hash)
+    return {"hash": new_hash, "logs": new_logs}

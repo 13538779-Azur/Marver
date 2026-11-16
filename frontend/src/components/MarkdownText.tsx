@@ -33,7 +33,7 @@ export function MarkdownText({
   onToggleExpand,
   contextMenuOptions,
   onContextMenuSelect,
-  renderRight，
+  renderRight,
   textareaRef
 }: MarkdownTextProps) {
 
