@@ -115,7 +115,7 @@ def dump_bin_prep(runid: str) -> bool:
     print(f"[{runid}] [gen_bin] 开始转换 CSV 为 Qlib Bin 格式...")
     os.makedirs(DATA_QLIB_BIN, exist_ok=True)
     
-    script_path = BASE_DIR / "Qlib_src" / "scripts" / "dump_bin.py"
+    script_path = BASE_DIR / "qlib_src" / "scripts" / "dump_bin.py"
     if not script_path.exists():
         print(f"[{runid}] [gen_bin] 找不到 dump_bin 脚本: {script_path}")
         return False
