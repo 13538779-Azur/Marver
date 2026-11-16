@@ -2,10 +2,6 @@
  * 状态灯翻译官（纯逻辑，无副作用）
  * 根据业务规则，将角色和状态翻译为视觉属性
  */
-export function getStateLightConfig(
-  role: StateLightRole,
-  status: StateLightStatus = "modifying"
-): StateLightConfig | null {
   
   // ================= 1. 主线（有形状切换） =================
   if (role === "main") {

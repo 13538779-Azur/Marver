@@ -11,7 +11,6 @@ import { useAssetTrees } from "@/hooks/useAssetTrees";
 import { useTaskBoard } from "@/hooks/useTaskBoard";
 import { useActiveTask } from "@/hooks/useActiveTask";
 import { useGitLogs } from "@/hooks/useGitLogs";
-import { getStateLightConfig } from "@/hooks/useStateLight"; // 👈 直接引纯函数
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("board"); // 默认看板
@@ -82,8 +81,7 @@ export function AssetRebuild() {
       {activeTab === "list" && (
         <AssetList 
           assets={assetsData} 
-          taskData={taskBoard.activeTaskState} 
-          getLightConfig={getStateLightConfig} 
+          taskData={activeTaskComputed.viewTaskData} 
         />
       )}
       
