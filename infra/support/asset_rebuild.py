@@ -131,19 +131,39 @@ def update_board_logic(data: dict) -> dict:
     return board
 
 def set_current_task_logic(line_content: str) -> dict:
-    """纯业务逻辑：只将指定行设为当前任务，不碰任何文本解析"""
+    """纯业务逻辑：将指定行设为当前任务，并挂起旧的主任务"""
     snapshot = get_latest_snapshot()
     board = snapshot.get("board", {})
+    active_tasks = snapshot.get("active_tasks", {})
     
-    # 文本原样保留，只记录当前任务
+    line = line_content.strip()
+
+    # 1. 遍历并挂起所有正在修改的旧任务（无论 role 是什么，只要状态是 modifying/doing 一律挂起）
+    for key, state in active_tasks.items():
+        if state.get("status") in ["modifying", "doing"]:
+            state["status"] = "hung"
+
+    # 2. 将当前行设为新的主线任务
+    if line not in active_tasks:
+        active_tasks[line] = {
+            "role": "main",
+            "level": "file",
+            "status": "modifying"
+        }
+    else:
+        active_tasks[line]["role"] = "main"
+        active_tasks[line]["status"] = "modifying"
+
+    # 3. 更新 board 数据
     board["current_task"] = {
-        "title": line_content.strip(),
+        "title": line,
         "intent": "",
         "start_git": board.get("last_git", "")
     }
     
+    # 4. 保存快照
     snapshot["board"] = board
-    save_snapshot(board, snapshot.get("active_tasks", {}))
+    save_snapshot(board, active_tasks)
     return board
 
 def get_git_logs_data(last_hash: str) -> list:

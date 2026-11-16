@@ -23,15 +23,25 @@ export function useActiveTask(
     }
     return result;
   }, [activeTaskState]);
-
-  // 2. 当前主任务的灯
+  
+  // 2. 当前主任务的灯（如果后端没记录，绝对不强行亮灯）
   const mainTaskLight = useMemo(() => {
     if (!activeTaskLine) return null;
-    const status = viewTaskData[activeTaskLine]?.status || "modifying"; // 默认 doing
+    const status = viewTaskData[activeTaskLine]?.status;
+    if (!status) return null; // 👈 找不到就不亮，杜绝凭空出现的红灯
     return getStateLightConfig("main", status);
   }, [viewTaskData, activeTaskLine]);
 
-  // 3. 派生关联文件列表（从纯视图中过滤，带灯）
+  // 3. 计算主任务的下一个状态
+  const nextMainTaskStatus = useMemo(() => {
+    if (!activeTaskLine) return null;
+    const currentStatus = viewTaskData[activeTaskLine]?.status || "modifying";
+    if (currentStatus === "modifying") return "smoking";
+    if (currentStatus === "smoking") return "done";
+    return null; // done 之后不可点
+  }, [viewTaskData, activeTaskLine]);
+
+  // 4. 派生关联文件列表（从纯视图中过滤）
   const relatedFiles = useMemo(() => {
     return Object.entries(viewTaskData)
       .filter(([_, state]) => state.role === "related")
@@ -42,7 +52,7 @@ export function useActiveTask(
       }));
   }, [viewTaskData]);
 
-  // 4. 派生备忘文件列表（从纯视图中过滤，带灯）
+  // 5. 派生备忘文件列表（从纯视图中过滤）
   const memoFiles = useMemo(() => {
     return Object.entries(viewTaskData)
       .filter(([_, state]) => state.role === "memo")
@@ -53,33 +63,27 @@ export function useActiveTask(
       }));
   }, [viewTaskData]);
 
-  // 5. 任务规划区的右键菜单
+  // 6. 任务规划区的右键菜单（纯化版：只有设为当前任务）
   const getContextMenuOptions = useCallback((node: any) => {
     if (!node || !node.rawLine.trim()) return [];
     const line = node.rawLine.trim();
-    
-    if (line === activeTaskLine) {
-      return [
-        { value: "none", label: "当前任务" },
-        { value: "status_modifying", label: "标记进行中" },
-        { value: "status_hung", label: "标记挂起" },
-        { value: "status_smoking", label: "标记冒烟" },
-        { value: "status_done", label: "标记完成" },
-      ];
-    }
-    return [{ value: "load_task", label: "载入为当前任务" }];
+    if (line === activeTaskLine) return [];
+    return [{ value: "load_task", label: "设为当前任务" }];
   }, [activeTaskLine]);
-  
- // 6. 提供给 MarkdownText 的行灯映射（消灭容器的 if 逻辑）
+
+  // 7. 提供给 MarkdownText 的行灯映射（当前行用 mainTaskLight，其他行用 viewTaskData）
   const getMarkdownNodeLight = useCallback((rawLine: string) => {
-    if (!rawLine || !mainTaskLight) return null;
+    if (!rawLine) return null;
+    // 如果是当前行，返回强制的主任务灯
     if (rawLine === activeTaskLine) return mainTaskLight;
-    return null;
-  }, [activeTaskLine, mainTaskLight]);
+    // 如果是其他行（比如被挂起的旧任务），返回它在 viewTaskData 里的灯
+    return viewTaskData[rawLine]?.lightConfig || null;
+  }, [activeTaskLine, mainTaskLight, viewTaskData]);
 
   return {
-    viewTaskData, // 👈 向外暴露洗净的数据
+    viewTaskData,
     mainTaskLight,
+    nextMainTaskStatus,
     relatedFiles,
     memoFiles,
     getContextMenuOptions,

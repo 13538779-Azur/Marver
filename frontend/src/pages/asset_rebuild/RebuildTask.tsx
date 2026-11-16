@@ -12,7 +12,9 @@ export function RebuildTask({
   taskRequirementData,
   activeTaskLine,
   mainTaskLight,
-  getMarkdownNodeLight, // 👈 新增解构
+  getMarkdownNodeLight, 
+  nextMainTaskStatus,
+  onUpdateMainTaskStatus,
   loading,
   onAutoSaveRequirement,
   onSetCurrentTask,
@@ -63,9 +65,25 @@ export function RebuildTask({
           onToggleExpand={markdown.toggleExpand}
           contextMenuOptions={getContextMenuOptions}
           onContextMenuSelect={handleTaskMenuAction}
-          renderRight={(node) => (
-            <LightSlot config={getMarkdownNodeLight(node.rawLine)} />
-          )}
+          renderRight={(node) => {
+            const config = getMarkdownNodeLight(node.rawLine);
+            if (!config) return null;
+
+            return (
+              <div 
+                className={`pointer-events-auto flex items-center justify-center ${nextMainTaskStatus ? "cursor-pointer hover:opacity-80" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (nextMainTaskStatus) {
+                    onUpdateMainTaskStatus(nextMainTaskStatus);
+                  }
+                }}
+                title={nextMainTaskStatus ? `点击切换为 ${nextMainTaskStatus}` : "已完成"}
+              >
+                <LightSlot config={config} />
+              </div>
+            );
+          }}
         />
       </div>
 

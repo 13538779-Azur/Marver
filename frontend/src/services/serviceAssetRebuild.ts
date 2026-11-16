@@ -17,7 +17,8 @@ export const serviceAssetRebuild = {
 
   // ===== 2. 状态 =====
   fetchActiveTaskState: async () => {
-    const res = await fetch(`${BASE_URL}/assets/tasks`);
+    // 加上时间戳，防止浏览器 304 缓存
+    const res = await fetch(`${BASE_URL}/assets/tasks?t=${Date.now()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },

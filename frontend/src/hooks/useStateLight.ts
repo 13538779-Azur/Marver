@@ -1,8 +1,9 @@
 import type { StateLightShape, StateLightSize } from "@/components/widgets/status/StateLight";
+import type { AssetRebuildTaskState } from "@/types/typesAssetRebuild";
 
-// 统一定义输入的业务类型
-export type StateLightRole = "main" | "related" | "memo";
-export type StateLightStatus = "doing" | "paused" | "done";
+// 统一定义输入的业务类型（直接从业务类型派生，彻底对齐）
+export type StateLightRole = AssetRebuildTaskState["role"];
+export type StateLightStatus = AssetRebuildTaskState["status"];
 
 // 统一定义输出的渲染配置类型
 export interface StateLightConfig {
@@ -17,38 +18,40 @@ export interface StateLightConfig {
  */
 export function getStateLightConfig(
   role: StateLightRole,
-  status: StateLightStatus = "doing"
+  status: StateLightStatus = "modifying"
 ): StateLightConfig | null {
   
-  // ================= 1. 主线（只对任务） =================
+  // ================= 1. 主线（有形状切换） =================
   if (role === "main") {
-    // 主线尺寸始终固定为 lg
-    if (status === "paused") {
-      return { color: "text-gray-500", shape: "pause", size: "lg" };
+    if (status === "hung" || status === "smoking") {
+      return { color: "text-blue-500", shape: "pause", size: "lg" };
     }
     if (status === "done") {
       return { color: "text-green-500", shape: "circle", size: "lg" };
     }
-    // 默认：进行中
+    // modifying (doing)
     return { color: "text-red-500", shape: "triangle", size: "lg" };
   }
 
-  // ================= 2. 关联文件 =================
+  // ================= 2. 关联文件（始终圆点） =================
   if (role === "related") {
+    if (status === "hung" || status === "smoking") {
+      return { color: "text-blue-500", shape: "circle", size: "md" };
+    }
     if (status === "done") {
       return { color: "text-green-500", shape: "circle", size: "xs" };
     }
-    // 默认：进行中（橙色 md）
+    // modifying (doing)
     return { color: "text-orange-500", shape: "circle", size: "md" };
   }
 
-  // ================= 3. 备忘文件 =================
+  // ================= 3. 备忘文件（只有两态，始终圆点） =================
   if (role === "memo") {
     if (status === "done") {
       return { color: "text-green-500", shape: "circle", size: "xs" };
     }
-    // 默认：进行中（蓝色 md）
-    return { color: "text-blue-500", shape: "circle", size: "md" };
+    // modifying (doing) - 默认紫色
+    return { color: "text-purple-500", shape: "circle", size: "md" };
   }
 
   return null;
