@@ -1,43 +1,55 @@
-export type StateLightConfig = {
+import type { StateLightShape, StateLightSize } from "@/components/widgets/status/StateLight";
+
+// 统一定义输入的业务类型
+export type StateLightRole = "main" | "related" | "memo";
+export type StateLightStatus = "doing" | "paused" | "done";
+
+// 统一定义输出的渲染配置类型
+export interface StateLightConfig {
   color: string;
-  shape: "circle" | "triangle" | "pause";
-  size: "xs" | "sm" | "md" | "lg";
-};
+  shape: StateLightShape;
+  size: StateLightSize;
+}
 
-export function useStateLight() {
-  /**
-   * 根据业务状态返回对应的状态灯配置（不包含渲染）
-   */
-  const getLightConfig = (role?: string, status?: string): StateLightConfig | null => {
-    if (!role && !status) return null;
+/**
+ * 状态灯翻译官（纯逻辑，无副作用）
+ * 根据业务规则，将角色和状态翻译为视觉属性
+ */
+export function getStateLightConfig(
+  role: StateLightRole,
+  status: StateLightStatus = "doing"
+): StateLightConfig | null {
+  
+  // ================= 1. 主线（只对任务） =================
+  if (role === "main") {
+    // 主线尺寸始终固定为 lg
+    if (status === "paused") {
+      return { color: "text-gray-500", shape: "pause", size: "lg" };
+    }
+    if (status === "done") {
+      return { color: "text-green-500", shape: "circle", size: "lg" };
+    }
+    // 默认：进行中
+    return { color: "text-red-500", shape: "triangle", size: "lg" };
+  }
 
-    // 1. 已完成：超小绿圆点
+  // ================= 2. 关联文件 =================
+  if (role === "related") {
     if (status === "done") {
       return { color: "text-green-500", shape: "circle", size: "xs" };
     }
+    // 默认：进行中（橙色 md）
+    return { color: "text-orange-500", shape: "circle", size: "md" };
+  }
 
-    // 2. 挂起/冒烟：小号蓝色暂停键
-    if (status === "hung" || status === "smoking") {
-      return { color: "text-blue-500", shape: "pause", size: "sm" };
+  // ================= 3. 备忘文件 =================
+  if (role === "memo") {
+    if (status === "done") {
+      return { color: "text-green-500", shape: "circle", size: "xs" };
     }
+    // 默认：进行中（蓝色 md）
+    return { color: "text-blue-500", shape: "circle", size: "md" };
+  }
 
-    // 3. 当前任务：大号红色三角形
-    if (role === "main") {
-      return { color: "text-red-500", shape: "triangle", size: "lg" };
-    }
-
-    // 4. 关联/备忘：中号橙色圆点
-    if (role === "related") {
-      return { color: "text-orange-500", shape: "circle", size: "md" };
-    }
-
-    // 5. 备用：中号灰色圆点
-    if (status === "standby") {
-      return { color: "text-gray-500", shape: "circle", size: "md" };
-    }
-
-    return null;
-  };
-
-  return { getLightConfig };
+  return null;
 }

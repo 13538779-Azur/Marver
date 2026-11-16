@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 
-export interface MarkdownTreeNode {
+// 👈 统一命名：只叫 Node，属于 MarkdownText 体系
+export interface MarkdownNode {
   id: string;          
   prefix: string;      
   text: string;        
   rawLine: string;     
   level: number;       
-  children: MarkdownTreeNode[];
+  children: MarkdownNode[];
 }
 
-export function useMarkdownTree(
+export function useMarkdownText(
   value: string,
   onChange: (val: string) => void,
   onEditingChange?: (isEditing: boolean) => void
@@ -19,8 +20,8 @@ export function useMarkdownTree(
     if (!value) return [];
 
     const lines = value.split("\n");
-    const rootNodes: MarkdownTreeNode[] = [];
-    const stack: { level: number; node: MarkdownTreeNode }[] = [];
+    const rootNodes: MarkdownNode[] = [];
+    const stack: { level: number; node: MarkdownNode }[] = [];
 
     let currentLevel = 1;
 
@@ -48,7 +49,7 @@ export function useMarkdownTree(
         currentLevel = 3;
       }
 
-      const newNode: MarkdownTreeNode = {
+      const newNode: MarkdownNode = {
         id: `line-${index}`,
         prefix,
         text: nodeText.trim(),
@@ -79,12 +80,10 @@ export function useMarkdownTree(
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // 同步外部传入的值
   useEffect(() => {
     if (!isEditing) setDraftText(value);
   }, [value, isEditing]);
 
-  // 编辑态聚焦
   useEffect(() => {
     if (isEditing && textareaRef.current) {
       textareaRef.current.focus();

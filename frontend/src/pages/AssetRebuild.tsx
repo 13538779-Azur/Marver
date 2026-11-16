@@ -7,50 +7,33 @@ import { RebuildTask } from "./asset_rebuild/RebuildTask";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 import { Button, RefreshButton } from "@/components/widgets";
 
-// 👈 引入四个独立的小 Hook
 import { useAssetTrees } from "@/hooks/useAssetTrees";
-import { useActiveTasks } from "@/hooks/useActiveTasks";
 import { useTaskBoard } from "@/hooks/useTaskBoard";
+import { useActiveTask } from "@/hooks/useActiveTask";
 import { useGitLogs } from "@/hooks/useGitLogs";
+import { getStateLightConfig } from "@/hooks/useStateLight"; // 👈 直接引纯函数
 
 export function AssetRebuild() {
-  const [activeTab, setActiveTab] = useState<AssetRebuildTab>("board");
+  const [activeTab, setActiveTab] = useState<AssetRebuildTab>("board"); // 默认看板
   const [isBoardEditing, setIsBoardEditing] = useState(false); 
   
-  // 1. 组装标的物 Hook
-  const {
-    treeData, loadingTreeData, fetchTree,
-    assetsData, loadingAssetsData, fetchAssets
-  } = useAssetTrees();
+  const { treeData, loadingTreeData, fetchTree, assetsData, loadingAssetsData, fetchAssets } = useAssetTrees();
+  
+  // 👈 所有任务数据和拉取动作都在 taskBoard 里
+  const taskBoard = useTaskBoard();
+  
+  // 👈 纯计算层
+  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
+  
+  const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
 
-  // 2. 组装状态灯/红绿灯 Hook
-  const {
-    activeTaskState, fetchActiveTaskState, handleTaskAction,
-    getLightConfig, getMenuOptions
-  } = useActiveTasks();
-
-  // 3. 组装看板文本 Hook
-  const {
-    taskRequirementData, activeTaskLine, loadingBoardData, savingBoardData,
-    fetchBoardData, saveTaskRequirement, autoSaveTaskRequirement, 
-    setCurrentTask, getContextMenuOptions
-  } = useTaskBoard();
-
-  // 4. 组装 Git 记录 Hook
-  const {
-    gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit
-  } = useGitLogs();
-
-  // 初始化拉取所有数据
   useEffect(() => {
     fetchTree();
     fetchAssets();
-    fetchActiveTaskState();
-    fetchBoardData();
+    taskBoard.fetchBoardData(); // 初始化全量状态
     fetchGitLogs();
-  }, [fetchTree, fetchAssets, fetchActiveTaskState, fetchBoardData, fetchGitLogs]);
+  }, [fetchTree, fetchAssets, fetchGitLogs]);
 
-  // 切换 Tab 时，重置看板编辑态
   useEffect(() => {
     setIsBoardEditing(false);
   }, [activeTab]);
@@ -59,12 +42,11 @@ export function AssetRebuild() {
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <Title>{uiText.pageTitle || "calculators 资产与架构"}</Title>
 
-      {/* 顶部 Tab 与 工具按钮栏 */}
       <div className="flex items-center justify-between border-b border-border/50">
         <div className="flex">
           {([
-            ["board", uiText.tabBoard || "任务看板"], 
-            ["tree", uiText.tabTree || "项目架构"],
+            ["board", uiText.tabBoard || "任务看板"],
+            ["tree", uiText.tabTree || "项目架构"], 
             ["list", uiText.tabList || "资产清单"]
           ] as [AssetRebuildTab, string][]).map(([key, label]) => (
             <button
@@ -78,53 +60,52 @@ export function AssetRebuild() {
         </div>
 
         <div className="pb-1 flex items-center min-h-[36px]">
-          {activeTab === "tree" && (
-            <RefreshButton loading={loadingTreeData} onClick={fetchTree} />
-          )}
-          {activeTab === "list" && (
-            <RefreshButton loading={loadingAssetsData} onClick={fetchAssets} />
-          )}
+          {activeTab === "tree" && <RefreshButton loading={loadingTreeData} onClick={fetchTree} />}
+          {activeTab === "list" && <RefreshButton loading={loadingAssetsData} onClick={fetchAssets} />}
           {activeTab === "board" && isBoardEditing && (
-            <Button 
-              type="button"
-              variant="primary"
-              disabled={savingBoardData}
-              onClick={() => saveTaskRequirement(taskRequirementData, true)}
-            >
-              {savingBoardData ? "保存中..." : "存储任务"}
+            <Button type="button" variant="primary" disabled={taskBoard.savingBoardData} onClick={() => taskBoard.saveTaskRequirement(taskBoard.taskRequirementData, true)}>
+              {taskBoard.savingBoardData ? "保存中..." : "存储任务"}
             </Button>
           )}
         </div>
       </div>
 
-      {/* 子页面容器渲染区 */}
       {activeTab === "tree" && (
-        <ArchitectTree
-          treeData={treeData}
-          taskData={activeTaskState}
-          onAction={handleTaskAction}
-          getMenuOptions={getMenuOptions}
-          getLightConfig={getLightConfig}
+        <ArchitectTree 
+          treeData={treeData} 
+          taskData={taskBoard.activeTaskState} 
+          onAction={() => {}} // 树暂不操作
+          getMenuOptions={() => []} 
+          getLightConfig={getStateLightConfig} 
         />
       )}
       
       {activeTab === "list" && (
-        <AssetList
-          assets={assetsData}
-          taskData={activeTaskState}
-          getLightConfig={getLightConfig}
+        <AssetList 
+          assets={assetsData} 
+          taskData={taskBoard.activeTaskState} 
+          getLightConfig={getStateLightConfig} 
         />
       )}
       
       {activeTab === "board" && (
         <RebuildTask
-          taskRequirementData={taskRequirementData}
-          activeTaskState={activeTaskState}
-          loading={loadingBoardData}
-          onAutoSaveRequirement={autoSaveTaskRequirement}
-          onSetCurrentTask={setCurrentTask}
-          activeTaskLine={activeTaskLine}
-          getContextMenuOptions={getContextMenuOptions}
+          markdown={taskBoard.markdown}
+          taskRequirementData={taskBoard.taskRequirementData}
+          activeTaskLine={taskBoard.activeTaskLine}
+          mainTaskLight={activeTaskComputed.mainTaskLight}
+          loading={taskBoard.loadingBoardData}
+          onAutoSaveRequirement={taskBoard.autoSaveTaskRequirement}
+          onSetCurrentTask={taskBoard.setCurrentTask}
+          onLoadPrev={taskBoard.loadPrevTask}
+          onLoadNext={taskBoard.loadNextTask}
+          getContextMenuOptions={activeTaskComputed.getContextMenuOptions}
+          handleTaskMenuAction={taskBoard.handleTaskMenuAction}
+          relatedFiles={activeTaskComputed.relatedFiles}
+          memoFiles={activeTaskComputed.memoFiles}
+          onRemoveRelated={taskBoard.removeRelated}
+          onRemoveMemo={taskBoard.removeMemo}
+          onMemoDone={taskBoard.markMemoDone}
           gitLogsData={gitLogsData}
           loadingGitLogs={loadingGitLogs}
           executingGit={executingGit}

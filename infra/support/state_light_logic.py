@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""asset_state_machine.py —— 资产重构红绿灯状态机（纯逻辑）"""
+"""state_light_logic.py —— 状态灯状态流转逻辑"""
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 
-class AssetTrafficLogic:
+class StateLightLogic:
     
     @staticmethod
     def _get_files_recursive(node: dict) -> List[str]:
@@ -13,7 +13,7 @@ class AssetTrafficLogic:
             files.append(node["path"])
         elif node.get("children"):
             for child in node["children"]:
-                files.extend(AssetTrafficLogic._get_files_recursive(child))
+                files.extend(StateLightLogic._get_files_recursive(child))
         return files
 
     @staticmethod
@@ -50,7 +50,7 @@ class AssetTrafficLogic:
             elif action == "main_module" and node:
                 # 规则 2：文件夹作为主，下面的文件排队
                 new_tasks[path] = {"role": "main", "level": "module", "status": "modifying", "group_id": group_id}
-                files = sorted(AssetTrafficLogic._get_files_recursive(node))
+                files = sorted(StateLightLogic._get_files_recursive(node))
                 for idx, f in enumerate(files):
                     new_tasks[f] = {
                         "role": "main" if idx == 0 else "related",

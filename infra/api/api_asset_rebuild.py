@@ -8,7 +8,7 @@ from infra.support.asset_rebuild import (
     get_latest_snapshot, save_snapshot
 )
 from infra.support.asset_plan_writer import write_asset_plan
-from infra.support.asset_state_machine import AssetTrafficLogic
+from infra.support.state_light_logic import StateLightLogic
 
 router = APIRouter()
 
@@ -86,7 +86,7 @@ async def update_active_tasks(
     try:
         snapshot = get_latest_snapshot()
         current_tasks = snapshot.get("active_tasks", {})
-        new_tasks = AssetTrafficLogic.process_action(current_tasks, path, action, node)
+        new_tasks = StateLightLogic.process_action(current_tasks, path, action, node)
         if new_tasks is None:
              return {"status": "error", "msg": "动作在当前状态下不被允许"}
         save_snapshot(snapshot.get("board", {}), new_tasks)
