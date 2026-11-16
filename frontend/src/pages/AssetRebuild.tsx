@@ -22,7 +22,7 @@ export function AssetRebuild() {
   const taskBoard = useTaskBoard();
   
   // 👈 纯计算层
-  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine, activeTaskComputed.viewTaskData);
+  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
   
   const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
 
