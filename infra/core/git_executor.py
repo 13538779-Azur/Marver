@@ -41,10 +41,40 @@ def get_recent_logs(last_hash: str = "", limit: int = 20) -> list[dict]:
         for line in output.split("\n"):
             parts = line.split("|", 2)
             if len(parts) == 3:
+                commit_hash = parts[0]
+                time_str = parts[1]
+                message = parts[2]
+                
+                stats_output = run_git(["show", "--numstat", "--format=", commit_hash])
+                files_changed = 0
+                insertions = 0
+                deletions = 0
+                files = []
+                
+                if stats_output:
+                    for stat_line in stats_output.strip().split("\n"):
+                        if not stat_line.strip():
+                            continue
+                        stat_parts = stat_line.split("\t")
+                        if len(stat_parts) == 3:
+                            ins, dels, fpath = stat_parts
+                            files_changed += 1
+                            if ins != "-":
+                                insertions += int(ins)
+                            if dels != "-":
+                                deletions += int(dels)
+                            files.append(fpath)
+                            
                 logs.append({
-                    "hash": parts[0],
-                    "time": parts[1],
-                    "message": parts[2]
+                    "hash": commit_hash,
+                    "time": time_str,
+                    "message": message,
+                    "stats": {
+                        "files_changed": files_changed,
+                        "insertions": insertions,
+                        "deletions": deletions
+                    },
+                    "files": files
                 })
         return logs
     except RuntimeError:
