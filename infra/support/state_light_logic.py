@@ -90,12 +90,14 @@ class StateLightLogic:
                 
             group_id = new_tasks[path].get("group_id")
             is_module = new_tasks[path].get("level") == "module"
+            is_task = new_tasks[path].get("level") == "task" # 👈 判断是不是任务文本
             
             for k in new_tasks:
                 if new_tasks[k].get("group_id") == group_id:
                     new_tasks[k]["status"] = "smoking"
-            
-            if not is_module:
+                    
+           # 👈 只有真实文件（不是模块也不是任务文本）才降级为 related
+            if not is_module and not is_task:
                 new_tasks[path]["role"] = "related"
                 next_hung = next((k for k in new_tasks if new_tasks[k].get("group_id") == group_id 
                                   and new_tasks[k].get("status") == "hung" and new_tasks[k].get("level") == "file"), None)
