@@ -91,6 +91,7 @@ export function AssetRebuild() {
           taskRequirementData={taskBoard.taskRequirementData}
           activeTaskLine={taskBoard.activeTaskLine}
           mainTaskLight={activeTaskComputed.mainTaskLight}
+          getMarkdownNodeLight={activeTaskComputed.getMarkdownNodeLight}
           loading={taskBoard.loadingBoardData}
           onAutoSaveRequirement={taskBoard.autoSaveTaskRequirement}
           onSetCurrentTask={taskBoard.setCurrentTask}

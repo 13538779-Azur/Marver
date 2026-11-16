@@ -27,7 +27,8 @@ export function useActiveTask(
   // 2. 当前主任务的灯
   const mainTaskLight = useMemo(() => {
     if (!activeTaskLine) return null;
-    return viewTaskData[activeTaskLine]?.lightConfig || null;
+    const status = viewTaskData[activeTaskLine]?.status || "modifying"; // 默认 doing
+    return getStateLightConfig("main", status);
   }, [viewTaskData, activeTaskLine]);
 
   // 3. 派生关联文件列表（从纯视图中过滤，带灯）
@@ -68,6 +69,13 @@ export function useActiveTask(
     }
     return [{ value: "load_task", label: "载入为当前任务" }];
   }, [activeTaskLine]);
+  
+ // 6. 提供给 MarkdownText 的行灯映射（消灭容器的 if 逻辑）
+  const getMarkdownNodeLight = useCallback((rawLine: string) => {
+    if (!rawLine || !mainTaskLight) return null;
+    if (rawLine === activeTaskLine) return mainTaskLight;
+    return null;
+  }, [activeTaskLine, mainTaskLight]);
 
   return {
     viewTaskData, // 👈 向外暴露洗净的数据
@@ -75,5 +83,6 @@ export function useActiveTask(
     relatedFiles,
     memoFiles,
     getContextMenuOptions,
+    getMarkdownNodeLight,
   };
 }

@@ -12,6 +12,7 @@ export function RebuildTask({
   taskRequirementData,
   activeTaskLine,
   mainTaskLight,
+  getMarkdownNodeLight, // 👈 新增解构
   loading,
   onAutoSaveRequirement,
   onSetCurrentTask,
@@ -62,13 +63,9 @@ export function RebuildTask({
           onToggleExpand={markdown.toggleExpand}
           contextMenuOptions={getContextMenuOptions}
           onContextMenuSelect={handleTaskMenuAction}
-          renderRight={(node) => {
-            // 👈 只有当前行亮出主任务灯
-            if (node.rawLine === activeTaskLine && mainTaskLight) {
-              return <LightSlot config={mainTaskLight} />;
-            }
-            return null;
-          }}
+          renderRight={(node) => (
+            <LightSlot config={getMarkdownNodeLight(node.rawLine)} />
+          )}
         />
       </div>
 
