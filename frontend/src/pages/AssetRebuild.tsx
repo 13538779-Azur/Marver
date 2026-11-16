@@ -14,7 +14,7 @@ import { useTaskBoard } from "@/hooks/useTaskBoard";
 import { useGitLogs } from "@/hooks/useGitLogs";
 
 export function AssetRebuild() {
-  const [activeTab, setActiveTab] = useState<AssetRebuildTab>("tree");
+  const [activeTab, setActiveTab] = useState<AssetRebuildTab>("board");
   const [isBoardEditing, setIsBoardEditing] = useState(false); 
   
   // 1. 组装标的物 Hook
@@ -63,9 +63,9 @@ export function AssetRebuild() {
       <div className="flex items-center justify-between border-b border-border/50">
         <div className="flex">
           {([
-            ["tree", uiText.tabTree || "项目架构"], 
-            ["list", uiText.tabList || "资产清单"], 
-            ["board", uiText.tabBoard || "任务看板"]
+            ["board", uiText.tabBoard || "任务看板"], 
+            ["tree", uiText.tabTree || "项目架构"],
+            ["list", uiText.tabList || "资产清单"]
           ] as [AssetRebuildTab, string][]).map(([key, label]) => (
             <button
               key={key}
