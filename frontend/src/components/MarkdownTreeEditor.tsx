@@ -9,7 +9,7 @@ interface MarkdownTreeEditorProps {
   activeTaskLine?: string;
   contextMenuOptions?: (node: MarkdownTreeNode) => SetAsOption[];
   onContextMenuSelect?: (action: string, node: MarkdownTreeNode) => void;
-  onEditingChange?: (isEditing: boolean) => void; // 👈 新增回调
+  onEditingChange?: (isEditing: boolean) => void;
 }
 
 export function MarkdownTreeEditor({
@@ -38,7 +38,6 @@ export function MarkdownTreeEditor({
     }
   }, [isEditing]);
 
-  // 封装进入编辑态，确保通知外层
   const enterEditMode = () => {
     if (!isEditing) {
       setIsEditing(true);
@@ -53,7 +52,7 @@ export function MarkdownTreeEditor({
 
   const handleBlur = () => {
     setIsEditing(false);
-    onEditingChange?.(false); // 👈 退出时通知外层
+    onEditingChange?.(false);
     if (draftText !== value) {
       onChange(draftText);
     }
@@ -69,21 +68,23 @@ export function MarkdownTreeEditor({
     const lineLeft = node.level > 0 ? (node.level * indentStep) - 8 : 0;
 
     const nodeContent = (
-      <div className="relative group w-full">
+      // 外层只负责缩进和相对定位
+      <div className="relative w-full" style={{ paddingLeft: `${paddingLeft}px` }}>
+        {/* 层级细竖线 */}
         {node.level > 0 && (
-          <div className="absolute top-0 bottom-0 w-px bg-border/40" style={{ left: `${lineLeft}px` }} />
+          <div className="absolute top-0 bottom-0 w-px bg-border/40 z-10" style={{ left: `${lineLeft}px` }} />
         )}
         
+        {/* 内容区：把行高和间距放在这里，高亮就会完全包裹它 */}
         <div 
-          className="flex items-start py-1.5 hover:bg-white/5 rounded cursor-text transition-colors w-full"
-          style={{ paddingLeft: `${paddingLeft}px` }}
-          onClick={enterEditMode} // 👈 改为统一入口
+          className="flex items-start hover:bg-white/5 rounded cursor-text transition-colors w-full py-1.5"
+          onClick={enterEditMode}
         >
           <div className="w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 cursor-pointer" onClick={(e) => hasChildren && toggleExpand(node.id, e)}>
             {hasChildren && (isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />)}
           </div>
           
-          <div className="flex-1 text-sm leading-6 flex justify-between items-center">
+          <div className="flex-1 text-sm leading-6 flex items-center justify-between">
             <div>
               {node.level === 0 ? (
                  <span className="text-white font-bold">{node.text}</span>
@@ -148,14 +149,12 @@ export function MarkdownTreeEditor({
       {isEditing ? (
         renderEditor()
       ) : (
-        <div 
-          className="relative min-h-[200px] cursor-text"
-          onClick={(e) => { if (e.target === e.currentTarget) enterEditMode(); }} // 👈 改为统一入口
-        >
-          <div className="absolute left-0 top-2 bottom-2 w-[2px] bg-border/50 rounded-full" />
+        <div className="relative min-h-[200px] cursor-text">
+          <div className="absolute left-0 top-2 bottom-2 w-[2px] bg-border/50 rounded-full z-20 pointer-events-none" />
+          
           <div className="pl-4">
             {treeData.length === 0 ? (
-              <div className="text-sm text-[#475569] py-8">点击此处开始输入...</div>
+              <div className="text-sm text-[#475569] py-8" onClick={enterEditMode}>点击此处开始输入...</div>
             ) : (
               treeData.map(renderNode)
             )}

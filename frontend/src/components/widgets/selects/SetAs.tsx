@@ -1,4 +1,3 @@
-// 独立右键菜单组件：在鼠标位置弹出，选项可带状态灯。
 import { useEffect, useRef, useState } from "react";
 import { StateLight } from "../status/StateLight";
 
@@ -12,7 +11,7 @@ export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "bg-[#2a2d35] rounded-md",// 系统高亮色
+  activeClassName = "bg-white/10 rounded-md", // 👈 高亮底色
   isActive = false,
   children,
 }: {
@@ -29,12 +28,9 @@ export function SetAs({
   useEffect(() => {
     if (!pos) return;
     const close = () => setPos(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPos(null);
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPos(null); };
     const onClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node))
-        setPos(null);
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setPos(null);
     };
     window.addEventListener("click", close);
     window.addEventListener("keydown", onKey);
@@ -56,8 +52,8 @@ export function SetAs({
   };
 
   return (
-    // 只要 pos 存在（打开了菜单）或者 isActive 为 true（被设为当前任务），就一直保持高亮
-    <div onContextMenu={handleContextMenu} className={(pos || isActive) ? activeClassName : ""}>
+    // 使用 relative 确保高亮只限制在当前容器内
+    <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
       {children}
       {pos && (
         <div
