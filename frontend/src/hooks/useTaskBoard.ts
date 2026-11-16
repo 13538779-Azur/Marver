@@ -39,7 +39,9 @@ export function useTaskBoard() {
           plan_spec: boardRes.data.plan_spec || "",
           intent: boardRes.data.current_task?.intent || ""
         });
-        if (boardRes.data.current_task?.title) setActiveTaskLine(boardRes.data.current_task.title); 
+        if (boardRes.data.current_task?.title) {
+          setActiveTaskLine(boardRes.data.current_task.title); 
+        }
         if (boardRes.data.current_task?.status) setMainTaskStatus(boardRes.data.current_task.status);
       }
       

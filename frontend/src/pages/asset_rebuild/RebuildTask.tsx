@@ -53,6 +53,7 @@ export function RebuildTask({
           isEditing={markdown.isEditing}
           draftText={markdown.draftText}
           expandedNodes={markdown.expandedNodes}
+          textareaRef={markdown.textareaRef}
           activeTaskLine={activeTaskLine}
           onEnterEditMode={markdown.enterEditMode}
           onDraftTextChange={markdown.setDraftText}

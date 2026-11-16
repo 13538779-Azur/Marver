@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { SetAs, SetAsOption } from "@/components/widgets";
-import type { MarkdownNode } from "@/hooks/useMarkdownText"; // 👈 统一从 use 引入类型
+import type { MarkdownNode } from "@/hooks/useMarkdownText";
 
 interface MarkdownTextProps {
   treeData: MarkdownNode[];
@@ -18,6 +18,7 @@ interface MarkdownTextProps {
   contextMenuOptions?: (node: MarkdownNode) => SetAsOption[];
   onContextMenuSelect?: (action: string, node: MarkdownNode) => void;
   renderRight?: (node: MarkdownNode) => ReactNode;
+  textareaRef?: React.RefObject<HTMLTextAreaElement>;
 }
 
 export function MarkdownText({
@@ -32,10 +33,10 @@ export function MarkdownText({
   onToggleExpand,
   contextMenuOptions,
   onContextMenuSelect,
-  renderRight
+  renderRight，
+  textareaRef
 }: MarkdownTextProps) {
 
-  // 👈 改名：renderNodeItem
   const renderNodeItem = (node: MarkdownNode) => {
     const hasChildren = node.children.length > 0;
     const isExpanded = expandedNodes[node.id] !== false;
@@ -45,27 +46,54 @@ export function MarkdownText({
     const paddingLeft = node.level > 0 ? node.level * indentStep : 0;
     const lineLeft = node.level > 0 ? (node.level * indentStep) - 8 : 0;
 
+    // 文字区域（高亮只包裹这里）
+    const textContent = (
+      <div className="flex items-center px-2 cursor-text w-full h-full min-h-[32px]" onClick={onEnterEditMode}>
+        {node.level === 0 ? (
+           <span className="text-white font-bold truncate">{node.text}</span>
+        ) : (
+          <>
+            {node.prefix && <span className="text-[#79a1d4] font-mono mr-1.5 shrink-0">{node.prefix}</span>}
+            <span className="text-[#94a3b8] truncate">{node.text}</span>
+          </>
+        )}
+      </div>
+    );
+
     const nodeRow = (
-      <div className="relative flex items-center w-full py-1.5 hover:bg-white/5 rounded cursor-text transition-colors">
-        <div className="relative flex-1 min-w-0 flex items-start" style={{ paddingLeft: `${paddingLeft}px` }}>
-          {node.level > 0 && (
-            <div className="absolute top-0 bottom-0 w-px bg-border/40 z-10" style={{ left: `${lineLeft}px` }} />
-          )}
-          <div className="w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 cursor-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
-            {hasChildren && (isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />)}
-          </div>
-          <div className="flex-1 text-sm leading-6 truncate pr-2" onClick={onEnterEditMode}>
-            {node.level === 0 ? (
-               <span className="text-white font-bold">{node.text}</span>
-            ) : (
-              <>
-                {node.prefix && <span className="text-[#79a1d4] font-mono mr-1.5">{node.prefix}</span>}
-                <span className="text-[#94a3b8]">{node.text}</span>
-              </>
-            )}
-          </div>
+      // 用 items-stretch 保证竖线高度撑满
+      <div className="relative flex items-stretch w-full hover:bg-white/5 rounded transition-colors min-h-[32px]">
+        
+        {/* 1. 左侧缩进区：竖线画在这里，永远不会被右侧的高亮覆盖 */}
+        <div className="relative shrink-0" style={{ width: `${paddingLeft}px` }}>
+           {node.level > 0 && (
+             <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${lineLeft}px` }} />
+           )}
         </div>
 
+        {/* 2. 折叠箭头 */}
+        <div className="flex items-center justify-center w-5 shrink-0 cursor-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
+          {hasChildren && (isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />)}
+        </div>
+
+        {/* 3. 中间文字区：SetAs 高亮包在这里 */}
+        <div className="flex-1 min-w-0">
+          {contextMenuOptions && onContextMenuSelect ? (
+            <SetAs
+              key={node.id}
+              options={contextMenuOptions(node)}
+              onSelect={(action) => onContextMenuSelect(action, node)}
+              isActive={isActive}
+              activeClassName="bg-[#2a2d35] rounded-md" // 高亮只覆盖文字
+            >
+              {textContent}
+            </SetAs>
+          ) : (
+            textContent
+          )}
+        </div>
+
+        {/* 4. 右侧状态灯 */}
         {renderRight && (
           <div className="shrink-0 w-10 flex items-center justify-end pr-2">
             {renderRight(node)}
@@ -74,22 +102,9 @@ export function MarkdownText({
       </div>
     );
 
-    const wrappedRow = (contextMenuOptions && onContextMenuSelect) ? (
-      <SetAs
-        key={node.id}
-        options={contextMenuOptions(node)}
-        onSelect={(action) => onContextMenuSelect(action, node)}
-        isActive={isActive}
-      >
-        {nodeRow}
-      </SetAs>
-    ) : (
-      <div key={node.id}>{nodeRow}</div>
-    );
-
     return (
       <div key={node.id} className="w-full">
-        {wrappedRow}
+        {nodeRow}
         {hasChildren && isExpanded && (
           <div className="w-full">
             {node.children.map(renderNodeItem)}
@@ -99,12 +114,12 @@ export function MarkdownText({
     );
   };
 
-  // 👈 改名：renderEditArea
   const renderEditArea = () => {
     const lineHeight = 32;
     return (
       <div className="relative w-full">
         <textarea
+          ref={textareaRef}
           value={draftText}
           onChange={(e) => onDraftTextChange(e.target.value)}
           onBlur={onBlur}
@@ -128,8 +143,9 @@ export function MarkdownText({
         renderEditArea()
       ) : (
         <div className="relative min-h-[200px] cursor-text" onClick={(e) => { if (e.target === e.currentTarget) onEnterEditMode(); }}>
-          <div className="absolute left-0 top-2 bottom-2 w-[2px] bg-border/50 rounded-full z-20 pointer-events-none" />
-          <div className="pl-4">
+          {/* 最外层贯穿的大竖线，已经去掉了 top/bottom 限制，直接用 full 撑开 */}
+          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
+          <div className="pl-4 relative z-10">
             {treeData.length === 0 ? (
               <div className="text-sm text-[#475569] py-8">点击此处开始输入...</div>
             ) : (
