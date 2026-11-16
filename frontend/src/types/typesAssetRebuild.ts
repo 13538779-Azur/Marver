@@ -36,10 +36,10 @@ export type AssetRebuildGitLogItem = {
   hash: string;
   time: string;
   message: string;
-};
-
-export type AssetRebuildGitLogItem = {
-  hash: string;
-  time: string;
-  message: string;
+  stats: {
+    files_changed: number;
+    insertions: number;
+    deletions: number;
+  };
+  files: string[];
 };

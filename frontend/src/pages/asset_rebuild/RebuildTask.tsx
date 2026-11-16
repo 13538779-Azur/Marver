@@ -5,6 +5,7 @@ import { uiText } from "@/layouts/uiText";
 import { ReadOnlyModule, RefreshButton, Button, StateLight } from "@/components/widgets";
 import { MarkdownText } from "@/components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
+import { GitHistory } from "@/components/GitHistory";
 
 export function RebuildTask({
   markdown,
@@ -87,20 +88,16 @@ export function RebuildTask({
             备忘清单 ({memoFiles.length})
           </button>
         </div>
-
+        
         {bottomTab === "related" && (
           <ReadOnlyModule
             content={
-              relatedFiles.length === 0 ? <div className="text-sm text-[#475569]">暂无关联文件</div> : (
-                <div className="space-y-2 font-mono text-sm">
-                  {relatedFiles.map((f: any) => (
-                    <div key={f.path} className="flex items-center justify-between group">
-                      <div className="flex items-center gap-3">
-                        <StateLight color={f.light.color} shape={f.light.shape} size={f.light.size} />
-                        <span className="text-[#94a3b8]">{f.path}</span>
-                      </div>
-                      <button onClick={() => onRemoveRelated(f.path)} className="text-xs text-red-400 opacity-0 group-hover:opacity-100">取消关联</button>
-                    </div>
+              relatedFiles.length === 0 ? (
+                <div className="text-sm text-[#475569]">暂无关联文件</div>
+              ) : (
+                <div className="space-y-3">
+                  {relatedFiles.map((item: any, idx: number) => (
+                    <div key={idx} className="text-sm font-mono text-[#94a3b8]">{item.path || item}</div>
                   ))}
                 </div>
               )
@@ -146,19 +143,7 @@ export function RebuildTask({
         
         <ReadOnlyModule
           content={
-            gitLogsData.length === 0 ? (
-              <div className="text-sm text-[#475569]">暂无记录</div>
-            ) : (
-              <div className="space-y-3">
-                {gitLogsData.map((item: any) => (
-                  <div key={item.hash} className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm font-mono border-b border-border/20 pb-2 last:border-0 last:pb-0">
-                    <span className="text-[#475569] shrink-0">{item.time}</span>
-                    <span className="text-white truncate">{item.message}</span>
-                    <span className="text-[#79a1d4] text-xs shrink-0 sm:ml-auto">{item.hash}</span>
-                  </div>
-                ))}
-              </div>
-            )
+            <GitHistory data={gitLogsData} />
           }
         />
       </div>
