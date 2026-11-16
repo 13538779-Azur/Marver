@@ -48,7 +48,7 @@ export function MarkdownText({
 
     // 文字区域（高亮只包裹这里）
     const textContent = (
-      <div className="flex items-center px-2 cursor-text w-full h-full min-h-[32px]" onClick={onEnterEditMode}>
+      <div className="flex items-center px-2 pr-8 cursor-text w-full h-full min-h-[32px]" onClick={onEnterEditMode}>
         {node.level === 0 ? (
            <span className="text-white font-bold truncate">{node.text}</span>
         ) : (
@@ -61,47 +61,50 @@ export function MarkdownText({
     );
 
     const nodeRow = (
-      // 用 items-stretch 保证竖线高度撑满
-      <div className="relative flex items-stretch w-full hover:bg-white/5 rounded transition-colors min-h-[32px]">
+      <div className="relative flex items-stretch w-full transition-colors min-h-[32px]">
         
-        {/* 1. 左侧缩进区：竖线画在这里，永远不会被右侧的高亮覆盖 */}
+        {/* 1. 左侧缩进区：纯粹用来画线，永远透明 */}
         <div className="relative shrink-0" style={{ width: `${paddingLeft}px` }}>
            {node.level > 0 && (
              <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${lineLeft}px` }} />
            )}
         </div>
 
-        {/* 2. 折叠箭头 */}
+        {/* 2. 折叠箭头：永远透明，不参与高亮 */}
         <div className="flex items-center justify-center w-5 shrink-0 cursor-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
           {hasChildren && (isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />)}
         </div>
 
-        {/* 3. 中间文字区：SetAs 高亮包在这里 */}
-        <div className="flex-1 min-w-0">
-          {contextMenuOptions && onContextMenuSelect ? (
-            <SetAs
-              key={node.id}
-              options={contextMenuOptions(node)}
-              onSelect={(action) => onContextMenuSelect(action, node)}
-              isActive={isActive}
-              activeClassName="bg-[#2a2d35] rounded-md" // 高亮只覆盖文字
-            >
-              {textContent}
-            </SetAs>
-          ) : (
-            textContent
+        {/* 3. 高亮区：铺满右侧剩余全部空间 */}
+        <div className="flex-1 min-w-0 relative flex items-stretch hover:bg-white/5 transition-colors">
+          
+          {/* SetAs 负责选中态背景，完全撑满 */}
+          <div className="flex-1 min-w-0">
+            {contextMenuOptions && onContextMenuSelect ? (
+              <SetAs
+                key={node.id}
+                options={contextMenuOptions(node)}
+                onSelect={(action) => onContextMenuSelect(action, node)}
+                isActive={isActive}
+                activeClassName="bg-[#2a2d35]" // 直角块，无需 rounded
+              >
+                {textContent}
+              </SetAs>
+            ) : (
+              textContent
+            )}
+          </div>
+
+          {/* 4. 状态灯：绝对定位叠加在最右侧，不占位、不打断背景 */}
+          {renderRight && (
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
+              {renderRight(node)}
+            </div>
           )}
         </div>
-
-        {/* 4. 右侧状态灯 */}
-        {renderRight && (
-          <div className="shrink-0 w-10 flex items-center justify-end pr-2">
-            {renderRight(node)}
-          </div>
-        )}
       </div>
     );
-
+    
     return (
       <div key={node.id} className="w-full">
         {nodeRow}
