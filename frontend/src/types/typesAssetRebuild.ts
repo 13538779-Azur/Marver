@@ -1,40 +1,45 @@
-/**
- * 状态灯翻译官（纯逻辑，无副作用）
- * 根据业务规则，将角色和状态翻译为视觉属性
- */
-  
-  // ================= 1. 主线（有形状切换） =================
-  if (role === "main") {
-    if (status === "hung" || status === "smoking") {
-      return { color: "text-blue-500", shape: "pause", size: "lg" };
-    }
-    if (status === "done") {
-      return { color: "text-green-500", shape: "circle", size: "lg" };
-    }
-    // modifying (doing)
-    return { color: "text-red-500", shape: "triangle", size: "lg" };
-  }
+// frontend/src/types/typesAssetRebuild.ts
+// AssetRebuild 域全部数据类型契约。跨域引用必须带 AssetRebuild 前缀，禁止裸用。
 
-  // ================= 2. 关联文件（始终圆点） =================
-  if (role === "related") {
-    if (status === "hung" || status === "smoking") {
-      return { color: "text-blue-500", shape: "circle", size: "md" };
-    }
-    if (status === "done") {
-      return { color: "text-green-500", shape: "circle", size: "xs" };
-    }
-    // modifying (doing)
-    return { color: "text-orange-500", shape: "circle", size: "md" };
-  }
+export type AssetRebuildTreeNodeData = {
+  name: string;
+  type: "directory" | "file";
+  children?: AssetRebuildTreeNodeData[];
+  path?: string;
+};
 
-  // ================= 3. 备忘文件（只有两态，始终圆点） =================
-  if (role === "memo") {
-    if (status === "done") {
-      return { color: "text-green-500", shape: "circle", size: "xs" };
-    }
-    // modifying (doing) - 默认紫色
-    return { color: "text-purple-500", shape: "circle", size: "md" };
-  }
+export type AssetRebuildTaskState = {
+  role: "main" | "related";
+  level: "file" | "module";
+  status: "modifying" | "hung" | "smoking" | "done";
+  group_id?: string;
+};
 
-  return null;
-}
+export type AssetRebuildTaskData = Record<string, AssetRebuildTaskState>;
+
+export type AssetRebuildAsset = {
+  category: string;
+  file: string;
+  func: string;
+};
+
+export type AssetRebuildHistoryItem = {
+  time: string;
+  title: string;
+  git_hash: string;
+  files: string[];
+};
+
+export type AssetRebuildTab = "tree" | "list" | "board";
+
+export type AssetRebuildGitLogItem = {
+  hash: string;
+  time: string;
+  message: string;
+  stats: {
+    files_changed: number;
+    insertions: number;
+    deletions: number;
+  };
+  files: string[];
+};
