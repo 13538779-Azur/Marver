@@ -9,8 +9,8 @@ export type AssetRebuildTreeNodeData = {
 };
 
 export type AssetRebuildTaskState = {
-  role: "main" | "related";
-  level: "file" | "module";
+  role: "main" | "related" | "memo";
+  level: "file" | "module" | "task";
   status: "modifying" | "hung" | "smoking" | "done";
   group_id?: string;
 };
