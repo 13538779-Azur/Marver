@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Database, Search, Loader2, Link2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/widgets";
-import { Title, Label } from "../../config/Typography";
+import { PageTitle, Label } from "../../config/Typography";
 
 export function AssetRegistry() {
   const [assets, setAssets] = useState<any[]>([]);
@@ -41,7 +41,7 @@ export function AssetRegistry() {
     <div className="p-6 max-w-[1400px] mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6 flex justify-between items-end">
         <div>
-          <Title><Database className="w-6 h-6 text-primary" /> 数据资产台账</Title>
+          <PageTitle><Database className="w-6 h-6 text-primary" /> 数据资产台账</PageTitle>
           <p className="text-xs text-[#94a3b8] mt-1">
             全局资产总数：{assets.length} 个（包含函数、标签等元数据字典）
           </p>

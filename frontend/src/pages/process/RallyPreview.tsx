@@ -1,4 +1,4 @@
-import { Title } from "../../../config/Typography";
+import { PageTitle } from "../../../config/Typography";
 
 type Row = {
   oldFile: string;
@@ -58,7 +58,7 @@ export function RallyPreview() {
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <div>
-        <Title>calculators 重构对比</Title>
+        <PageTitle>calculators 重构对比</PageTitle>
         <p className="text-xs text-[#94a3b8]">
           旧包 factory/calculators.bak → 新包 calculators/ ｜ 共 {ROWS.length} 条
         </p>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
 import { Button, SaveButton, SaveStatusToast, NumberInput, Checkbox } from "@/components/widgets";
-import { Title, Label, Code, Text } from "../../../config/Typography";
+import { PageTitle, Label, CodeMain, ItemTitle } from "../../../config/Typography";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
@@ -154,11 +154,11 @@ export function LabelParams() {
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border/50 pb-6">
         <div>
-          <Title className="flex items-center gap-2">
+          <PageTitle className="flex items-center gap-2">
             <Sliders className="w-6 h-6 text-primary" /> 标签参数 (L01 基础评价)
-          </Title>
+          </PageTitle>
           <p className="text-xs text-[#94a3b8] mt-1">
-            当前版本：<Code>{defVersion || "无数据"}</Code>
+            当前版本：<CodeMain>{defVersion || "无数据"}</CodeMain>
           </p>
         </div>
         <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
@@ -193,8 +193,8 @@ export function LabelParams() {
                 <tbody className="text-xs">
                   {group.rows.map((row: any) => (
                     <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="py-2 px-4"><Text>{row.display_name || row.key}</Text></td>
-                      <td className="py-2 px-4"><Code>{row.key}</Code></td>
+                      <td className="py-2 px-4"><ItemTitle>{row.display_name || row.key}</ItemTitle></td>
+                      <td className="py-2 px-4"><CodeMain>{row.key}</CodeMain></td>
                       <td className="py-2 px-4">
                         {activeTab !== "boolean" && (
                           <NumberInput

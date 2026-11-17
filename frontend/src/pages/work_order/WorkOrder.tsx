@@ -1,4 +1,4 @@
-import { Button, Feedback, SaveButton, SaveStatusToast , Title } from "../../../config/Typography";
+import { Button, Feedback, SaveButton, SaveStatusToast , PageTitle } from "../../../config/Typography";
 import { useState, useCallback, useEffect } from "react";
 import {
   useNodesState,
@@ -152,7 +152,7 @@ function WorkflowEditorContent() {
     <div className="p-4 max-w-[1800px] mx-auto flex flex-col h-screen bg-background">
       <div className="flex items-center justify-between border-b border-border/50 pb-3 shrink-0">
         <div>
-          <Title><Settings className="w-5 h-5 text-primary" /> DAG 可视化编排</Title>
+          <PageTitle><Settings className="w-5 h-5 text-primary" /> DAG 可视化编排</PageTitle>
           <div className="text-xs text-[#94a3b8] mt-1">当前版本: {defVersion || "未保存"}</div>
         </div>
         <div className="flex items-center gap-3">

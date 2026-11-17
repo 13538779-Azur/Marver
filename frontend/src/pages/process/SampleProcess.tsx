@@ -1,4 +1,4 @@
-import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, Title } from "../../../config/Typography";
+import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, PageTitle } from "../../../config/Typography";
 import { CheckCircle2, Database, Layers, X } from "lucide-react";
 import EvalAxis from "@/components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../@/config/pipeline";
@@ -46,10 +46,10 @@ export function SampleProcess() {
       
       {/* 页面标题 */}
       <div>
-        <Title><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
+        <PageTitle><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
             <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
           </svg>
-          前测研究 Sample Process</Title>
+          前测研究 Sample Process</PageTitle>
         <p className="text-xs text-[#94a3b8]">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
       </div>
 

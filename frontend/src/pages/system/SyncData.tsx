@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Database, RefreshCw, Layers } from "lucide-react";
 import { Button, Feedback } from "@/components/widgets";
-import { Title } from "../../../config/Typography";
+import { PageTitle } from "../../../config/Typography";
 import { Play, Square } from "lucide-react";
 
 export function SyncData() {
@@ -90,8 +90,8 @@ export function SyncData() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6">
-        <Title><Database className="w-6 h-6 text-primary" />
-          数据同步中心</Title>
+        <PageTitle><Database className="w-6 h-6 text-primary" />
+          数据同步中心</PageTitle>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap h-8">

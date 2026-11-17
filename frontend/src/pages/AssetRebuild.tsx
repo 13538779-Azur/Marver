@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Title } from "../../config/Typography";
+import { PageTitle } from "../../config/Typography";
 import { uiText } from "@/layouts/uiText";
 import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";
@@ -39,7 +39,7 @@ export function AssetRebuild() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <Title>{uiText.pageTitle || "calculators 资产与架构"}</Title>
+      <PageTitle>{uiText.pageTitle || "calculators 资产与架构"}</PageTitle>
 
       <div className="flex items-center justify-between border-b border-border/50">
         <div className="flex">
