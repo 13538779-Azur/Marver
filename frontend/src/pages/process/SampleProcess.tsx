@@ -1,8 +1,9 @@
 import { PageHeader } from "../../containers/PageHeader";
-import { DisplayValue, StatusBadge, Button, Dropdown, TextInput, Textarea, PageTitle } from "../../../main/typography";
+import { PageTitle } from "../../../main/typography";
+import { Button, Dropdown, TextInput, Textarea, StatusBadge, DisplayValue } from "@/widgets";
 import { CheckCircle2, Database, Layers, X } from "lucide-react";
 import EvalAxis from "@/components/EvalAxisDisplay";
-import { ROUNDS_CONFIG } from "../@/config/pipeline";
+import { ROUNDS_CONFIG } from "./pipeline";
 import { useSampleTask } from "@/hooks/useSampleTask";
 import { useState } from "react";
 import { SaveButton } from "@/widgets";
