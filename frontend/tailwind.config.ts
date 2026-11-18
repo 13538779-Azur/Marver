@@ -15,47 +15,47 @@ export default {
       // ===== 颜色令牌（真值见 main/index.css :root）=====
       colors: {
         // 表面系统（background → card → popover → muted，4 级）
-        border: "hsl(var(--border))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        border: "hsl(var(--border) / <alpha-value>)",
+        background: "hsl(var(--background) / <alpha-value>)",
+        foreground: "hsl(var(--foreground) / <alpha-value>)",
         card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+          DEFAULT: "hsl(var(--card) / <alpha-value>)",
+          foreground: "hsl(var(--card-foreground) / <alpha-value>)",
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: "hsl(var(--popover) / <alpha-value>)",
+          foreground: "hsl(var(--popover-foreground) / <alpha-value>)",
         },
         // 文字四色：主=foreground / 辅=muted-foreground / 弱=muted-foreground 降透明度 / 高亮=primary
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: "hsl(var(--muted) / <alpha-value>)",
+          foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
         },
         // 主辅两色：蓝 primary / 橙 warning
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "hsl(var(--primary) / <alpha-value>)",
+          foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
           strong: "hsl(var(--primary-strong) / <alpha-value>)",
           muted: "hsl(var(--primary-muted) / <alpha-value>)",
         },
         // 语义色：红 danger / 绿 success / 橙 warning / 蓝 info / 紫灰 waiting（挂起·等待·冒烟）
-        success: "hsl(var(--success))",
-        danger: "hsl(var(--danger))",
-        warning: "hsl(var(--warning))",
-        info: "hsl(var(--info))",
-        waiting: "hsl(var(--waiting))",
+        success: "hsl(var(--success) / <alpha-value>)",
+        danger: "hsl(var(--danger) / <alpha-value>)",
+        warning: "hsl(var(--warning) / <alpha-value>)",
+        info: "hsl(var(--info) / <alpha-value>)",
+        waiting: "hsl(var(--waiting) / <alpha-value>)",
         // 兼容旧名 destructive
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
+          foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
         },
         // 图表令牌
         chart: {
-          grid: "hsl(var(--chart-grid))",
-          text: "hsl(var(--chart-text))",
-          axis: "hsl(var(--chart-axis))",
-          compareA: "hsl(var(--chart-compare-a))",
-          compareB: "hsl(var(--chart-compare-b))",
+          grid: "hsl(var(--chart-grid) / <alpha-value>)",
+          text: "hsl(var(--chart-text) / <alpha-value>)",
+          axis: "hsl(var(--chart-axis) / <alpha-value>)",
+          compareA: "hsl(var(--chart-compare-a) / <alpha-value>)",
+          compareB: "hsl(var(--chart-compare-b) / <alpha-value>)",
         },
       },
       // ===== 字体令牌 =====
