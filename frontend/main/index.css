@@ -16,7 +16,9 @@
   :root {
     /* 单一暗色主题:
      * 4级表面系统:background → card → popover → muted
-     * 约束:相邻表面亮度差 ≥5 点,否则分层无法分辨 */
+     * 约束:相邻表面亮度差 ≥5 点,否则分层无法分辨
+     * ⚠ 现状未达标:card(10%)→popover(12%) 差 2;popover(12%)→muted(16%) 差 4
+     * 处理:待上层代码统一调整表面亮度时一并修复,此处暂不动值 */
     --background: 220 20% 5%;
     --foreground: 220 10% 93%;
     --card: 220 18% 10%;
@@ -39,6 +41,8 @@
     --danger: 0 62% 50%;
     --warning: 38 92% 50%;
     --info: 217 91% 60%;
+    /* ⚠ --waiting 断链:tailwind.config.ts 已注册 waiting 令牌,:root 未定义
+     * 处理:待上层代码接入时补值修复,此处暂不定义 */
     /* Chart tokens */
     --chart-grid: 220 20% 14%;
     --chart-text: 220 10% 55%;
@@ -49,4 +53,3 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
 }
-

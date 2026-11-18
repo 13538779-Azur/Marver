@@ -2,6 +2,11 @@ import { useState, useEffect } from "react";
 import { Database, Search, Loader2, Link2, ArrowRight } from "lucide-react";
 import { Button } from "@/widgets";
 import { PageTitle, Label } from "../../main/typography";
+import { PageHeader } from "@/widgets/layout/PageHeader";
+import { useAssetTrees } from "@/hooks/useAssetTrees";  // 路径按实际改
+
+// 组件函数体内：
+
 
 export function AssetRegistry() {
   const [assets, setAssets] = useState<any[]>([]);
@@ -38,15 +43,14 @@ export function AssetRegistry() {
   }
 
   return (
-    <div className="p-6 max-w-[1400px] mx-auto space-y-6">
-      <div className="border-b border-border/50 pb-6 flex justify-between items-end">
-        <div>
-          <PageTitle><Database className="w-6 h-6 text-primary" /> 数据资产台账</PageTitle>
-          <p className="text-xs text-[#94a3b8] mt-1">
-            全局资产总数：{assets.length} 个（包含函数、标签等元数据字典）
-          </p>
-        </div>
-      </div>
+  
+const { assetsData } = useAssetTrees();
+  <PageHeader
+    title="数据资产台账"
+    describe={`全局资产总数：${assetsData.length} 个（包含函数、标签等元数据字典）`}
+    actions={ /* 原 AssetRegistry 页头右侧元素：搜索框/按钮，原样迁入 */ }
+  />
+
 
       {/* 顶部工具栏 */}
       <div className="flex items-center gap-4">
