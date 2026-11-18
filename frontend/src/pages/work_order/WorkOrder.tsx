@@ -1,5 +1,6 @@
 import { PageHeader } from "../../containers/PageHeader";
-import { Button, Feedback, SaveButton, SaveStatusToast , PageTitle } from "../../../main/typography";
+import { PageTitle } from "../../../main/typography";
+import { useToast, Feedback, Button, SaveButton } from "@/widgets";
 import { useState, useCallback, useEffect } from "react";
 import {
   useNodesState,
@@ -11,9 +12,9 @@ import {
   ReactFlowProvider
 } from "@xyflow/react";
 import { Settings, Play, ChevronDown, ChevronUp, Square } from "lucide-react";
-import { NodeLibrary } from "@/components/workorder/NodeLibrary";
-import { DagCanvas } from "@/components/workorder/DagCanvas";
-import { NodeParamsPanel } from "@/components/workorder/NodeParamsPanel";
+import { NodeLibrary } from "./NodeLibrary";
+import { DagCanvas } from "./DagCanvas";
+import { NodeParamsPanel } from "./NodeParamsPanel";
 
 function WorkflowEditorContent() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -27,8 +28,7 @@ function WorkflowEditorContent() {
   const [showTerminal, setShowTerminal] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
-  const [showToast, setShowToast] = useState(false);
-  const [toastData, setToastData] = useState<any>(null);
+  const { showToast } = useToast();
 
   const { screenToFlowPosition } = useReactFlow();
 
@@ -105,14 +105,14 @@ function WorkflowEditorContent() {
         setDefVersion(data.def_version);
         setIsDirty(false);
         setShowToast(true);
-        setToastData({ success: true, msg: `已存入版本：${data.def_version}` });
+        showToast({ type: "success", title: "保存成功", message: `已存入版本：${data.def_version}` });
       } else {
         setShowToast(true);
-        setToastData({ success: false, msg: data.msg });
+        showToast({ type: "error", title: "保存失败", message: data.msg });
       }
     } catch (err: any) {
       setShowToast(true);
-      setToastData({ success: false, msg: err.message });
+      showToast({ type: "error", title: "保存失败", message: err.message });
     } finally {
       setSaving(false);
     }
@@ -237,7 +237,6 @@ function WorkflowEditorContent() {
           </div>
         )}
       </div>
-      <SaveStatusToast isOpen={showToast} onClose={() => setShowToast(false)} data={toastData} />
     </div>
   );
 }
