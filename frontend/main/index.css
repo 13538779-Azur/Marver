@@ -1,15 +1,22 @@
+/**
+ * index.css — 全局样式入口 + 令牌真值库
+ * 层级分工:数值唯一真值 = 本文件 :root;注册映射唯一入口 = tailwind.config.ts
+ * 结构:@import(通用/按钮/排版)→ @tailwind 指令 → :root 令牌 → base 挂载 → 组件层
+ * 禁止:在此硬编码十六进制色值;全局基础样式一律住 common_style.css
+ */
 @import "./common_style.css";
 @import "./button.css";
 @import "./typography_prose.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @layer base {
   :root {
-    /* 单一暗色主题：
-     * 4级表面系统：background → card → popover → muted
-     * 约束：相邻表面亮度差 ≥5 点，否则分层无法分辨
-     */
+    /* 单一暗色主题:
+     * 4级表面系统:background → card → popover → muted
+     * 约束:相邻表面亮度差 ≥5 点,否则分层无法分辨 */
     --background: 220 20% 5%;
     --foreground: 220 10% 93%;
     --card: 220 18% 10%;
@@ -41,84 +48,13 @@
   }
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
-  /* Smooth scrollbar for webkit */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
-}
-/* Streaming pulse-slide animation for the "running" bar */
-@keyframes pulse-slide {
-  0%   { transform: translateX(-100%); }
-  50%  { transform: translateX(200%); }
-  100% { transform: translateX(-100%); }
-}
-.chat-scroll-container[data-streaming="true"] {
-  overflow-anchor: none;
-}
-.katex-display {
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-/* Message/hero entrance */
-@keyframes msg-enter {
-  from { opacity: 0; transform: translateY(10px); }
-}
-.msg-enter { animation: msg-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .msg-enter { animation: none; }
-}
-/* RTL: mirror directional icons */
-[dir="rtl"] .rtl\:flip-x { transform: scaleX(-1); }
-/* 全局干掉原生数字输入框的上下微调框 */
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type="number"] {
-  -moz-appearance: textfield;
-}
-/* ==========================================
-   React Flow 暗黑主题深度适配 (解决白色控件问题)
-   ========================================== */
-.react-flow__controls {
-  background-color: hsl(var(--card)) !important;
-  border: 1px solid hsl(var(--border)) !important;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.3) !important;
-  border-radius: calc(var(--radius) - 2px) !important;
-  overflow: hidden;
-}
-.react-flow__controls-button {
-  background-color: hsl(var(--card)) !important;
-  border-bottom: 1px solid hsl(var(--border)) !important;
-  fill: hsl(var(--muted-foreground)) !important;
-}
-.react-flow__controls-button:hover {
-  background-color: hsl(var(--muted)) !important;
-  fill: hsl(var(--foreground)) !important;
-}
-/* 隐藏右下角的 "React Flow" 水印 */
-.react-flow__attribution {
-  display: none !important;
 }
 
 @layer components {
-  .btn {
-    @apply h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0;
-    @apply disabled:opacity-40 disabled:cursor-not-allowed;
-  }
-  .btn-primary {
-    @apply bg-primary-strong/15 border border-primary-strong text-primary-muted hover:bg-primary-strong hover:text-primary-foreground;
-  }
-  .btn-secondary {
-    @apply bg-transparent border border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground;
-  }
-  .btn-ghost {
-    @apply bg-transparent text-muted-foreground hover:bg-border hover:text-foreground;
-  }
-  .btn-danger {
-    @apply bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30;
-  }
+  /* .btn 系列:按钮组件层(button.css 独立收编另立一步) */
+  .btn { @apply h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0; @apply disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-primary-strong/15 border border-primary-strong text-primary-muted hover:bg-primary-strong hover:text-primary-foreground; }
+  .btn-secondary { @apply bg-transparent border border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground; }
+  .btn-ghost { @apply bg-transparent text-muted-foreground hover:bg-border hover:text-foreground; }
+  .btn-danger { @apply bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30; }
 }

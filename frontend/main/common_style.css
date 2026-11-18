@@ -1,1 +1,64 @@
-/* common_style.css — 全局基础样式（滚动条/动画/RTL/数字框/ReactFlow/KaTeX）*/
+/**
+ * common_style.css — 全局基础样式(滚动条/动画/RTL/数字框/ReactFlow/KaTeX)
+ * 职责:与令牌链正交的全站通用基础规则;一律裸规则(不裹 @layer,dev/build 行为一致)
+ * 真值依赖:main/index.css :root 颜色变量
+ */
+
+/* ===== 滚动条(webkit)===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+
+/* ===== 流式 pulse-slide 动画("running"条)===== */
+@keyframes pulse-slide {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(200%); }
+  100% { transform: translateX(-100%); }
+}
+
+.chat-scroll-container[data-streaming="true"] { overflow-anchor: none; }
+
+/* ===== KaTeX 展示公式 ===== */
+.katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+
+/* ===== 消息/首屏入场 ===== */
+@keyframes msg-enter {
+  from { opacity: 0; transform: translateY(10px); }
+}
+.msg-enter { animation: msg-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .msg-enter { animation: none; }
+}
+
+/* ===== RTL:镜像方向性图标 ===== */
+[dir="rtl"] .rtl\:flip-x { transform: scaleX(-1); }
+
+/* ===== 全局干掉原生数字输入框的上下微调框 ===== */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+/* ===== React Flow 暗黑主题深度适配(解决白色控件问题)===== */
+/* 注:!important 用于压过 React Flow 内联默认样式;rgba 阴影待令牌化任务统一处理 */
+.react-flow__controls {
+  background-color: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3) !important;
+  border-radius: calc(var(--radius) - 2px) !important;
+  overflow: hidden;
+}
+.react-flow__controls-button {
+  background-color: hsl(var(--card)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  fill: hsl(var(--muted-foreground)) !important;
+}
+.react-flow__controls-button:hover {
+  background-color: hsl(var(--muted)) !important;
+  fill: hsl(var(--foreground)) !important;
+}
+/* 隐藏右下角的 "React Flow" 水印 */
+.react-flow__attribution { display: none !important; }
