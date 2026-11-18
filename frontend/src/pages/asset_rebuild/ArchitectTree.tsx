@@ -1,7 +1,7 @@
 // 架构树容器（纯显示层，逻辑由 useAssetRebuild 提供）
 import { useState } from "react";
 import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown } from "lucide-react";
-import { SetAs, LightSlot } from "@/components/widgets";
+import { SetAs, LightSlot } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 

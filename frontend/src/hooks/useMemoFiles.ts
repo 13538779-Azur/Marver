@@ -1,6 +1,6 @@
 import { useMemo, useCallback } from "react";
 import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
-import { useToast } from "@/components/widgets";
+import { useToast } from "@/widgets";
 import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 
 export function useMemoFiles(

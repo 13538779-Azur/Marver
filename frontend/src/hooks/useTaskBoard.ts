@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
-import { useToast } from "@/components/widgets";
+import { useToast } from "@/widgets";
 import { useMarkdownText } from "./useMarkdownText";
 import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 

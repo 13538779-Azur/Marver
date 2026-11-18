@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../config/Typography";
 import { uiText } from "@/layouts/uiText";
-import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/components/widgets";
+import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
 import { MarkdownText } from "@/components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 import { GitHistory } from "@/components/GitHistory";

@@ -5,7 +5,7 @@ import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";
 import { RebuildTask } from "./asset_rebuild/RebuildTask";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
-import { Button, RefreshButton } from "@/components/widgets";
+import { Button, RefreshButton } from "@/widgets";
 
 import { useAssetTrees } from "@/hooks/useAssetTrees";
 import { useTaskBoard } from "@/hooks/useTaskBoard";

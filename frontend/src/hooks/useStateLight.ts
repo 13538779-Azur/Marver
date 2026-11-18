@@ -1,4 +1,4 @@
-import type { StateLightShape, StateLightSize } from "@/components/widgets/status/StateLight";
+import type { StateLightShape, StateLightSize } from "@/widgets/status/StateLight";
 import type { AssetRebuildTaskState } from "@/types/typesAssetRebuild";
 
 // 统一定义输入的业务类型（直接从业务类型派生，彻底对齐）

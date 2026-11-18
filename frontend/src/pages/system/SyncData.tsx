@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Database, RefreshCw, Layers } from "lucide-react";
-import { Button, Feedback } from "@/components/widgets";
+import { Button, Feedback } from "@/widgets";
 import { PageTitle } from "../../../config/Typography";
 import { Play, Square } from "lucide-react";
 

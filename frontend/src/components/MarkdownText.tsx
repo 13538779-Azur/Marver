@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
-import { SetAs, SetAsOption } from "@/components/widgets";
+import { SetAs, SetAsOption } from "@/widgets";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
 
 interface MarkdownTextProps {

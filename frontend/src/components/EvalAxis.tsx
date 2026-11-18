@@ -1,4 +1,4 @@
-import { Button, NumberInput } from "./widgets";
+import { Button, NumberInput } from "../widgets";
 import { ShieldAlert, ChevronRight, ChevronLeft } from "lucide-react";
 import { useState } from "react";
 

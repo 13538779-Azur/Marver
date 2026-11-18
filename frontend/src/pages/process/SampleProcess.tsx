@@ -4,7 +4,7 @@ import EvalAxis from "@/components/EvalAxisDisplay";
 import { ROUNDS_CONFIG } from "../@/config/pipeline";
 import { useSampleTask } from "@/hooks/useSampleTask";
 import { useState } from "react";
-import { SaveButton } from "@/components/widgets";
+import { SaveButton } from "@/widgets";
 
 export function SampleProcess() {
   // 核心业务逻辑全部通过 Hook 引入
