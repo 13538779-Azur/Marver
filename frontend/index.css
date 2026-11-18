@@ -1,0 +1,55 @@
+/**
+ * index.css — 全局样式入口 + 令牌真值库
+ * 层级分工:数值唯一真值 = 本文件 :root;注册映射唯一入口 = tailwind.config.ts
+ * 结构:@import(通用/按钮/排版)→ @tailwind 指令 → :root 令牌 → base 挂载 → 组件层
+ * 禁止:在此硬编码十六进制色值;全局基础样式一律住 common_style.css
+ */
+@import "./common_style.css";
+@import "./button.css";
+@import "./typography_prose.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 单一暗色主题:
+     * 4级表面系统:background → card → popover → muted
+     * 约束:相邻表面亮度差 ≥5 点,否则分层无法分辨
+     * ⚠ 现状未达标:card(10%)→popover(12%) 差 2;popover(12%)→muted(16%) 差 4
+     * 处理:待上层代码统一调整表面亮度时一并修复,此处暂不动值 */
+    --background: 220 20% 5%;
+    --foreground: 220 10% 93%;
+    --card: 220 18% 10%;
+    --card-foreground: 220 10% 93%;
+    --popover: 220 18% 12%;
+    --popover-foreground: 220 10% 93%;
+    /* Brand accent */
+    --primary: 212 83% 66%;
+    --primary-foreground: 0 0% 100%;
+    --primary-strong: 211 57% 33%;
+    --primary-muted: 214 51% 65%;
+    --muted: 220 16% 16%;
+    --muted-foreground: 220 10% 64%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 14% 24%;
+    --radius: 0.5rem;
+    /* Semantic colors */
+    --success: 142 71% 45%;
+    --danger: 0 62% 50%;
+    --warning: 38 92% 50%;
+    --info: 217 91% 60%;
+    /* ⚠ --waiting 断链:tailwind.config.ts 已注册 waiting 令牌,:root 未定义
+     * 处理:待上层代码接入时补值修复,此处暂不定义 */
+    /* Chart tokens */
+    --chart-grid: 220 20% 14%;
+    --chart-text: 220 10% 55%;
+    --chart-axis: 220 20% 26%;
+    --chart-compare-a: 212 83% 66%;
+    --chart-compare-b: 43 96% 58%;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+}
