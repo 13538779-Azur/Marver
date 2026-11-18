@@ -1,4 +1,4 @@
-import { Button, Feedback, SaveButton, SaveStatusToast , PageTitle } from "../../../config/Typography";
+import { Button, Feedback, SaveButton, SaveStatusToast , PageTitle } from "../../../main/typography";
 import { useState, useCallback, useEffect } from "react";
 import {
   useNodesState,

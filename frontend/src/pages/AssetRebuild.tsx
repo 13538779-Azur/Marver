@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PageTitle } from "../../config/Typography";
+import { PageTitle } from "../../main/typography";
 import { uiText } from "@/layouts/uiText";
 import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";

@@ -1,9 +1,12 @@
+@import "./common_style.css";
+@import "./button.css";
+@import "./typography_prose.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 @layer base {
   :root {
-    /* 单一暗色主题：变量即唯一真相
+    /* 单一暗色主题：
      * 4级表面系统：background → card → popover → muted
      * 约束：相邻表面亮度差 ≥5 点，否则分层无法分辨
      */
@@ -16,6 +19,8 @@
     /* Brand accent */
     --primary: 212 83% 66%;
     --primary-foreground: 0 0% 100%;
+    --primary-strong: 211 57% 33%;
+    --primary-muted: 214 51% 65%;
     --muted: 220 16% 16%;
     --muted-foreground: 220 10% 64%;
     --destructive: 0 62% 50%;
@@ -101,4 +106,23 @@ input[type="number"] {
 /* 隐藏右下角的 "React Flow" 水印 */
 .react-flow__attribution {
   display: none !important;
+}
+
+@layer components {
+  .btn {
+    @apply h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0;
+    @apply disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply bg-primary-strong/15 border border-primary-strong text-primary-muted hover:bg-primary-strong hover:text-primary-foreground;
+  }
+  .btn-secondary {
+    @apply bg-transparent border border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-muted-foreground hover:bg-border hover:text-foreground;
+  }
+  .btn-danger {
+    @apply bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30;
+  }
 }

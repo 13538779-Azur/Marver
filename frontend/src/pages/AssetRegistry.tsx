@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Database, Search, Loader2, Link2, ArrowRight } from "lucide-react";
 import { Button } from "@/widgets";
-import { PageTitle, Label } from "../../config/Typography";
+import { PageTitle, Label } from "../../main/typography";
 
 export function AssetRegistry() {
   const [assets, setAssets] = useState<any[]>([]);

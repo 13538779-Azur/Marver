@@ -58,16 +58,6 @@ Marver
 │   ├── operators/ 算子，为流程节点
 │   └── label 标签模块
 ├──  frontend/ 前端 与后端业务一一映射（同处解耦中）
-│   ├── main/  
-│   ├── config/ 前端全局配置
-│   ├── src/  
-│   │      ├── services/     前端路由所有文件与后端业务名映射，大驼峰命名
-│   │      ├── types/    前端契约
-│   │      ├── src/pages/    页面容器与后端业务名映射，大驼峰命名
-│   │      ├── src/hooks/    前端的业务逻辑层
-│   │      ├── src/components 哑巴组件库，含渲染功能
-│   │      │             └── src/components/widgets 标准零件库，含渲染功能
-│   │      └── src/utils   （待删除）
 └── Qlib_src  (qlib 源码，已完成 adapter 伪代码）
 
 ## 四、数据

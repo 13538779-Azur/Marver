@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
-import { SubTitle } from "../../../config/Typography";
+import { SubTitle } from "../../../main/typography";
 import { uiText } from "@/layouts/uiText";
 import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
 import { MarkdownText } from "@/components/MarkdownText";

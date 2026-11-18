@@ -1,4 +1,4 @@
-import { PageTitle } from "../../../config/Typography";
+import { PageTitle } from "../../../main/typography";
 
 type Row = {
   oldFile: string;

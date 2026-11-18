@@ -1,25 +1,23 @@
+/**
+ * tailwind.config.ts — 全局唯一底层事实
+ *
+ * 注册范围：仅「颜色 / 字体 / 圆角」三类令牌，映射到 main/index.css 的 CSS 变量块
+ * 颜色真值：唯一真相 = main/index.css 的 :root 变量，禁止在此硬编码色值
+ * 禁止：注册 fontSize 等三类之外的定制（字号规格由 index.css 的 CSS 变量控制）
+ * 增改删：须人工确认
+ */
 import type { Config } from "tailwindcss";
 
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // ===== 颜色令牌（真值见 main/index.css :root）=====
       colors: {
+        // 表面系统（background → card → popover → muted，4 级）
         border: "hsl(var(--border))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -28,28 +26,45 @@ export default {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
+        // 文字四色：主=foreground / 辅=muted-foreground / 弱=muted-foreground 降透明度 / 高亮=primary
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        // 主辅两色：蓝 primary / 橙 warning
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+          strong: "hsl(var(--primary-strong) / <alpha-value>)",
+          muted: "hsl(var(--primary-muted) / <alpha-value>)",
+        },
+        // 语义色：红 danger / 绿 success / 橙 warning / 蓝 info / 紫灰 waiting（挂起·等待·冒烟）
         success: "hsl(var(--success))",
         danger: "hsl(var(--danger))",
         warning: "hsl(var(--warning))",
         info: "hsl(var(--info))",
-        // 图表令牌映射，真值在 index.css
+        waiting: "hsl(var(--waiting))",
+        // 兼容旧名 destructive
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        // 图表令牌
         chart: {
           grid: "hsl(var(--chart-grid))",
           text: "hsl(var(--chart-text))",
           axis: "hsl(var(--chart-axis))",
+          compareA: "hsl(var(--chart-compare-a))",
+          compareB: "hsl(var(--chart-compare-b))",
         },
       },
+      // ===== 字体令牌 =====
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
         serif: ["Georgia", "Songti SC", "Noto Serif SC", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
-      fontSize: {
-        // 保留原有字号定制：xs=13.5px，sm=15px，base=16.5px
-        'xs': ['0.84375rem', { lineHeight: '1.5rem' }],
-        'sm': ['0.9375rem', { lineHeight: '1.625rem' }],
-        'base': ['1.03125rem', { lineHeight: '1.75rem' }],
-      },
+      // ===== 圆角令牌 =====
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

@@ -1,4 +1,4 @@
-import { PageTitle } from "../../../config/Typography";
+import { PageTitle } from "../../../main/typography";
 import { useState, useEffect } from "react";
 import { GitMerge } from "lucide-react";
 import { RuleBuilder } from "./RuleBuilder";

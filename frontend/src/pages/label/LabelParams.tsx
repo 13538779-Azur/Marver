@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
 import { Button, SaveButton, SaveStatusToast, NumberInput, Checkbox } from "@/widgets";
-import { PageTitle, Label, CodeMain, ItemTitle } from "../../../config/Typography";
+import { PageTitle, Label, CodeMain, ItemTitle } from "../../../main/typography";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
