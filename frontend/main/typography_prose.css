@@ -2,9 +2,7 @@
  * typography_prose.css — Typography 排版覆写：Markdown prose 渲染增强
  * 真值依赖：main/index.css :root 颜色变量
  */
-@layer base {
   /* Prose table enhancements */
   .prose table { border-collapse: collapse; width: 100%; }
   .prose th, .prose td { border: 1px solid hsl(var(--border)); }
   .prose tbody tr:nth-child(even) { background: hsl(var(--muted) / 0.3); }
-}
