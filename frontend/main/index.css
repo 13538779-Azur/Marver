@@ -50,11 +50,3 @@
   body { @apply bg-background text-foreground; }
 }
 
-@layer components {
-  /* .btn 系列:按钮组件层(button.css 独立收编另立一步) */
-  .btn { @apply h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0; @apply disabled:opacity-40 disabled:cursor-not-allowed; }
-  .btn-primary { @apply bg-primary-strong/15 border border-primary-strong text-primary-muted hover:bg-primary-strong hover:text-primary-foreground; }
-  .btn-secondary { @apply bg-transparent border border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground; }
-  .btn-ghost { @apply bg-transparent text-muted-foreground hover:bg-border hover:text-foreground; }
-  .btn-danger { @apply bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30; }
-}

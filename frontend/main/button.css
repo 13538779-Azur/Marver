@@ -1,1 +1,13 @@
-/* button.css — 标准按钮定义（.btn 系列，components 层）*/
+/**
+ * button.css — 按钮组件层
+ * 职责:.btn 系列组件类的唯一定义处
+ * 层级:保留 @layer components(组件类须可被 utilities 覆盖,与 prose/common 的裸规则策略不同)
+ * 依赖:tailwind.config.ts 注册的语义类(bg-primary-strong/border-border 等)
+ */
+@layer components {
+  .btn { @apply h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0; @apply disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-primary-strong/15 border border-primary-strong text-primary-muted hover:bg-primary-strong hover:text-primary-foreground; }
+  .btn-secondary { @apply bg-transparent border border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground; }
+  .btn-ghost { @apply bg-transparent text-muted-foreground hover:bg-border hover:text-foreground; }
+  .btn-danger { @apply bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30; }
+}
