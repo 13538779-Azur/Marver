@@ -1,6 +1,7 @@
+import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { Sliders, Loader2 } from "lucide-react";
-import { Button, SaveButton, SaveStatusToast, NumberInput, Checkbox } from "@/widgets";
+import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
 import { PageTitle, Label, CodeMain, ItemTitle } from "../../../main/typography";
 
 const GROUP_NAMES: Record<string, string> = {
@@ -16,7 +17,7 @@ const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude"
 export function LabelParams() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toastData, setToastData] = useState<any>(null);
+  const { showToast } = useToast();
   const [defVersion, setDefVersion] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   
@@ -130,17 +131,17 @@ export function LabelParams() {
       });
       const data = await res.json();
       if (data.status === "success") {
-        setToastData({ success: true, msg: `保存成功，生成版本: ${data.def_version}` });
+        showToast({ type: "success", title: "保存成功", message: `生成版本: ${data.def_version}` });
         setDefVersion(data.def_version);
         if (data.payload && data.payload.groups) {
           setGroups(data.payload.groups);
         setIsDirty(false);
         }
       } else {
-        setToastData({ success: false, msg: data.msg });
+        showToast({ type: "error", title: "保存失败", message: data.msg });
       }
     } catch (e: any) {
-      setToastData({ success: false, msg: e.message });
+      showToast({ type: "error", title: "保存失败", message: e.message });
     } finally {
       setSaving(false);
     }
@@ -152,17 +153,11 @@ export function LabelParams() {
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
-      <div className="flex justify-between items-end border-b border-border/50 pb-6">
-        <div>
-          <PageTitle className="flex items-center gap-2">
-            <Sliders className="w-6 h-6 text-primary" /> 标签参数 (L01 基础评价)
-          </PageTitle>
-          <p className="text-xs text-[#94a3b8] mt-1">
-            当前版本：<CodeMain>{defVersion || "无数据"}</CodeMain>
-          </p>
-        </div>
-        <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
-      </div>
+      <PageHeader
+        title="标签参数 (L01 基础评价)"
+        describe={`当前版本：${defVersion || "无数据"}`}
+        actions={<SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />}
+      />
 
       <div className="flex flex-wrap gap-2">
         {uiTabs.map(g => (
@@ -219,7 +214,6 @@ export function LabelParams() {
         </div>
       )}
 
-      <SaveStatusToast isOpen={!!toastData} onClose={() => setToastData(null)} data={toastData} />
     </div>
   );
 }

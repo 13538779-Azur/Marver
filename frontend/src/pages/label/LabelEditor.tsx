@@ -1,4 +1,4 @@
-import { PageTitle } from "../../../main/typography";
+import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { GitMerge } from "lucide-react";
 import { RuleBuilder } from "./RuleBuilder";
@@ -24,7 +24,7 @@ export function LabelEditor() {
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
-      <PageTitle><GitMerge className="w-6 h-6 text-primary" /> 标签编辑器 (L02 组合逻辑)</PageTitle>
+      <PageHeader title="标签编辑器 (L02 组合逻辑)" />
       <RuleBuilder 
         groups={groups} 
         existingLabels={labels}

@@ -1,5 +1,5 @@
+import { PageHeader } from "../containers/PageHeader";
 import { useEffect, useState } from "react";
-import { PageTitle } from "../../main/typography";
 import { uiText } from "@/layouts/uiText";
 import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
 import { AssetList } from "./asset_rebuild/AssetList";
@@ -39,10 +39,9 @@ export function AssetRebuild() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <PageTitle>{uiText.pageTitle || "calculators 资产与架构"}</PageTitle>
-
+      <PageHeader title={uiText.pageTitle || "calculators 资产与架构"} />
       <div className="flex items-center justify-between border-b border-border/50">
-        <div className="flex">
+<div className="flex">
           {([
             ["board", uiText.tabBoard || "任务看板"],
             ["tree", uiText.tabTree || "项目架构"], 
