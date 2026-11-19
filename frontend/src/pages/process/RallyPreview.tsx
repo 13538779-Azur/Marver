@@ -56,13 +56,10 @@ const STATUS_STYLE: Record<Row["status"], string> = {
 export function RallyPreview() {
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div>
-        <PageTitle>calculators 重构对比</PageTitle>
-        <p className="text-xs text-[#94a3b8]">
-          旧包 factory/calculators.bak → 新包 calculators/ ｜ 共 {ROWS.length} 条
-        </p>
-      </div>
-
+       <PageHeader
+         title="calculators 重构对比"
+         describe={`旧包 factory/calculators.bak → 新包 calculators/ ｜ 共 ${ROWS.length} 条`}
+       />
       <div className="border border-border rounded-lg bg-card overflow-hidden">
         <table className="w-full text-left border-collapse text-xs">
           <thead className="bg-muted/10 text-[#94a3b8]">

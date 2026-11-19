@@ -1,26 +1,22 @@
-import type { ReactNode } from "react";
+import { NavPrimary, CodeMeta } from "../../main/config/typography";
 
-/** 页头 card —— 全局唯一规格，页面标题文字区
+/**
+ * 页头标准块 —— 全局唯一规格，页面只传 title / describe，不各自手写
  *
- *  规格三行（定死）：
- *  1. PageTitle   ：text-white / font-bold / text-base
- *  2. PageDescribe：text-muted-foreground / text-xs
- *  3. 行距：标题→描述 mt-1.5；card→正文 mb-6；底线 border-b border-border/50
+ * 规格（定死，文字样式全部来自 typography 令牌）：
+ * 1. PageTitle    = NavPrimary
+ * 2. PageDescribe = CodeMeta
+ * 3. 行距：标题→描述 mt-1.5；块→正文 mb-6
+ * 分割线归下方 card，本块不画 border-b
  */
-export function PageHeader({ title, describe, actions }: {
+export function PageHeader({ title, describe }: {
   title: string;
   describe?: string;
-  actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 pb-6 border-b border-border/50 flex items-end justify-between">
-      <div>
-        <h2 className="text-base font-bold text-white">{title}</h2>
-        {describe && (
-          <p className="text-xs text-muted-foreground mt-1.5">{describe}</p>
-        )}
-      </div>
-      {actions && <div className="shrink-0">{actions}</div>}
+    <div className="mb-6">
+      <NavPrimary className="block">{title}</NavPrimary>
+      {describe && <CodeMeta className="block mt-1.5">{describe}</CodeMeta>}
     </div>
   );
 }

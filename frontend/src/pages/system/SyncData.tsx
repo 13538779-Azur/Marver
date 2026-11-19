@@ -92,7 +92,6 @@ export function SyncData() {
       <div className="border-b border-border/50 pb-6">
         <PageHeader title="数据同步中心" />
       </div>
-
       <div className="flex items-center gap-3 flex-wrap h-8">
         {status === "running" ? (
           <>

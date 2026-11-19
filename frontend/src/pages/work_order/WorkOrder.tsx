@@ -1,5 +1,4 @@
 import { PageHeader } from "../../containers/PageHeader";
-import { PageTitle } from "../../../main/typography";
 import { useToast, Feedback, Button, SaveButton } from "@/widgets";
 import { useState, useCallback, useEffect } from "react";
 import {
@@ -152,13 +151,12 @@ function WorkflowEditorContent() {
   return (
     <div className="p-4 max-w-[1800px] mx-auto flex flex-col h-screen bg-background">
       <div className="flex items-center justify-between border-b border-border/50 pb-3 shrink-0">
-        <div>
-          <PageTitle><Settings className="w-5 h-5 text-primary" /> DAG 可视化编排</PageTitle>
-          <div className="text-xs text-[#94a3b8] mt-1">当前版本: {defVersion || "未保存"}</div>
-        </div>
+        <PageHeader
+          title="DAG 可视化编排"
+          describe={`当前版本: ${defVersion || "未保存"}`}
+        />
         <div className="flex items-center gap-3">
-          <span className="text-xs text-[#94a3b8] mr-2">已连线: {edges.length} 条</span>
-          
+          <span className="text-xs text-[#94a3b8] mr-2">已连线: {edges.length} 条</span>         
           <SaveButton 
             isDirty={isDirty} 
             saving={saving} 

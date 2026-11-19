@@ -1,5 +1,4 @@
 import { PageHeader } from "../../containers/PageHeader";
-import { PageTitle } from "../../../main/typography";
 import { Button, Dropdown, TextInput, Textarea, StatusBadge, DisplayValue } from "@/widgets";
 import { CheckCircle2, Database, Layers, X } from "lucide-react";
 import EvalAxis from "@/components/EvalAxisDisplay";
@@ -47,13 +46,10 @@ export function SampleProcess() {
     <div className="p-6 max-w-7xl mx-auto space-y-8">
       
       {/* 页面标题 */}
-      <div>
-        <PageTitle><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="text-primary" viewBox="0 0 16 16">
-            <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
-          </svg>
-          前测研究 Sample Process</PageTitle>
-        <p className="text-xs text-[#94a3b8]">对单支股做基本分类，交由Qlib进行特征提取与聚类。</p>
-      </div>
+        <PageHeader
+          title="前测研究 Sample Process"
+          describe="对单支股做基本分类，交由Qlib进行特征提取与聚类。"
+        />
 
       {/* 输入表单：股票池 stock_input */}
       <div className="space-y-4">

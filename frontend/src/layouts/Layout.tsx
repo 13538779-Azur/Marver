@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { SubTitle, Label } from "../../main/typography";
+import { SubTitle } from "../../main/config/typography";
 import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
@@ -39,15 +39,15 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   ];
 
   return (
-    <div className={`flex h-screen bg-background text-white transition-all duration-300 ${isDark ? "dark" : ""}`}>
+    <div className={`flex h-screen bg-background text-foreground transition-all duration-300 ${isDark ? "dark" : ""}`}>
       <div className={cn(
         "border-r border-border/50 bg-card flex flex-col hidden md:flex transition-all duration-200 relative shrink-0",
         collapsed ? "w-[60px]" : "w-48"
       )}>
         <div className={cn("h-16 flex items-center border-b border-border/50", collapsed ? "justify-center" : "px-5")}>
-          <span className="font-bold text-xs text-white flex items-center gap-2">
+          <span className="font-bold text-xs text-foreground flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-blue-500 flex items-center justify-center shrink-0">
-               <Activity className="w-4 h-4 text-white" />
+               <Activity className="w-4 h-4 text-primary-foreground" />
             </div>
             {!collapsed && <span>Marver_V2</span>}
           </span>
@@ -58,7 +58,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
             <div key={group.group} className="w-full">
               {!collapsed && (
                 <SubTitle className="mb-2 flex items-center gap-3 px-2">
-                  <group.icon className="w-[18px] h-[18px] text-white shrink-0" />
+                  <group.icon className="w-[18px] h-[18px] text-foreground shrink-0" />
                   <span>{group.group}</span>
                 </SubTitle>
               )}
@@ -72,14 +72,14 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       to={item.to} 
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "flex items-center py-2 px-2 rounded-md text-xs transition-colors",
+                        "flex items-center py-2 px-2 rounded-md text-sm transition-colors",
                         active 
                           ? "bg-primary/10 text-primary font-medium" 
-                          : "text-[#94a3b8] hover:bg-muted/50 hover:text-white"
+                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                       )}
                     >
                       {!collapsed && (
-                        <Label className="pl-[30px]">{item.label}</Label>
+                        <span className="pl-[30px]">{item.label}</span>
                       )}
                     </Link>
                   );
@@ -91,11 +91,11 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 
         <div className="p-3 border-t border-border/50 flex items-center justify-between">
           {!collapsed && (
-            <button onClick={() => setIsDark(!isDark)} className="p-2 text-[#94a3b8] hover:bg-muted rounded-md transition-colors">
+            <button onClick={() => setIsDark(!isDark)} className="p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors">
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           )}
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-[#94a3b8] hover:bg-muted rounded-md transition-colors mx-auto">
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors mx-auto">
             {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
         </div>

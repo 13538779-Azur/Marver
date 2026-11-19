@@ -1,18 +1,30 @@
 import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
-import { Sliders, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
-import { PageTitle, Label, CodeMain, ItemTitle } from "../../../main/typography";
+import { Label, CodeMain, ItemTitle } from "../../../main/config/typography";
 
 const GROUP_NAMES: Record<string, string> = {
-  close_pct: "涨跌幅", open_pct: "跳空", high_pct: "最高", low_pct: "最低",
-  amplitude: "振幅", body: "实体", shadow: "影线", volume: "量能", boolean: "其他",
+  close_pct: "涨跌幅",
+  open_pct: "跳空",
+  high_pct: "最高",
+  low_pct: "最低",
+  amplitude: "振幅",
+  body: "实体",
+  shadow: "影线",
+  volume: "量能",
+  boolean: "其他",
   kline_body_ratio: "实体分档",
-  upper_shadow: "上影线", lower_shadow: "下影线", 
-  turnover_dod: "换手率日比较", turnover_ma5: "换手率均值比较", 
+  upper_shadow: "上影线",
+  lower_shadow: "下影线",
+  turnover_dod: "换手率日比较",
+  turnover_ma5: "换手率均值比较",
 };
 
-const GROUP_ORDER = ["close_pct", "open_pct", "high_pct", "low_pct", "amplitude", "body", "shadow", "kline_body_ratio", "volume", "boolean"];
+const GROUP_ORDER = [
+  "close_pct", "open_pct", "high_pct", "low_pct", "amplitude",
+  "body", "shadow", "kline_body_ratio", "volume", "boolean",
+];
 
 export function LabelParams() {
   const [loading, setLoading] = useState(true);
@@ -20,7 +32,6 @@ export function LabelParams() {
   const { showToast } = useToast();
   const [defVersion, setDefVersion] = useState("");
   const [isDirty, setIsDirty] = useState(false);
-  
   const [activeTab, setActiveTab] = useState<string>("close_pct");
   const [groups, setGroups] = useState<any[]>([]);
 
@@ -58,29 +69,32 @@ export function LabelParams() {
   const activeGroups = activeTab === "shadow"
     ? groups.filter(g => g.name === "upper_shadow" || g.name === "lower_shadow")
     : activeTab === "volume"
-    ? groups.filter(g => g.name === "turnover_dod" || g.name === "turnover_ma5")
-    : groups.filter(g => g.name === activeTab);
+      ? groups.filter(g => g.name === "turnover_dod" || g.name === "turnover_ma5")
+      : groups.filter(g => g.name === activeTab);
 
   const handleNumChange = (groupName: string, key: string, val: number) => {
     setIsDirty(true);
     setGroups(prev => {
       const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
       const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
-      
       const currentGroup = prev.find(g => g.name === groupName);
       const rowIndex = currentGroup?.rows.findIndex((r: any) => r.key === key);
-
       let roundedVal = val;
       if (val !== null && val !== undefined && !isNaN(val)) {
-         roundedVal = parseFloat(val.toFixed(2));
+        roundedVal = parseFloat(val.toFixed(2));
       }
-
       return prev.map(g => {
         if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
-          return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r) };
+          return {
+            ...g,
+            rows: g.rows.map((r: any, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
+          };
         }
         if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
-          return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: roundedVal } : r) };
+          return {
+            ...g,
+            rows: g.rows.map((r: any, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
+          };
         }
         if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
           let targetVal = roundedVal;
@@ -93,21 +107,32 @@ export function LabelParams() {
             if (targetVal !== null) targetVal = parseFloat(targetVal.toFixed(2));
           }
           if (["turnover_dod", "turnover_ma5"].includes(g.name)) {
-            return { ...g, rows: g.rows.map((r: any, i: number) => i === rowIndex ? { ...r, param_num: targetVal } : r) };
+            return {
+              ...g,
+              rows: g.rows.map((r: any, i: number) => (i === rowIndex ? { ...r, param_num: targetVal } : r)),
+            };
           }
         }
         if (g.name !== groupName) return g;
-        return { ...g, rows: g.rows.map((r: any) => r.key === key ? { ...r, param_num: roundedVal } : r) };
+        return {
+          ...g,
+          rows: g.rows.map((r: any) => (r.key === key ? { ...r, param_num: roundedVal } : r)),
+        };
       });
     });
   };
 
   const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {
     setIsDirty(true);
-    setGroups(prev => prev.map(g => {
-      if (g.name !== groupName) return g;
-      return { ...g, rows: g.rows.map((r: any) => r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r) };
-    }));
+    setGroups(prev =>
+      prev.map(g => {
+        if (g.name !== groupName) return g;
+        return {
+          ...g,
+          rows: g.rows.map((r: any) => (r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)),
+        };
+      })
+    );
   };
 
   const handleSave = async () => {
@@ -120,14 +145,13 @@ export function LabelParams() {
           val = parseFloat(Number(val).toFixed(2));
         }
         return { ...r, param_num: val };
-      })
+      }),
     }));
-
     try {
       const res = await fetch("/api/module_config/label_params", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payload: { groups: formattedGroups } })
+        body: JSON.stringify({ payload: { groups: formattedGroups } }),
       });
       const data = await res.json();
       if (data.status === "success") {
@@ -135,7 +159,7 @@ export function LabelParams() {
         setDefVersion(data.def_version);
         if (data.payload && data.payload.groups) {
           setGroups(data.payload.groups);
-        setIsDirty(false);
+          setIsDirty(false);
         }
       } else {
         showToast({ type: "error", title: "保存失败", message: data.msg });
@@ -148,7 +172,11 @@ export function LabelParams() {
   };
 
   if (loading) {
-    return <div className="p-10 flex items-center justify-center"><Loader2 className="animate-spin mr-2" /> 加载参数中...</div>;
+    return (
+      <div className="p-10 flex items-center justify-center">
+        <Loader2 className="animate-spin mr-2" /> 加载参数中...
+      </div>
+    );
   }
 
   return (
@@ -156,15 +184,21 @@ export function LabelParams() {
       <PageHeader
         title="标签参数 (L01 基础评价)"
         describe={`当前版本：${defVersion || "无数据"}`}
-        actions={<SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />}
       />
 
-      <div className="flex flex-wrap gap-2">
-        {uiTabs.map(g => (
-          <Button key={g.name} variant={activeTab === g.name ? "primary" : "secondary"} onClick={() => setActiveTab(g.name)}>
-            {GROUP_NAMES[g.name] || g.name}
-          </Button>
-        ))}
+      <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-2">
+          {uiTabs.map(g => (
+            <Button
+              key={g.name}
+              variant={activeTab === g.name ? "primary" : "secondary"}
+              onClick={() => setActiveTab(g.name)}
+            >
+              {GROUP_NAMES[g.name] || g.name}
+            </Button>
+          ))}
+        </div>
+        <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       </div>
 
       {activeGroups.length > 0 ? (
@@ -199,7 +233,10 @@ export function LabelParams() {
                         )}
                       </td>
                       <td className="py-2 px-4 text-center">
-                        <Checkbox checked={row.enabled === 1} onChange={(checked) => handleEnabledChange(group.name, row.key, checked)} />
+                        <Checkbox
+                          checked={row.enabled === 1}
+                          onChange={checked => handleEnabledChange(group.name, row.key, checked)}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -213,7 +250,6 @@ export function LabelParams() {
           暂无数据，或当前分组下无参数配置。
         </div>
       )}
-
     </div>
   );
 }
