@@ -7,6 +7,7 @@
 @import "./config/common_style.css";
 @import "./config/button.css";
 @import "./config/typography_prose.css";
+@import "./config/interactive.css";
 
 @tailwind base;
 @tailwind components;
