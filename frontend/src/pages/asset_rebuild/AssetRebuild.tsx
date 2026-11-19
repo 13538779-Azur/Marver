@@ -1,9 +1,9 @@
-import { PageHeader } from "../containers/PageHeader";
+import { PageHeader } from "@/containers/PageHeader";
 import { useEffect, useState } from "react";
 import { uiText } from "@/layouts/uiText";
-import { ArchitectTree } from "./asset_rebuild/ArchitectTree";
-import { AssetList } from "./asset_rebuild/AssetList";
-import { RebuildTask } from "./asset_rebuild/RebuildTask";
+import { ArchitectTree } from "./subpages/ArchitectTree";
+import { AssetList } from "./subpages/AssetList";
+import { RebuildTask } from "./subpages/RebuildTask";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 import { Button, RefreshButton } from "@/widgets";
 
