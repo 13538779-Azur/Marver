@@ -8,7 +8,7 @@ import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 import { Button, RefreshButton } from "@/widgets";
 
 import { useAssetTrees } from "@/hooks/useAssetTrees";
-import { useTaskBoard } from "@/hooks/useTaskBoard";
+import { useTaskBoard } from "@/pages/asset_rebuild/special_uses/useTaskBoard";
 import { useActiveTask } from "@/hooks/useActiveTask";
 import { useGitLogs } from "@/hooks/useGitLogs";
 
@@ -39,7 +39,10 @@ export function AssetRebuild() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <PageHeader title={uiText.pageTitle || "calculators 资产与架构"} />
+      <PageHeader
+        title={uiText.pageTitle || "项目重构"}
+        describe="待补齐描述"
+      />
       <div className="flex items-center justify-between border-b border-border/50">
 <div className="flex">
           {([

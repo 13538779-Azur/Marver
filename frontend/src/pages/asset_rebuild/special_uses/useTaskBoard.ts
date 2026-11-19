@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
 import { useToast } from "@/widgets";
-import { useMarkdownText } from "./useMarkdownText";
+import { useMarkdownText } from "@/hooks/useMarkdownText";
 import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 
 export function useTaskBoard() {
