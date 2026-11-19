@@ -72,10 +72,10 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       to={item.to} 
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "flex items-center py-2 px-2 rounded-md text-sm transition-colors",
+                        "flex items-center py-2 px-2 rounded-[var(--radius)] text-sm transition-colors",
                         active 
-                          ? "bg-primary/10 text-primary font-medium" 
-                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                          ? "selected-accent" 
+                          : "text-muted-foreground hover-soft"
                       )}
                     >
                       {!collapsed && (
@@ -91,11 +91,11 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 
         <div className="p-3 border-t border-border/50 flex items-center justify-between">
           {!collapsed && (
-            <button onClick={() => setIsDark(!isDark)} className="p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors">
+            <button onClick={() => setIsDark(!isDark)} className="p-2 text-muted-foreground hover-solid rounded-[var(--radius)] transition-colors">
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           )}
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors mx-auto">
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-muted-foreground hover-solid rounded-[var(--radius)] transition-colors mx-auto">
             {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
         </div>
