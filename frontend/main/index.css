@@ -4,9 +4,9 @@
  * 结构:@import(通用/按钮/排版)→ @tailwind 指令 → :root 令牌 → base 挂载 → 组件层
  * 禁止:在此硬编码十六进制色值;全局基础样式一律住 common_style.css
  */
-@import "./common_style.css";
-@import "./button.css";
-@import "./typography_prose.css";
+@import "./config/common_style.css";
+@import "./config/button.css";
+@import "./config/typography_prose.css";
 
 @tailwind base;
 @tailwind components;

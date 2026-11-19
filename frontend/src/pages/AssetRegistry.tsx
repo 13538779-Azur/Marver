@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/widgets";
-import { Label } from "../../main/typography";
+import { Label } from "../../main/config/typography";
 import { PageHeader } from "@/containers/PageHeader";
 
 export function AssetRegistry() {

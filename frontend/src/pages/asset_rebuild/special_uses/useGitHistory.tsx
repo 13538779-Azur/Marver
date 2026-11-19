@@ -15,7 +15,7 @@
 import React from "react";
 import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
-import { ItemTitle, CodeMeta, CodeMain } from "../../../../main/typography";
+import { ItemTitle, CodeMeta, CodeMain } from "../../../../main/config/typography";
 import type { AssetRebuildGitLogItem } from "@/types/typesAssetRebuild";
 
 export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
