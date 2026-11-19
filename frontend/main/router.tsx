@@ -10,7 +10,7 @@ const GlobalParams = lazy(() => import("@/pages/system/GlobalParams").then(m => 
 const SyncData = lazy(() => import("@/pages/system/SyncData").then(m => ({ default: m.SyncData })));
 const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
 const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
-const AssetRebuild = lazy(() => import("@/pages/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
+const AssetRebuild = lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
 
 const wrap = (Component: any) => (
   <Layout>

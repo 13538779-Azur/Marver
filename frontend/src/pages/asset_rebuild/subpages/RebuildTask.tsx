@@ -5,7 +5,7 @@ import { uiText } from "@/layouts/uiText";
 import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
 import { MarkdownText } from "@/components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
-import { GitHistory } from "@/components/GitHistory";
+import { useGitHistory } from "../special_uses/useGitHistory";
 
 // 拆分路径：fileName 为文件名，dirPath 为弱化的目录
 const formatPath = (path: string) => {
@@ -44,6 +44,7 @@ export function RebuildTask({
 }: any) {
   const [expandedGit, setExpandedGit] = useState<number | null>(null);
   const [bottomTab, setBottomTab] = useState<"related" | "memo">("related");
+  const gitHistoryContent = useGitHistory(gitLogsData);
 
   if (loading) return <div className="text-sm text-[#94a3b8] py-8 text-center">加载看板数据中...</div>;
 
@@ -177,9 +178,7 @@ export function RebuildTask({
         </div>
         
         <ReadOnlyModule
-          content={
-            <GitHistory data={gitLogsData} />
-          }
+          content={gitHistoryContent}
         />
       </div>
     </div>
