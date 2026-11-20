@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
 import { SubTitle } from "../../../../main/config/typography";
 import { uiText } from "@/layouts/uiText";
 import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
-import { MarkdownText } from "@/components/MarkdownText";
+import { MarkdownText } from "../special_components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 import { useGitHistory } from "../special_uses/useGitHistory";
 
