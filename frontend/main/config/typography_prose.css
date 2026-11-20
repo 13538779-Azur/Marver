@@ -1,8 +1,58 @@
 /**
- * typography_prose.css — Typography 排版覆写：Markdown prose 渲染增强
+ * typography_prose.css — Typography 排版覆写：prose 表格渲染增强
  * 真值依赖：main/index.css :root 颜色变量
  */
   /* Prose table enhancements */
   .prose table { border-collapse: collapse; width: 100%; }
   .prose th, .prose td { border: 1px solid hsl(var(--border)); }
-  .prose tbody tr:nth-child(even) { background: hsl(var(--muted) / 0.3); }
+  .prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }
+
+/* ========== 语义字体规格（唯一真值在 index.css :root）========== */
+@layer components {
+  .type-page-title {
+    font-size: var(--text-lg); line-height: var(--lh-lg);
+    font-weight: var(--fw-semibold); color: hsl(var(--fg-1));
+  }
+  .type-subtitle {
+    font-size: var(--text-base); line-height: var(--lh-base);
+    font-weight: var(--fw-semibold); color: hsl(var(--fg-1));
+  }
+  .type-item-title {
+    font-size: var(--text-sm); line-height: var(--lh-sm);
+    font-weight: var(--fw-semibold); color: hsl(var(--fg-2));
+  }
+  .type-nav-primary {
+    font-size: var(--text-lg); line-height: var(--lh-lg);
+    font-weight: var(--fw-semibold); color: hsl(var(--fg-2));
+  }
+  .type-nav-secondary {
+    font-size: var(--text-base); line-height: var(--lh-base);
+    font-weight: var(--fw-normal); color: hsl(var(--fg-2));
+  }
+  .type-tab {
+    font-size: var(--text-base); line-height: var(--lh-base);
+    font-weight: var(--fw-semibold); color: hsl(var(--fg-2));
+  }
+  .type-code-main {
+    font-size: var(--text-sm); line-height: var(--lh-sm);
+    font-weight: var(--fw-normal); font-family: var(--font-mono);
+    color: hsl(var(--fg-1));
+  }
+  .type-code-muted {
+    font-size: var(--text-sm); line-height: var(--lh-sm);
+    font-weight: var(--fw-normal); font-family: var(--font-mono);
+    color: hsl(var(--fg-2));
+  }
+  .type-code-faint {
+    font-size: var(--text-xs); line-height: var(--lh-xs);
+    font-weight: var(--fw-normal); font-family: var(--font-mono);
+    color: hsl(var(--fg-3) / 0.5);
+  }
+  .type-code-label {
+    display: inline-flex; align-items: center;
+    font-size: var(--text-xs); line-height: var(--lh-xs);
+    font-weight: var(--fw-normal); color: hsl(var(--fg-2));
+    background: hsl(var(--card));
+    border-radius: var(--radius-sm);
+  }
+}

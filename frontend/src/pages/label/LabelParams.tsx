@@ -2,7 +2,7 @@ import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
-import { Label, CodeMain, ItemTitle } from "../../../main/config/typography";
+import { CodeLabel, CodeMain, ItemTitle } from "../../../main/config/typography";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅",
@@ -213,10 +213,10 @@ export function LabelParams() {
               <table className="w-full text-left border-collapse">
                 <thead className="bg-muted/20 border-b border-border/50 text-xs">
                   <tr>
-                    <th className="py-3 px-4 w-[180px] font-normal text-[#94a3b8]"><Label>中文名</Label></th>
-                    <th className="py-3 px-4 w-[200px] font-normal text-[#94a3b8]"><Label>Key</Label></th>
-                    <th className="py-3 px-4 w-[150px] font-normal text-[#94a3b8]"><Label>阈值 (Value)</Label></th>
-                    <th className="py-3 px-4 w-[80px] text-center"><Label>启用</Label></th>
+                    <th className="py-3 px-4 w-[180px] font-normal text-[#94a3b8]"><CodeLabel>中文名</CodeLabel></th>
+                    <th className="py-3 px-4 w-[200px] font-normal text-[#94a3b8]"><CodeLabel>Key</CodeLabel></th>
+                    <th className="py-3 px-4 w-[150px] font-normal text-[#94a3b8]"><CodeLabel>阈值 (Value)</CodeLabel></th>
+                    <th className="py-3 px-4 w-[80px] text-center"><CodeLabel>启用</CodeLabel></th>
                   </tr>
                 </thead>
                 <tbody className="text-xs">

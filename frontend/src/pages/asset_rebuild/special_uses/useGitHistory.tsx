@@ -5,7 +5,7 @@
  * 输出：完整 ReactNode（已含空状态与 MultiLineTextArea 容器）
  *
  * 每条记录 = 3 行：
- *   1 primary = ItemTitle(hash) + CodeMeta(time)
+ *   1 primary = ItemTitle(hash) + CodeFaint(time)
  *   2 summary = CodeMain(摘要)
  *   3 detail  = 文件列表（展开后显示）
  *
@@ -15,7 +15,7 @@
 import React from "react";
 import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
-import { ItemTitle, CodeMeta, CodeMain } from "../../../../main/config/typography";
+import { ItemTitle, CodeFaint, CodeMain } from "../../../../main/config/typography";
 import type { AssetRebuildGitLogItem } from "@/types/typesAssetRebuild";
 
 export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
@@ -33,7 +33,7 @@ export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
             primary={
               <>
                 <ItemTitle>{item.hash}</ItemTitle>
-                <CodeMeta>{item.time}</CodeMeta>
+                <CodeFaint>{item.time}</CodeFaint>
               </>
             }
             summary={

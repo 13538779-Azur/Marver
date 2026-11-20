@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { SubTitle } from "../../main/config/typography";
+import { NavPrimary, NavSecondary } from "../../main/config/typography";
 import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
@@ -57,10 +57,10 @@ export function Layout({ children }: { children?: React.ReactNode }) {
           {navItems.map(group => (
             <div key={group.group} className="w-full">
               {!collapsed && (
-                <SubTitle className="mb-2 flex items-center gap-3 px-2">
-                  <group.icon className="w-[18px] h-[18px] text-foreground shrink-0" />
+                <NavPrimary className="mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
+                  <group.icon className="w-[18px] h-[18px] text-muted-foreground shrink-0" />
                   <span>{group.group}</span>
-                </SubTitle>
+                </NavPrimary>
               )}
               
               <div className="flex flex-col space-y-1">
@@ -72,14 +72,14 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       to={item.to} 
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "flex items-center py-2 px-2 rounded-[var(--radius)] text-sm transition-colors",
+                        "grid grid-cols-[18px_1fr] items-center gap-3 py-2 px-2 card-slot hover transition-colors",
                         active 
-                          ? "selected-accent" 
-                          : "text-muted-foreground hover-soft"
+                          ? "selected" 
+                          : ""
                       )}
                     >
                       {!collapsed && (
-                        <span className="pl-[30px]">{item.label}</span>
+                        <NavSecondary className="col-start-2">{item.label}</NavSecondary>
                       )}
                     </Link>
                   );
@@ -91,11 +91,11 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 
         <div className="p-3 border-t border-border/50 flex items-center justify-between">
           {!collapsed && (
-            <button onClick={() => setIsDark(!isDark)} className="p-2 text-muted-foreground hover-solid rounded-[var(--radius)] transition-colors">
+            <button onClick={() => setIsDark(!isDark)} className="p-2 text-muted-foreground card-slot hover transition-colors">
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           )}
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-muted-foreground hover-solid rounded-[var(--radius)] transition-colors mx-auto">
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-muted-foreground card-slot hover transition-colors mx-auto">
             {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
         </div>

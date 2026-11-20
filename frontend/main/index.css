@@ -1,8 +1,9 @@
 /**
  * index.css — 全局样式入口 + 令牌真值库
- * 层级分工:数值唯一真值 = 本文件 :root;注册映射唯一入口 = tailwind.config.ts
- * 结构:@import(通用/按钮/排版)→ @tailwind 指令 → :root 令牌 → base 挂载 → 组件层
- * 禁止:在此硬编码十六进制色值;全局基础样式一律住 common_style.css
+ * 层级分工: 数值唯一真值 = 本文件 :root; 注册映射唯一入口 = tailwind.config.ts
+ * 结构: @import → @tailwind 指令 → :root 令牌 → base 挂载
+ * 语义类归属: 排版 → typography_prose.css;  状态 → interactive.css
+ * 禁止: 在此硬编码十六进制色值
  */
 @import "./config/common_style.css";
 @import "./config/button.css";
@@ -15,36 +16,51 @@
 
 @layer base {
   :root {
-    /* 单一暗色主题:
-     * 4级表面系统:background → card → popover → muted
-     * 约束:相邻表面亮度差 ≥5 点,否则分层无法分辨
-     * ⚠ 现状未达标:card(10%)→popover(12%) 差 2;popover(12%)→muted(16%) 差 4
-     * 处理:待上层代码统一调整表面亮度时一并修复,此处暂不动值 */
+    /* ===== 表面 3 色: background → card → border ===== */
     --background: 220 20% 5%;
-    --foreground: 220 10% 93%;
     --card: 220 18% 10%;
+    --border: 220 14% 24%;
+    --foreground: 220 10% 93%;
     --card-foreground: 220 10% 93%;
-    --popover: 220 18% 12%;
-    --popover-foreground: 220 10% 93%;
-    /* Brand accent */
+
+    /* ===== 文字色 3 档（别名，真值同上）===== */
+    --fg-1: 220 10% 93%;   /* 主: 用于时可直接 hsl(var(--fg-1)) */
+    --fg-2: 220 10% 64%;   /* 辅 */
+    --fg-3: 220 10% 64%;   /* 弱: 使用时带 / 0.5 */
+
+    /* ===== 强调 / 状态 ===== */
     --primary: 212 83% 66%;
     --primary-foreground: 0 0% 100%;
     --primary-strong: 211 57% 33%;
-    --primary-muted: 214 51% 65%;
-    --muted: 220 16% 16%;
-    --muted-foreground: 220 10% 64%;
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 24%;
-    --radius: 0.5rem;
-    /* Semantic colors */
+    --primary-muted: 214 51% 65%;   /* 按钮文字色，勿删 */
+    --info: 212 83% 66%;            /* 语义别名，与 primary 同值 */
+    --waiting: 211 57% 33%;         /* 甲案: 复用 primary-strong，修断链 */
     --success: 142 71% 45%;
     --danger: 0 62% 50%;
     --warning: 38 92% 50%;
-    --info: 217 91% 60%;
-    /* ⚠ --waiting 断链:tailwind.config.ts 已注册 waiting 令牌,:root 未定义
-     * 处理:待上层代码接入时补值修复,此处暂不定义 */
-    /* Chart tokens */
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* ===== 字号 / 行高（唯一真值）===== */
+    --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
+    --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
+    --text-sm: 0.875rem;    --lh-sm: 1.25rem;    /* 14 / 20 */
+    --text-xs: 0.75rem;     --lh-xs: 1rem;       /* 12 / 16 */
+
+    /* ===== 字重 ===== */
+    --fw-semibold: 600;
+    --fw-medium: 500;
+    --fw-normal: 400;
+
+    /* ===== 字体族 ===== */
+    --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* ===== 圆角 ===== */
+    --radius: 0.5rem;
+    --radius-sm: 0.25rem;          /* 最小圆角: CodeLabel 用 */
+
+    /* ===== Chart ===== */
     --chart-grid: 220 20% 14%;
     --chart-text: 220 10% 55%;
     --chart-axis: 220 20% 26%;

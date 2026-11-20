@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/widgets";
-import { Label } from "../../main/config/typography";
+import { CodeLabel } from "../../main/config/typography";
 import { PageHeader } from "@/containers/PageHeader";
 
 export function AssetRegistry() {
@@ -75,14 +75,14 @@ export function AssetRegistry() {
         <table className="w-full text-left border-collapse">
           <thead className="bg-muted/20 border-b border-border/50 text-xs text-muted-foreground">
             <tr>
-              <th className="py-3 px-4 w-[60px]"><Label>ID</Label></th>
-              <th className="py-3 px-4 w-[150px]"><Label>类型</Label></th>
-              <th className="py-3 px-4 w-[200px]"><Label>Key</Label></th>
-              <th className="py-3 px-4 w-[180px]"><Label>中文名</Label></th>
-              <th className="py-3 px-4 w-[150px]"><Label>分类</Label></th>
-              <th className="py-3 px-4"><Label>依赖 (Inputs)</Label></th>
-              <th className="py-3 px-4"><Label>输出 (Outputs)</Label></th>
-              <th className="py-3 px-4 w-[100px] text-center"><Label>状态</Label></th>
+              <th className="py-3 px-4 w-[60px]"><CodeLabel>ID</CodeLabel></th>
+              <th className="py-3 px-4 w-[150px]"><CodeLabel>类型</CodeLabel></th>
+              <th className="py-3 px-4 w-[200px]"><CodeLabel>Key</CodeLabel></th>
+              <th className="py-3 px-4 w-[180px]"><CodeLabel>中文名</CodeLabel></th>
+              <th className="py-3 px-4 w-[150px]"><CodeLabel>分类</CodeLabel></th>
+              <th className="py-3 px-4"><CodeLabel>依赖 (Inputs)</CodeLabel></th>
+              <th className="py-3 px-4"><CodeLabel>输出 (Outputs)</CodeLabel></th>
+              <th className="py-3 px-4 w-[100px] text-center"><CodeLabel>状态</CodeLabel></th>
             </tr>
           </thead>
           <tbody className="text-xs">

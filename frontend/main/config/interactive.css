@@ -1,16 +1,21 @@
 /**
  * interactive.css — 全局交互状态层
- * 职责: 悬停 / 选中 两状态的唯一定义处，所有组件共用
- * 基准: 派生自 Layout.tsx 的 .nav-item(悬停) 与 .icon-btn(悬停)
+ * 职责: 悬停 / 选中 两状态的唯一定义处，正文/导航/按钮共用
  * 层级: @layer components（可被 utilities 覆盖）
- * 依赖: index.css :root 的 --radius 令牌 + tailwind.config.ts 语义类
- * 用法: className={cn("hover-soft", active && "selected-accent")}
+ * 依赖: index.css :root 的 --card / --primary / --radius
+ * 用法: className={cn("card-slot hover", active && "selected")}
+ * 约定: 尺寸(宽度/内边距)一律由调用方给，本层只给状态与圆角
  */
 @layer components {
-  /* 悬停·浅层：nav-item 派生，底色半档 + 文字提亮 */
-  .hover-soft:hover { @apply bg-muted/50 text-foreground; }
-  /* 悬停·实层：icon-btn 派生，底色整档 */
-  .hover-solid:hover { @apply bg-muted; }
-  /* 选中：主色 10% 底 + 主色文字 + 中等字重 */
-  .selected-accent { @apply bg-primary/10 text-primary font-medium; }
+  /* 圆角卡座：所有可交互块共用同一圆角令牌 */
+  .card-slot { border-radius: var(--radius); }
+
+  /* 悬停：只换底为 card，文字不变 */
+  .hover:hover { background-color: hsl(var(--card)); }
+
+  /* 选中：底变 primary/10，文字变 primary */
+  .selected {
+    background-color: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+  }
 }
