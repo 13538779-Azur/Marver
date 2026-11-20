@@ -34,4 +34,13 @@
 
   /* 按钮内图标跟字号等高，不依赖调用处写 className */
   .btn svg { width: 1em; height: 1em; flex-shrink: 0; }
+
+  /* 图标按钮：方形，去最小宽 */
+  .btn-icon {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+  }
 }

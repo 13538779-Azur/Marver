@@ -75,19 +75,19 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onCancel}>
+    <div className="overlay p-4" onClick={onCancel}>
       <div
         ref={dialogRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-lg"
+        className="panel w-full max-w-sm p-5 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="confirm-dialog-title" className="text-sm font-semibold text-white">
+        <h2 id="confirm-dialog-title" className="type-subtitle">
           {title}
         </h2>
-        {description && <p className="mt-2 text-xs leading-relaxed text-[#94a3b8]">{description}</p>}
+        {description && <p className="type-meta mt-2">{description}</p>}
         {children && <div className="mt-3">{children}</div>}
         <div className="mt-5 flex justify-end gap-3">
           <Button variant="secondary" onClick={onCancel}>

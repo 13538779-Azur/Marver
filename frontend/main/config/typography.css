@@ -70,4 +70,9 @@
     font-weight: var(--fw-normal); font-family: var(--font-mono);
     color: hsl(var(--fg-2) / 0.8);
   }
+  .type-meta {
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--fw-normal);
+  }
 }

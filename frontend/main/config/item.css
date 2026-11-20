@@ -18,4 +18,13 @@
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius);
   }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: hsl(var(--background) / .72);
+  }
 }
