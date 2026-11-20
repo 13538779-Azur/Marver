@@ -75,3 +75,10 @@ export function CodeLabel({ children, className = "" }: {
 }) {
   return <span className={`type-code-label ${className}`}>{children}</span>;
 }
+
+// 11 等宽备注  14/20 normal 次辅色(辅 80%)
+export function CodeNote({ children, className = "" }: {
+  children: React.ReactNode; className?: string;
+}) {
+  return <code className={`type-code-note ${className}`}>{children}</code>;
+}

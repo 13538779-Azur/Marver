@@ -1,58 +1,76 @@
 /**
- * typography_prose.css — Typography 排版覆写：prose 表格渲染增强
- * 真值依赖：main/index.css :root 颜色变量
+ * typography_prose.css — 排版层
+ * 职责: ① Markdown prose 渲染增强 ② 11 个语义字体类的唯一定义处
+ * 真值依赖: main/index.css :root 的颜色 / 字号 / 行高 / 字重 / 字体族令牌
+ * 边界: 语义类只管字体规格；交互态颜色由 interactive.css 独占
  */
-  /* Prose table enhancements */
-  .prose table { border-collapse: collapse; width: 100%; }
-  .prose th, .prose td { border: 1px solid hsl(var(--border)); }
-  .prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }
+/* ========== Prose table enhancements ========== */
+.prose table { border-collapse: collapse; width: 100%; }
+.prose th, .prose td { border: 1px solid hsl(var(--border)); }
+.prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }
 
-/* ========== 语义字体规格（唯一真值在 index.css :root）========== */
+/* ========== 语义字体规格（11 级）========== */
 @layer components {
+  /* 1 页面标题 18/24 bold 主色 */
   .type-page-title {
     font-size: var(--text-lg); line-height: var(--lh-lg);
     font-weight: var(--fw-bold); color: hsl(var(--fg-1));
   }
+  /* 2 区块标题 16/20 bold 主色 */
   .type-subtitle {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-bold); color: hsl(var(--fg-1));
   }
+  /* 3 对象标题 14/20 bold 辅色 */
   .type-item-title {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-bold); color: hsl(var(--fg-2));
   }
+  /* 4 菜单一级 18/24 bold 辅色（颜色由卡座给） */
   .type-nav-primary {
     font-size: var(--text-lg); line-height: var(--lh-lg);
     font-weight: var(--fw-bold);
   }
+  /* 5 菜单二级 16/20 light 辅色（颜色由卡座给） */
   .type-nav-secondary {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-light);
   }
+  /* 6 页签 16/20 bold（颜色由卡座/选中态给） */
   .type-tab {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-bold);
   }
+  /* 7 等宽正文 14/20 normal 主色 */
   .type-code-main {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
     color: hsl(var(--fg-1));
   }
+  /* 8 等宽辅文 14/20 normal 辅色 */
   .type-code-muted {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
     color: hsl(var(--fg-2));
   }
+  /* 9 等宽弱文 12/16 normal 弱色(辅 50%) */
   .type-code-faint {
     font-size: var(--text-xs); line-height: var(--lh-xs);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
     color: hsl(var(--fg-3) / 0.5);
   }
+  /* 10 标签 12/16 normal 辅色 + card 底 + 最小圆角 */
   .type-code-label {
     display: inline-flex; align-items: center;
     font-size: var(--text-xs); line-height: var(--lh-xs);
     font-weight: var(--fw-normal); color: hsl(var(--fg-2));
     background: hsl(var(--card));
     border-radius: var(--radius-sm);
+  }
+  /* 11 等宽备注 14/20 normal 次辅色(辅 80%) */
+  .type-code-note {
+    font-size: var(--text-sm); line-height: var(--lh-sm);
+    font-weight: var(--fw-normal); font-family: var(--font-mono);
+    color: hsl(var(--fg-2) / 0.8);
   }
 }
