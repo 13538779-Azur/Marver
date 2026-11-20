@@ -15,6 +15,7 @@
 @import "./config/item.css";
 @import "./config/control.css";
 @import "./config/status.css";
+@import "./config/editor.css";
 
 @tailwind base;
 @tailwind components;
@@ -26,13 +27,13 @@
     --background: 220 20% 5%;
     --card: 220 18% 10%;
     --border: 220 14% 24%;
-    --foreground: 220 10% 93%;
-    --card-foreground: 220 10% 93%;
+  --foreground: 220 10% 90%;
+  --card-foreground: 220 10% 90%;
 
     /* ===== 文字色 3 档（别名，真值同上）===== */
-    --fg-1: 220 10% 93%;   /* 主: 用于时可直接 hsl(var(--fg-1)) */
-    --fg-2: 220 10% 64%;   /* 辅 */
-    --fg-3: 220 10% 64%;   /* 弱: 使用时带 / 0.5 */
+  --fg-1: 220 10% 90%;
+  --fg-2: 220 10% 72%;
+  --fg-3: 220 10% 64%;
 
     /* ===== 强调 / 状态 ===== */
     --primary: 212 83% 66%;
@@ -65,6 +66,7 @@
 
     /* ===== 圆角 ===== */
     --radius: 0.5rem;
+  --row: 1.75rem;   /* 行/控件统一高度 28px */
     --radius-sm: 0.25rem;
 
     /* ===== 图标边长 ===== */

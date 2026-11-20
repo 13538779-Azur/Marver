@@ -31,7 +31,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
 
       <div className="pl-4 relative z-10">
         {/* 第1行：主行 */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-2 py-1 hover:bg-foreground/5 rounded transition-colors min-h-[32px]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-2 py-1 hover rounded transition-colors min-h-[32px]">
           {primary}
         </div>
 
@@ -39,7 +39,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
         {hasSummary && (
           <div
             className={`flex items-start gap-1 pl-6 mt-1 ${
-              hasDetail ? "cursor-pointer hover:text-foreground transition-colors" : ""
+              hasDetail ? "cursor-pointer hover-text transition-colors" : ""
             }`}
             onClick={() => hasDetail && setOpen(!open)}
           >

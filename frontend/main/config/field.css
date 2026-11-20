@@ -5,7 +5,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    height: 28px;
+    height: var(--row);
     padding: 0 8px;
     border-radius: var(--radius-sm);
     background-color: transparent;
@@ -15,7 +15,7 @@
   }
   .field-box { border: 1px solid hsl(var(--border)); }
   .field-under { border-bottom: 1px solid hsl(var(--border) / .5); border-radius: 0; }
-  .field-area { height: auto; min-height: 28px; padding: 6px 8px; align-items: flex-start; }
+  .field-area { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; }
   .field-click { cursor: pointer; }
 
   .field::placeholder { color: hsl(var(--fg-2)); }

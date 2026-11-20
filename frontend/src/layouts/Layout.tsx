@@ -45,8 +45,8 @@ export function Layout({ children }: { children?: React.ReactNode }) {
         collapsed ? "w-[60px]" : "w-48"
       )}>
         <div className={cn("h-16 flex items-center border-b border-border/50", collapsed ? "justify-center" : "px-5")}>
-          <span className="font-bold text-xs text-foreground flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md bg-blue-500 flex items-center justify-center shrink-0">
+          <span className="type-item-title flex items-center gap-2">
+            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center shrink-0">
                <Activity className="icon" />
             </div>
             {!collapsed && <span>Marver_V2</span>}

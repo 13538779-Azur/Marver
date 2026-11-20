@@ -1,0 +1,19 @@
+/* 行内编辑器：行距与条纹由同一变量驱动，避免手写 line-height 与字号不匹配 */
+@layer components {
+  .md-area {
+    --md-lh: var(--row);
+    line-height: var(--md-lh);
+    resize: none;
+    outline: none;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent calc(var(--md-lh) - 1px),
+      hsl(var(--border) / .5) calc(var(--md-lh) - 1px),
+      hsl(var(--border) / .5) var(--md-lh)
+    );
+    background-attachment: local;
+    background-origin: content-box;
+  }
+  .md-area:focus { outline: none; }
+  .md-row { min-height: var(--row); }
+}

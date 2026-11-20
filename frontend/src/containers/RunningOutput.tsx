@@ -32,7 +32,7 @@ export function RunningOutput({
     <div
       className={`bg-card border border-border rounded-xl overflow-hidden flex flex-col h-[450px] ${className}`}
     >
-      <div className="px-4 py-2 bg-muted flex items-center border-b border-border">
+      <div className="px-4 py-2 bg-card flex items-center border-b border-border">
         <CodeNote>{title}</CodeNote>
       </div>
       <div className="p-4 flex-1 overflow-y-auto whitespace-pre-wrap">

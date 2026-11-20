@@ -58,4 +58,7 @@
     cursor: default;
     pointer-events: none;
   }
+
+  /* 仅文字悬停：不改底色 */
+  .hover-text:hover { color: var(--hover-fg, hsl(var(--foreground))); }
 }

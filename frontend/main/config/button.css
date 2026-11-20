@@ -8,7 +8,7 @@
 @layer components {
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 28px; min-width: 80px; padding: 0 12px; gap: 6px;
+    height: var(--row); min-width: 80px; padding: 0 12px; gap: 6px;
     font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--fw-normal);
     border-radius: var(--radius);
     white-space: nowrap; cursor: pointer;
@@ -39,7 +39,7 @@
   .btn-icon {
     min-width: 0;
     width: 28px;
-    height: 28px;
+    height: var(--row);
     padding: 0;
     justify-content: center;
   }
