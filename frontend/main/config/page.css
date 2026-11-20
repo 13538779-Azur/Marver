@@ -1,0 +1,33 @@
+/* 标准页面骨架：页容器 + 工具栏；页签选中态由 aria-selected 驱动 */
+@layer components {
+  .page {
+    padding: 24px;
+    max-width: 72rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid hsl(var(--border) / .5);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    height: var(--row);
+    padding: 0 16px;
+    border-bottom: 2px solid transparent;
+    background-color: transparent;
+    color: hsl(var(--fg-2));
+    transition: color .15s, border-color .15s;
+  }
+  .tab:hover { color: hsl(var(--fg-1)); }
+  .tab[aria-selected="true"] {
+    color: hsl(var(--primary));
+    border-bottom-color: hsl(var(--primary));
+  }
+}

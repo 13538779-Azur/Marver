@@ -1,4 +1,5 @@
 import { PageHeader } from "@/containers/PageHeader";
+import { TabText } from "../../../main/config/typography";
 import { useEffect, useState } from "react";
 import { uiText } from "@/layouts/uiText";
 import { ArchitectTree } from "./subpages/ArchitectTree";
@@ -38,13 +39,13 @@ export function AssetRebuild() {
   }, [activeTab]);
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
+    <div className="page">
       <PageHeader
         title={uiText.pageTitle || "项目重构"}
         describe="待补齐描述"
       />
-      <div className="flex items-center justify-between border-b border-border/50">
-<div className="flex">
+      <div className="page-bar">
+        <div role="tablist" className="flex">
           {([
             ["board", uiText.tabBoard || "任务看板"],
             ["tree", uiText.tabTree || "项目架构"], 
@@ -52,10 +53,12 @@ export function AssetRebuild() {
           ] as [AssetRebuildTab, string][]).map(([key, label]) => (
             <button
               key={key}
-              className={`px-4 py-2 text-sm border-b-2 ${activeTab === key ? "border-[#79a1d4] text-[#79a1d4]" : "border-transparent text-[#94a3b8]"}`}
+              role="tab"
+              aria-selected={activeTab === key}
+              className="tab"
               onClick={() => setActiveTab(key)}
             >
-              {label}
+              <TabText>{label}</TabText>
             </button>
           ))}
         </div>

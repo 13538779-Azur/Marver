@@ -16,6 +16,7 @@
 @import "./config/control.css";
 @import "./config/status.css";
 @import "./config/editor.css";
+@import "./config/page.css";
 
 @tailwind base;
 @tailwind components;
