@@ -14,14 +14,10 @@
 
   /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
   .hover:hover {
-    background-color: hsl(var(--border) / 0.5);
+    background-color: var(--hover-bg, hsl(var(--border) / 0.5));
+    color: var(--hover-fg, inherit);
   }
 
-  /* 悬停·提底 + 反白（主按钮） */
-  .hover-strong:hover {
-    background-color: hsl(var(--primary-strong));
-    color: hsl(var(--primary-foreground));
-  }
 
   /* 按下：与配色无关，统一压暗 */
   .active:active {
