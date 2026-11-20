@@ -1,13 +1,25 @@
 /**
- * button.css — 按钮组件层
- * 职责:.btn 系列组件类的唯一定义处
- * 层级:保留 @layer components(组件类须可被 utilities 覆盖,与 prose/common 的裸规则策略不同)
- * 依赖:tailwind.config.ts 注册的语义类(bg-primary-strong/border-border 等)
+ * button.css — 按钮层
+ * 职责: 尺寸 + 配色基线；状态一律由 interactive.css 提供，本文件不写任何状态
+ * 层级: @layer components
+ * 依赖: index.css :root 的字号/行高/字重/圆角/颜色令牌
+ * 用法: className={cn("btn btn-secondary", "card-slot hover active focus", disabled && "disabled")}
  */
 @layer components {
-  .btn { @apply h-8 px-4 rounded-md text-xs font-normal transition-all inline-flex items-center justify-center gap-1.5 outline-none whitespace-nowrap shrink-0; @apply disabled:opacity-40 disabled:cursor-not-allowed; }
-  .btn-primary { @apply bg-primary-strong/15 border border-primary-strong text-primary-muted hover:bg-primary-strong hover:text-primary-foreground; }
-  .btn-secondary { @apply bg-transparent border border-border text-muted-foreground hover:bg-foreground/5 hover:text-foreground; }
-  .btn-ghost { @apply bg-transparent text-muted-foreground hover:bg-border hover:text-foreground; }
-  .btn-danger { @apply bg-transparent border border-border text-destructive hover:bg-destructive/10 hover:border-destructive/30; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; min-width: 80px; padding: 0 12px; gap: 6px;
+    font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--fw-normal);
+    border-radius: var(--radius);
+    white-space: nowrap; cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  /* 多字兜底：宽度自适应 */
+  .btn-auto { min-width: 0; }
+
+  /* 配色基线（状态由状态层叠） */
+  .btn-primary   { background: hsl(var(--primary-strong) / .15); border: 1px solid hsl(var(--primary-strong)); color: hsl(var(--primary-muted)); }
+  .btn-secondary { background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--fg-2)); }
+  .btn-ghost     { background: transparent; color: hsl(var(--fg-2)); }
+  .btn-danger    { background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--destructive)); }
 }

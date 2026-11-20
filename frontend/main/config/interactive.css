@@ -1,22 +1,55 @@
 /**
  * interactive.css — 全局交互状态层
- * 职责: 悬停 / 选中 两状态的唯一定义处，正文/导航/按钮共用
+ * 职责: 所有「状态视觉」的唯一出口；组件层（button/nav/tab/card）只给尺寸与配色基线
  * 层级: @layer components（可被 utilities 覆盖）
- * 依赖: index.css :root 的 --card / --primary / --radius
- * 用法: className={cn("card-slot hover", active && "selected")}
- * 约定: 尺寸(宽度/内边距)一律由调用方给，本层只给状态与圆角
+ * 依赖: index.css :root 的 --border / --primary / --primary-strong / --primary-foreground / --radius
+ * 用法: className={cn("card-slot hover active focus disabled", ...)}
  */
 @layer components {
-  /* 圆角卡座：所有可交互块共用同一圆角令牌 */
+  /* 常驻：圆角 + 基线文字色 */
   .card-slot {
     border-radius: var(--radius);
     color: hsl(var(--fg-2));
   }
 
-  /* 悬停：只换底为 card，文字不变 */
-  .hover:hover { background-color: hsl(var(--border) / 0.5); }
+  /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
+  .hover:hover {
+    background-color: hsl(var(--border) / 0.5);
+  }
 
-  /* 选中：底变 primary/10，文字变 primary */
+  /* 悬停·提底 + 反白（主按钮） */
+  .hover-strong:hover {
+    background-color: hsl(var(--primary-strong));
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* 按下：与配色无关，统一压暗 */
+  .active:active {
+    filter: brightness(0.92);
+  }
+
+  /* 键盘焦点：双环，不依赖各组件自带 outline */
+  .focus:focus-visible {
+    outline: 2px solid hsl(var(--primary) / 0.6);
+    outline-offset: 2px;
+  }
+
+  /* 禁用 */
+  .disabled:disabled,
+  .disabled[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* 加载中：可与 disabled 叠加 */
+  .loading {
+    opacity: 0.7;
+    cursor: progress;
+    pointer-events: none;
+  }
+
+  /* 选中：底 primary/10 + 字 primary */
   .selected {
     background-color: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary));
