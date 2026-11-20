@@ -9,12 +9,12 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  content: ["./index.html", "./src/**/*.{ts,tsx}", "./main/**/*.{ts,tsx}"],
   theme: {
     extend: {
       // ===== 颜色令牌（真值见 main/index.css :root）=====
       colors: {
-        // 表面系统（background → card → popover → muted，4 级）
+        // 表面系统（background → card → border，3 色）
         border: "hsl(var(--border) / <alpha-value>)",
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",
@@ -22,13 +22,8 @@ export default {
           DEFAULT: "hsl(var(--card) / <alpha-value>)",
           foreground: "hsl(var(--card-foreground) / <alpha-value>)",
         },
-        popover: {
-          DEFAULT: "hsl(var(--popover) / <alpha-value>)",
-          foreground: "hsl(var(--popover-foreground) / <alpha-value>)",
-        },
-        // 文字四色：主=foreground / 辅=muted-foreground / 弱=muted-foreground 降透明度 / 高亮=primary
+        // 文字三色：主=foreground / 辅=muted-foreground / 弱=muted-foreground 降透明度 / 高亮=primary
         muted: {
-          DEFAULT: "hsl(var(--muted) / <alpha-value>)",
           foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
         },
         // 主辅两色：蓝 primary / 橙 warning
@@ -38,7 +33,7 @@ export default {
           strong: "hsl(var(--primary-strong) / <alpha-value>)",
           muted: "hsl(var(--primary-muted) / <alpha-value>)",
         },
-        // 语义色：红 danger / 绿 success / 橙 warning / 蓝 info / 紫灰 waiting（挂起·等待·冒烟）
+        // 语义色：红 danger / 绿 success / 橙 warning / 蓝 info / waiting 复用 primary-strong（挂起·等待·冒烟）
         success: "hsl(var(--success) / <alpha-value>)",
         danger: "hsl(var(--danger) / <alpha-value>)",
         warning: "hsl(var(--warning) / <alpha-value>)",

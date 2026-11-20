@@ -11,27 +11,27 @@
 @layer components {
   .type-page-title {
     font-size: var(--text-lg); line-height: var(--lh-lg);
-    font-weight: var(--fw-semibold); color: hsl(var(--fg-1));
+    font-weight: var(--fw-bold); color: hsl(var(--fg-1));
   }
   .type-subtitle {
     font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-semibold); color: hsl(var(--fg-1));
+    font-weight: var(--fw-bold); color: hsl(var(--fg-1));
   }
   .type-item-title {
     font-size: var(--text-sm); line-height: var(--lh-sm);
-    font-weight: var(--fw-semibold); color: hsl(var(--fg-2));
+    font-weight: var(--fw-bold); color: hsl(var(--fg-2));
   }
   .type-nav-primary {
     font-size: var(--text-lg); line-height: var(--lh-lg);
-    font-weight: var(--fw-semibold); color: hsl(var(--fg-2));
+    font-weight: var(--fw-bold);
   }
   .type-nav-secondary {
     font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-normal); color: hsl(var(--fg-2));
+    font-weight: var(--fw-light);
   }
   .type-tab {
     font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-semibold); color: hsl(var(--fg-2));
+    font-weight: var(--fw-bold);
   }
   .type-code-main {
     font-size: var(--text-sm); line-height: var(--lh-sm);

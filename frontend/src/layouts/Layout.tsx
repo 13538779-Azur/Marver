@@ -58,7 +58,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
             <div key={group.group} className="w-full">
               {!collapsed && (
                 <NavPrimary className="mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
-                  <group.icon className="w-[18px] h-[18px] text-muted-foreground shrink-0" />
+                  <group.icon className="w-[18px] h-[18px] text-foreground shrink-0" />
                   <span>{group.group}</span>
                 </NavPrimary>
               )}

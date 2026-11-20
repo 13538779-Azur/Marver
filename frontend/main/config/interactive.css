@@ -8,10 +8,13 @@
  */
 @layer components {
   /* 圆角卡座：所有可交互块共用同一圆角令牌 */
-  .card-slot { border-radius: var(--radius); }
+  .card-slot {
+    border-radius: var(--radius);
+    color: hsl(var(--fg-2));
+  }
 
   /* 悬停：只换底为 card，文字不变 */
-  .hover:hover { background-color: hsl(var(--card)); }
+  .hover:hover { background-color: hsl(var(--border) / 0.5); }
 
   /* 选中：底变 primary/10，文字变 primary */
   .selected {
