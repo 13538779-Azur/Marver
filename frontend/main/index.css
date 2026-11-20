@@ -2,12 +2,13 @@
  * index.css — 全局样式入口 + 令牌真值库
  * 层级分工: 数值唯一真值 = 本文件 :root; 注册映射唯一入口 = tailwind.config.ts
  * 结构: @import → @tailwind 指令 → :root 令牌 → base 挂载
- * 语义类归属: 排版 → typography_prose.css;  状态 → interactive.css
+ * 语义类归属: 排版 → typography.css;  状态 → interactive.css
  * 禁止: 在此硬编码十六进制色值
  */
 @import "./config/common_style.css";
 @import "./config/button.css";
-@import "./config/typography_prose.css";
+@import "./config/typography.css";
+@import "./config/prose.css";
 @import "./config/interactive.css";
 
 @tailwind base;

@@ -1,13 +1,10 @@
 /**
- * typography_prose.css — 排版层
- * 职责: ① Markdown prose 渲染增强 ② 11 个语义字体类的唯一定义处
- * 真值依赖: main/index.css :root 的颜色 / 字号 / 行高 / 字重 / 字体族令牌
- * 边界: 语义类只管字体规格；交互态颜色由 interactive.css 独占
+ * typography.css — 排版语义层
+ * 职责: 11 个 .type-* 语义字体类的唯一定义处
+ * 真值依赖: main/index.css :root 的字号/行高/字重/颜色令牌
+ * 边界: 只管字体规格；交互态颜色由 interactive.css 独占
+ * 说明: Markdown prose 覆写见 prose.css
  */
-/* ========== Prose table enhancements ========== */
-.prose table { border-collapse: collapse; width: 100%; }
-.prose th, .prose td { border: 1px solid hsl(var(--border)); }
-.prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }
 
 /* ========== 语义字体规格（11 级）========== */
 @layer components {
@@ -28,7 +25,7 @@
   }
   /* 4 菜单一级 18/24 bold 辅色（颜色由卡座给） */
   .type-nav-primary {
-    font-size: var(--text-lg); line-height: var(--lh-lg);
+    font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-bold);
   }
   /* 5 菜单二级 16/20 light 辅色（颜色由卡座给） */

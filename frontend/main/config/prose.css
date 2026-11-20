@@ -1,0 +1,8 @@
+/**
+ * prose.css — Markdown prose 渲染覆写
+ * 职责: .prose 层渲染增强的唯一定义处（裸规则，不走 @layer components，以便直接覆盖 prose 插件默认样式）
+ * 真值依赖: main/index.css :root 的 --border / --card
+ */
+.prose table { border-collapse: collapse; width: 100%; }
+.prose th, .prose td { border: 1px solid hsl(var(--border)); }
+.prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }

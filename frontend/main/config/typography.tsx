@@ -3,7 +3,7 @@ import React from "react";
 /**
  * typography.tsx — 语义字体组件
  * 职责: 只承载「标签语义 + 语义类名」，不写任何字号/字重/颜色
- * 真值: 规格 → config/typography_prose.css 的 .type-*；数值 → index.css :root
+ * 真值: 规格 → config/typography.css 的 .type-*；数值 → index.css :root
  */
 
 // 1 页面标题  18/24 semibold 主色
