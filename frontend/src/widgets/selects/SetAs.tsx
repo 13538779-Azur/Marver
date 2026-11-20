@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from "react";
 export type SetAsOption = {
   value: string;
   label: string;
-  icon?: React.ReactNode; // 👈 只保留通用插槽
+  icon?: React.ReactNode;
 };
 
 export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "bg-white/10 rounded-md",
+  activeClassName = "selected",
   isActive = false,
   children,
 }: {
@@ -51,22 +51,22 @@ export function SetAs({
   };
 
   return (
-      <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
+    <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
       {children}
       {pos && (
         <div
           ref={menuRef}
-          className="fixed z-50 min-w-[160px] rounded-lg border border-border bg-popover shadow-lg py-1"
+          className="panel fixed z-50 min-w-[160px] shadow-lg py-1"
           style={{ left: pos.x, top: pos.y }}
           onClick={(e) => e.stopPropagation()}
         >
           {options.length === 0 && (
-            <div className="px-3 py-2 text-xs text-[#475569]">无可执行动作</div>
+            <div className="item text-muted-foreground">无可执行动作</div>
           )}
           {options.map((opt) => (
             <button
               key={opt.value}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-foreground hover:bg-muted/30"
+              className="item item-block hover"
               onClick={() => {
                 onSelect(opt.value);
                 setPos(null);

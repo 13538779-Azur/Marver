@@ -34,23 +34,26 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
 
   return (
     <div className="relative" ref={containerRef}>
-      <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-xs font-mono text-white hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
+      <div
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        className={`field field-under field-click type-code-main w-full ${disabled ? "disabled" : ""}`}
+      >
         <span>{value}</span>
         <CalendarIcon className="icon" />
       </div>
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 z-50 bg-card border border-border rounded-md p-3 w-[220px] shadow-xl">
+        <div className="panel absolute top-full left-0 mt-2 z-50 p-3 w-[220px] shadow-xl">
           <div className="flex items-center justify-between mb-2">
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronLeft className="icon" /></button>
-            <span className="text-xs font-semibold">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronRight className="icon" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="item item-cell hover"><ChevronLeft className="icon" /></button>
+            <span className="type-code-muted">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="item item-cell hover"><ChevronRight className="icon" /></button>
           </div>
           <div className="grid grid-cols-5 gap-1">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
               return (
-                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`text-xs py-1.5 rounded transition-colors ${dateStr === value ? "bg-primary text-primary-foreground font-bold" : "hover:bg-muted text-white"}`}>
+                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`item item-cell ${dateStr === value ? "selected" : "hover"}`}>
                   {d.getDate()}
                 </button>
               );

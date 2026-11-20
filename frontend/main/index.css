@@ -11,6 +11,8 @@
 @import "./config/prose.css";
 @import "./config/icon.css";
 @import "./config/interactive.css";
+@import "./config/field.css";
+@import "./config/item.css";
 
 @tailwind base;
 @tailwind components;

@@ -1,0 +1,20 @@
+/* 输入与触发器：只管形，状态一律由 interactive.css 叠 */
+@layer components {
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    transition: border-color .15s, background-color .15s;
+  }
+  .field-box { border: 1px solid hsl(var(--border)); }
+  .field-under { border-bottom: 1px solid hsl(var(--border) / .5); border-radius: 0; }
+  .field-area { height: auto; min-height: 28px; padding: 6px 8px; align-items: flex-start; }
+  .field-click { cursor: pointer; }
+}

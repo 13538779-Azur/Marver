@@ -50,4 +50,12 @@
     background-color: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary));
   }
+
+  /* done / unable：动作已完成，当前无可执行 —— 不可交互 */
+  .done {
+    color: var(--done-fg, hsl(var(--fg-3) / 0.5));
+    background-color: var(--done-bg, transparent);
+    cursor: default;
+    pointer-events: none;
+  }
 }

@@ -32,27 +32,21 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
   }, []);
 
   return (
-    <div ref={containerRef} className={`relative text-xs ${className}`}>
-      {/* 触发器 */}
+    <div ref={containerRef} className={`relative ${className}`}>
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`flex items-center justify-between h-8 px-3 bg-transparent border rounded-md transition-colors
-          ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-white/5"}
-          ${isOpen ? "border-primary-base" : "border-border"}
-        `}
-        style={isOpen ? { borderColor: "#255485" } : {}}
+        className={`field field-box field-click ${disabled ? "disabled" : ""} ${isOpen ? "selected" : ""}`}
       >
-        <span className={`truncate ${!selectedOption ? "text-[#94a3b8]" : "text-white"}`}>
+        <span className={`truncate ${!selectedOption ? "text-muted-foreground" : ""}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown className={`icon transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </div>
 
-      {/* 下拉面板 */}
       {isOpen && (
-        <div className="absolute z-50 top-[calc(100%+4px)] left-0 w-full bg-[#111827] border border-border rounded-md shadow-xl p-1 animate-in fade-in zoom-in-95 duration-150">
+        <div className="panel absolute z-50 top-[calc(100%+4px)] left-0 w-full shadow-xl p-1">
           {options.length === 0 ? (
-            <div className="px-2 py-1.5 text-[#94a3b8] text-center text-xs">无选项</div>
+            <div className="item text-muted-foreground">无选项</div>
           ) : (
             options.map((opt) => (
               <div
@@ -61,9 +55,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
                   onChange(opt.value);
                   setIsOpen(false);
                 }}
-                className={`flex items-center justify-between px-2 py-1.5 rounded-sm cursor-pointer transition-colors
-                  ${opt.value === value ? "text-[#79a1d4] font-medium" : "text-white hover:bg-white/5"}
-                `}
+                className={`item item-block ${opt.value === value ? "selected" : "hover"}`}
               >
                 <span className="truncate">{opt.label}</span>
                 {opt.value === value && <Check className="icon shrink-0" />}

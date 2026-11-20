@@ -22,4 +22,13 @@
   .btn-secondary { --hover-fg: hsl(var(--fg-1)); background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--fg-2)); }
   .btn-ghost     { --hover-fg: hsl(var(--fg-1)); background: transparent; color: hsl(var(--fg-2)); }
   .btn-danger    { --hover-fg: hsl(var(--destructive)); background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--destructive)); }
+
+  /* 无按钮的按钮：去壳，仅保留文字与占位 */
+  .btn-bare {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+  }
 }
