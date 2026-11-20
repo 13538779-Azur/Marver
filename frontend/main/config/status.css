@@ -1,0 +1,19 @@
+/* 状态回显：只描述形与文字档，颜色一律由调用处或令牌类给 */
+@layer components {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+  }
+  .chip-text {
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+  }
+  .skeleton {
+    border-radius: var(--radius);
+    background-color: hsl(var(--border) / .5);
+  }
+}

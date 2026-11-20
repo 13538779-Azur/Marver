@@ -9,21 +9,21 @@ export function Feedback({
   status: FeedbackStatus, 
   message?: string 
 }) {
-  const baseStyle = "inline-flex items-center gap-1.5 text-xs px-2 h-8";
+  const baseStyle = "chip";
   
   let Icon = Loader2;
-  let color = "text-[#94a3b8]"; // 默认灰
+  let color = "text-muted-foreground";
   let defaultText = "";
 
   switch (status) {
     case "submitting":
       Icon = Loader2;
-      color = "text-[#94a3b8]";
+      color = "text-muted-foreground";
       defaultText = "提交中...";
       break;
     case "computing":
       Icon = Loader2;
-      color = "text-[#94a3b8]";
+      color = "text-muted-foreground";
       defaultText = "计算中...";
       break;
     case "success":
@@ -38,7 +38,7 @@ export function Feedback({
       break;
     case "stopped":
       Icon = CircleSlash;
-      color = "text-[#94a3b8]";
+      color = "text-muted-foreground";
       defaultText = "已中止";
       break;
   }
@@ -47,8 +47,8 @@ export function Feedback({
 
   return (
     <div className={`${baseStyle} ${color}`}>
-      <Icon className={`w-3.5 h-3.5 ${isSpinning ? "animate-spin" : ""}`} />
-      <span>{message || defaultText}</span>
+      <Icon className={`icon ${isSpinning ? "animate-spin" : ""}`} />
+      <span className="chip-text">{message || defaultText}</span>
     </div>
   );
 }
