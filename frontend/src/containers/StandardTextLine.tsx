@@ -34,7 +34,7 @@ export function StandardTextLine({
       placeholder={placeholder}
       disabled={disabled}
       spellCheck={false}
-      className={`w-full h-7 bg-transparent text-sm font-mono text-foreground outline-none border-b border-border focus:border-primary-strong transition-colors placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`w-full h-7 bg-transparent type-code-main outline-none border-b border-border focus:border-primary-strong transition-colors placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       {...props}
     />
   );
