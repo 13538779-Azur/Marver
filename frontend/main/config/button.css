@@ -31,4 +31,7 @@
     border: 0;
     background-color: transparent;
   }
+
+  /* 按钮内图标跟字号等高，不依赖调用处写 className */
+  .btn svg { width: 1em; height: 1em; flex-shrink: 0; }
 }
