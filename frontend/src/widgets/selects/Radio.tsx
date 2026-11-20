@@ -7,14 +7,15 @@ interface RadioProps {
 
 export function Radio({ checked, onChange, label, disabled }: RadioProps) {
   return (
-    <label className={`flex items-center gap-2 cursor-pointer ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}>
+    <label className={`inline-flex items-center gap-2 ${disabled ? "disabled" : "field-click"}`}>
       <div
         onClick={() => !disabled && onChange(true)}
-        className={`icon rounded-full border flex items-center justify-center transition-colors ${checked ? "border-primary" : "border-border/60 hover:border-border"}`}
+        className="control control-round"
+        aria-checked={checked}
       >
-        {checked && <div className="w-2 h-2 rounded-full bg-primary" />}
+        {checked && <div className="control-dot" />}
       </div>
-      {label && <span className="text-sm text-white">{label}</span>}
+      {label && <span>{label}</span>}
     </label>
   );
 }

@@ -1,0 +1,56 @@
+/* 勾选类控件（checkbox / radio / switch）：只描述形与固有值，选中态由 aria-checked 驱动 */
+@layer components {
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon);
+    height: var(--icon);
+    flex-shrink: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: hsl(var(--fg-1));
+    transition: border-color .15s, background-color .15s, color .15s;
+  }
+  .control[aria-checked="true"] {
+    border-color: hsl(var(--primary));
+    background-color: hsl(var(--primary) / .12);
+    color: hsl(var(--primary));
+  }
+  .control svg { width: 12px; height: 12px; }
+  .control-round { border-radius: 50%; }
+  .control-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: 9999px;
+    background-color: hsl(var(--card));
+    transition: background-color .2s, border-color .2s;
+  }
+  .switch[aria-checked="true"] {
+    background-color: hsl(var(--primary));
+    border-color: hsl(var(--primary));
+  }
+  .switch-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: hsl(var(--fg-1));
+    transform: translateX(3px);
+    transition: transform .2s;
+  }
+  .switch[aria-checked="true"] .switch-thumb { transform: translateX(18px); }
+}
