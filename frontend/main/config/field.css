@@ -17,4 +17,12 @@
   .field-under { border-bottom: 1px solid hsl(var(--border) / .5); border-radius: 0; }
   .field-area { height: auto; min-height: 28px; padding: 6px 8px; align-items: flex-start; }
   .field-click { cursor: pointer; }
+
+  .field::placeholder { color: hsl(var(--fg-2)); }
+  .field-area { resize: vertical; }
+  .field-number, .field-number::-webkit-outer-spin-button, .field-number::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: textfield;
+    margin: 0;
+  }
 }
