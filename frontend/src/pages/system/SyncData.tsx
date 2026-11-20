@@ -1,5 +1,6 @@
 import { PageHeader } from "../../containers/PageHeader";
-import { useState, useEffect, useRef } from "react";
+import { RunningOutput } from "../../containers/RunningOutput";
+import { useState, useEffect } from "react";
 import { Database, RefreshCw, Layers } from "lucide-react";
 import { Button, Feedback } from "@/widgets";
 import { Play, Square } from "lucide-react";
@@ -9,8 +10,6 @@ export function SyncData() {
   const [status, setStatus] = useState<"idle" | "running" | "success" | "error">("idle");
   const [logs, setLogs] = useState<string[]>(["点击上方按钮开始数据流转..."]);
   
-  // 用于自动滚动到底部
-  const logEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!taskId || status !== "running") return;
@@ -48,11 +47,6 @@ export function SyncData() {
 
     return () => clearInterval(timer);
   }, [taskId, status]);
-
-  // 每次 logs 更新，自动滚到底部
-  useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [logs]);
 
   const handleStop = async () => {
     try {
@@ -132,23 +126,7 @@ export function SyncData() {
         )}
       </div>
 
-      {/* 终端日志框 */}
-      <div className="bg-[#1e1e1e] border border-border/50 rounded-xl overflow-hidden flex flex-col h-[450px]">
-        <div className="px-4 py-2 bg-[#2d2d2d] flex items-center border-b border-[#3d3d3d]">
-          <span className="text-xs font-mono text-gray-400">同步执行日志</span>
-          <div className="ml-auto flex items-center gap-3">
-          </div>
-        </div>
-        
-        {/* 渲染整个数组 */}
-        <div className="p-4 flex-1 overflow-y-auto font-mono text-xs text-green-400 whitespace-pre-wrap">
-          {logs.map((log, idx) => (
-            <div key={idx} className="mb-1">{log}</div>
-          ))}
-          {status === "running" && <span className="animate-pulse inline-block w-2 h-4 bg-green-400 ml-1 align-middle"></span>}
-          <div ref={logEndRef} />
-        </div>
-      </div>
+      <RunningOutput title="同步执行日志" logs={logs} status={status} />
     </div>
   );
 }
