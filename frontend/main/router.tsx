@@ -7,7 +7,7 @@ const LabelEditor = lazy(() => import("@/pages/label/LabelEditor").then(m => ({ 
 const SampleProcess = lazy(() => import("@/pages/process/SampleProcess").then(m => ({ default: m.SampleProcess })));
 const WorkOrderEditor = lazy(() => import("@/pages/work_order/WorkOrder").then(m => ({ default: m.WorkOrderEditor })));
 const GlobalParams = lazy(() => import("@/pages/system/GlobalParams").then(m => ({ default: m.GlobalParams })));
-const SyncData = lazy(() => import("@/pages/system/SyncData").then(m => ({ default: m.SyncData })));
+const SyncData = lazy(() => import("@/pages/syncdata/SyncData").then(m => ({ default: m.SyncData })));
 const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
 const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
 const AssetRebuild = lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
