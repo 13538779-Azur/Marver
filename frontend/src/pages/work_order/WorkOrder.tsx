@@ -207,7 +207,7 @@ function WorkflowEditorContent() {
           onClick={() => setShowTerminal(!showTerminal)}
         >
           <h2 className="text-xs font-bold text-white">测试反馈</h2>
-          {showTerminal ? <ChevronDown className="w-4 h-4 text-[#94a3b8]" /> : <ChevronUp className="w-4 h-4 text-[#94a3b8]" />}
+          {showTerminal ? <ChevronDown className="icon" /> : <ChevronUp className="icon" />}
         </div>
         {showTerminal && (
           <div className="flex-1 p-3 overflow-y-auto text-xs font-mono text-green-400">

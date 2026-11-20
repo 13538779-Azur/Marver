@@ -30,9 +30,9 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
         
         {/* 图标 */}
         <div className={`mt-0.5 shrink-0 ${isSuccess ? 'text-green-500' : isError ? 'text-red-500' : 'text-blue-500'}`}>
-          {isSuccess && <CheckCircle2 className="w-5 h-5" />}
-          {isError && <XCircle className="w-5 h-5" />}
-          {!isSuccess && !isError && <Info className="w-5 h-5" />}
+          {isSuccess && <CheckCircle2 className="icon" />}
+          {isError && <XCircle className="icon" />}
+          {!isSuccess && !isError && <Info className="icon" />}
         </div>
         
         {/* 文字区 */}
@@ -46,7 +46,7 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
           variant="ghost" 
           onClick={onClose} 
           className="absolute top-2 right-2 px-1.5 h-6 w-6 text-[#475569] hover:text-white hover:bg-white/10" 
-          icon={<X className="w-4 h-4" />} 
+          icon={<X className="icon" />} 
         />
       </div>
     </div>

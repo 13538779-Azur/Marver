@@ -153,7 +153,7 @@ export function SampleProcess() {
                     <div key={group.title} className="flex flex-col relative z-10 mb-6">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-4 flex justify-center shrink-0">
-                          <Layers className="w-4 h-4 text-primary/70 shrink-0" />
+                          <Layers className="icon shrink-0" />
                         </div>
                         <span className="text-xs font-bold text-[#94a3b8] truncate">{group.title}</span>
                       </div>
@@ -213,7 +213,7 @@ export function SampleProcess() {
               {/* 第三列：防伪校验 */}
               <div className="w-[280px] shrink-0">
                 <h3 className="text-xs font-semibold h-8 mb-2 text-[#94a3b8] flex items-center gap-2 mt-1">
-                  <CheckCircle2 className="w-4 h-4" /> 防伪校验
+                  <CheckCircle2 className="icon" /> 防伪校验
                 </h3>
                 <div className="space-y-4 mt-2">
                   {Object.entries(resultData.pipeline)
@@ -242,9 +242,9 @@ export function SampleProcess() {
           <div className="bg-card border border-border rounded-lg shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-border">
               <h3 className="text-[18px] font-semibold flex items-center gap-2">
-                <Database className="w-5 h-5 text-primary" /> Qlib 特征回写与决策规则
+                <Database className="icon" /> Qlib 特征回写与决策规则
               </h3>
-              <Button variant="ghost" onClick={() => setShowQlib(false)} icon={<X className="w-5 h-5" />} className="px-2" />
+              <Button variant="ghost" onClick={() => setShowQlib(false)} icon={<X className="icon" />} className="px-2" />
             </div>
             <div className="p-6 overflow-y-auto bg-background">
               <pre className="text-xs font-mono text-[#94a3b8] whitespace-pre-wrap">

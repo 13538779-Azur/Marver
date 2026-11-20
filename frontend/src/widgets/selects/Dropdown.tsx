@@ -45,7 +45,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
         <span className={`truncate ${!selectedOption ? "text-[#94a3b8]" : "text-white"}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
-        <ChevronDown className={`w-4 h-4 text-[#94a3b8] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`icon transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </div>
 
       {/* 下拉面板 */}
@@ -66,7 +66,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
                 `}
               >
                 <span className="truncate">{opt.label}</span>
-                {opt.value === value && <Check className="w-4 h-4 shrink-0" />}
+                {opt.value === value && <Check className="icon shrink-0" />}
               </div>
             ))
           )}

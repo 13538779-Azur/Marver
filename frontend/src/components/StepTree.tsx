@@ -5,7 +5,7 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
     <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
       <div className="h-[44px] flex items-center mb-6 border-b border-border/50">
         <h2 className="text-xs font-bold flex items-center gap-2">
-          <Layers className="w-5 h-5 text-primary" /> 标准步骤
+          <Layers className="icon" /> 标准步骤
         </h2>
       </div>
       <div className="space-y-6">
@@ -13,7 +13,7 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
           <div key={group.title} className="flex flex-col relative">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-4 flex justify-center shrink-0">
-                <Layers className="w-4 h-4 text-primary/70 shrink-0" />
+                <Layers className="icon shrink-0" />
               </div>
               <span className="text-xs font-bold text-[#94a3b8] truncate">{group.title}</span>
             </div>

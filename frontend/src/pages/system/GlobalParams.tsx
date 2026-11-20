@@ -256,7 +256,7 @@ export function GlobalParams() {
       {/* 页面标题 */}
       <div>
         <h1 className="text-[18px]  font-semibold mb-2 flex items-center gap-2">
-          <Settings className="w-6 h-6 text-primary" />
+          <Settings className="icon" />
           通用规则 (Global_Eval)
         </h1>
         <p className="text-xs text-[#94a3b8]">管理系统顶层准则与基础评价规则。</p>
@@ -283,7 +283,7 @@ export function GlobalParams() {
       <div className="bg-card p-6 rounded-lg border border-border">
         {loading ? (
           <div className="flex justify-center items-center h-40 text-[#94a3b8]">
-            <Loader2 className="w-6 h-6 animate-spin mr-2" /> 加载中...
+            <Loader2 className="icon animate-spin mr-2" /> 加载中...
           </div>
         ) : (
           <div className="space-y-8">
@@ -468,7 +468,7 @@ export function GlobalParams() {
                 : "bg-muted text-[#94a3b8]/50 cursor-not-allowed"
             }`}
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? <Loader2 className="icon animate-spin" /> : <Save className="icon" />}
             {saving ? "保存中..." : "保存参数"}
           </button>
         </div>

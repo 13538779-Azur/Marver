@@ -92,7 +92,7 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
                   <label key={r.key} className="flex items-center gap-3 text-xs cursor-pointer hover:bg-muted/20 p-1.5 rounded">
                     <input type="checkbox" checked={cause1Keys.includes(r.key)} 
                       onChange={(e) => setCause1Keys(prev => e.target.checked ? [...prev, r.key] : prev.filter(k => k !== r.key))} 
-                      className="w-4 h-4" />
+                      className="icon" />
                     <span className="font-mono text-xs text-[#94a3b8]">{r.key}</span>
                     <span>{r.display_name}</span>
                   </label>
@@ -119,7 +119,7 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
                   <label key={r.key} className="flex items-center gap-3 text-xs cursor-pointer hover:bg-muted/20 p-1.5 rounded">
                     <input type="checkbox" checked={cause2Keys.includes(r.key)} 
                       onChange={(e) => setCause2Keys(prev => e.target.checked ? [...prev, r.key] : prev.filter(k => k !== r.key))} 
-                      className="w-4 h-4" />
+                      className="icon" />
                     <span className="font-mono text-xs text-[#94a3b8]">{r.key}</span>
                     <span>{r.display_name}</span>
                   </label>

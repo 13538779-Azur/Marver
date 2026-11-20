@@ -57,7 +57,7 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
   return (
     <div className="flex items-center gap-3 w-full max-w-[340px]">
       {/* 图标和文字都在中心线上 */}
-      <StatusIcon className={`w-4 h-4 shrink-0 ${iconColor}`} />
+      <StatusIcon className={`icon shrink-0 ${iconColor}`} />
       
       <div className="flex flex-col w-full min-w-0">
         {/* 顶部数字 */}

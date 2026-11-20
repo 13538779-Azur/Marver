@@ -58,11 +58,11 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
         <div className="p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2 text-xs font-bold text-blue-500">
-              <ShieldAlert className="w-4 h-4" />
+              <ShieldAlert className="icon" />
               {config.label}
             </div>
             <Button variant="ghost" onClick={handleEditClick}>
-              设置 <ChevronRight className="w-4 h-4" />
+              设置 <ChevronRight className="icon" />
             </Button>
           </div>
           
@@ -90,10 +90,10 @@ export function EvalAxis({ formData, handleChange, config, onSave, onEditingChan
         <div className="p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-xs font-bold text-blue-500">
-              <ShieldAlert className="w-4 h-4" />
+              <ShieldAlert className="icon" />
               {config.label}
             </div>
-            <Button variant="ghost" onClick={handleCancel} icon={<ChevronLeft className="w-4 h-4" />}>
+            <Button variant="ghost" onClick={handleCancel} icon={<ChevronLeft className="icon" />}>
               取消
             </Button>
           </div>

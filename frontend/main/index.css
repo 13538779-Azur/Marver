@@ -9,6 +9,7 @@
 @import "./config/button.css";
 @import "./config/typography.css";
 @import "./config/prose.css";
+@import "./config/icon.css";
 @import "./config/interactive.css";
 
 @tailwind base;
@@ -60,7 +61,10 @@
 
     /* ===== 圆角 ===== */
     --radius: 0.5rem;
-    --radius-sm: 0.25rem;          /* 最小圆角: CodeLabel 用 */
+    --radius-sm: 0.25rem;
+
+    /* ===== 图标边长 ===== */
+    --icon: 1rem;          /* 最小圆角: CodeLabel 用 */
 
     /* ===== Chart ===== */
     --chart-grid: 220 20% 14%;

@@ -49,7 +49,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               <div className="w-5 flex items-center justify-center shrink-0">
                 {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />}
               </div>
-              {isExpanded ? <FolderOpen className="w-4 h-4 text-[#79a1d4] shrink-0" /> : <Folder className="w-4 h-4 text-[#79a1d4] shrink-0" />}
+              {isExpanded ? <FolderOpen className="icon shrink-0" /> : <Folder className="icon shrink-0" />}
               <span className="text-sm text-white truncate">{node.name}</span>
               {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
             </div>

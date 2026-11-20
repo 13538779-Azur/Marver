@@ -171,7 +171,7 @@ export function RebuildTask({
           <SubTitle>{uiText.boardGit || "Git 记录"}</SubTitle>
           <div className="flex gap-2">
             <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
-            <Button type="button" variant="primary" icon={<GitCommit className="w-4 h-4" />} onClick={onExecuteGit} disabled={executingGit}>
+            <Button type="button" variant="primary" icon={<GitCommit className="icon" />} onClick={onExecuteGit} disabled={executingGit}>
               {executingGit ? "执行中..." : "执行 Git"}
             </Button>
           </div>

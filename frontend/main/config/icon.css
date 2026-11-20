@@ -1,0 +1,13 @@
+/**
+ * icon.css — 图标层
+ * 职责: 图标尺寸的唯一出口；颜色一律 currentColor 继承，禁止在图标上写 text-*
+ * 层级: @layer components
+ * 依赖: index.css :root 的 --icon
+ */
+@layer components {
+  .icon {
+    width: var(--icon);
+    height: var(--icon);
+    flex-shrink: 0;
+  }
+}

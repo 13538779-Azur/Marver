@@ -49,7 +49,7 @@ export function AssetRegistry() {
       {/* 顶部工具栏 */}
       <div className="flex items-center gap-4 mb-6">
         <div className="relative w-64">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="icon absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="搜索 Key 或 中文名..."

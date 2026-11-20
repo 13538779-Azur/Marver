@@ -36,14 +36,14 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
     <div className="relative" ref={containerRef}>
       <div onClick={() => !disabled && setIsOpen(!isOpen)} className={`flex items-center justify-between w-full h-[42px] cursor-pointer px-1 bg-transparent border-b border-border/50 text-xs font-mono text-white hover:border-primary transition-colors ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
         <span>{value}</span>
-        <CalendarIcon className="w-4 h-4 text-[#94a3b8]" />
+        <CalendarIcon className="icon" />
       </div>
       {isOpen && (
         <div className="absolute top-full left-0 mt-2 z-50 bg-card border border-border rounded-md p-3 w-[220px] shadow-xl">
           <div className="flex items-center justify-between mb-2">
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronLeft className="w-4 h-4" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronLeft className="icon" /></button>
             <span className="text-xs font-semibold">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronRight className="w-4 h-4" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="p-1 hover:bg-muted rounded text-[#94a3b8]"><ChevronRight className="icon" /></button>
           </div>
           <div className="grid grid-cols-5 gap-1">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
