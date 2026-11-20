@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown } from "lucide-react";
 import { SetAs, LightSlot } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
-import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
+import type { AssetRebuildViewData } from "@/pages/asset_rebuild/special_uses/useActiveTask";
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];

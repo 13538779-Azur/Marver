@@ -1,5 +1,5 @@
 import { useMemo, useCallback } from "react";
-import { getStateLightConfig } from "./useStateLight";
+import { getStateLightConfig } from "@/hooks/useStateLight";
 import type { AssetRebuildTaskData, AssetRebuildTaskState } from "@/types/typesAssetRebuild";
 
 // 定义视觉洗净后的视图类型

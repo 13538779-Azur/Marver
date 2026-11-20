@@ -7,10 +7,10 @@ import { RebuildTask } from "./subpages/RebuildTask";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 import { Button, RefreshButton } from "@/widgets";
 
-import { useAssetTrees } from "@/hooks/useAssetTrees";
+import { useAssetTrees } from "@/pages/asset_rebuild/special_uses/useAssetTrees";
 import { useTaskBoard } from "@/pages/asset_rebuild/special_uses/useTaskBoard";
-import { useActiveTask } from "@/hooks/useActiveTask";
-import { useGitLogs } from "@/hooks/useGitLogs";
+import { useActiveTask } from "@/pages/asset_rebuild/special_uses/useActiveTask";
+import { useGitLogs } from "@/pages/asset_rebuild/special_uses/useGitLogs";
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("board"); // 默认看板

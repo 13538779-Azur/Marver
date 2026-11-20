@@ -19,7 +19,7 @@ const EXCLUDE_PATHS = [
 ];
 
 function filterTree(node: AssetRebuildTreeNodeData): AssetRebuildTreeNodeData | null {
-  if (EXCLUDE_PATHS.includes(node.path)) {
+  if (node.path && EXCLUDE_PATHS.includes(node.path)) {
     return null;
   }
   if (node.children) {
