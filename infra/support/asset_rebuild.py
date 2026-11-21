@@ -9,7 +9,7 @@ from pathlib import Path
 from infra.core.paths import BASE_DIR, REBUILD_DIR
 from infra.support.time_utils import make_timestamp
 # 👈 业务层唯一允许调用 core 的地方
-from infra.core.git_executor import get_current_hash, get_recent_logs, commit_all
+from infra.support.git_executor import get_current_hash, get_recent_logs, commit_all
 
 # ==================== 架构树与资产扫描 ====================
 EXCLUDE_DIRS = {"venv", "__pycache__", ".git", "node_modules", "data", "dist", "build", ".vscode"}

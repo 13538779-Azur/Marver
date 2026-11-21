@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
 
 from infra.core import db
-from infra.core.task_control import request_stop, clear_stop, is_stop_requested
+from infra.support.task_control import request_stop, clear_stop, is_stop_requested
 # 从 api_tasks 导入共享的任务状态字典
 from infra.api.api_tasks import TASKS_DB 
 from sync_data.fetch_daily import run_download_and_save
