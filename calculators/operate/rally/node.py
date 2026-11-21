@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from infra.contracts.registry import register_calc
-from factory.process.rally.rally_shape import extract_rally_shape
+from calculators.operate.rally.rally_shape import extract_rally_shape
 
 @register_calc(
     name="calc_rally_shape",

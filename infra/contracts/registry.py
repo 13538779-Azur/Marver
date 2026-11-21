@@ -203,3 +203,8 @@ def _write_function_registry(name, display_name):
         "ON DUPLICATE KEY UPDATE display_name=VALUES(display_name)",
         (name, make_timestamp(), display_name),
     )
+
+# 兼容历史调用：register_calc / register_act / register_evaluate 历史上都是 declarer 的别名（签名一致）
+register_calc = declarer
+register_act = declarer
+register_evaluate = declarer

@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 import pandas as pd
-from infra.contracts.registry import register_act
 from infra.support.time_utils import format_date_to_str
-from calculators.operate.anchors._utils import _safe_int
-from calculators.calc.derived_indicators import _cum_return
+from calculators.operate.anchors.utils import _safe_int
+from calculators.calc.indicators.derived_indicators import _cum_return
 
 def find_d1(context, params):
     df = context.get("df")

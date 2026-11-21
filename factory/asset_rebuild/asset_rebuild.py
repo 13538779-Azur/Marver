@@ -195,7 +195,7 @@ def execute_git_logic(last_hash: str) -> dict:
     
 def update_task_state_logic(action: str, path: str, node: dict = None) -> dict:
     """调度状态机并落盘保存（唯一的任务状态调用口）"""
-    from factory.asset_rebuild.state_light_logic import StateLightLogic
+    from infra.support.state_light_logic import StateLightLogic
     
     snapshot = get_latest_snapshot()
     current_tasks = snapshot.get("active_tasks", {})

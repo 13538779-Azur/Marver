@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 """find_d3.py —— 寻找 D3 (V_reversal主线)"""
 import pandas as pd
-from infra.contracts.registry import register_act
-from factory.calculators.abu_tags import check_signal
+from calculators.calc.tags.abu_tags import check_signal
 
 def find_d3(context: dict, params: dict) -> dict:
     df = context.get("df")

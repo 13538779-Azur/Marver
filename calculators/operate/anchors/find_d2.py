@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """find_d2.py —— 寻找 D2 (V_reversal主线)"""
 import pandas as pd
-from infra.contracts.registry import register_act
 
 def find_d2(context: dict, params: dict) -> dict:
     # 1. 数据守卫：没数据直接抛错
