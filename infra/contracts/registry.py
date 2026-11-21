@@ -19,7 +19,7 @@ import re
 
 from infra.core import db
 from infra.support.time_utils import make_timestamp
-from infra.support import conflict
+from infra.contracts import conflict
 
 
 # ═══════════ 区块 1：校验 + 查重 ═══════════
