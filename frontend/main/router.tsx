@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { Layout } from "@/layouts/Layout";
+import TempTest from "@/pages/TempTest";
 
 const LabelParams = lazy(() => import("@/pages/label/LabelParams").then(m => ({ default: m.LabelParams })));
 const LabelEditor = lazy(() => import("@/pages/label/LabelEditor").then(m => ({ default: m.LabelEditor })));
@@ -48,5 +49,6 @@ export const router = createBrowserRouter([
       { path: "asset-rebuild", element: wrap(AssetRebuild) },
       { path: "global", element: wrap(GlobalParams) },
     ]
-  }
+  },
+  { path: "/temp-test", element: <TempTest /> }
 ]);

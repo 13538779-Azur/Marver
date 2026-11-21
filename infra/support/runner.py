@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""core/runner.py —— 业务调度中心 (包工头)"""
+"""support/runner.py —— 业务调度中心 """
 import json
 import os
 from pathlib import Path
