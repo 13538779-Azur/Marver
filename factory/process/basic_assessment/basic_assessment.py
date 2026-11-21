@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """basic_assessment.py —— 基本面综合评估"""
-from factory.calculators.standard_evaluator import evaluate_zone
+from calculators.evaluate.evaluate_zone_lib import _evaluate_zone as evaluate_zone
 from infra.core import db
 
 # @register_calc(

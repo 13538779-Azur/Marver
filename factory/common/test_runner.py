@@ -225,7 +225,7 @@ def _build_stats(df_step, total_codes, primary_output, stats_cfg=None, params=No
             stats["distribution"] = {"field": field, "bin_size": bin_size, "bins": bins}
 
     if params:
-        from factory.calculators.standard_evaluator import evaluate_zone_distribution
+        from calculators.evaluate.evaluate_zone_lib import _evaluate_zone_distribution as evaluate_zone_distribution
         zone_dist = {}
         for f in df_step.columns:
             if f in params and isinstance(params[f], dict) and "min_edge" in params[f]:
