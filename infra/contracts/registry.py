@@ -18,7 +18,7 @@ import json
 import re
 
 from infra.core import db
-from calculators.utils.time_utils import make_timestamp
+from infra.support.time_utils import make_timestamp
 from infra.support import conflict
 
 

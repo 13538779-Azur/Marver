@@ -7,7 +7,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 from infra.core.paths import BASE_DIR, REBUILD_DIR
-from calculators.utils.time_utils import make_timestamp
+from infra.support.time_utils import make_timestamp
 # 👈 业务层唯一允许调用 core 的地方
 from infra.core.git_executor import get_current_hash, get_recent_logs, commit_all
 
