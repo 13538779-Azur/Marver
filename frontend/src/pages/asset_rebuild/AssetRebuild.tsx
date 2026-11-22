@@ -2,16 +2,16 @@ import { PageHeader } from "@/containers/PageHeader";
 import { TabText } from "../../../main/config/typography";
 import { useEffect, useState } from "react";
 import { uiText } from "@/layouts/uiText";
-import { ArchitectTree } from "./subpages/ArchitectTree";
-import { AssetList } from "./subpages/AssetList";
-import { RebuildTask } from "./subpages/RebuildTask";
+import { ArchitectTree } from "@/pages/architect_tree/components/ArchitectTree";
+import { AssetList } from "./components/AssetList";
+import { RebuildTask } from "./components/RebuildTask";
 import type { AssetRebuildTab } from "@/types/typesAssetRebuild";
 import { Button, RefreshButton } from "@/widgets";
 
-import { useAssetTrees } from "@/pages/asset_rebuild/special_uses/useAssetTrees";
-import { useTaskBoard } from "@/pages/asset_rebuild/special_uses/useTaskBoard";
-import { useActiveTask } from "@/pages/asset_rebuild/special_uses/useActiveTask";
-import { useGitLogs } from "@/pages/asset_rebuild/special_uses/useGitLogs";
+import { useAssetTrees } from "@/pages/asset_rebuild/hooks/useAssetTrees";
+import { useTaskBoard } from "@/pages/asset_rebuild/hooks/useTaskBoard";
+import { useActiveTask } from "@/hooks/useActiveTask";
+import { useGitLogs } from "@/pages/asset_rebuild/hooks/useGitLogs";
 
 export function AssetRebuild() {
   const [activeTab, setActiveTab] = useState<AssetRebuildTab>("board"); // 默认看板

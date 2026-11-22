@@ -7,10 +7,10 @@ import { useEffect } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { uiText } from "@/layouts/uiText";
 import { RefreshButton } from "@/widgets";
-import { ArchitectTree } from "@/pages/asset_rebuild/subpages/ArchitectTree";
-import { useAssetTrees } from "@/pages/asset_rebuild/special_uses/useAssetTrees";
-import { useTaskBoard } from "@/pages/asset_rebuild/special_uses/useTaskBoard";
-import { useActiveTask } from "@/pages/asset_rebuild/special_uses/useActiveTask";
+import { ArchitectTree } from "@/pages/architect_tree/components/ArchitectTree";
+import { useAssetTrees } from "@/pages/asset_rebuild/hooks/useAssetTrees";
+import { useTaskBoard } from "@/pages/asset_rebuild/hooks/useTaskBoard";
+import { useActiveTask } from "@/hooks/useActiveTask";
 
 export function ArchitectTreePage() {
   const { treeData, loadingTreeData, fetchTree } = useAssetTrees();

@@ -5,8 +5,8 @@ import { uiText } from "@/layouts/uiText";
 import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
 import { MarkdownText } from "../special_components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
-import { useGitHistory } from "../special_uses/useGitHistory";
-import { ChecklistPanel } from "../special_containers/ChecklistPanel";
+import { useGitHistory } from "../hooks/useGitHistory";
+import { ChecklistPanel } from "../components/ChecklistPanel";
 
 // 拆分路径：fileName 为文件名，dirPath 为弱化的目录
 const formatPath = (path: string) => {

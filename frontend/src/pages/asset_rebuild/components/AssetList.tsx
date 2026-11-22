@@ -1,7 +1,7 @@
 // 资产清单容器（纯展示，数据与状态由 useAssetRebuild 提供）
 import { LightSlot } from "@/widgets";
 import type { AssetRebuildAsset } from "@/types/typesAssetRebuild";
-import type { AssetRebuildViewData } from "@/pages/asset_rebuild/special_uses/useActiveTask";
+import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 
 export function AssetList({
   assets,
