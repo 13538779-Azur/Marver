@@ -48,13 +48,13 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   const lightConfig = problemRoot || problemItem ? undefined : currentState?.lightConfig;
 
   const Chevron = () =>
-    isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />;
+    isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/60" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/60" />;
 
   const labelClass = () => {
-    if (problemRoot) return "truncate text-sm text-[#f59e0b]";
-    if (problemItem) return "truncate text-xs font-mono text-[#94a3b8]";
-    if (node.type === "directory") return "truncate text-sm text-white";
-    return "truncate text-sm font-mono text-[#94a3b8]";
+    if (problemRoot) return "truncate text-sm text-warning";
+    if (problemItem) return "truncate text-xs font-mono text-muted-foreground";
+    if (node.type === "directory") return "truncate text-sm text-foreground";
+    return "truncate text-sm font-mono text-muted-foreground";
   };
 
   const label = (
@@ -64,12 +64,12 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   );
 
   const icon = () => {
-    if (problemRoot) return <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#f59e0b]" />;
-    if (problemItem) return <span className="w-1 h-1 rounded-full bg-[#f59e0b]/70 shrink-0" />;
+    if (problemRoot) return <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-warning" />;
+    if (problemItem) return <span className="w-1 h-1 rounded-full bg-warning/70 shrink-0" />;
     if (fn) {
-      return <Sigma className={`w-3.5 h-3.5 shrink-0 ${isNodeFunc(node) ? "text-primary" : "text-[#64748b]"}`} />;
+      return <Sigma className={`w-3.5 h-3.5 shrink-0 ${isNodeFunc(node) ? "text-primary" : "text-muted-foreground/70"}`} />;
     }
-    if (node.type === "file") return <File className="w-3.5 h-3.5 text-[#64748b] shrink-0" />;
+    if (node.type === "file") return <File className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />;
     if (level === 0) return <MarverLogo size={18} className="ml-0.5" />;
     return isExpanded ? <FolderOpen className="icon shrink-0" /> : <Folder className="icon shrink-0" />;
   };
@@ -86,13 +86,13 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
         </div>
 
         {/* 右侧内容区：高亮只包内容，不包含缩进 */}
-        <div className="flex-1 min-w-0 relative flex items-stretch hover:bg-white/5 transition-colors">
+        <div className="flex-1 min-w-0 relative flex items-stretch hover:bg-foreground/5 transition-colors">
           <div className="flex-1 min-w-0">
             <SetAs
               options={menuOptions}
               onSelect={(action) => { if (node.path && !fn) onAction(node.path, action, node); }}
               disabled={!node.path || fn || menuOptions.length === 0}
-              activeClassName="bg-white/10"
+              activeClassName="bg-foreground/10"
             >
               <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-[32px]">
                 <div className="w-5 flex items-center justify-center shrink-0">
@@ -101,7 +101,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
                 {icon()}
                 {label}
                 {isModuleTarget && (
-                  <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>
+                  <span className="text-[10px] text-muted-foreground/60 border border-muted-foreground/40 px-1 rounded ml-2 whitespace-nowrap">锁定</span>
                 )}
                 {fn && isNodeFunc(node) && (
                   <span className="text-[10px] text-primary/70 border border-primary/40 px-1 rounded ml-1 whitespace-nowrap">
@@ -148,7 +148,7 @@ export function ArchitectTree({
 }) {
   return (
     <div className="space-y-4">
-      {!treeData && <div className="text-sm text-[#94a3b8]">暂无架构树</div>}
+      {!treeData && <div className="text-sm text-muted-foreground">暂无架构树</div>}
       {treeData && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto relative">
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border/60 z-0 pointer-events-none" />
