@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
-"""registry.py —— 契约节点装配器
+"""registry.py —— 契约装配器（流程层）
 
-事实源：algorithm/ 下 .py 里的 __contract__ 字面量
-遍历：infra.contracts.tools.scan_local（唯一遍历器，不自建 walk）
-产物：data/rebuild/registry.json（可删、可重建）
+链：scan_local（唯一遍历器）→ 读 AST 事实 → schema_algorithm.check（唯一立法）→ 装配
 
-不做：import 模块 / 执行装饰器 / 连库 / 询问 / 改文件
+本文件只做流程：
+  1 挑出 algorithm/ 下的 .py（跳过 _ 开头与 __init__.py）
+  2 AST 读两份事实：真实顶层函数名清单、模块级 __contract__ 字面量
+  3 交给 schema 判，判过才装配；判不过进 problems，不进树
+  4 派生 type / group / file / is_node（slot 有值＝算子节点）
+不判：hash / drift / status / diff（观察期，由 store_schema 在抬 active 时才用）
 """
 from __future__ import annotations
 
@@ -15,22 +18,17 @@ import os
 from pathlib import Path
 
 from infra.contracts.tools.scan_local import scan_local
+from infra.contracts.schema.schema_algorithm import check
 
 ROOT = Path(__file__).resolve().parents[2]
-SCAN_PREFIX = "algorithm/"
+PREFIX = "algorithm/"
 OUTPUT = ROOT / "data" / "rebuild" / "registry.json"
 
 
-# ── 读契约：AST 字面量，不 import ────────────────────────
-def _literal(node):
-    try:
-        return ast.literal_eval(node)
-    except Exception:
-        return None
-
-
-def _contract_of(func_node):
-    for stmt in func_node.body:
+# ── 读事实：AST，不 import、不执行 ────────────────────────
+def _module_contract(module):
+    """模块级 __contract__：返回 (found, value)"""
+    for stmt in module.body:
         targets, value = (), None
         if isinstance(stmt, ast.Assign):
             targets, value = stmt.targets, stmt.value
@@ -38,23 +36,35 @@ def _contract_of(func_node):
             targets, value = (stmt.target,), stmt.value
         for t in targets:
             if isinstance(t, ast.Name) and t.id == "__contract__":
-                val = _literal(value) if value is not None else None
-                return True, (val if isinstance(val, dict) else None)
+                if value is None:
+                    return True, None
+                try:
+                    return True, ast.literal_eval(value)
+                except Exception:
+                    return True, None
     return False, None
 
 
-def _read_file(path: Path):
-    src = path.read_text(encoding="utf-8")
-    module = ast.parse(src, filename=str(path))
-    for node in module.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            found, contract = _contract_of(node)
-            if not found:
-                continue
-            if contract is None:
-                return node.name, None, "__contract__ 不是纯字面量 dict"
-            return node.name, contract, None
-    return None, None, "未找到 __contract__（或不在顶层函数内）"
+def _func_names(module) -> list:
+    return [n.name for n in module.body
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+def read_file(path: Path):
+    """返回 (契约对象, 顶层函数名清单, 问题清单)"""
+    try:
+        src = path.read_text(encoding="utf-8")
+        module = ast.parse(src, filename=str(path))
+    except SyntaxError as e:
+        return None, [], [f"语法错误：第 {e.lineno} 行 {e.msg}"]
+
+    names = _func_names(module)
+    found, obj = _module_contract(module)
+    if not found:
+        return None, names, ["未找到模块级 __contract__"]
+    if obj is None:
+        return None, names, ["__contract__ 不是纯字面量（出现变量/f-string/表达式）"]
+    return obj, names, []
 
 
 # ── 装配 ──────────────────────────────────────────────
@@ -62,43 +72,54 @@ def scan(files=None):
     nodes, problems = [], []
     if files is None:
         files = scan_local()["files"]
+
     for item in files:
-        rel_all = item["path"]
-        if not rel_all.startswith(SCAN_PREFIX) or not rel_all.endswith(".py"):
+        rel = item["path"]
+        if not rel.startswith(PREFIX) or not rel.endswith(".py"):
             continue
-        name = rel_all.rsplit("/", 1)[-1]
-        if name == "__init__.py" or name.startswith("_"):
+        stem = rel.rsplit("/", 1)[-1]
+        if stem == "__init__.py" or stem.startswith("_"):
             continue
-        rel = rel_all[len(SCAN_PREFIX):].split("/")
-        if len(rel) < 2 or len(rel) > 3:
-            problems.append(f"{rel_all}: 层级不合法（应为 type/<group>/<file>.py）")
+
+        rel_algo = rel[len(PREFIX):]
+        obj, names, local = read_file(ROOT / rel)
+        if obj is None:
+            problems += [f"{rel}: {p}" for p in local]
             continue
-        func, contract, problem = _read_file(ROOT / rel_all)
-        if problem:
-            problems.append(f"{rel_all}: {problem}")
+
+        local = local + check(rel_algo, obj, names)
+        if local:
+            problems += [f"{rel}: {p}" for p in local]
             continue
-        nodes.append({
-            "path": rel_all,
-            "type": rel[0],
-            "group": rel[1] if len(rel) == 3 else None,
-            "file": name,
-            "func": func,
-            "contract": contract,
-        })
+
+        parts = rel_algo.split("/")
+        for func, contract in obj.items():
+            nodes.append({
+                "path": rel,
+                "type": parts[0],
+                "group": parts[1] if len(parts) == 3 else None,
+                "file": stem,
+                "func": func,
+                "slot": contract["slot"],
+                "is_node": bool(contract["slot"]),
+                "contract": contract,
+            })
+
     return nodes, problems
 
 
 def build():
     scanned = scan_local()
     nodes, problems = scan(scanned["files"])
-    obj = {
+    return {
         "root": "algorithm",
-        "node_count": len(nodes),
+        "file_count": len({n["path"] for n in nodes}),
+        "func_count": len(nodes),
+        "node_count": sum(1 for n in nodes if n["is_node"]),
         "problems": problems,
         "nodes": nodes,
+        "generated_at": scanned["generated_at"],
     }
-    obj["generated_at"] = scanned["generated_at"]
-    return obj
 
 
 def write(obj):
@@ -109,30 +130,13 @@ def write(obj):
     return OUTPUT
 
 
-# ── 兼容空壳：旧文件仍可 import，不生效、无副作用 ─────────
-def declarer(name=None, display_name=None, category=None, inputs=None, outputs=None, **kw):
-    def register(func):
-        return func
-    return register
-
-
-register_calc = declarer
-register_act = declarer
-register_evaluate = declarer
-
-
-def register_function(name=None, display_name=None):
-    def decorator(func):
-        return func
-    return decorator
-
-
 if __name__ == "__main__":
     obj = build()
+    print(f"✓ {obj['generated_at']}  files={obj['file_count']} "
+          f"funcs={obj['func_count']} nodes={obj['node_count']}")
     if obj["problems"]:
+        print(f"! {len(obj['problems'])} 处问题（已进 problems，不进树）：")
         for p in obj["problems"]:
-            print("✗", p)
-        print(f"\n拒绝写入：{len(obj['problems'])} 处问题")
-        raise SystemExit(1)
+            print("  -", p)
     write(obj)
-    print(f"✓ {obj['generated_at']}  nodes={obj['node_count']}")
+    print(f"  → {OUTPUT}")

@@ -13,10 +13,66 @@ from infra.contracts.tools.scan_local import scan_local
 from infra.support.git_executor import get_current_hash, get_recent_logs, commit_all
 
 # ==================== 架构树与资产扫描 ====================
+
+def _attach_functions(tree: dict) -> dict:
+    """把 registry 的装配结果挂成文件节点的子级：目录 → 文件 → 函数
+
+    返回 {"attached": 函数数, "problems": registry 交出的问题清单}
+    """
+    from infra.contracts.registry import build as build_registry
+
+    reg = build_registry()
+    index = {}
+
+    def walk(node):
+        if node.get("path"):
+            index[node["path"]] = node
+        for c in node.get("children") or []:
+            walk(c)
+
+    walk(tree)
+
+    attached = 0
+    for n in reg["nodes"]:
+        fnode = index.get(n["path"])
+        if fnode is None:
+            continue
+        fnode.setdefault("children", [])
+        fnode["children"].append({
+            "name": n["func"],
+            "path": f'{n["path"]}#{n["func"]}',
+            "type": "function",
+            "slot": n["slot"],
+            "is_node": n["is_node"],
+            "contract": n["contract"],
+        })
+        attached += 1
+    return {"attached": attached, "problems": reg["problems"]}
+
+
+def _attach_problems(tree: dict, problems: list) -> int:
+    """根目录下一级挂一个 registry_problem 节点；0 条不挂。不建新文件。"""
+    if not problems:
+        return 0
+    tree.setdefault("children", []).insert(0, {
+        "name": f"契约问题（{len(problems)}）",
+        "path": None,
+        "type": "registry_problem",
+        "children": [
+            {"name": p, "path": None, "type": "registry_problem_item", "children": []}
+            for p in problems
+        ],
+    })
+    return len(problems)
+
+
 def get_architect_tree_data() -> dict:
     """生成并读取架构树数据。唯一遍历器：infra.contracts.tools.scan_local"""
     obj = scan_local()
     tree = obj["tree"]
+    result = _attach_functions(tree)
+    tree["function_count"] = result["attached"]
+    tree["problem_count"] = _attach_problems(tree, result["problems"])
     tree["generated_at"] = obj["generated_at"]
     target = os.path.join(REBUILD_DIR, "architect.json")
     with open(target, "w", encoding="utf-8") as f:
