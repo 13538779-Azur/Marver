@@ -4,7 +4,7 @@
 //          因此文件图标与父目录图标同列（四级五级同理）
 // 颜色：全部走令牌（fg-1/2/3、primary、warning、border、card），不出现十六进制
 import { useState } from "react";
-import { Folder, FolderOpen, File, Sigma, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
+import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
@@ -64,7 +64,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
         >
           {node.type === "function" ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">
-              <Sigma className="w-3.5 h-3.5 text-primary shrink-0" />
+              <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-sm font-mono text-primary truncate">{node.name}</span>
               {(node as any).slot && (
                 <span className="text-[10px] text-primary border border-primary px-1 rounded ml-1 whitespace-nowrap">{(node as any).slot}</span>
@@ -73,7 +73,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           ) : node.type === "file" ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">
               {isFunctionNode(node) ? (
-                <Sigma className="w-3.5 h-3.5 text-primary shrink-0" />
+                <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
                 <File className="w-3.5 h-3.5 text-fg-2 shrink-0" />
               )}
