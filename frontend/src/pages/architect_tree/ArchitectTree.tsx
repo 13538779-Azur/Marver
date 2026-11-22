@@ -1,15 +1,17 @@
 // 架构树容器（纯显示层，逻辑由 useAssetRebuild 提供）
 import { useState } from "react";
-import { Folder, FolderOpen, File, Braces, ChevronRight, ChevronDown } from "lucide-react";
+import { Folder, FolderOpen, File, Sigma, ChevronRight, ChevronDown } from "lucide-react";
 import { MarverLogo } from "@/components/MarverLogo";
+
 import { SetAs, LightSlot } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
-
-// 函数文件：算法层文件即函数载体，用专属图标区分架构节点与普通资源
+// 函数节点：唯一判据是节点本身带契约（后端把 __contract__ 同步进树后才为真）
 const ROOT_LABEL = "Marver";
-const FUNCTION_EXT = [".py"];
-const isFunctionFile = (name: string) => FUNCTION_EXT.some(ext => name.endsWith(ext));
+
+const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
+  Boolean((node as any).contract ?? (node as any).slot);
+
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];
@@ -47,8 +49,8 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
         >
           {node.type === "file" ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-[32px]">
-              {isFunctionFile(node.name) ? (
-                <Braces className="w-3.5 h-3.5 text-primary shrink-0" />
+              {isFunctionNode(node) ? (
+                <Sigma className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
                 <File className="w-3.5 h-3.5 text-[#64748b] shrink-0" />
               )}
