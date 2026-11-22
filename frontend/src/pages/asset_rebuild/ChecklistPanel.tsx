@@ -1,4 +1,4 @@
-import { ChecklistItem, useCheckList } from "../hooks/useCheckList";
+import { ChecklistItem, useCheckList } from "./useCheckList";
 import { Checkbox } from "@/widgets";
 
 interface ChecklistPanelProps {

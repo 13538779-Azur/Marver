@@ -1,19 +1,19 @@
 /**
  * 基础事实 / 架构树 —— 独立页面
  * 只做：遍历结果的可视化（架构树的唯一落点）
- * 数据：useAssetTrees 提供树，useTaskBoard 提供节点状态（只读）
+ * 数据：useArchitectTree 提供树，useTaskBoard 提供节点状态（只读）
  */
 import { useEffect } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { uiText } from "@/layouts/uiText";
 import { RefreshButton } from "@/widgets";
-import { ArchitectTree } from "@/pages/architect_tree/components/ArchitectTree";
-import { useAssetTrees } from "@/pages/asset_rebuild/hooks/useAssetTrees";
-import { useTaskBoard } from "@/pages/asset_rebuild/hooks/useTaskBoard";
+import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
+import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
+import { useTaskBoard } from "@/pages/asset_rebuild/useTaskBoard";
 import { useActiveTask } from "@/hooks/useActiveTask";
 
 export function ArchitectTreePage() {
-  const { treeData, loadingTreeData, fetchTree } = useAssetTrees();
+  const { treeData, loadingTreeData, fetchTree } = useArchitectTree();
   const taskBoard = useTaskBoard();
   const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
 
