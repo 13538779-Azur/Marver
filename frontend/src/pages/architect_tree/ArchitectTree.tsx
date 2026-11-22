@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { Folder, FolderOpen, File, Sigma, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/components/MarverLogo";
-import { SetAs, LightSlot } from "@/widgets";
+import { SetAs, LightSlot, StatusBadge } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
 
@@ -45,7 +45,8 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
   const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
-  const isExpanded = forceExpand ? true : expanded;
+  const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
+  const isExpanded = fnChildren.length > 0 ? true : (forceExpand ? true : expanded);
   const toggleable = (node.type === "directory" || problemRoot) && !forceExpand;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
@@ -61,17 +62,29 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           disabled={!node.path || menuOptions.length === 0}
           activeClassName="bg-card"
         >
-          {node.type === "file" ? (
+          {node.type === "function" ? (
+            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">
+              <Sigma className="w-3.5 h-3.5 text-primary shrink-0" />
+              <span className="text-sm font-mono text-primary truncate">{node.name}</span>
+              {(node as any).slot && (
+                <span className="text-[10px] text-primary border border-primary px-1 rounded ml-1 whitespace-nowrap">{(node as any).slot}</span>
+              )}
+            </div>
+          ) : node.type === "file" ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">
               {isFunctionNode(node) ? (
                 <Sigma className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
-                <File className="w-3.5 h-3.5 text-fg-3 shrink-0" />
+                <File className="w-3.5 h-3.5 text-fg-2 shrink-0" />
               )}
               <span className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
               {problems.length > 0 && (
-                <span className="text-[10px] text-warning border border-warning px-1 rounded ml-1 whitespace-nowrap">
-                  ⚠ {problems.length}
+                <span className="inline-flex items-center ml-1 text-[10px]">
+                  <StatusBadge
+                    icon={<AlertTriangle className="w-3 h-3" />}
+                    color="text-warning"
+                    label={`${problems.length}`}
+                  />
                 </span>
               )}
             </div>
@@ -88,9 +101,9 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               ) : level === 0 ? (
                 <MarverLogo size={18} className="ml-0.5" />
               ) : isExpanded ? (
-                <FolderOpen className="icon shrink-0 text-primary" />
+                <FolderOpen className="icon shrink-0 text-fg-1" />
               ) : (
-                <Folder className="icon shrink-0 text-primary" />
+                <Folder className="icon shrink-0 text-fg-1" />
               )}
 
               <span className={`text-sm truncate ${problemRoot ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
@@ -139,7 +152,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
       </div>
 
       {/* 子节点递归 */}
-      {(node.type === "directory" || problemRoot) && isExpanded && node.children && (
+      {(node.type === "directory" || problemRoot || fnChildren.length > 0) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {(node.children as any[]).map((child, idx) => (
             <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
