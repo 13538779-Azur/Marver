@@ -22,6 +22,7 @@ IGNORE = {
     "data", ".git", "__pycache__",".DS_Store", "__init__.py", 
     "node_modules", ".venv", "venv", "dist", "build",
     ".pytest_cache", ".mypy_cache", ".next", ".cache",
+    "qlib_src",
 }
 
 def _walk(path: Path, rel: str, files: list, ignore: set) -> dict:

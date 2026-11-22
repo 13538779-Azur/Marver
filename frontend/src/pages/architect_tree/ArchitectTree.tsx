@@ -82,12 +82,14 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
 
   return (
     <div className="w-full flex flex-col">
-      <div className={`relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${node.type === "directory" && !forceExpand ? "cursor-pointer" : ""}`}>
+      <div
+        className={`relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${node.type === "directory" && !forceExpand ? "cursor-pointer" : ""}`}
+        onClick={() => { if (node.type === "directory" && !forceExpand) setExpanded(!expanded); }}
+      >
         {/* 左侧缩进区：纯粹用来画线，永远透明 */}
         <div 
           className="relative shrink-0" 
           style={{ width: `${level * 20}px` }}
-          onClick={() => { if (node.type === "directory" && !forceExpand) setExpanded(!expanded); }}
         >
            {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 20 - 6}px` }} />}
         </div>
