@@ -27,15 +27,15 @@ export const uiText = {
 
   /* ── 页面标题、副标题与备注（一页一条） ── */
   pages: {
-    sampleProcess: { title: "前测研究", subtitle: "", describe: "" },
-    workOrder: { title: "工单配置", subtitle: "", describe: "" },
-    labelParams: { title: "阈值设置", subtitle: "", describe: "" },
-    labelEditor: { title: "标签编辑", subtitle: "", describe: "" },
-    arch: { title: "现状盘点", subtitle: "", describe: "磁盘事实的唯一视图" },
-    board: { title: "任务看板", subtitle: "", describe: "" },
-    sync: { title: "数据同步", subtitle: "", describe: "" },
-    frontendCombo: { title: "前端组合", subtitle: "", describe: "" },
-    titleSettings: { title: "标题设置", subtitle: "", describe: "" },
+    sampleProcess: { title: "前测研究", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    workOrder: { title: "工单配置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    labelParams: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    labelEditor: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    arch: { title: "现状盘点", subtitle: "", subtitle2: "", subtitle3: "", describe: "磁盘事实的唯一视图" },
+    board: { title: "重构看板", subtitle: "", subtitle2: "", subtitle3: "", describe: "资产重构的过程管理看板" },
+    sync: { title: "数据同步", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    frontendCombo: { title: "前端组合", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    titleSettings: { title: "标题设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "全局菜单标题文字设置" },
   },
 
   /* ── 页内局部文案 ── */
