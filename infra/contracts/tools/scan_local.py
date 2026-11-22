@@ -19,7 +19,7 @@ from infra.contracts.tools.time_utils import make_timestamp
 ROOT = Path(__file__).resolve().parents[3]
 SUFFIXES = {".py", ".tsx", ".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt", ".rst"}
 IGNORE = {
-    "data", ".git", "__pycache__",".DS_Store", 
+    "data", ".git", "__pycache__",".DS_Store", "__init__.py", 
     "node_modules", ".venv", "venv", "dist", "build",
     ".pytest_cache", ".mypy_cache", ".next", ".cache",
 }
