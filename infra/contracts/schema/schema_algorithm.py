@@ -7,9 +7,10 @@
 
 规则清单
   1 路径：algorithm/<type>/<group>/<file>.py，type ∈ TYPES，各段小写命名
-  2 署名：json 键集合 == 该文件全部顶层函数名集合（函数名可带下划线；悬空、未署名都报）
+  2 一对一：一个函数一份契约，直接绑在函数上；多一份、少一份都报
   3 字段：只能八个键，多一个越界，少一个缺失
   4 取值：status/guard 枚举、slot 正则或空串、emit/depend_on 字符串列表且不重复
+  5 隔离：函数上禁止装饰器；文件里禁止 import 装配器（契约写在函数自己的 __contract__ 上）
 """
 from __future__ import annotations
 
@@ -45,21 +46,25 @@ def check_path(rel: str) -> list[str]:
     return p
 
 
-# ── 2 署名 ─────────────────────────────────────────────
-def check_keys(contract_obj, func_names) -> list[str]:
-    """json 键集合 必须等于 该文件全部顶层函数名集合
+# ── 2 一对一 ─────────────────────────────────────────────
+def check_pairing(pairs, func_names) -> list[str]:
+    """pairs = [(函数名, 该函数自己那一份契约)]
 
-    过滤只对文件名（_ 开头不注册），函数名带下划线照样署名。
+    没有集合、没有用函数名做键的索引：契约绑在函数上。
+    过滤只对文件名（_ 开头不注册），函数名带下划线照样要有契约。
     """
-    if not isinstance(contract_obj, dict):
-        return ["__contract__ 不是纯字面量 dict"]
-    declared = set(contract_obj)
-    actual = set(func_names)
     p: list[str] = []
-    for k in sorted(declared - actual):
-        p.append(f"悬空署名：json 有键 {k}，文件里没有这个函数")
-    for k in sorted(actual - declared):
-        p.append(f"未署名：函数 {k} 在 json 里没有键")
+    seen = {}
+    for func, _c in pairs:
+        seen[func] = seen.get(func, 0) + 1
+    for func, n in sorted(seen.items()):
+        if n > 1:
+            p.append(f"{func}: 有 {n} 份契约（一个函数只能一份）")
+    actual = set(func_names)
+    for func in sorted(set(seen) - actual):
+        p.append(f"悬空契约：{func} 在文件里没有这个函数")
+    for func in sorted(actual - set(seen)):
+        p.append(f"缺契约：函数 {func} 没有自己的契约")
     return p
 
 
@@ -105,8 +110,11 @@ def check_contract(func: str, contract) -> list[str]:
     if not isinstance(contract["params"], dict):
         p.append(f"{func}: params 必须是 dict")
 
-    # emit 写全（允许空列表：utils 与单调用方实现细节）；depend_on 只写关键依赖（可空）
-    p += _str_list(func, "emit", contract["emit"])
+    # emit 写全且不允许为空——不产列的工具也要给它产出的那个值起名
+    emit = contract["emit"]
+    p += _str_list(func, "emit", emit)
+    if isinstance(emit, list) and not emit:
+        p.append(f"{func}: emit 不能为空（工具也要给产出值起名）")
     p += _str_list(func, "depend_on", contract["depend_on"])
 
     if not isinstance(contract["rules"], list):
@@ -115,14 +123,36 @@ def check_contract(func: str, contract) -> list[str]:
     return p
 
 
+# ── 5 隔离 ─────────────────────────────────────────────
+BANNED_IMPORTS = ("infra.contracts.registry",)
+
+
+def check_decorators(decorators) -> list[str]:
+    """decorators = [(函数名, 装饰器表达式原文)]，一处都不允许"""
+    p: list[str] = []
+    for func, src in decorators:
+        p.append(f"{func}: 禁止装饰器 @{src}（契约写在函数自己的 __contract__ 上）")
+    return p
+
+
+def check_imports(imports) -> list[str]:
+    """imports = [被 import 的模块路径原文]"""
+    p: list[str] = []
+    for m in imports:
+        if any(m == b or m.startswith(b + ".") for b in BANNED_IMPORTS):
+            p.append(f"禁止 import 装配器：{m}")
+    return p
+
+
 # ── 唯一入口 ────────────────────────────────────────────
-def check(rel: str, contract_obj, func_names) -> list[str]:
+def check(rel: str, pairs, func_names, decorators=(), imports=()) -> list[str]:
     """registry 只需调这一个。返回问题清单，空则合法。"""
     problems = check_path(rel)
     if problems:
         return problems
-    problems += check_keys(contract_obj, func_names)
-    if isinstance(contract_obj, dict):
-        for func, c in contract_obj.items():
-            problems += check_contract(func, c)
+    problems += check_pairing(pairs, func_names)
+    for func, c in pairs:
+        problems += check_contract(func, c)
+    problems += check_decorators(decorators)
+    problems += check_imports(imports)
     return problems

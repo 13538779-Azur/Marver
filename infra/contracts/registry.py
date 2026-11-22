@@ -1,14 +1,18 @@
 # -*- coding: utf-8 -*-
 """registry.py —— 契约装配器（流程层）
 
-链：scan_local（唯一遍历器）→ 读 AST 事实 → schema_algorithm.check（唯一立法）→ 装配
+链：scan_local（唯一遍历器）→ AST 读事实 → schema_algorithm.check（唯一立法）→ 装配
 
-本文件只做流程：
+一个函数一份契约，契约绑在函数身上：def X 之后紧跟 X.__contract__ = {...}
+没有集合、没有模块级 __contract__、没有用函数名做键的索引。
+
   1 挑出 algorithm/ 下的 .py（跳过 _ 开头与 __init__.py）
-  2 AST 读两份事实：真实顶层函数名清单、模块级 __contract__ 字面量
-  3 交给 schema 判，判过才装配；判不过进 problems，不进树
+  2 AST 读事实：顶层函数名、每个函数自己那份契约、装饰器、import
+  3 交给 schema 判，判过就装配；判不过进 problems，整文件不进树
   4 派生 type / group / file / is_node（slot 有值＝算子节点）
-不判：hash / drift / status / diff（观察期，由 store_schema 在抬 active 时才用）
+
+判过的函数一律进 nodes：注册了就得进树，不存在"文件在树里、函数不在"。
+不判：hash / drift / status / diff（观察期）
 """
 from __future__ import annotations
 
@@ -26,49 +30,90 @@ OUTPUT = ROOT / "data" / "rebuild" / "registry.json"
 
 
 # ── 读事实：AST，不 import、不执行 ────────────────────────
-def _module_contract(module):
-    """模块级 __contract__：返回 (found, value)"""
+def _literal(node):
+    """纯字面量才算契约；出现变量 / f-string / 表达式一律不认"""
+    try:
+        return ast.literal_eval(node), True
+    except Exception:
+        return None, False
+
+
+def _target(stmt):
+    if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
+        return stmt.targets[0]
+    if isinstance(stmt, ast.AnnAssign):
+        return stmt.target
+    return None
+
+
+def _facts(module):
+    """一个函数一份契约：找 def X，找绑在它身上的 X.__contract__ = {...}
+
+    返回 (pairs, decorators, imports, problems)
+      pairs = [(函数名, 该函数那份契约 或 None)]，顺序 = 文件里 def 的顺序
+    """
+    order, decorators, imports, problems = [], [], [], []
+    funcs, bound = set(), {}
+
     for stmt in module.body:
-        targets, value = (), None
-        if isinstance(stmt, ast.Assign):
-            targets, value = stmt.targets, stmt.value
-        elif isinstance(stmt, ast.AnnAssign):
-            targets, value = (stmt.target,), stmt.value
-        for t in targets:
-            if isinstance(t, ast.Name) and t.id == "__contract__":
-                if value is None:
-                    return True, None
-                try:
-                    return True, ast.literal_eval(value)
-                except Exception:
-                    return True, None
-    return False, None
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            funcs.add(stmt.name)
+            order.append(stmt.name)
+            for d in stmt.decorator_list:
+                decorators.append((stmt.name, ast.unparse(d)))
+            continue
 
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            if isinstance(stmt, ast.ImportFrom):
+                base = stmt.module or ""
+                imports.append(base)
+                if base:
+                    imports += [f"{base}.{a.name}" for a in stmt.names]
+            else:
+                imports += [a.name for a in stmt.names]
+            continue
 
-def _func_names(module) -> list:
-    return [n.name for n in module.body
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        target = _target(stmt)
+        if isinstance(target, ast.Name) and target.id == "__contract__":
+            problems.append("旧写法：模块级 __contract__ 集合不被接受，改成 def X 后紧跟 X.__contract__ = {...}")
+            continue
+        if not (isinstance(target, ast.Attribute) and target.attr == "__contract__"
+                and isinstance(target.value, ast.Name)):
+            continue
+
+        name = target.value.id
+        if name not in funcs:
+            problems.append(f"悬空契约：{name} 在文件里没有这个函数")
+            continue
+        if name in bound:
+            problems.append(f"{name}: 有 2 份契约（一个函数只能一份）")
+            continue
+        if stmt.value is None:
+            problems.append(f"{name}: __contract__ 没有值")
+            continue
+        val, ok = _literal(stmt.value)
+        if not ok:
+            problems.append(f"{name}: __contract__ 不是纯字面量（出现变量/f-string/表达式）")
+            continue
+        bound[name] = val
+
+    pairs = [(f, bound.get(f)) for f in order]
+    return pairs, decorators, imports, problems
 
 
 def read_file(path: Path):
-    """返回 (契约对象, 顶层函数名清单, 问题清单)"""
+    """返回 (pairs, decorators, imports, 问题清单)"""
     try:
         src = path.read_text(encoding="utf-8")
         module = ast.parse(src, filename=str(path))
     except SyntaxError as e:
-        return None, [], [f"语法错误：第 {e.lineno} 行 {e.msg}"]
-
-    names = _func_names(module)
-    found, obj = _module_contract(module)
-    if not found:
-        return None, names, ["未找到模块级 __contract__"]
-    if obj is None:
-        return None, names, ["__contract__ 不是纯字面量（出现变量/f-string/表达式）"]
-    return obj, names, []
+        return [], [], [], [f"语法错误：第 {e.lineno} 行 {e.msg}"]
+    return _facts(module)
 
 
 # ── 装配 ──────────────────────────────────────────────
 def scan(files=None):
+    """返回 (nodes, problems)：nodes 每条 = 一个注册成功的函数"""
     nodes, problems = [], []
     if files is None:
         files = scan_local()["files"]
@@ -82,18 +127,23 @@ def scan(files=None):
             continue
 
         rel_algo = rel[len(PREFIX):]
-        obj, names, local = read_file(ROOT / rel)
-        if obj is None:
-            problems += [f"{rel}: {p}" for p in local]
+        parts = rel_algo.split("/")
+        pairs, decos, imps, local = read_file(ROOT / rel)
+
+        if not pairs:
+            if local:
+                problems += [f"{rel}: {p}" for p in local]
+            else:
+                problems.append(f"{rel}: 没有顶层函数")
             continue
 
-        local = local + check(rel_algo, obj, names)
+        names = [f for f, _ in pairs]
+        local = local + check(rel_algo, pairs, names, decos, imps)
         if local:
             problems += [f"{rel}: {p}" for p in local]
             continue
 
-        parts = rel_algo.split("/")
-        for func, contract in obj.items():
+        for func, contract in pairs:
             nodes.append({
                 "path": rel,
                 "type": parts[0],
