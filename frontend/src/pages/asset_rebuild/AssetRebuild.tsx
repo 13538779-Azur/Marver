@@ -43,15 +43,15 @@ export function AssetRebuild() {
   return (
     <div className="page">
       <PageHeader
-        title={uiText.pageTitle || "项目重构"}
-        describe="待补齐描述"
+        title={uiText.pages.board.title}
+        describe={uiText.pages.board.describe}
       />
       <div className="page-bar">
         <div role="tablist" className="flex">
           {([
-            ["board", uiText.tabBoard || "任务看板"],
-            ["tree", uiText.tabTree || "项目架构"], 
-            ["list", uiText.tabList || "资产清单"]
+            ["board", uiText.tabs.board],
+            ["tree", uiText.tabs.tree], 
+            ["list", uiText.tabs.list]
           ] as [AssetRebuildTab, string][]).map(([key, label]) => (
             <button
               key={key}

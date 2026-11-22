@@ -54,7 +54,7 @@ export function RebuildTask({
       {/* ① 任务规划 + 导航 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <SubTitle>{uiText.boardPlan || "任务规划"}</SubTitle>
+          <SubTitle>{uiText.board.plan || "任务规划"}</SubTitle>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={onLoadPrev} disabled={!activeTaskLine}>上一条</Button>
             <Button variant="secondary" onClick={onLoadNext} disabled={!activeTaskLine}>下一条</Button>
@@ -137,7 +137,7 @@ export function RebuildTask({
       {/* ③ Git 记录 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
         <div className="flex items-center justify-between">
-          <SubTitle>{uiText.boardGit || "Git 记录"}</SubTitle>
+          <SubTitle>{uiText.board.git || "Git 记录"}</SubTitle>
           <div className="flex gap-2">
             <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
             <Button type="button" variant="primary" icon={<GitCommit className="icon" />} onClick={onExecuteGit} disabled={executingGit}>

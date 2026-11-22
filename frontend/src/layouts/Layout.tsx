@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { NavPrimary, NavSecondary } from "../../main/config/typography";
-import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags } from "lucide-react";
+import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags, FolderTree } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
 import { uiText } from "./uiText";
@@ -10,30 +10,36 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [isDark, setIsDark] = useState(true);
 
-  const navItems = [
+const navItems = [
     {
-      group: "运行中心",
+      group: uiText.menu.run,
       icon: Play,
       items: [
-        { to: "/run/sample_process", label: "前测研究" },
-        { to: "/run/work-order", label: "工单配置" }
+        { to: "/run/sample_process", label: uiText.nav.sampleProcess },
+        { to: "/run/work-order", label: uiText.nav.workOrder }
       ]
     },
     {
-      group: "标签管理",
+      group: uiText.menu.config,
       icon: Tags,
       items: [
-        { to: "/labels/params", label: "阈值设置" },
-        { to: "/labels/editor", label: "标签编辑" }, 
+        { to: "/labels/params", label: uiText.nav.labelParams },
+        { to: "/labels/editor", label: uiText.nav.labelEditor }
       ]
     },
     {
-      group: "系统设置",
+      group: uiText.menu.asset,
+      icon: FolderTree,
+      items: [
+        { to: "/settings/asset-rebuild", label: uiText.nav.arch },
+        { to: "/settings/asset-rebuild", label: uiText.nav.board }
+      ]
+    },
+    {
+      group: uiText.menu.other,
       icon: Settings,
       items: [
-        { to: "/settings/sync", label: "数据导入" },
-        { to: "/settings/asset-registry", label: "数据资产" },
-        { to: "/settings/asset-rebuild", label: "资产重构" },
+        { to: "/settings/sync", label: uiText.nav.sync }
       ]
     }
   ];
@@ -68,7 +74,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                   const active = location.pathname.startsWith(item.to);
                   return (
                     <Link 
-                      key={item.to} 
+                      key={item.label}       
                       to={item.to} 
                       title={collapsed ? item.label : undefined}
                       className={cn(
