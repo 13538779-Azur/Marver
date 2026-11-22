@@ -14,6 +14,12 @@ export default {
     extend: {
       // ===== 颜色令牌（真值见 main/index.css :root）=====
       colors: {
+        // 文字三档（真值见 index.css :root 的 --fg-1/2/3）
+        fg: {
+          1: "hsl(var(--fg-1) / <alpha-value>)",
+          2: "hsl(var(--fg-2) / <alpha-value>)",
+          3: "hsl(var(--fg-3) / <alpha-value>)",
+        },
         // 表面系统（background → card → border，3 色）
         border: "hsl(var(--border) / <alpha-value>)",
         background: "hsl(var(--background) / <alpha-value>)",

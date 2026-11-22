@@ -1,17 +1,27 @@
-// 架构树容器（纯显示层，逻辑由 useAssetRebuild 提供）
+// 架构树容器（纯显示层）
+// 结构：directory → file → function / registry_problem（契约问题）
+// 缩进原则：左边缘 = level*20；目录图标 = 缩进 + 4 + 槽20 + 间距8；文件不占槽、左内距 12，
+//          因此文件图标与父目录图标同列（四级五级同理）
+// 颜色：全部走令牌（fg-1/2/3、primary、warning、border、card），不出现十六进制
 import { useState } from "react";
-import { Folder, FolderOpen, File, Sigma, ChevronRight, ChevronDown } from "lucide-react";
+import { Folder, FolderOpen, File, Sigma, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/components/MarverLogo";
-
 import { SetAs, LightSlot } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
-// 函数节点：唯一判据是节点本身带契约（后端把 __contract__ 同步进树后才为真）
+
+// 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
 const ROOT_LABEL = "Marver";
 
 const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
   Boolean((node as any).contract ?? (node as any).slot);
+const isProblemRoot = (node: AssetRebuildTreeNodeData) => (node as any).type === "registry_problem";
+const isProblemItem = (node: AssetRebuildTreeNodeData) => (node as any).type === "registry_problem_item";
 
+const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
+  const p = (node as any).problems;
+  return Array.isArray(p) ? p : [];
+};
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];
@@ -21,51 +31,75 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
 }
 
 function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
-  node: AssetRebuildTreeNodeData; 
-  level?: number; 
+  node: AssetRebuildTreeNodeData;
+  level?: number;
   taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
-  const [expanded, setExpanded] = useState(level < 2);
+  const problemRoot = isProblemRoot(node);
+  const problemItem = isProblemItem(node);
+  const problems = nodeProblems(node);
+  const [expanded, setExpanded] = useState(level < 2 && !problemRoot);
   const currentState = node.path ? taskData[node.path] : undefined;
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
-  const forceExpand = isModuleTarget || filesInDir.some(f => taskData[f]);
+  const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
   const isExpanded = forceExpand ? true : expanded;
+  const toggleable = (node.type === "directory" || problemRoot) && !forceExpand;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
-  const lightConfig = currentState?.lightConfig;
+  const lightConfig = problemRoot || problemItem ? undefined : currentState?.lightConfig;
 
   // 统一的高亮区包装（排除左侧缩进）
   const rightContent = (
-    <div className="flex-1 min-w-0 relative flex items-stretch hover:bg-white/5 transition-colors">
+    <div className="group flex-1 min-w-0 relative flex items-stretch hover:bg-card transition-colors">
       <div className="flex-1 min-w-0">
-        <SetAs 
-          options={menuOptions} 
-          onSelect={(action) => { if (node.path) onAction(node.path, action, node); }} 
+        <SetAs
+          options={menuOptions}
+          onSelect={(action) => { if (node.path) onAction(node.path, action, node); }}
           disabled={!node.path || menuOptions.length === 0}
-          activeClassName="bg-white/10"
+          activeClassName="bg-card"
         >
           {node.type === "file" ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">
               {isFunctionNode(node) ? (
                 <Sigma className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
-                <File className="w-3.5 h-3.5 text-[#64748b] shrink-0" />
+                <File className="w-3.5 h-3.5 text-fg-3 shrink-0" />
               )}
-              <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
+              <span className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
+              {problems.length > 0 && (
+                <span className="text-[10px] text-warning border border-warning px-1 rounded ml-1 whitespace-nowrap">
+                  ⚠ {problems.length}
+                </span>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-[32px]">
               <div className="w-5 flex items-center justify-center shrink-0">
-                {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />}
+                {problemItem ? null : isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-fg-3" /> : <ChevronRight className="w-3.5 h-3.5 text-fg-3" />}
               </div>
-              {level === 0
-                ? <MarverLogo size={18} className="ml-0.5" />
-                : isExpanded ? <FolderOpen className="icon shrink-0" /> : <Folder className="icon shrink-0" />}
-              <span className="text-sm text-white truncate">{level === 0 ? ROOT_LABEL : node.name}</span>
-              {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
+
+              {problemRoot ? (
+                <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0" />
+              ) : problemItem ? (
+                <span className="w-1 h-1 rounded-full bg-warning shrink-0" />
+              ) : level === 0 ? (
+                <MarverLogo size={18} className="ml-0.5" />
+              ) : isExpanded ? (
+                <FolderOpen className="icon shrink-0 text-primary" />
+              ) : (
+                <Folder className="icon shrink-0 text-primary" />
+              )}
+
+              <span className={`text-sm truncate ${problemRoot ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
+                {level === 0 ? ROOT_LABEL : node.name}
+              </span>
+
+              {isModuleTarget && (
+                <span className="text-[10px] text-fg-3 border border-border px-1 rounded ml-2 whitespace-nowrap">锁定</span>
+              )}
             </div>
           )}
         </SetAs>
@@ -77,31 +111,37 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           <LightSlot config={lightConfig} />
         </div>
       )}
+
+      {/* 悬停浮层：该文件自己的问题明细 */}
+      {problems.length > 0 && (
+        <div className="hidden group-hover:block absolute left-0 top-full mt-1 z-50 max-w-[720px] rounded border border-warning bg-card p-2 shadow-lg">
+          {problems.map((p, i) => (
+            <div key={i} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
+          ))}
+        </div>
+      )}
     </div>
   );
 
   return (
     <div className="w-full flex flex-col">
       <div
-        className={`relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${node.type === "directory" && !forceExpand ? "cursor-pointer" : ""}`}
-        onClick={() => { if (node.type === "directory" && !forceExpand) setExpanded(!expanded); }}
+        className={`relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${toggleable ? "cursor-pointer" : ""}`}
+        onClick={() => { if (toggleable) setExpanded(!expanded); }}
       >
         {/* 左侧缩进区：纯粹用来画线，永远透明 */}
-        <div 
-          className="relative shrink-0" 
-          style={{ width: `${level * 20}px` }}
-        >
-           {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 20 - 6}px` }} />}
+        <div className="relative shrink-0" style={{ width: `${level * 20}px` }}>
+          {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border" style={{ left: `${level * 20 - 6}px` }} />}
         </div>
-        
+
         {/* 右侧高亮与内容区 */}
         {rightContent}
       </div>
 
       {/* 子节点递归 */}
-      {node.type === "directory" && isExpanded && node.children && (
+      {(node.type === "directory" || problemRoot) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
-          {node.children.map((child, idx) => (
+          {(node.children as any[]).map((child, idx) => (
             <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
           ))}
         </div>
@@ -120,11 +160,10 @@ export function ArchitectTree({
 }) {
   return (
     <div className="space-y-4">
-      {!treeData && <div className="text-sm text-[#94a3b8]">暂无架构树</div>}
+      {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
       {treeData && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto relative">
-          {/* 最左侧一根线贯穿，不断开 */}
-          <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border/60 z-0 pointer-events-none" />
+          <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border z-0 pointer-events-none" />
           <div className="relative z-10">
             <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
           </div>
