@@ -39,7 +39,9 @@ const navItems = [
       group: uiText.menu.other,
       icon: Settings,
       items: [
-        { to: "/settings/sync", label: uiText.nav.sync }
+        { to: "/settings/sync", label: uiText.nav.sync },
+        { to: "/settings/frontend-combo", label: uiText.nav.frontendCombo },
+        { to: "/settings/title-settings", label: uiText.nav.titleSettings }
       ]
     }
   ];
@@ -59,11 +61,11 @@ const navItems = [
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-6 px-3 space-y-8">
+        <div className="flex-1 overflow-y-auto py-6 px-3 space-y-3">
           {navItems.map(group => (
             <div key={group.group} className="w-full">
               {!collapsed && (
-                <NavPrimary className="mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
+                <NavPrimary className="mt-1 mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
                   <group.icon className="icon shrink-0" />
                   <span>{group.group}</span>
                 </NavPrimary>

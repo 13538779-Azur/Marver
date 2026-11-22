@@ -2,6 +2,7 @@ import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { GitMerge } from "lucide-react";
 import { RuleBuilder } from "./RuleBuilder";
+import { uiText } from "@/layouts/uiText";
 
 export function LabelEditor() {
   const [groups, setGroups] = useState<any[]>([]);
@@ -24,7 +25,7 @@ export function LabelEditor() {
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
-      <PageHeader title="标签编辑器 (L02 组合逻辑)" />
+      <PageHeader title={uiText.pages.labelEditor.title} />
       <RuleBuilder 
         groups={groups} 
         existingLabels={labels}

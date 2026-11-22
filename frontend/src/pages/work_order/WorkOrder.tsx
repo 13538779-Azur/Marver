@@ -14,6 +14,7 @@ import { Settings, Play, ChevronDown, ChevronUp, Square } from "lucide-react";
 import { NodeLibrary } from "./NodeLibrary";
 import { DagCanvas } from "./DagCanvas";
 import { NodeParamsPanel } from "./NodeParamsPanel";
+import { uiText } from "@/layouts/uiText";
 
 function WorkflowEditorContent() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -152,7 +153,7 @@ function WorkflowEditorContent() {
     <div className="p-4 max-w-[1800px] mx-auto flex flex-col h-screen bg-background">
       <div className="flex items-center justify-between border-b border-border/50 pb-3 shrink-0">
         <PageHeader
-          title="DAG 可视化编排"
+          title={uiText.pages.workOrder.title}
           describe={`当前版本: ${defVersion || "未保存"}`}
         />
         <div className="flex items-center gap-3">

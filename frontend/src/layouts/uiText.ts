@@ -1,7 +1,7 @@
 /**
  * uiText —— 全站文字的唯一出口
- * 三层：菜单（一级组名 / 二级项名）→ 页面（标题 + 描述）→ 页内局部文案
- * 规则：任何界面文字只从这里取，不在组件里硬编码
+ * 本文件由「标题设置」页面写入，结构由后端模板固定，请勿手改结构
+ * 三层：菜单（一级组名 / 二级项名）→ 页面（标题 + 副标题 + 备注）→ 页内局部文案
  */
 export const uiText = {
   /* ── 一级组名 ── */
@@ -18,24 +18,24 @@ export const uiText = {
     workOrder: "工单配置",
     labelParams: "阈值设置",
     labelEditor: "标签编辑",
-    arch: "基础事实",
+    arch: "现状盘点",
     board: "任务看板",
     sync: "数据同步",
-    frontendCombo: "前端组合", // 预留
-    titleSettings: "标题设置", // 预留
+    frontendCombo: "前端组合",
+    titleSettings: "标题设置",
   },
 
-  /* ── 页面标题与描述（一页一条） ── */
+  /* ── 页面标题、副标题与备注（一页一条） ── */
   pages: {
-    sampleProcess: { title: "前测研究", describe: "" },
-    workOrder: { title: "工单配置", describe: "" },
-    labelParams: { title: "阈值设置", describe: "" },
-    labelEditor: { title: "标签编辑", describe: "" },
-    arch: { title: "基础事实", describe: "" },
-    board: { title: "任务看板", describe: "" },
-    sync: { title: "数据同步", describe: "" },
-    frontendCombo: { title: "前端组合", describe: "" },
-    titleSettings: { title: "标题设置", describe: "" },
+    sampleProcess: { title: "前测研究", subtitle: "", describe: "" },
+    workOrder: { title: "工单配置", subtitle: "", describe: "" },
+    labelParams: { title: "阈值设置", subtitle: "", describe: "" },
+    labelEditor: { title: "标签编辑", subtitle: "", describe: "" },
+    arch: { title: "现状盘点", subtitle: "", describe: "磁盘事实的唯一视图" },
+    board: { title: "任务看板", subtitle: "", describe: "" },
+    sync: { title: "数据同步", subtitle: "", describe: "" },
+    frontendCombo: { title: "前端组合", subtitle: "", describe: "" },
+    titleSettings: { title: "标题设置", subtitle: "", describe: "" },
   },
 
   /* ── 页内局部文案 ── */
