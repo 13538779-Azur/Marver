@@ -1,9 +1,10 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { NavPrimary, NavSecondary } from "../../main/config/typography";
-import { Activity, Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags, FolderTree } from "lucide-react";
+import { Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags, FolderTree } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
 import { uiText } from "./uiText";
+import { MarverLogo } from "@/components/MarverLogo";
 
 export function Layout({ children }: { children?: React.ReactNode }) {
   const location = useLocation();
@@ -54,9 +55,7 @@ const navItems = [
       )}>
         <div className={cn("h-16 flex items-center border-b border-border/50", collapsed ? "justify-center" : "px-5")}>
           <span className="type-item-title flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center shrink-0">
-               <Activity className="icon" />
-            </div>
+            <MarverLogo size={28} />
             {!collapsed && <span>Marver_V2</span>}
           </span>
         </div>

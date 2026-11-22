@@ -1,9 +1,15 @@
 // 架构树容器（纯显示层，逻辑由 useAssetRebuild 提供）
 import { useState } from "react";
-import { Folder, FolderOpen, FileCode2, ChevronRight, ChevronDown } from "lucide-react";
+import { Folder, FolderOpen, File, Braces, ChevronRight, ChevronDown } from "lucide-react";
+import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
+
+// 函数文件：算法层文件即函数载体，用专属图标区分架构节点与普通资源
+const ROOT_LABEL = "Marver";
+const FUNCTION_EXT = [".py"];
+const isFunctionFile = (name: string) => FUNCTION_EXT.some(ext => name.endsWith(ext));
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];
@@ -41,7 +47,11 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
         >
           {node.type === "file" ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-[32px]">
-              <FileCode2 className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
+              {isFunctionFile(node.name) ? (
+                <Braces className="w-3.5 h-3.5 text-primary shrink-0" />
+              ) : (
+                <File className="w-3.5 h-3.5 text-[#64748b] shrink-0" />
+              )}
               <span className="text-sm font-mono text-[#94a3b8] truncate">{node.name}</span>
             </div>
           ) : (
@@ -49,8 +59,10 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               <div className="w-5 flex items-center justify-center shrink-0">
                 {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#475569]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#475569]" />}
               </div>
-              {isExpanded ? <FolderOpen className="icon shrink-0" /> : <Folder className="icon shrink-0" />}
-              <span className="text-sm text-white truncate">{node.name}</span>
+              {level === 0
+                ? <MarverLogo size={18} className="ml-0.5" />
+                : isExpanded ? <FolderOpen className="icon shrink-0" /> : <Folder className="icon shrink-0" />}
+              <span className="text-sm text-white truncate">{level === 0 ? ROOT_LABEL : node.name}</span>
               {isModuleTarget && <span className="text-[10px] text-[#475569] border border-[#475569] px-1 rounded ml-2 whitespace-nowrap">锁定</span>}
             </div>
           )}
@@ -72,10 +84,10 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
         {/* 左侧缩进区：纯粹用来画线，永远透明 */}
         <div 
           className="relative shrink-0" 
-          style={{ width: `${level * 24 + (node.type === "file" ? 8 : 0)}px` }}
+          style={{ width: `${level * 20}px` }}
           onClick={() => { if (node.type === "directory" && !forceExpand) setExpanded(!expanded); }}
         >
-           {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 24 - 8}px` }} />}
+           {level > 0 && <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${level * 20 - 6}px` }} />}
         </div>
         
         {/* 右侧高亮与内容区 */}
