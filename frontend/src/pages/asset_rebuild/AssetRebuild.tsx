@@ -26,13 +26,15 @@ export function AssetRebuild() {
   const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
   
   const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
-
+ 
+  // 仅挂载时拉一次：四个 fetcher 由各自 hook 提供，引用不稳定会变成循环源
   useEffect(() => {
     fetchTree();
     fetchAssets();
     taskBoard.fetchBoardData(); // 初始化全量状态
     fetchGitLogs();
-  }, [fetchTree, fetchAssets, fetchGitLogs]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setIsBoardEditing(false);
