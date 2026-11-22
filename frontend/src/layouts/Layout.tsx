@@ -31,7 +31,7 @@ const navItems = [
       group: uiText.menu.asset,
       icon: FolderTree,
       items: [
-        { to: "/settings/asset-rebuild", label: uiText.nav.arch },
+        { to: "/architect-tree", label: uiText.nav.arch },
         { to: "/settings/asset-rebuild", label: uiText.nav.board }
       ]
     },

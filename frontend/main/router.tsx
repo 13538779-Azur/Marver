@@ -12,6 +12,7 @@ const SyncData = lazy(() => import("@/pages/syncdata/SyncData").then(m => ({ def
 const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
 const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
 const AssetRebuild = lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
+const ArchitectTreePage = lazy(() => import("@/pages/architect_tree/ArchitectTreePage").then(m => ({ default: m.ArchitectTreePage })));
 
 const wrap = (Component: any) => (
   <Layout>
@@ -50,5 +51,6 @@ export const router = createBrowserRouter([
       { path: "global", element: wrap(GlobalParams) },
     ]
   },
+    { path: "/architect-tree", element: wrap(ArchitectTreePage) },
   { path: "/temp-test", element: <TempTest /> }
 ]);
