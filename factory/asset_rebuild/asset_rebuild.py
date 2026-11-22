@@ -14,6 +14,18 @@ from infra.support.git_executor import get_current_hash, get_recent_logs, commit
 
 # ==================== 架构树与资产扫描 ====================
 
+def _split_problems(problems: list) -> dict:
+    """把 'path: msg' 归并成 {path: [msg, ...]}；对不上路径的原样留在 '' 下"""
+    per: dict = {}
+    for p in problems:
+        path, sep, msg = p.partition(": ")
+        if sep and path.endswith(".py"):
+            per.setdefault(path, []).append(msg)
+        else:
+            per.setdefault("", []).append(p)
+    return per
+
+
 def _attach_functions(tree: dict) -> dict:
     """把 registry 的装配结果挂成文件节点的子级：目录 → 文件 → 函数
 
@@ -47,13 +59,21 @@ def _attach_functions(tree: dict) -> dict:
             "contract": n["contract"],
         })
         attached += 1
+
+    # 问题同步到文件：谁的问题归谁，文件节点带 problems 与条数
+    per_path = _split_problems(reg["problems"])
+    for path, items in per_path.items():
+        fnode = index.get(path)
+        if fnode is None:
+            continue
+        fnode["problems"] = items
+        fnode["problem_count"] = len(items)
+
     return {"attached": attached, "problems": reg["problems"]}
 
 
 def _attach_problems(tree: dict, problems: list) -> int:
-    """根目录下一级挂一个 registry_problem 节点；0 条不挂。不建新文件。"""
-    if not problems:
-        return 0
+    """根目录下一级固定置顶一个问题节点；0 条也显示（无子项，不可展开）"""
     tree.setdefault("children", []).insert(0, {
         "name": f"契约问题（{len(problems)}）",
         "path": None,

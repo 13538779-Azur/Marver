@@ -7,9 +7,9 @@
 
 规则清单
   1 路径：algorithm/<type>/<group>/<file>.py，type ∈ TYPES，各段小写命名
-  2 署名：json 键集合 == 非下划线顶层函数名集合（悬空、未署名都报）
-  3 字段：只能七个键，多一个越界，少一个缺失
-  4 取值：status/guard 枚举、slot 正则或空串、emit 字符串列表且不重复
+  2 署名：json 键集合 == 该文件全部顶层函数名集合（函数名可带下划线；悬空、未署名都报）
+  3 字段：只能八个键，多一个越界，少一个缺失
+  4 取值：status/guard 枚举、slot 正则或空串、emit/depend_on 字符串列表且不重复
 """
 from __future__ import annotations
 
@@ -17,18 +17,13 @@ import re
 
 TYPES = ("calculators", "operators", "labels")
 
-CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "rules")
+CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "depend_on", "rules")
 
 STATUS = ("draft", "modified", "active", "retired")
 GUARD = ("raise", "empty", "both")
 
 SLOT_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-
-
-def is_public(name: str) -> bool:
-    """不以下划线开头 = 需要署名的函数"""
-    return not name.startswith("_")
 
 
 # ── 1 路径 ─────────────────────────────────────────────
@@ -39,7 +34,7 @@ def check_path(rel: str) -> list[str]:
     if not rel.endswith(".py"):
         p.append(f"{rel}: 不是 .py")
     if len(parts) < 2 or len(parts) > 3:
-        p.append(f"{rel}: 层级不合法（应为 <type>/<group>/<file>.py）")
+        p.append(f"{rel}: 层级不合法（应为 <type>/<group>/<file>.py 或 <type>/<file>.py）")
         return p
     if parts[0] not in TYPES:
         p.append(f"{rel}: type 不合法（{parts[0]}，只能 {'/'.join(TYPES)}）")
@@ -52,11 +47,14 @@ def check_path(rel: str) -> list[str]:
 
 # ── 2 署名 ─────────────────────────────────────────────
 def check_keys(contract_obj, func_names) -> list[str]:
-    """json 键集合 必须等于 非下划线顶层函数名集合"""
+    """json 键集合 必须等于 该文件全部顶层函数名集合
+
+    过滤只对文件名（_ 开头不注册），函数名带下划线照样署名。
+    """
     if not isinstance(contract_obj, dict):
         return ["__contract__ 不是纯字面量 dict"]
     declared = set(contract_obj)
-    actual = {n for n in func_names if is_public(n)}
+    actual = set(func_names)
     p: list[str] = []
     for k in sorted(declared - actual):
         p.append(f"悬空署名：json 有键 {k}，文件里没有这个函数")
@@ -66,6 +64,14 @@ def check_keys(contract_obj, func_names) -> list[str]:
 
 
 # ── 3/4 字段与取值 ───────────────────────────────────────
+def _str_list(func: str, key: str, value) -> list[str]:
+    if not isinstance(value, list) or not all(isinstance(x, str) and x for x in value):
+        return [f"{func}: {key} 必须是字符串列表"]
+    if len(set(value)) != len(value):
+        return [f"{func}: {key} 有重复字段"]
+    return []
+
+
 def check_contract(func: str, contract) -> list[str]:
     if not isinstance(contract, dict):
         return [f"{func}: 契约不是 dict"]
@@ -99,11 +105,9 @@ def check_contract(func: str, contract) -> list[str]:
     if not isinstance(contract["params"], dict):
         p.append(f"{func}: params 必须是 dict")
 
-    emit = contract["emit"]
-    if not isinstance(emit, list) or not all(isinstance(x, str) and x for x in emit):
-        p.append(f"{func}: emit 必须是非空字符串的列表")
-    elif len(set(emit)) != len(emit):
-        p.append(f"{func}: emit 有重复字段")
+    # emit 写全（允许空列表：utils 与单调用方实现细节）；depend_on 只写关键依赖（可空）
+    p += _str_list(func, "emit", contract["emit"])
+    p += _str_list(func, "depend_on", contract["depend_on"])
 
     if not isinstance(contract["rules"], list):
         p.append(f"{func}: rules 必须是 list")

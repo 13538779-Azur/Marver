@@ -16,6 +16,11 @@ const isProblemItem = (n: AssetRebuildTreeNodeData) => (n as any).type === "regi
 const hasChildren = (n: AssetRebuildTreeNodeData) =>
   !isFunction(n) && ((n.children as any[] | undefined)?.length ?? 0) > 0;
 
+const nodeProblems = (n: AssetRebuildTreeNodeData): string[] => {
+  const p = (n as any).problems;
+  return Array.isArray(p) ? p : [];
+};
+
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   let files: string[] = [];
   if (!isFunction(node) && node.path) files.push(node.path);
@@ -33,6 +38,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   const fn = isFunction(node);
   const problemRoot = isProblemRoot(node);
   const problemItem = isProblemItem(node);
+  const problems = nodeProblems(node);
   const expandable = hasChildren(node);
   const autoOpenFile = !fn && node.type === "file" && ((node.children as any[]) ?? []).some(c => isNodeFunc(c));
   // 契约问题默认收起：条数可能很多，展开是人为动作
@@ -77,7 +83,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   return (
     <div className="w-full flex flex-col">
       <div
-        className={`relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${clickable ? "cursor-pointer" : ""}`}
+        className={`group relative flex items-stretch w-full rounded transition-colors min-h-[32px] ${clickable ? "cursor-pointer" : ""}`}
         onClick={() => { if (clickable) setExpanded(!expanded); }}
       >
         {/* 左侧缩进区：只画层级线，永远透明 */}
@@ -108,6 +114,11 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
                     {(node as any).slot}
                   </span>
                 )}
+                {problems.length > 0 && (
+                  <span className="text-[10px] text-warning border border-warning/40 px-1 rounded ml-1 whitespace-nowrap">
+                    ⚠ {problems.length}
+                  </span>
+                )}
               </div>
             </SetAs>
           </div>
@@ -115,6 +126,15 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           {lightConfig && (
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
               <LightSlot config={lightConfig} />
+            </div>
+          )}
+
+          {/* 悬停浮层：该文件自己的问题明细 */}
+          {problems.length > 0 && (
+            <div className="hidden group-hover:block absolute left-0 top-full mt-1 z-50 max-w-[720px] rounded border border-warning/40 bg-card p-2 shadow-lg">
+              {problems.map((p, i) => (
+                <div key={i} className="text-xs font-mono text-warning/90 whitespace-nowrap">{p}</div>
+              ))}
             </div>
           )}
         </div>
