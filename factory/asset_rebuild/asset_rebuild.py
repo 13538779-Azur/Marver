@@ -7,72 +7,38 @@ import os
 from datetime import datetime
 from pathlib import Path
 from infra.core.paths import BASE_DIR, REBUILD_DIR
-from infra.support.time_utils import make_timestamp
+from infra.contracts.tools.time_utils import make_timestamp
+from infra.contracts.tools.scan_local import scan_local
 # 👈 业务层唯一允许调用 core 的地方
 from infra.support.git_executor import get_current_hash, get_recent_logs, commit_all
 
 # ==================== 架构树与资产扫描 ====================
-EXCLUDE_DIRS = {"venv", "__pycache__", ".git", "node_modules", "data", "dist", "build", ".vscode"}
-ALLOWED_SUFFIXES = {".py", ".tsx", ".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt", ".rst"}
-
-def _build_tree(directory: Path, root_path: Path) -> dict:
-    node_name = directory.name if directory != root_path else root_path.name
-    rel_path = str(directory.relative_to(root_path)).replace("\\", "/") if directory != root_path else "."
-    node = {"name": node_name, "type": "directory", "path": rel_path, "children": []}
-    try:
-        for item in sorted(directory.iterdir(), key=lambda x: (not x.is_dir(), x.name)):
-            if item.is_dir():
-                if item.name in EXCLUDE_DIRS:
-                    continue
-                node["children"].append(_build_tree(item, root_path))
-            else:
-                if item.suffix.lower() in ALLOWED_SUFFIXES:
-                    file_rel_path = str(item.relative_to(root_path)).replace("\\", "/")
-                    node["children"].append({
-                        "name": item.name, 
-                        "type": "file",
-                        "path": file_rel_path
-                    })
-    except PermissionError:
-        pass
-    return node
-
 def get_architect_tree_data() -> dict:
-    """生成并读取架构树数据"""
-    root_path = Path(BASE_DIR)
-    tree = _build_tree(root_path, root_path)
+    """生成并读取架构树数据。唯一遍历器：infra.contracts.tools.scan_local"""
+    obj = scan_local()
+    tree = obj["tree"]
+    tree["generated_at"] = obj["generated_at"]
     target = os.path.join(REBUILD_DIR, "architect.json")
     with open(target, "w", encoding="utf-8") as f:
         json.dump(tree, f, ensure_ascii=False, indent=2)
-    with open(target, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return tree
 
-def _find_calc_root() -> Path:
-    for p in Path(__file__).resolve().parents:
-        cand = p / "calculators"
-        if cand.is_dir():
-            return cand
-    raise RuntimeError("未找到 calculators/ 目录")
 
 def scan_assets() -> list[dict]:
-    root = _find_calc_root()
+    """旧资产链路：从 scan_local 的文件清单取 calculators/ 的 .py"""
     result = []
-    for py in sorted(root.rglob("*.py")):
-        rel = py.relative_to(root)
-        if len(rel.parts) < 2:
+    for item in scan_local()["files"]:
+        rel = item["path"]
+        parts = rel.split("/")
+        if not rel.endswith(".py") or len(parts) < 3 or parts[0] != "calculators":
             continue
-        category = rel.parts[0]
         try:
-            tree = ast.parse(py.read_text(encoding="utf-8"))
+            module = ast.parse((Path(BASE_DIR) / rel).read_text(encoding="utf-8"))
         except SyntaxError:
             continue
-        for node in tree.body:
+        for node in module.body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                result.append({
-                    "category": category,
-                    "file": str(rel),
-                    "func": node.name,
-                })
+                result.append({"category": parts[1], "file": "/".join(parts[1:]), "func": node.name})
     return result
 
 # ==================== 快照读写 ====================

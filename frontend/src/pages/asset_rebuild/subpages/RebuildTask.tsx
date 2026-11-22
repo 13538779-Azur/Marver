@@ -6,6 +6,7 @@ import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
 import { MarkdownText } from "../special_components/MarkdownText";
 import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 import { useGitHistory } from "../special_uses/useGitHistory";
+import { ChecklistPanel } from "../special_containers/ChecklistPanel";
 
 // 拆分路径：fileName 为文件名，dirPath 为弱化的目录
 const formatPath = (path: string) => {
@@ -61,40 +62,8 @@ export function RebuildTask({
           </div>
         </div>
         
-        <MarkdownText
-          treeData={markdown.treeData}
-          isEditing={markdown.isEditing}
-          draftText={markdown.draftText}
-          expandedNodes={markdown.expandedNodes}
-          textareaRef={markdown.textareaRef}
-          activeTaskLine={activeTaskLine}
-          onEnterEditMode={markdown.enterEditMode}
-          onDraftTextChange={markdown.setDraftText}
-          onBlur={markdown.handleBlur}
-          onToggleExpand={markdown.toggleExpand}
-          contextMenuOptions={getContextMenuOptions}
-          onContextMenuSelect={handleTaskMenuAction}
-          renderRight={(node) => {
-            const config = getMarkdownNodeLight(node.rawLine);
-            if (!config) return null;
-            const isMainTask = node.rawLine === activeTaskLine;
-            return (
-              <div 
-                // 只有主任务才显示手型，其他行都是默认鼠标
-                className={`pointer-events-auto flex items-center justify-center ${isMainTask && nextMainTaskStatus ? "cursor-pointer hover:opacity-80" : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isMainTask && nextMainTaskStatus) {
-                    onUpdateMainTaskStatus(nextMainTaskStatus);
-                  }
-                }}
-                title={isMainTask && nextMainTaskStatus ? `点击切换为 ${nextMainTaskStatus}` : ""}
-              >
-                <LightSlot config={config} />
-              </div>
-            );
-          }}
-        />
+        {/* 原 MarkdownText 正文 → ChecklistPanel */}
+        <ChecklistPanel />
       </div>
 
       {/* ② 标的 / 备忘 列表区 */}

@@ -73,4 +73,19 @@ export const serviceAssetRebuild = {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },
+  // ===== 6. 重构清单勾选状态 =====
+  fetchChecklistStatus: async () => {
+    const res = await fetch(`${BASE_URL}/checklist/status`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
+  saveChecklistStatus: async (checkedMap: Record<string, boolean>) => {
+    const res = await fetch(`${BASE_URL}/checklist/status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(checkedMap),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
 };

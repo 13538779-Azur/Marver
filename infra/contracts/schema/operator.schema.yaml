@@ -1,0 +1,147 @@
+schema_id: operator
+version: 3
+title: 算子契约
+desc: |
+  算子的 __contract__ 块规范。全部字段为无条件声明，不得出现条件表达。
+  id / owner_file / name 由系统派生，禁止写进 __contract__。
+applies_to:
+  目录: ops/
+  category.type: function
+  category.kind: [calculate, operate, verify, evaluate, classify]
+
+derived_fields:
+  id:
+    rule: 见 id.schema.yaml，由 name 派生
+  owner_file:
+    rule: 扫描器由物理路径得出
+  name:
+    rule: 模块内唯一公开函数名
+
+fields:
+  display_name:
+    type: str
+    required: true
+  category:
+    type: map
+    required: true
+    schema: category
+  layer:
+    type: str
+    required: true
+    enum: [raw, fill, feature, anchor, signal, result, infra]
+  status:
+    type: str
+    required: true
+    enum: [draft, active, retired]
+    note: draft 表示未登记，注册表校验只对 active 强制
+  guard:
+    type: str
+    required: true
+    enum: [raise, empty, both]
+    note: raise 入参不满足即抛；empty 业务上合法但算不出返回 {}；both 表示两种都要用，必须在 boundary 里说明
+  ingest:
+    type: list
+    required: true
+    min: 1
+    item:
+      from:
+        type: str
+        required: true
+        pattern: "^[a-z0-9_.]+$"
+      fields:
+        type: list
+        required: true
+        min: 1
+        item: str
+      required:
+        type: bool
+        required: true
+      note:
+        type: str
+        required: false
+  params:
+    type: list
+    required: true
+    item:
+      group:
+        type: str
+        required: true
+        pattern: "^[a-z0-9_]+$"
+      items:
+        type: list
+        required: true
+        min: 1
+        item: str
+      required:
+        type: bool
+        required: true
+      note:
+        type: str
+        required: false
+  emit:
+    type: list
+    required: true
+    min: 1
+    item:
+      name:
+        type: str
+        required: true
+      type:
+        type: str
+        required: true
+      optional:
+        type: bool
+        required: false
+  rules:
+    type: list
+    required: true
+    item:
+      ref:
+        type: str
+        required: true
+        pattern: "^rule(\\.(rule|param))?(\\.[a-z0-9_]+)+$"
+      desc:
+        type: str
+        required: false
+  refs:
+    type: list
+    required: true
+    item:
+      type: str
+      pattern: "^lib\\.[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+  depends_on:
+    type: list
+    required: true
+    item:
+      type: str
+      pattern: "^[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+  invalidate:
+    type: list
+    required: true
+    min: 1
+    item: str
+  boundary:
+    type: map
+    required: true
+    fields:
+      does:
+        type: list
+        required: true
+        min: 1
+        item: str
+      not_does:
+        type: list
+        required: true
+        min: 1
+        item: str
+
+forbidden_fields: [id, owner_file, node_key]
+
+constraints:
+  - decision_only_for_verify
+  - verify_single_decision
+  - params_group_not_item
+  - group_must_be_registered
+  - refs_must_be_lib
+  - no_conditional_in_contract
+  - template_must_not_declare

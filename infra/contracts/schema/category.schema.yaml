@@ -1,0 +1,44 @@
+schema_id: category
+version: 3
+title: 资产分类三轴
+desc: |
+  权威定义来自 _template_operate.py 的【category 说明】。
+  三轴闭集，扩展必须走契约变更（改本文件 + 升 version）。
+
+axes:
+  type:
+    type: str
+    required: true
+    enum: [function, data, flow]
+  kind:
+    type: str
+    required: true
+    enum: [calculate, operate, verify, evaluate, classify]
+    note: act 已废除，统一并入 operate
+  group:
+    type: str
+    required: true
+    pattern: "^[a-z0-9_]+$"
+    note: 取值必须登记于 groups.yaml
+
+kind_semantics:
+  calculate:
+    emit: 派生字段（基于 inputs 算出的数值/序列）
+    branching: 禁止分支
+    decision: forbidden
+  operate:
+    emit: 流程中的动作结果（锚点、标记、状态）
+    branching: 仅允许守卫；选择必须外置为 rule
+    decision: forbidden
+  verify:
+    emit: 唯一 decision（供流程分流）
+    branching: 分支即职责
+    decision: required
+  evaluate:
+    emit: 分值或等级，不直接分流
+    branching: 禁止分支
+    decision: forbidden
+  classify:
+    emit: 离散标签，供路由或分组
+    branching: 禁止分支
+    decision: forbidden

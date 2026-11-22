@@ -1,0 +1,13 @@
+schema_id: rule_registry
+version: 1
+title: 规则登记表
+desc: |
+  rules.ref 的可解析目标。规则未定稿也要登记（status: pending），
+  因为"规则可以优化，但不能缺失"——缺失的规则必须显式可见，不能沉默。
+
+rules:
+  rule.low_selection:
+    status: pending
+    desc: 两段窗口各自的低谷，取更低者为锚点
+    owner: 待定
+    note: 与 param 的边界未定，暂按 rule 登记

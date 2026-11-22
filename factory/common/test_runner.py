@@ -13,7 +13,7 @@ import json
 import pandas as pd
 
 from infra.core import db
-from infra.support.time_utils import make_timestamp
+from infra.contracts.tools.time_utils import make_timestamp
 from infra.core.paths import DATA_DIR
 from infra.contracts.registry import (
     CALC_REGISTRY, ACT_REGISTRY, VERIFY_REGISTRY, EVALUATE_REGISTRY, CLASSIFY_REGISTRY

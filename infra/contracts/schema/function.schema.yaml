@@ -1,0 +1,64 @@
+schema_id: function
+version: 3
+title: 通用函数契约
+desc: |
+  不登记、不占 category、无业务产物，被算子以 refs 引用。位于 lib/ 目录。
+  id 同样由 name 派生，前缀同规则（n + hash10），与算子同一命名空间。
+applies_to:
+  目录: lib/
+
+derived_fields:
+  id:
+    rule: 见 id.schema.yaml
+  owner_file:
+    rule: 扫描器由物理路径得出
+  name:
+    rule: 模块内唯一公开函数名
+
+fields:
+  display_name:
+    type: str
+    required: true
+  signature:
+    type: map
+    required: true
+    fields:
+      params:
+        type: list
+        required: true
+        item: str
+      returns:
+        type: str
+        required: true
+  purity:
+    type: bool
+    required: true
+    note: true 表示无副作用；有副作用必须写明在 boundary
+  eligible_for:
+    type: list
+    required: true
+    min: 1
+    item:
+      type: str
+      enum: [calculate, operate, verify, evaluate, classify]
+  boundary:
+    type: map
+    required: true
+    fields:
+      does:
+        type: list
+        required: true
+        min: 1
+        item: str
+      not_does:
+        type: list
+        required: true
+        min: 1
+        item: str
+
+forbidden_fields: [id, owner_file, node_key, category, emit, ingest]
+
+constraints:
+  - lib_no_business_output
+  - no_conditional_in_contract
+  - template_must_not_declare

@@ -8,7 +8,7 @@ import threading
 
 from infra.core import db
 from infra.core.paths import DATA_RUNS
-from infra.support.time_utils import make_timestamp
+from infra.contracts.tools.time_utils import make_timestamp
 
 def gen_run_id(run_type="T"):
     """生成精确到分钟的 run_id"""

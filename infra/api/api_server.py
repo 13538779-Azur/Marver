@@ -10,14 +10,13 @@ if ROOT_DIR not in sys.path:
 
 import uvicorn
 from infra.api.api_app import create_app
-from infra.api import api_sync_data, api_tasks, api_module_config, api_asset_registry, api_test, api_asset_rebuild
+from infra.api import api_sync_data, api_tasks, api_module_config, api_test, api_asset_rebuild
 
 app = create_app()
 
 app.include_router(api_sync_data.router)
 app.include_router(api_tasks.router)         
 app.include_router(api_module_config.router)
-app.include_router(api_asset_registry.router)  
 app.include_router(api_test.router)
 app.include_router(api_asset_rebuild.router)
 

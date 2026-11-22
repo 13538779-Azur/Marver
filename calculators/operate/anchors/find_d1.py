@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import pandas as pd
-from infra.support.time_utils import format_date_to_str
+from infra.contracts.tools.time_utils import format_date_to_str
 from calculators.operate.anchors.utils import _safe_int
 from calculators.calc.indicators.derived_indicators import _cum_return
 
