@@ -151,7 +151,7 @@ def scan(files=None):
                 "file": stem,
                 "func": func,
                 "slot": contract["slot"],
-                "is_node": bool(contract["slot"]),
+                "is_node": parts[0] == "operators",
                 "contract": contract,
             })
 
@@ -166,6 +166,7 @@ def build():
         "file_count": len({n["path"] for n in nodes}),
         "func_count": len(nodes),
         "node_count": sum(1 for n in nodes if n["is_node"]),
+        "slot_count": sum(1 for n in nodes if n["slot"]),
         "problems": problems,
         "nodes": nodes,
         "generated_at": scanned["generated_at"],
@@ -183,7 +184,8 @@ def write(obj):
 if __name__ == "__main__":
     obj = build()
     print(f"✓ {obj['generated_at']}  files={obj['file_count']} "
-          f"funcs={obj['func_count']} nodes={obj['node_count']}")
+          f"funcs={obj['func_count']} nodes={obj['node_count']} "
+          f"slots={obj['slot_count']}")
     if obj["problems"]:
         print(f"! {len(obj['problems'])} 处问题（已进 problems，不进树）：")
         for p in obj["problems"]:
