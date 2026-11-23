@@ -67,7 +67,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-sm font-mono text-primary truncate">{node.name}</span>
               {(node as any).slot && (
-                <span className="text-[10px] text-primary border border-primary px-1 rounded ml-1 whitespace-nowrap">{(node as any).slot}</span>
+                <span className="text-[10px] text-fg-3 ml-1 whitespace-nowrap">{(node as any).slot}</span>
               )}
             </div>
           ) : node.type === "file" ? (
