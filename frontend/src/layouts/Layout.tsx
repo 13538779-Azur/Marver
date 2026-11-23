@@ -16,7 +16,7 @@ const navItems = [
       group: uiText.menu.run,
       icon: Play,
       items: [
-        { to: "/run/sample_process", label: uiText.nav.sampleProcess },
+        { to: "/run/processing", label: uiText.nav.processing },
         { to: "/run/work-order", label: uiText.nav.workOrder }
       ]
     },

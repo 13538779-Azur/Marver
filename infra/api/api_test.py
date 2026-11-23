@@ -35,3 +35,28 @@ async def save_stock_list(payload: dict = Body(...)):
         return {"status": "success", "path": path, "count": len(codes)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
+# ─────────── 流程处理：一票串跑一串函数，逐步返回 JSON ───────────
+from pydantic import BaseModel
+from typing import Any, Dict, List
+
+
+class _StepModel(BaseModel):
+    func: str
+    params: Dict[str, Any] = {}
+
+
+class _ProcessingRequest(BaseModel):
+    code: str
+    steps: List[_StepModel]
+
+
+@router.post("/api/processing/run")
+def processing_run(req: _ProcessingRequest):
+    from infra.contracts.tools.test_runner import run_chain
+    try:
+        results = run_chain([s.dict() for s in req.steps], req.code)
+        return {"status": "success", "code": req.code, "results": results}
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+

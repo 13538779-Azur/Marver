@@ -14,7 +14,7 @@ export const uiText = {
 
   /* ── 二级项名 ── */
   nav: {
-    sampleProcess: "前测研究",
+    processing: "流程处理",
     workOrder: "工单配置",
     labelParams: "阈值设置",
     labelEditor: "标签编辑",
@@ -27,7 +27,7 @@ export const uiText = {
 
   /* ── 页面标题、副标题与备注（一页一条） ── */
   pages: {
-    sampleProcess: { title: "前测研究", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    processing: { title: "流程处理", subtitle: "", subtitle2: "", subtitle3: "", describe: "不让每一步进黑盒子" },
     workOrder: { title: "工单配置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     labelParams: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     labelEditor: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },

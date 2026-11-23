@@ -30,8 +30,7 @@ def load_func(func_name: str):
 
 def fetch_df(code: str):
     df = db.query(
-        "SELECT code, date, open, high, low, close, volume, amount "
-        "FROM User_daily WHERE code = %s ORDER BY date ASC",
+        "SELECT * FROM User_daily WHERE code = %s ORDER BY date ASC",
         (code,), as_df=True)
     if df is None or df.empty:
         raise ValueError(f"User_daily 无 {code} 的数据")
@@ -75,3 +74,57 @@ if __name__ == "__main__":
     code = sys.argv[2] if len(sys.argv) > 2 else "000001"
     params = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
     run(func_name, code, params)
+
+def _jsonable(obj):
+    """把算子产出压成可 JSON 直出的形态：日期转字符串，numpy 标量转内置类型。"""
+    import datetime as _dt
+    import numpy as _np
+
+    if isinstance(obj, dict):
+        return {k: _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(v) for v in obj]
+    if isinstance(obj, (str, int, float, bool)) or obj is None:
+        return obj
+    if isinstance(obj, (_np.integer,)):
+        return int(obj)
+    if isinstance(obj, (_np.floating,)):
+        return float(obj)
+    if isinstance(obj, (_np.bool_,)):
+        return bool(obj)
+    if isinstance(obj, (pd.Timestamp, _dt.date, _dt.datetime)):
+        return str(obj)
+    return str(obj)
+
+
+def run_chain(steps, code, params_map=None):
+    """按顺序跑一串函数，把上游 emit 的字段并进 context。
+
+    steps: [{"func": "_anchor_d0", "params": {...}}, ...]
+    返回: [{"func","slot","path","output","ms"}, ...]
+    """
+    import time as _t
+
+    ctx = {"df": fetch_df(code), "code": code}
+    fs = fetch_float_share(code)
+    if fs is not None:
+        ctx["float_share"] = fs
+
+    results = []
+    for s in steps:
+        name = s["func"]
+        params = s.get("params") or {}
+        fn, node = load_func(name)
+        t0 = _t.perf_counter()
+        out = fn(ctx, params) or {}
+        ms = round((_t.perf_counter() - t0) * 1000, 1)
+        results.append({
+            "func": name,
+            "slot": node["slot"],
+            "path": node["path"],
+            "output": _jsonable(out),
+            "ms": ms,
+        })
+        if isinstance(out, dict):
+            ctx.update(out)
+    return results

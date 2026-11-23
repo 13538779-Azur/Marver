@@ -39,7 +39,7 @@ def _base_assessment(context, params):
 
 _base_assessment.__contract__ = {
     "display_name": "基本面综合评估",
-    "slot": "base_assessment.basic",
+    "slot": "",
     "status": "draft",
     "guard": "raise",
     "params": {
