@@ -161,7 +161,7 @@ def run_metrics_sync(progress_cb=None):
                     if c in df.columns:
                         df[c] = pd.to_numeric(df[c], errors='coerce')
 
-                from calculators.calc.indicators.daily_indicators import (
+                from algorithm.calculators.indicators.daily_indicators import (
                     _turnover_ratio, _typical_price, _daily_return, _amplitude,
                     _ma5, _ma10, _ma20, _ma40, _ma60,
                     _turnover_ma3, _turnover_ma5, _turnover_vs_dod, _turnover_vs_ma5
@@ -242,7 +242,11 @@ def run_metrics_sync(progress_cb=None):
         return False
 
     # ===== [10/10] 补算 K线 + 四价 =====
-    from calculators.calc.indicators.daily_indicators import _kline_indicators, _ohlc_pct
+    from algorithm.calculators.indicators.daily_indicators import _daily_return, _amplitude
+    from algorithm.calculators.indicators.kline import (
+        _gap, _upper_shadow, _upper_shadow_ratio, _lower_shadow, _lower_shadow_ratio,
+        _body_change, _body_change_ratio, _high_pct, _low_pct
+    )
     UPDATE_COLS = ['daily_return', 'amplitude', 'gap', 'upper_shadow', 'upper_shadow_ratio',
                    'lower_shadow', 'lower_shadow_ratio', 'body_change', 'body_change_ratio',
                    'open_pct', 'close_pct', 'high_pct', 'low_pct']
@@ -274,12 +278,13 @@ def run_metrics_sync(progress_cb=None):
                 df['day_id'] = df['day_id'].astype(int)
                 for c in base[3:]:
                     df[c] = pd.to_numeric(df[c], errors='coerce')
-                prev_close = df.groupby('code', sort=False)['close'].shift(1)
-                rng = df['high'] - df['low']
-                df['daily_return'] = ((df['close'] / prev_close - 1) * 100).round(2)
-                df['amplitude'] = (rng / prev_close * 100).round(2)
-                df = _kline_indicators(df, overwrite=True)
-                df = _ohlc_pct(df, overwrite=True)
+                df = _daily_return(df, overwrite=True)
+                df = _amplitude(df, overwrite=True)
+                for _f in (_gap, _upper_shadow, _upper_shadow_ratio,
+                           _lower_shadow, _lower_shadow_ratio,
+                           _body_change, _body_change_ratio,
+                           _high_pct, _low_pct):
+                    df = _f(df, overwrite=True)
                 df['open_pct']  = df['gap']
                 df['close_pct'] = df['daily_return']
                 df = df[df['_new'] == 1].drop(columns='_new').reset_index(drop=True)

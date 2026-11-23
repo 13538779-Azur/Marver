@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Factory/datasync/patch_user_daily.py —— User_daily 宽表 high/low涨幅 补丁
+Factory/datasync/patch_user_daily.py —— User_daily 宽表 三个比值列补丁
 """
 import os, sys, time, traceback
 
@@ -11,10 +11,12 @@ if root_dir not in sys.path:
 
 import pandas as pd
 from infra.core import db
-from calculators.calc.indicators.daily_indicators import _ohlc_pct
+from algorithm.calculators.indicators.kline import (
+    _upper_shadow_ratio, _lower_shadow_ratio, _body_change_ratio
+)
 
-# 这次只补这 2 列
-NEW_COLS = ['high_pct', 'low_pct']
+# 这次只补这 3 列（分母为振幅的百分比口径）
+NEW_COLS = ['upper_shadow_ratio', 'lower_shadow_ratio', 'body_change_ratio']
 
 
 def run_patch():
@@ -55,15 +57,17 @@ def _do_patch() -> int:
     # ============ 3. 取基础数据 ============
     in_clause = ",".join(repr(c) for c in sorted(whitelist))
     base = ['day_id', 'code', 'date', 'open', 'high', 'low', 'close']
+    # 只写 3 个 ratio；依赖列只读带入，不重算
+    deps = ['amplitude', 'upper_shadow', 'lower_shadow', 'body_change']
     rows = db.query(
-        f"SELECT {', '.join(base)} FROM User_daily WHERE code IN ({in_clause}) ORDER BY code, date")
+        f"SELECT {', '.join(base + deps)} FROM User_daily WHERE code IN ({in_clause}) ORDER BY code, date")
     
     if not rows:
         return 0
         
     df = pd.DataFrame(rows)
     df['day_id'] = df['day_id'].astype(int)
-    for c in base[3:]:
+    for c in base[3:] + deps:
         df[c] = pd.to_numeric(df[c], errors='coerce')
 
     # 3.1 合成行：给首行前插假行以提供前收
@@ -77,8 +81,10 @@ def _do_patch() -> int:
                         ascending=[True, True, False],   
                         kind='stable').reset_index(drop=True)
 
-    # 3.2 调算子计算（内部会算 high_pct 和 low_pct）
-    df = _ohlc_pct(df, overwrite=True)
+    # 3.2 只算三个比值（依赖列只读，不重写）
+    df = _upper_shadow_ratio(df, overwrite=True)
+    df = _lower_shadow_ratio(df, overwrite=True)
+    df = _body_change_ratio(df, overwrite=True)
 
     # 3.3 剥离合成行
     df = df[df['_syn'] == 0].drop(columns='_syn').reset_index(drop=True)

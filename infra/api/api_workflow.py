@@ -6,27 +6,25 @@ from pydantic import BaseModel
 from typing import List, Dict, Any
 import json
 import importlib
-import pkgutil
-import calculators
 
 from infra.core import db
 from factory.common.dag_engine import execute_dag
 from factory.process import executor
 
-# 🌟 动态扫描 calculators 物理目录，加载所有带 _ 前缀的算子
-def load_all_calculators():
+# 函数名 → 函数对象：从新契约体系装配（磁盘 .py 是唯一事实，不再扫描老包）
+def load_all_functions():
+    from infra.contracts.registry import build
     registry = {}
-    for loader, module_name, is_pkg in pkgutil.walk_packages(calculators.__path__, calculators.__name__ + '.'):
-        try:
-            module = importlib.import_module(module_name)
-            for attr_name in dir(module):
-                if attr_name.startswith('_') and callable(getattr(module, attr_name)):
-                    registry[attr_name] = getattr(module, attr_name)
-        except Exception as e:
-            print(f"加载模块 {module_name} 失败: {e}")
+    for node in build()["nodes"]:
+        mod = importlib.import_module(node["path"][:-3].replace("/", "."))
+        fn = getattr(mod, node["func"], None)
+        if fn is None:
+            print(f"⚠️ {node['path']} 里取不到 {node['func']}")
+            continue
+        registry[node["func"]] = fn
     return registry
 
-ALL_REGISTRY = load_all_calculators()
+ALL_REGISTRY = load_all_functions()
 
 router = APIRouter()
 
