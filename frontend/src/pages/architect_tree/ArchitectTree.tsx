@@ -40,14 +40,14 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   const problemRoot = isProblemRoot(node);
   const problemItem = isProblemItem(node);
   const problems = nodeProblems(node);
-  const [expanded, setExpanded] = useState(level < 2 && !problemRoot);
+  const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
+  const [expanded, setExpanded] = useState(!problemRoot && (level < 2 || fnChildren.length > 0));
   const currentState = node.path ? taskData[node.path] : undefined;
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
   const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
-  const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
-  const isExpanded = fnChildren.length > 0 ? true : (forceExpand ? true : expanded);
-  const toggleable = (node.type === "directory" || problemRoot) && !forceExpand;
+  const isExpanded = forceExpand ? true : expanded;
+  const toggleable = (node.type === "directory" || node.type === "file" || problemRoot) && !forceExpand;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
   const lightConfig = problemRoot || problemItem ? undefined : currentState?.lightConfig;
@@ -78,6 +78,9 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
                 <File className="w-3.5 h-3.5 text-fg-2 shrink-0" />
               )}
               <span className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
+              {fnChildren.length > 0 && (
+                <span className="text-sm text-primary ml-1 whitespace-nowrap">{fnChildren.length}</span>
+              )}
               {problems.length > 0 && (
                 <span className="inline-flex items-center ml-1 text-[10px]">
                   <StatusBadge
