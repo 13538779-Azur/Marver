@@ -1,49 +1,53 @@
 # -*- coding: utf-8 -*-
-"""support/runner.py —— 业务调度中心 """
-import json
-import os
-from pathlib import Path
-import pandas as pd
-import threading
+"""infra/support/runner.py —— 运行：把执行计划跑一遍
 
-from infra.core import db
-from infra.core.paths import DATA_RUNS
-from infra.contracts.tools.time_utils import make_timestamp
+输入 plan（processing/workflow.py 的 build_plan 产出）
+输入 registry {func: 函数对象}
+输入 initial_context，如 {"df": ...}
 
-def gen_run_id(run_type="T"):
-    """生成精确到分钟的 run_id"""
-    return f"{run_type}_{make_timestamp()}"
+规则：
+  1 节点键是 func，不是 slot，也不是前端自增 id
+  2 算子签名是 (context, params)，context 平铺——与现有算子一致
+  3 执行前预检 emit 冲突：同一列被两个算子产出直接报错，不静默覆盖
+  4 边必须落在 order 内且正向，缺一步就报错
+"""
+from __future__ import annotations
 
-def create_run_dirs(run_id):
-    """创建双轨目录：正式档案区 + 调试输出区"""
-    run_dir = os.path.join(DATA_RUNS, run_id)
-    os.makedirs(run_dir, exist_ok=True)
-    
-    # 统一返回同一个目录，废弃双轨制
-    return run_dir, run_dir
 
-def _save_persist_data(persist_dict, target_dir):
-    """统一落盘逻辑"""
-    if not persist_dict:
-        return
-    for filename, content in persist_dict.items():
-        file_path = os.path.join(target_dir, filename)
-        if filename.endswith(".json"):
-            with open(file_path, "w", encoding="utf-8") as f:
-                json.dump(content, f, ensure_ascii=False, indent=2)
-        elif filename.endswith(".txt") or filename.endswith(".md"):
-            with open(file_path, "w", encoding="utf-8") as f:
-                f.write(str(content))
-        elif filename.endswith(".csv") and hasattr(content, "to_csv"):
-            content.to_csv(file_path, index=False)
-        elif filename.endswith(".parquet") and hasattr(content, "to_parquet"):
-            content.to_parquet(file_path, index=False)
+def run(plan: dict, registry: dict, initial_context: dict | None = None) -> dict:
+    order = plan.get("order") or []
+    node_params = plan.get("node") or {}
+    edges = plan.get("edges") or []
+    if not order:
+        raise ValueError("❌ plan 为空：order 没有节点")
 
-def save_run_changes(run_id, changes):
-    """保存参数快照到正式档案区"""
-    run_dir, _ = create_run_dirs(run_id)
-    path = os.path.join(run_dir, f"params_H_{run_id}.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(changes, f, ensure_ascii=False, indent=2)
+    pos = {f: i for i, f in enumerate(order)}
+    for e in edges:
+        s, t = e.get("source"), e.get("target")
+        if s not in pos or t not in pos:
+            raise ValueError(f"❌ 边 {s} → {t} 的节点不在 order 内")
+        if pos[s] >= pos[t]:
+            raise ValueError(f"❌ 边 {s} → {t} 逆序：拓扑序不合法或成环")
 
-PARQUET_LOCK = threading.Lock()
+    owner = {}
+    for f in order:
+        fn = registry.get(f)
+        if fn is None:
+            raise ValueError(f"❌ 未注册的函数: {f}")
+        for col in (getattr(fn, "__contract__", {}) or {}).get("emit", []):
+            if col in owner and owner[col] != f:
+                raise ValueError(f"❌ emit 冲突: {col} 同时由 {owner[col]} 与 {f} 产出")
+            owner[col] = f
+
+    context = dict(initial_context or {})
+    trace = []
+    for f in order:
+        out = registry[f](context, node_params.get(f, {})) or {}
+        context.update(out)
+        trace.append({"func": f, "output": out, "emit": owner_emit(f, out)})
+
+    return {"context": context, "trace": trace}
+
+
+def owner_emit(func: str, out: dict) -> list:
+    return sorted(k for k in out if k != "find_d0_stats") if False else sorted(out.keys())

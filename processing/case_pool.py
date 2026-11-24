@@ -1,14 +1,5 @@
 # -*- coding: utf-8 -*-
-"""executor.py —— 业务运行中心
-
-职责（待建）：
-1. 读取 work_order 的 JSON（nodes / edges）。
-2. 交由 DAG 引擎执行，产出多步骤或整体结果。
-3. 承载 process 域的零散业务函数（如案例池）。
-
-说明：work_order.py 只负责工单存储（save / list / get），
-本文件负责执行。二者合起来构成"存"与"跑"。
-"""
+"""case_pool.py —— 案例股票池（存取）"""
 from infra.core import db
 
 

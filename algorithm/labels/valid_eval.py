@@ -33,3 +33,14 @@ def valid_eval(value, valid_def, params):
             return {"value": value, "status": "valid", "reason": "合理区间"}
 
     return {"value": value, "status": "edge", "reason": "边缘区间"}
+
+valid_eval.__contract__ = {
+    "display_name": "有效区间判定",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {"valid_def": "四阈值规则", "params": "阈值数值"},
+    "emit": ["value", "status", "reason"],
+    "depend_on": [],
+    "rules": ["四阈值划三段：adversarial / edge / valid", "value 为 None 直接 failed"],
+}

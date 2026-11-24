@@ -52,6 +52,17 @@ def classify_atom(value, levels, params):
     return None
 
 
+classify_atom.__contract__ = {
+    "display_name": "原子档位判定",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {"levels": "有序档位清单", "params": "档位阈值 key → 数值"},
+    "emit": ["band_key"],
+    "depend_on": [],
+    "rules": ["从高到低遍历，先命中先返回", "cmp 缺省时按 flat/_down/_shrink/正向推断"],
+}
+
 def classify_rule(node, band_results, atom_results, label_results, valid_results=None):
     """递归求值一棵条件树。
 
@@ -88,30 +99,39 @@ def classify_rule(node, band_results, atom_results, label_results, valid_results
     return False
 
 
-def _collect_label_deps(rule, deps):
-    """从条件树里收集所有 label 叶子，作为依赖"""
-    if not isinstance(rule, dict):
-        return
-    if "all" in rule:
-        for c in rule["all"]:
-            _collect_label_deps(c, deps)
-    elif "any" in rule:
-        for c in rule["any"]:
-            _collect_label_deps(c, deps)
-    elif "not" in rule:
-        _collect_label_deps(rule["not"], deps)
-    elif "label" in rule:
-        deps.add(rule["label"])
-
+classify_rule.__contract__ = {
+    "display_name": "条件树求值",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {"node": "条件树（all/any/not 与四种叶子）"},
+    "emit": ["rule_result"],
+    "depend_on": [],
+    "rules": ["非 dict 一律 False", "四种叶子：left/atom/label/valid"],
+}
 
 def topo_sort(labels_def):
     """按依赖关系排序，返回可计算顺序；有环抛异常"""
+    def collect(rule, deps):
+        if not isinstance(rule, dict):
+            return
+        if "all" in rule:
+            for c in rule["all"]:
+                collect(c, deps)
+        elif "any" in rule:
+            for c in rule["any"]:
+                collect(c, deps)
+        elif "not" in rule:
+            collect(rule["not"], deps)
+        elif "label" in rule:
+            deps.add(rule["label"])
+
     deps = {}
     for key, d in labels_def.items():
         rule = d.get("rule")
         if rule:
             s = set()
-            _collect_label_deps(rule, s)
+            collect(rule, s)
             deps[key] = s
         else:
             deps[key] = set()
@@ -137,6 +157,17 @@ def topo_sort(labels_def):
     return order
 
 
+topo_sort.__contract__ = {
+    "display_name": "标签拓扑序",
+    "slot": "",
+    "status": "draft",
+    "guard": "raise",
+    "params": {},
+    "emit": ["label_order"],
+    "depend_on": [],
+    "rules": ["引用不存在的标签抛 ValueError", "成环抛 ValueError"],
+}
+
 def classify_label(labels_def, band_results, atom_results, valid_results=None):
     """按拓扑顺序计算所有 feature/composite 标签，返回 {key: bool}
 
@@ -155,3 +186,15 @@ def classify_label(labels_def, band_results, atom_results, valid_results=None):
             continue
         results[key] = classify_rule(rule, band_results, atom_results, results, valid_results)
     return results
+
+
+classify_label.__contract__ = {
+    "display_name": "标签批量判定",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {},
+    "emit": ["label_results"],
+    "depend_on": ["topo_sort", "classify_rule"],
+    "rules": ["band/atom/valid 三类不在此计算", "按 topo_sort 顺序逐条求值"],
+}

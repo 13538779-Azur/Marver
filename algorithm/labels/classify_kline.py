@@ -34,3 +34,37 @@ def extract_kline_features(body_pct: float, upper_pct: float, lower_pct: float, 
         "body_state": b_state,
         "shadow_state": s_state
     }
+
+
+get_body_state.__contract__ = {
+    "display_name": "实体强度状态",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {"th": "阈值字典 th_body_*"},
+    "emit": ["body_state"],
+    "depend_on": [],
+    "rules": ["从 dominant 到 zero 依次比较，先命中先返回"],
+}
+
+get_shadow_ratio_state.__contract__ = {
+    "display_name": "影线状态",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {"th": "阈值字典 th_ratio_*"},
+    "emit": ["shadow_state"],
+    "depend_on": [],
+    "rules": ["下影为 0 直接 upper_only，上影为 0 直接 lower_only"],
+}
+
+extract_kline_features.__contract__ = {
+    "display_name": "K线几何特征",
+    "slot": "",
+    "status": "draft",
+    "guard": "empty",
+    "params": {"th": "阈值字典"},
+    "emit": ["kline_type", "body_state", "shadow_state"],
+    "depend_on": ["get_body_state", "get_shadow_ratio_state"],
+    "rules": ["三值全 0 视为 flat，其它为 normal"],
+}
