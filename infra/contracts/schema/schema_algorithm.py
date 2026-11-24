@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 
-TYPES = ("calculators", "operators", "labels")
+TYPES = ("calculators", "operators", "labels", "analysis")
 
 CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "depend_on", "rules")
 

@@ -7,124 +7,10 @@ import pandas as pd
 from infra.contracts.tools.time_utils import format_date_to_str
 
 
-def ma60_col_of(df):
-    return 'ma60' if 'ma60' in df.columns else 'MA60'
-
-
-def ma60_value(df, i, col=None):
-    if i is None or i < 0 or i >= len(df):
-        return None
-    col = col or ma60_col_of(df)
-    try:
-        v = float(df.loc[i, col])
-    except Exception:
-        return None
-    return None if pd.isna(v) else v
-
-
-def to_point(df, idx, col=None):
-    if idx is None:
-        return None
-    col = col or ma60_col_of(df)
-    return {
-        "idx": int(idx),
-        "date": format_date_to_str(df.loc[idx, 'date']),
-        "ma60": round(float(df.loc[idx, col]), 4),
-    }
-
-
 STEP = 5            # 采样步长（根）
 DESPIKE_PCT = 1.0   # 毛刺门槛：5 根差分绝对值（%）
 FLAT_PCT = 0.2      # 平盘门槛：每根平均变动绝对值（%）
 CONFIRM = 4         # 拐点前后确认根数
-
-
-def _series(df, col):
-    return [float(df.loc[i, col]) for i in range(len(df))]
-
-
-def _diffs(m):
-    """每 STEP 根一个差分（%）"""
-    return [(a, (m[a + STEP] - m[a]) / m[a] * 100)
-            for a in range(0, len(m) - STEP, STEP)]
-
-
-def _segments(diffs):
-    """逐段差分 → 同号段"""
-    segs = []
-    for pos, d in diffs:
-        if segs and (segs[-1]["cum"] > 0) == (d > 0):
-            segs[-1]["cum"] += d
-            segs[-1]["end"] = pos + STEP
-            segs[-1]["count"] += 1
-        else:
-            segs.append({"start": pos, "end": pos + STEP, "cum": d, "count": 1})
-    return segs
-
-
-def _despike(segs):
-    """孤立反号单段且 |累计| < 门槛 → 并入前段"""
-    changed = True
-    while changed:
-        changed = False
-        for k in range(1, len(segs) - 1):
-            cur, prev, nxt = segs[k], segs[k - 1], segs[k + 1]
-            if cur["count"] != 1:
-                continue
-            if (prev["cum"] > 0) != (nxt["cum"] > 0):
-                continue
-            if abs(cur["cum"]) >= DESPIKE_PCT:
-                continue
-            prev["cum"] += cur["cum"] + nxt["cum"]
-            prev["end"] = nxt["end"]
-            prev["count"] += cur["count"] + nxt["count"]
-            del segs[k:k + 2]
-            changed = True
-            break
-    return segs
-
-
-def _confirm(m, pos, want_top):
-    """在 pos 前后 CONFIRM 根内确认真极值"""
-    lo = max(0, pos - CONFIRM)
-    hi = min(len(m) - 1, pos + CONFIRM)
-    best = lo
-    for i in range(lo, hi + 1):
-        if (m[i] > m[best]) if want_top else (m[i] < m[best]):
-            best = i
-    return best
-
-
-def _pivots(m, segs):
-    """段与段交界 → 候选拐点；下降段之后交界是底，上升段之后交界是顶"""
-    out = []
-    for k in range(len(segs) - 1):
-        pos = segs[k]["end"]
-        rising_after = segs[k + 1]["cum"] > 0
-        want_top = not rising_after
-        idx = _confirm(m, pos, want_top)
-        kind = "h" if want_top else "l"
-        if out and out[-1]["idx"] == idx:
-            continue
-        out.append({"kind": kind, "idx": idx})
-    return out
-
-
-def _label(m, a, b):
-    """相邻拐点之间：每根平均变动（%）→ up / down / flatup / flatdown"""
-    span = b - a
-    if span <= 0:
-        return None
-    avg = (m[b] / m[a] - 1) * 100 / span
-    if avg >= FLAT_PCT:
-        lab = "up"
-    elif avg <= -FLAT_PCT:
-        lab = "down"
-    elif avg > 0:
-        lab = "flatup"
-    else:
-        lab = "flatdown"
-    return {"per_bar": round(avg, 4), "label": lab}
 
 
 def _anchor_ma60_reversal(context, params):
@@ -133,45 +19,136 @@ def _anchor_ma60_reversal(context, params):
 
     empty = {"ma60_pivots": None, "ma60_segments": None,
              "ma60_d0_stage": None, "ma60_prev_stage": None}
+
+    def ma60_col_of(x):
+        return 'ma60' if 'ma60' in x.columns else 'MA60'
+
+    def ma60_value(x, i, col):
+        if i is None or i < 0 or i >= len(x):
+            return None
+        try:
+            v = float(x.loc[i, col])
+        except Exception:
+            return None
+        return None if pd.isna(v) else v
+
+    def to_point(x, idx, col):
+        if idx is None:
+            return None
+        return {
+            "idx": int(idx),
+            "date": format_date_to_str(x.loc[idx, 'date']),
+            "ma60": round(float(x.loc[idx, col]), 4),
+        }
+
+    def series(x, col):
+        return [float(x.loc[k, col]) for k in range(len(x))]
+
+    def diffs(m):
+        return [(a, (m[a + STEP] - m[a]) / m[a] * 100)
+                for a in range(0, len(m) - STEP, STEP)]
+
+    def segments(ds):
+        segs = []
+        for pos, d in ds:
+            if segs and (segs[-1]["cum"] > 0) == (d > 0):
+                segs[-1]["cum"] += d
+                segs[-1]["end"] = pos + STEP
+                segs[-1]["count"] += 1
+            else:
+                segs.append({"start": pos, "end": pos + STEP, "cum": d, "count": 1})
+        return segs
+
+    def despike(segs):
+        changed = True
+        while changed:
+            changed = False
+            for k in range(1, len(segs) - 1):
+                cur, prev, nxt = segs[k], segs[k - 1], segs[k + 1]
+                if cur["count"] != 1:
+                    continue
+                if (prev["cum"] > 0) != (nxt["cum"] > 0):
+                    continue
+                if abs(cur["cum"]) >= DESPIKE_PCT:
+                    continue
+                prev["cum"] += cur["cum"] + nxt["cum"]
+                prev["end"] = nxt["end"]
+                prev["count"] += cur["count"] + nxt["count"]
+                del segs[k:k + 2]
+                changed = True
+                break
+        return segs
+
+    def confirm(m, pos, want_top):
+        lo = max(0, pos - CONFIRM)
+        hi = min(len(m) - 1, pos + CONFIRM)
+        best = lo
+        for k in range(lo, hi + 1):
+            if (m[k] > m[best]) if want_top else (m[k] < m[best]):
+                best = k
+        return best
+
+    def pivots(m, segs):
+        out = []
+        for k in range(len(segs) - 1):
+            pos = segs[k]["end"]
+            want_top = not (segs[k + 1]["cum"] > 0)
+            idx = confirm(m, pos, want_top)
+            if out and out[-1]["idx"] == idx:
+                continue
+            out.append({"kind": "h" if want_top else "l", "idx": idx})
+        return out
+
+    def label(m, a, b):
+        span = b - a
+        if span <= 0:
+            return None
+        avg = (m[b] / m[a] - 1) * 100 / span
+        if avg >= FLAT_PCT:
+            lab = "up"
+        elif avg <= -FLAT_PCT:
+            lab = "down"
+        elif avg > 0:
+            lab = "flatup"
+        else:
+            lab = "flatdown"
+        return {"per_bar": round(avg, 4), "label": lab}
+
     if df is None or df.empty or d0_idx is None:
         return empty
 
     df = df.copy().reset_index(drop=True)
     col = ma60_col_of(df)
-    m = _series(df, col)
+    m = series(df, col)
     if len(m) <= STEP:
         return empty
 
-    segs = _despike(_segments(_diffs(m)))
-    piv = _pivots(m, segs)
+    segs = despike(segments(diffs(m)))
+    piv = pivots(m, segs)
+    pivots_out = [{"kind": p["kind"], "point": to_point(df, p["idx"], col)} for p in piv]
 
-    pivots = [{"kind": p["kind"], "point": to_point(df, p["idx"], col)} for p in piv]
-
-    segments = []
+    seg_out = []
     for k in range(len(piv) - 1):
-        a, b = piv[k]["idx"], piv[k + 1]["idx"]
-        info = _label(m, a, b)
+        info = label(m, piv[k]["idx"], piv[k + 1]["idx"])
         if info is None:
             continue
-        segments.append({
-            "from_idx": a, "to_idx": b,
-            "per_bar": info["per_bar"],
-            "label": info["label"],
+        seg_out.append({
+            "from_idx": piv[k]["idx"], "to_idx": piv[k + 1]["idx"],
+            "per_bar": info["per_bar"], "label": info["label"],
         })
 
     d0_idx = int(d0_idx)
-    d0_stage = None
-    prev_stage = None
-    for k, s in enumerate(segments):
+    d0_stage = prev_stage = None
+    for k, s in enumerate(seg_out):
         if s["from_idx"] <= d0_idx <= s["to_idx"]:
             d0_stage = s
-            prev_stage = segments[k - 1] if k > 0 else None
+            prev_stage = seg_out[k - 1] if k > 0 else None
             break
-    if d0_stage is None and segments:
-        d0_stage = segments[-1]
-        prev_stage = segments[-2] if len(segments) > 1 else None
+    if d0_stage is None and seg_out:
+        d0_stage = seg_out[-1]
+        prev_stage = seg_out[-2] if len(seg_out) > 1 else None
 
-    def _stage(s):
+    def stage(s):
         if s is None:
             return None
         return {
@@ -181,10 +158,10 @@ def _anchor_ma60_reversal(context, params):
         }
 
     return {
-        "ma60_pivots": pivots,
-        "ma60_segments": segments,
-        "ma60_d0_stage": _stage(d0_stage),
-        "ma60_prev_stage": _stage(prev_stage),
+        "ma60_pivots": pivots_out,
+        "ma60_segments": seg_out,
+        "ma60_d0_stage": stage(d0_stage),
+        "ma60_prev_stage": stage(prev_stage),
     }
 
 
