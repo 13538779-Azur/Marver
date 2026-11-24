@@ -28,6 +28,7 @@ function WorkflowEditorContent() {
   const [showTerminal, setShowTerminal] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
+  const [code, setCode] = useState("000002");
   const { showToast } = useToast();
 
   const { screenToFlowPosition } = useReactFlow();
@@ -77,8 +78,12 @@ function WorkflowEditorContent() {
       y: window.innerHeight / 2 - 100,
     });
     
+    if (nodes.some((n) => n.id === contract.key)) {
+      showToast({ type: "error", title: "已存在", message: `${contract.display_name} 已在图中，一个算子只放一次` });
+      return;
+    }
     const newNode = {
-      id: `${contract.key}_${Date.now()}`,
+      id: contract.key,
       type: "custom",
       position,
       data: { label: contract.display_name, type: contract.key, params: {} },
@@ -126,6 +131,7 @@ function WorkflowEditorContent() {
     setShowTerminal(true);
     try {
       const payload = {
+        code,
         nodes: nodes.map(n => ({ id: n.id, type: n.data.type, params: n.data.params })),
         edges: edges.map(e => ({ source: e.source, target: e.target }))
       };
@@ -157,6 +163,12 @@ function WorkflowEditorContent() {
           describe={`当前版本: ${defVersion || "未保存"}`}
         />
         <div className="flex items-center gap-3">
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="股票代码"
+            className="w-24 px-2 py-1 text-xs bg-transparent border border-border/50 rounded text-foreground"
+          />
           <span className="text-xs text-[#94a3b8] mr-2">已连线: {edges.length} 条</span>         
           <SaveButton 
             isDirty={isDirty} 
@@ -221,15 +233,19 @@ function WorkflowEditorContent() {
                 <div className="text-blue-400 mb-2">{">"} 🚀 开始执行 DAG 流水线...</div>
                 {result.trace?.map((t: any, i: number) => (
                   <div key={i}>
-                    {">"} [{i + 1}] 执行节点: <span className="text-white">{t.type}</span> (ID: {t.node_id})
+                    {">"} [{i + 1}] 执行节点: <span className="text-white">{t.func}</span>
                     <div className="pl-6 text-[#94a3b8] mt-0.5">
-                      输出: {Object.keys(t.outputs).join(", ")}
+                      输出: {(t.emit || []).join(", ")}
                     </div>
                   </div>
                 ))}
                 <div className="text-green-500 mt-2">{">"} 🎉 执行完毕！最终端点结果:</div>
                 <pre className="pl-6 text-[#94a3b8] whitespace-pre-wrap">
-                  {JSON.stringify(result.context, null, 2)}
+                  {JSON.stringify(
+                    Object.fromEntries(Object.entries(result.context || {}).filter(([k]) => k !== "df")),
+                    null,
+                    2,
+                  )}
                 </pre>
               </div>
             )}

@@ -1,36 +1,22 @@
 # -*- coding: utf-8 -*-
-from fastapi import APIRouter
-from infra.core import db
-from infra.support import module_config_temp
-from infra.contracts.tools.time_utils import make_timestamp
-from pathlib import Path
-import json
-import re
+"""api_module_config.py —— 模块配置读写（后端为本地 config_store，稳定后换表）"""
 from decimal import Decimal, ROUND_HALF_UP
 
+from fastapi import APIRouter
+
+from infra.support import config_store
+
 router = APIRouter()
+
 
 @router.get("/api/module_config/{module}/latest")
 async def get_latest_config(module: str):
     try:
-        r = db.query(
-            "SELECT def_version, payload FROM module_config WHERE module = %s ORDER BY def_version DESC LIMIT 1",
-            (module,), as_df=True
-        )
-        if r is None or r.empty:
-            return {"status": "success", "def_version": None, "payload": None}
-        
-        payload_str = r.iloc[0]["payload"]
-        # MySQL JSON 列返回可能已经是 dict，或者字符串
-        payload = json.loads(payload_str) if isinstance(payload_str, str) else payload_str
-        
-        return {
-            "status": "success", 
-            "def_version": r.iloc[0]["def_version"], 
-            "payload": payload
-        }
+        r = config_store.latest(module)
+        return {"status": "success", "def_version": r["def_version"], "payload": r["payload"]}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
 
 @router.post("/api/module_config/{module}")
 async def save_config(module: str, body: dict):
@@ -39,37 +25,29 @@ async def save_config(module: str, body: dict):
         if not payload:
             return {"status": "error", "msg": "缺失 payload"}
 
-        # 针对 label_params 的业务逻辑：后端接管量能公式计算
+        # label_params：后端接管量能公式 Y = X * 5 / (4 + X)
         if module == "label_params" and "groups" in payload:
             dod_group = next((g for g in payload["groups"] if g["name"] == "turnover_dod"), None)
             ma5_group = next((g for g in payload["groups"] if g["name"] == "turnover_ma5"), None)
-            
+
             if dod_group and ma5_group:
                 for i, row in enumerate(dod_group["rows"]):
                     val = row.get("param_num")
                     if val is not None:
-                        # 公式：Y = X * 5 / (4 + X)
                         try:
                             x = Decimal(str(val))
                             y = (x * Decimal(5)) / (Decimal(4) + x)
-                            # 强制四舍五入 2 位小数
-                            y_rounded = float(y.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+                            y_rounded = float(y.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
                             if i < len(ma5_group["rows"]):
                                 ma5_group["rows"][i]["param_num"] = y_rounded
                         except Exception:
                             pass
-            
-        def_version = f"{module}_{make_timestamp()}"
 
-        # 调用底层落盘（底层做 JSON 全量精度清洗）
-        clean_payload = module_config_temp.save_module_config(
-            module=module, 
-            def_version=def_version, 
-            payload=payload, 
-            description=body.get("description", "手动保存")
+        saved = config_store.save_module_config(
+            module=module,
+            payload=payload,
+            description=body.get("description", "手动保存"),
         )
-        
-        # 将底层的 clean_payload 返回，前端直接用这个覆盖内存
-        return {"status": "success", "def_version": def_version, "payload": clean_payload}
+        return {"status": "success", "def_version": saved["def_version"], "payload": saved["payload"]}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

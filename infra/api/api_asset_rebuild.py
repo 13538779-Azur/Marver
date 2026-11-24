@@ -124,3 +124,42 @@ async def execute_git_commit(req: GitExecuteRequest):
         return {"status": "success", "data": execute_git_logic(req.last_hash)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
+# ==================== 节点库（唯一来源：registry） ====================
+def _param_schema(params: dict) -> list:
+    """contract.params → 前端可渲染的 [{key, type, default, desc}]
+    值写字符串 = 纯说明；写 dict = 带类型与默认值"""
+    out = []
+    for k, v in (params or {}).items():
+        if isinstance(v, dict):
+            out.append({"key": k, "type": v.get("type", "text"),
+                        "default": v.get("default"), "desc": v.get("desc", "")})
+        else:
+            out.append({"key": k, "type": "text", "default": None, "desc": str(v)})
+    return out
+
+
+@router.get("/api/assets/nodes")
+async def get_assets_nodes():
+    """可进 DAG 的算子清单：只认 registry 里 is_node=True 的"""
+    try:
+        from infra.contracts.registry import build
+        nodes = [n for n in build()["nodes"] if n["is_node"]]
+        return {
+            "status": "success",
+            "nodes": [
+                {
+                    "key": n["func"],
+                    "display_name": n["contract"]["display_name"],
+                    "label": n["contract"]["display_name"],
+                    "slot": n["slot"],
+                    "path": n["path"],
+                    "schema": _param_schema(n["contract"]["params"]),
+                    "emit": n["contract"]["emit"],
+                    "depend_on": n["contract"]["depend_on"],
+                }
+                for n in nodes
+            ],
+        }
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}

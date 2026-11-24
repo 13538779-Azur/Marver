@@ -14,7 +14,7 @@
 from __future__ import annotations
 
 
-def run(plan: dict, registry: dict, initial_context: dict | None = None) -> dict:
+def run(plan: dict, registry: dict, initial_context: dict | None = None, params_of=None) -> dict:
     order = plan.get("order") or []
     node_params = plan.get("node") or {}
     edges = plan.get("edges") or []
@@ -42,7 +42,9 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None) -> dict
     context = dict(initial_context or {})
     trace = []
     for f in order:
-        out = registry[f](context, node_params.get(f, {})) or {}
+        base = params_of(f) if params_of else {}
+        merged = {**base, **(node_params.get(f) or {})}
+        out = registry[f](context, merged) or {}
         context.update(out)
         trace.append({"func": f, "output": out, "emit": owner_emit(f, out)})
 

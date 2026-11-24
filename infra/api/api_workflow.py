@@ -9,7 +9,8 @@ import importlib
 
 from infra.core import db
 from processing.runner import run
-from processing import workflow
+from processing import workflow, feed
+from processing.params import params_of_func
 from processing import stock_pool
 
 # 函数名 → 函数对象：从新契约体系装配（磁盘 .py 是唯一事实，不再扫描老包）
@@ -54,29 +55,16 @@ async def execute_dag_api(req: DagRequest):
     try:
         # 1. 准备初始上下文
         code = req.code
-        sql = f"SELECT 日期, 开盘, 最高, 最低, 收盘, 成交量, MA60 FROM User_daily WHERE 代码 = '{code}' ORDER BY 日期 ASC LIMIT 180"
-        df = db.query(sql, as_df=True)
-        
-        if df.empty:
-            raise ValueError(f"❌ 找不到股票 {code} 的数据")
+        df = feed.fetch_df(code)
+        initial_context = {"code": code, "df": df}
 
-        initial_context = {
-            "code": code,
-            "df": df.reset_index(drop=True)
-        }
-
-        # 2. 组装 DAG 图
-        dag_graph = {
-            "nodes": [n.model_dump() for n in req.nodes],
-            "edges": [e.model_dump() for e in req.edges]
-        }
-        
+        # 2. 组装执行计划
         # 3. 直接使用动态加载的物理函数注册表
         flat_registry = ALL_REGISTRY
                 
         # 4. 执行 DAG
-        plan = workflow.build_plan([n.dict() for n in req.nodes], [e.dict() for e in req.edges])
-        result = run(plan, flat_registry, initial_context)
+        plan = workflow.build_plan([n.model_dump() for n in req.nodes], [e.model_dump() for e in req.edges])
+        result = run(plan, flat_registry, initial_context, params_of=params_of_func)
         final_context = result["context"]
         trace = result["trace"]
         
