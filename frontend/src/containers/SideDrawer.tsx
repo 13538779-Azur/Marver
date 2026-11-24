@@ -49,9 +49,9 @@ export function SideDrawer({
 
       <aside
         onMouseLeave={hover && open ? onClose : undefined}
-        className={`absolute inset-y-0 z-20 flex flex-col bg-card border-border
+        className={`absolute inset-y-px z-20 flex flex-col bg-card border border-border
           transition-[width] duration-200 ease-out
-          ${side === "left" ? "left-0 border-r" : "right-0 border-l"}
+          ${side === "left" ? "left-0" : "right-0"} rounded-lg overflow-hidden
           ${open ? width : "w-12"}`}
       >
         {open ? (

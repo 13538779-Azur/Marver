@@ -8,7 +8,7 @@ import {
 
 /** 节点卡片：紧凑尺寸（原 w-40 / py-2 偏大），圆角与色值全部走令牌 */
 const CustomNode = ({ data }: any) => (
-  <div className="bg-card border border-border rounded-[var(--radius)] px-2.5 py-1.5 w-32 text-center cursor-pointer hover:border-primary/70 transition-colors">
+  <div className="bg-card border border-border rounded-lg px-2.5 py-1.5 w-32 text-center cursor-pointer hover:border-primary/70 transition-colors">
     <Handle type="target" position={Position.Left} className="w-2 h-2 bg-primary -left-1" />
     <div className="text-xs font-bold text-foreground truncate">{data.label}</div>
     <div className="type-meta text-muted-foreground truncate">{data.type}</div>
@@ -31,7 +31,7 @@ const nodeTypes = { custom: CustomNode };
 
 export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect, onNodeClick }: any) {
   return (
-    <div className="flex-1 border border-border/50 rounded-[var(--radius)] bg-background overflow-hidden relative">
+    <div className="flex-1 border border-border rounded-lg bg-card/40 overflow-hidden relative">
       <ReactFlow
         style={FLOW_STYLE}
         nodes={nodes}

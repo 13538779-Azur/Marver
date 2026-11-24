@@ -67,14 +67,19 @@ function WorkflowEditor() {
     }
   };
 
-  const handleCheck = async () => {
-    const d = await check(graph.nodes, graph.edges);
+  const handleCheck = async () => {    const d = await check(graph.nodes, graph.edges);
     if (d.ok) showToast({ type: "success", title: "校验通过", message: "结构、注册、依赖字段均通顺" });
     else {
       const errs = (d.problems || []).filter(p => p.level === "error").length;
       showToast({ type: "error", title: "校验未通过", message: `${errs} 个错误` });
     }
   };
+
+  /** 存储弹层预填：最后一步的文件名（去 .py），取不到则退回当前工单名 */
+  const lastNode = graph.nodes[graph.nodes.length - 1];
+  const lastMeta: any = lastNode ? lib.byKey(lastNode.data.type) : null;
+  const defaultPlanName =
+    (lastMeta?.file ? String(lastMeta.file).replace(/\.py$/, "") : lastNode?.data?.type) || plans.planName;
 
   return (
     <div className="page h-screen">
@@ -132,7 +137,7 @@ function WorkflowEditor() {
 
       <SavePlanDialog
         open={saveOpen}
-        initialName={plans.planName}
+        initialName={defaultPlanName}
         saving={plans.saving}
         onCancel={() => setSaveOpen(false)}
         onConfirm={handleSaveConfirm}

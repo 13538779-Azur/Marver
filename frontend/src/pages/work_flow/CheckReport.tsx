@@ -29,7 +29,7 @@ export function CheckReport({
   const empty = !report;
 
   return (
-    <div className={`mt-4 bg-[#1e1e1e] border border-border/50 rounded-xl shrink-0 ${open ? "flex-1 min-h-[160px]" : "h-10"} flex flex-col`}>
+    <div className={`mt-4 bg-[#1e1e1e] border border-border/50 rounded-lg shrink-0 ${open ? "flex-1 min-h-[160px]" : "h-10"} flex flex-col`}>
       <div
         className="px-4 h-10 flex items-center justify-between border-b border-[#333] cursor-pointer hover:bg-[#252525]"
         onClick={() => setOpen(!open)}
