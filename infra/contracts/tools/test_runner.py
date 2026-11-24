@@ -97,6 +97,20 @@ def _jsonable(obj):
     return str(obj)
 
 
+
+def load_params(group_name):
+    """从 params 表读该组的全部参数（enabled=1），按 key 展开成 dict。"""
+    rows = db.query(
+        "SELECT `key`, param_json FROM params WHERE group_name = %s AND enabled = 1",
+        (group_name,))
+    out = {}
+    for r in rows:
+        try:
+            out[r["key"]] = json.loads(r["param_json"])
+        except Exception as e:
+            print(f"⚠️ params {group_name}.{r['key']} 解析失败: {e}")
+    return out
+
 def run_chain(steps, code, params_map=None):
     """按顺序跑一串函数，把上游 emit 的字段并进 context。
 
@@ -113,8 +127,9 @@ def run_chain(steps, code, params_map=None):
     results = []
     for s in steps:
         name = s["func"]
-        params = s.get("params") or {}
         fn, node = load_func(name)
+        params = load_params(node["file"].replace(".py", ""))
+        params.update(s.get("params") or {})
         t0 = _t.perf_counter()
         out = fn(ctx, params) or {}
         ms = round((_t.perf_counter() - t0) * 1000, 1)

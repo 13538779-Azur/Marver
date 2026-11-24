@@ -1,14 +1,37 @@
 # -*- coding: utf-8 -*-
 """find_ma60_reversal.py —— 编排：以参考点判方向，上涨继续往左找 l，判到下降才出 h"""
-from algorithm.operators.anchors.find_ma60_dir import _anchor_ma60_dir
-from algorithm.operators.anchors.find_ma60_b import _anchor_ma60_b
-from algorithm.operators.anchors.find_ma60_mono import _anchor_ma60_mono
-from algorithm.operators.anchors.find_ma60_scan import _anchor_ma60_scan
-from algorithm.operators.anchors.find_ma60_cut import _anchor_ma60_cut
 
 
-from algorithm.operators.anchors.find_ma60_ab import ma60_col_of, to_point
+import pandas as pd
+
 from infra.contracts.tools.time_utils import format_date_to_str
+
+
+def ma60_col_of(df):
+    return 'ma60' if 'ma60' in df.columns else 'MA60'
+
+
+def ma60_value(df, i, col=None):
+    if i is None or i < 0 or i >= len(df):
+        return None
+    col = col or ma60_col_of(df)
+    try:
+        v = float(df.loc[i, col])
+    except Exception:
+        return None
+    return None if pd.isna(v) else v
+
+
+def to_point(df, idx, col=None):
+    if idx is None:
+        return None
+    col = col or ma60_col_of(df)
+    return {
+        "idx": int(idx),
+        "date": format_date_to_str(df.loc[idx, 'date']),
+        "ma60": round(float(df.loc[idx, col]), 4),
+    }
+
 
 STEP = 5            # 采样步长（根）
 DESPIKE_PCT = 1.0   # 毛刺门槛：5 根差分绝对值（%）
