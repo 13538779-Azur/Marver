@@ -28,7 +28,7 @@ export const uiText = {
   /* ── 页面标题、副标题与备注（一页一条） ── */
   pages: {
     processing: { title: "运行中心", subtitle: "", subtitle2: "", subtitle3: "", describe: "不让每一步进黑盒子" },
-    workFlowr: { title: "流程编排", subtitle: "", subtitle2: "", subtitle3: "", describe: "自定义业务流程" },
+    workflow: { title: "流程编排", subtitle: "", subtitle2: "", subtitle3: "", describe: "自定义业务流程" },
     labelParams: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     labelEditor: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     arch: { title: "现状盘点", subtitle: "", subtitle2: "", subtitle3: "", describe: "磁盘事实的唯一视图" },

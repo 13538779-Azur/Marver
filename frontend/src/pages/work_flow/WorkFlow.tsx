@@ -181,8 +181,8 @@ function WorkflowEditor() {
   return (
     <div className="page h-screen">
       <PageHeader
-        title={uiText.nav.workflow}
-        describe={(uiText.pages as any)?.workflow?.describe}
+        title={uiText.pages.workflow.title}
+        describe={uiText.pages.workflow.describe}
       />
 
       <div className="page-bar">
