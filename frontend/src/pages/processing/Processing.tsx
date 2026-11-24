@@ -18,26 +18,52 @@ type StepResult = {
 // 参数一律走后端 params 表，页面不写死阈值
 const STEPS = [
   { func: "_anchor_d0" },
-  { func: "_anchor_ma60_dir" },
-  { func: "_anchor_ma60_b" },
-  { func: "_anchor_ma60_mono" },
-  { func: "_anchor_ma60_scan" },
-  { func: "_anchor_ma60_cut" },
+  { func: "_anchor_ma60_reversal" },
 ];
 
-const _point = (p: any) => `${p.date}(${p.idx}) ${Number(p.ma60).toFixed(4)}`;
+const _n = (v: any, k = 4) => Number(v).toFixed(k);
+const _md = (d: string) => (d || "").slice(5);            // 2024-01-25 -> 01-25
+const _sgn = (v: any) => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(4)}`;
+const _fmt = (v: any) =>
+  typeof v === "number" ? (Number.isInteger(v) ? String(v) : _n(v)) : String(v);
 
-// 一步一行：把 output 压成 k=v，点结构压成 k=日期(位置) 价
-const _sum = (output: Record<string, any>): string => {
+// 一字段一行，按形状渲染：拐点走箭头链、段一行一段、摘要一行、标量一行
+const _lines = (output: Record<string, any>): string[] => {
   const out: string[] = [];
-  const push = (k: string, v: any) => {
-    if (v === null || v === undefined) return;
-    if (typeof v !== "object") { out.push(`${k}=${v}`); return; }
-    if ("idx" in v && "ma60" in v) { out.push(`${k}=${_point(v)}`); return; }
-    Object.entries(v).forEach(([k2, v2]) => push(`${k}.${k2}`, v2));
-  };
-  Object.entries(output || {}).forEach(([k, v]) => push(k, v));
-  return out.join("  ");
+  for (const [k, v] of Object.entries(output || {})) {
+    if (v === null || v === undefined) continue;
+
+    // 拐点链：[{kind, point:{idx,date,ma60}}]
+    if (Array.isArray(v) && v[0] && v[0].point) {
+      const chain = v.map((p: any) => `${p.kind}${p.point.idx}(${_md(p.point.date)}) ${_n(p.point.ma60)}`);
+      out.push(`${k}(${v.length})  ${chain.join("  →  ")}`);
+      continue;
+    }
+
+    // 段表：[{from_idx,to_idx,per_bar,label}]
+    if (Array.isArray(v) && v[0] && "label" in v[0]) {
+      out.push(`${k}(${v.length})`);
+      v.forEach((g: any) =>
+        out.push(`  ${String(g.from_idx).padStart(3)} → ${String(g.to_idx).padStart(3)}   ${g.label.padEnd(9)} ${_sgn(g.per_bar)}/根`),
+      );
+      continue;
+    }
+
+    // 段摘要：{label,per_bar,from_idx,from_date,to_idx,to_date}
+    if (typeof v === "object" && !Array.isArray(v) && "label" in v) {
+      out.push(`${k}  ${v.label.padEnd(9)} ${v.from_idx}(${_md(v.from_date)}) → ${v.to_idx}(${_md(v.to_date)})  ${_sgn(v.per_bar)}/根`);
+      continue;
+    }
+
+    // 其它小对象：{bin_start,bin_end}
+    if (typeof v === "object" && !Array.isArray(v)) {
+      out.push(`${k}  ${Object.entries(v).map(([a, b]) => `${a}=${_fmt(b)}`).join("  ")}`);
+      continue;
+    }
+
+    out.push(`${k}=${_fmt(v)}`);
+  }
+  return out;
 };
 
 export function Processing() {
@@ -98,7 +124,7 @@ export function Processing() {
       <RunningOutput
         title={`逐步中间结果 · ${codes[0] || "-"}`}
         logs={results.map((r, i) =>
-          `${i + 1}. ${r.slot}  ${r.func}  ${r.ms}ms\n   ${_sum(r.output)}`,
+          `${i + 1}. ${r.slot || "-"}  ${r.func}  ${r.ms}ms\n${_lines(r.output).map((l) => `   ${l}`).join("\n")}`,
         )}
         status={running ? "running" : results.length ? "success" : "idle"}
       />
