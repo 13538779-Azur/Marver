@@ -53,7 +53,7 @@ export function CheckReport({
       title={title}
       logs={logs}
       status={status}
-      className="max-h-40"
+      className="h-24 max-h-24"
     />
   );
 }
