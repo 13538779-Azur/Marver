@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 
 TYPES = ("calculators", "operators", "labels", "analysis")
+NODE_TYPE = "operators"
 
 CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "depend_on", "rules")
 
@@ -65,6 +66,22 @@ def check_pairing(pairs, func_names) -> list[str]:
         p.append(f"悬空契约：{func} 在文件里没有这个函数")
     for func in sorted(actual - set(seen)):
         p.append(f"缺契约：函数 {func} 没有自己的契约")
+    return p
+
+
+# ── 2b 形态：节点 vs 纯函数 ───────────────────────────────
+def check_shape(rel: str, pairs) -> list[str]:
+    """节点形态（operators）：一文件恰好 1 个顶层函数。
+       函数形态（其他 type）：可多函数逐函数注册，slot 必须为空。"""
+    kind = rel.split("/")[0]
+    p: list[str] = []
+    if kind == NODE_TYPE:
+        if len(pairs) != 1:
+            p.append(f"{rel}: 节点形态要求 1 个顶层函数（现有 {len(pairs)} 个，辅助函数请内置）")
+    else:
+        for func, c in pairs:
+            if isinstance(c, dict) and c.get("slot"):
+                p.append(f"{func}: {kind} 是函数层，slot 必须为空（现有 {c['slot']}）")
     return p
 
 
@@ -153,6 +170,7 @@ def check(rel: str, pairs, func_names, decorators=(), imports=()) -> list[str]:
     problems += check_pairing(pairs, func_names)
     for func, c in pairs:
         problems += check_contract(func, c)
+    problems += check_shape(rel, pairs)
     problems += check_decorators(decorators)
     problems += check_imports(imports)
     return problems

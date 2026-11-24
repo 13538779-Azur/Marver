@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from infra.contracts.registry import read_file
+from infra.contracts.registry import algorithm_files, read_file
 from infra.contracts.tools.scan_local import scan_local
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -20,13 +20,7 @@ PREFIX = "algorithm/"
 def collect() -> dict:
     """{函数名: [出处路径, ...]}"""
     owner: dict = {}
-    for item in scan_local()["files"]:
-        rel = item["path"]
-        if not rel.startswith(PREFIX) or not rel.endswith(".py"):
-            continue
-        stem = rel.rsplit("/", 1)[-1]
-        if stem == "__init__.py" or stem.startswith("_"):
-            continue
+    for rel in algorithm_files():
         pairs, _decos, _imps, _problems = read_file(ROOT / rel)
         for func, _c in pairs:
             owner.setdefault(func, []).append(rel)

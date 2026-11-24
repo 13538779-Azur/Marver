@@ -9,7 +9,7 @@
   1 挑出 algorithm/ 下的 .py（跳过 _ 开头与 __init__.py）
   2 AST 读事实：顶层函数名、每个函数自己那份契约、装饰器、import
   3 交给 schema 判，判过就装配；判不过进 problems，整文件不进树
-  4 派生 type / group / file / is_node（slot 有值＝算子节点）
+  4 派生 type / group / file / is_node（operators/ 下即节点；slot 只是候选位点，可为空）
 
 判过的函数一律进 nodes：注册了就得进树，不存在"文件在树里、函数不在"。
 不判：hash / drift / status / diff（观察期）
@@ -112,20 +112,25 @@ def read_file(path: Path):
 
 
 # ── 装配 ──────────────────────────────────────────────
-def scan(files=None):
-    """返回 (nodes, problems)：nodes 每条 = 一个注册成功的函数"""
-    nodes, problems = [], []
-    if files is None:
-        files = scan_local()["files"]
-
-    for item in files:
+def algorithm_files(files=None) -> list:
+    """algorithm/ 下可注册的 .py：唯一筛选口径，scan 与 check_dup 都走这里"""
+    out = []
+    for item in (files if files is not None else scan_local()["files"]):
         rel = item["path"]
         if not rel.startswith(PREFIX) or not rel.endswith(".py"):
             continue
         stem = rel.rsplit("/", 1)[-1]
         if stem == "__init__.py" or stem.startswith("_"):
             continue
+        out.append(rel)
+    return out
 
+
+def scan(files=None):
+    """返回 (nodes, problems)：nodes 每条 = 一个注册成功的函数"""
+    nodes, problems = [], []
+    for rel in algorithm_files(files):
+        stem = rel.rsplit("/", 1)[-1]
         rel_algo = rel[len(PREFIX):]
         parts = rel_algo.split("/")
         pairs, decos, imps, local = read_file(ROOT / rel)
