@@ -4,6 +4,7 @@ import { PageHeader } from "../../containers/PageHeader";
 import { Button } from "@/widgets";
 import { StockInput } from "@/components/StockInput";
 import { uiText } from "@/layouts/uiText";
+import { RunningOutput } from "../../containers/RunningOutput";
 
 type StepResult = {
   func: string;
@@ -13,17 +14,31 @@ type StepResult = {
   ms: number;
 };
 
-// 链路写死在页面侧：先跑通，参数后续再做成可编辑表单
+// 链路写死在页面侧：每一步只输出一个结论，便于逐步核对
+// 参数一律走后端 params 表，页面不写死阈值
 const STEPS = [
-  {
-    func: "_anchor_d0",
-    params: {
-      segment_days: { segment1_days: 20, segment2_days: 30 },
-      bin_size_days: { bin_size_days: 10 },
-    },
-  },
-  { func: "_anchor_d1", params: { lookback_days: 60 } },
+  { func: "_anchor_d0" },
+  { func: "_anchor_ma60_dir" },
+  { func: "_anchor_ma60_b" },
+  { func: "_anchor_ma60_mono" },
+  { func: "_anchor_ma60_scan" },
+  { func: "_anchor_ma60_cut" },
 ];
+
+const _point = (p: any) => `${p.date}(${p.idx}) ${Number(p.ma60).toFixed(4)}`;
+
+// 一步一行：把 output 压成 k=v，点结构压成 k=日期(位置) 价
+const _sum = (output: Record<string, any>): string => {
+  const out: string[] = [];
+  const push = (k: string, v: any) => {
+    if (v === null || v === undefined) return;
+    if (typeof v !== "object") { out.push(`${k}=${v}`); return; }
+    if ("idx" in v && "ma60" in v) { out.push(`${k}=${_point(v)}`); return; }
+    Object.entries(v).forEach(([k2, v2]) => push(`${k}.${k2}`, v2));
+  };
+  Object.entries(output || {}).forEach(([k, v]) => push(k, v));
+  return out.join("  ");
+};
 
 export function Processing() {
   const [codes, setCodes] = useState<string[]>(["000002"]);
@@ -60,7 +75,7 @@ export function Processing() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-8">
+    <div className="page">
       <PageHeader
         title={uiText.pages.processing.title}
         describe={uiText.pages.processing.describe || "一票串跑锚点链路，逐步返回 JSON。"}
@@ -77,26 +92,16 @@ export function Processing() {
         </Button>
       </div>
 
+
       {msg && <div className="text-xs text-[#f87171] font-mono">{msg}</div>}
 
-      {results.map((r, i) => (
-        <div key={i} className="rounded-lg border border-border bg-card">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="text-xs font-mono text-[#94a3b8]">{i + 1}</span>
-              <span className="text-xs font-semibold text-primary font-mono truncate">{r.slot || "-"}</span>
-              <span className="text-xs text-white/80 font-mono">{r.func}</span>
-            </div>
-            <span className="text-[10px] font-mono text-[#64748b]">{r.ms} ms</span>
-          </div>
-          <div className="px-4 py-2 border-b border-border/50 text-[10px] font-mono text-[#64748b] truncate">
-            {r.path}
-          </div>
-          <pre className="p-4 text-xs font-mono text-[#cbd5e1] whitespace-pre-wrap overflow-x-auto">
-            {JSON.stringify(r.output, null, 2)}
-          </pre>
-        </div>
-      ))}
+      <RunningOutput
+        title={`逐步中间结果 · ${codes[0] || "-"}`}
+        logs={results.map((r, i) =>
+          `${i + 1}. ${r.slot}  ${r.func}  ${r.ms}ms\n   ${_sum(r.output)}`,
+        )}
+        status={running ? "running" : results.length ? "success" : "idle"}
+      />
     </div>
   );
 }
