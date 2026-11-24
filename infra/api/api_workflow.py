@@ -9,9 +9,7 @@ import importlib
 
 from infra.core import db
 from processing.runner import run
-from processing import workflow, feed
-from processing.params import params_of_func
-from processing import stock_pool
+from processing import workflow, read_source, case_pool
 
 # 函数名 → 函数对象：从新契约体系装配（磁盘 .py 是唯一事实，不再扫描老包）
 def load_all_functions():
@@ -55,7 +53,7 @@ async def execute_dag_api(req: DagRequest):
     try:
         # 1. 准备初始上下文
         code = req.code
-        df = feed.fetch_df(code)
+        df = read_source.fetch_df(code)
         initial_context = {"code": code, "df": df}
 
         # 2. 组装执行计划
@@ -64,7 +62,7 @@ async def execute_dag_api(req: DagRequest):
                 
         # 4. 执行 DAG
         plan = workflow.build_plan([n.model_dump() for n in req.nodes], [e.model_dump() for e in req.edges])
-        result = run(plan, flat_registry, initial_context, params_of=params_of_func)
+        result = run(plan, flat_registry, initial_context, params_of=read_source.params_of_func)
         final_context = result["context"]
         trace = result["trace"]
         
@@ -76,10 +74,7 @@ async def execute_dag_api(req: DagRequest):
         return {"status": "error", "msg": str(e)}
 
 
-@router.get("/api/work_orders")
-async def get_work_orders_compat():
-    """兼容旧版前端的请求，返回空列表"""
-    return {"status": "success", "data": []}
+
 
 # ==========================================
 # 3. 案例池
@@ -93,7 +88,7 @@ class CaseStockRequest(BaseModel):
 @router.post("/api/case_stocks")
 async def add_case(payload: CaseStockRequest):
     try:
-        stock_pool.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
+        case_pool.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
         return {"status": "success", "msg": "已加入案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -101,7 +96,7 @@ async def add_case(payload: CaseStockRequest):
 @router.get("/api/case_stocks")
 async def list_cases(tag: str = None):
     try:
-        df = stock_pool.list_case_stocks(tag)
+        df = case_pool.list_case_stocks(tag)
         return {"status": "success", "data": [] if df is None else df.to_dict("records")}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -109,7 +104,7 @@ async def list_cases(tag: str = None):
 @router.delete("/api/case_stocks/{code}")
 async def remove_case(code: str, tag: str = "default"):
     try:
-        stock_pool.remove_case_stock(code, tag)
+        case_pool.remove_case_stock(code, tag)
         return {"status": "success", "msg": "已移出案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

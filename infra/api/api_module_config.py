@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter
 
-from infra.support import config_store
+from processing import store_local
 
 router = APIRouter()
 
@@ -12,7 +12,7 @@ router = APIRouter()
 @router.get("/api/module_config/{module}/latest")
 async def get_latest_config(module: str):
     try:
-        r = config_store.latest(module)
+        r = store_local.latest_module(module)
         return {"status": "success", "def_version": r["def_version"], "payload": r["payload"]}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -43,7 +43,7 @@ async def save_config(module: str, body: dict):
                         except Exception:
                             pass
 
-        saved = config_store.save_module_config(
+        saved = store_local.save_module(
             module=module,
             payload=payload,
             description=body.get("description", "手动保存"),
