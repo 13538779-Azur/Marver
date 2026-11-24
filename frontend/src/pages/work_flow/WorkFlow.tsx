@@ -2,21 +2,21 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Connection, Edge, addEdge, useEdgesState, useNodesState, useReactFlow, ReactFlowProvider,
 } from "@xyflow/react";
-import { ShieldCheck, Save, Plus } from "lucide-react";
-
-import { PageHeader } from "../../containers/PageHeader";
+import { Save, ShieldCheck, Plus } from "lucide-react";
+import { uiText } from "@/layouts/uiText";
+import { PageHeader } from "@/containers/PageHeader";
 import { Button, useToast } from "@/widgets";
-import { DagCanvas } from "../work_order/DagCanvas";
+import { DagCanvas } from "./DagCanvas";
 import { CheckReport, Problem } from "./CheckReport";
 import { NodePicker } from "./NodePicker";
 import { ParamsPane } from "./ParamsPane";
 import { useNodeLibrary } from "./useNodeLibrary";
 
 /**
- * WorkFlow —— 容器只做布局与组装。
+ * WorkFlow —— 页面只做容器：PageHeader + page-bar + 画布区。
  * 状态三摊：useNodeLibrary（可选节点）/ 画布（nodes/edges/selection）/ 工单（plans、save）。
  * 不跑数据：运行属于 Processing，交接物是 runs/workflow/<plan_name>.json。
- * 侧栏（NodePicker / ParamsPane）绝对定位在画布区内，边界即画布区，不遮菜单。
+ * 侧栏绝对定位在画布区内，边界即画布区，不遮导航。
  */
 
 const normalizeNodes = (ns: any[]) => ns.map((n, i) => {
@@ -176,19 +176,22 @@ function WorkflowEditor() {
     () => (selectedNode ? lib.schemaOf(selectedNode.data.type) : []),
     [selectedNode, lib],
   );
+  const planExists = plans.some(p => p.plan_name === planName);
 
   return (
-    <div className="page relative flex flex-col h-screen">
-      <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
-        <PageHeader
-          title="WorkFlow 编排"
-          describe={`当前工单: ${planName || "未保存"}${dirty ? " · 有改动" : ""}`}
-        />
-        <div className="flex items-center gap-3">
+    <div className="page h-screen">
+      <PageHeader
+        title={uiText.nav.workflow}
+        describe={(uiText.pages as any)?.workflow?.describe}
+      />
+
+      <div className="page-bar">
+        <div className="flex items-center gap-2 min-w-0">
           <select
-            value={plans.some(p => p.plan_name === planName) ? planName : ""}
+            value={planExists ? planName : ""}
             onChange={e => loadPlan(e.target.value)}
-            className="field field-box max-w-[220px]"
+            className="field field-box w-60 shrink-0"
+            title="选择已保存工单"
           >
             <option value="">— 选择工单 —</option>
             {plans.map(p => (
@@ -199,25 +202,31 @@ function WorkflowEditor() {
             value={planName}
             onChange={e => { setPlanName(e.target.value); setDirty(true); }}
             placeholder="工单名（留空自动生成）"
-            className="field field-box w-56"
+            className="field field-box w-52 shrink-0"
           />
-          <span className="text-xs text-muted-foreground">
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-xs text-muted-foreground whitespace-nowrap">
             节点 {nodes.length} · 连线 {edges.length}
+            {dirty ? " · 有改动" : ""}
           </span>
-          <Button variant="secondary" onClick={() => setPickerOpen(true)} icon={<Plus className="icon" />}>
-            添加节点
-          </Button>
-          <Button variant="secondary" onClick={handleSave} icon={<Save className="icon" />}>
-            {saving ? "保存中…" : "保存工单"}
-          </Button>
-          <Button variant="primary" onClick={handleCheck} icon={<ShieldCheck className="icon" />}>
-            {checking ? "校验中…" : "静态校验"}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" onClick={() => setPickerOpen(true)} icon={<Plus className="icon" />}>
+              添加节点
+            </Button>
+            <Button variant="secondary" onClick={handleSave} icon={<Save className="icon" />}>
+              {saving ? "保存中…" : "保存工单"}
+            </Button>
+            <Button variant="primary" onClick={handleCheck} icon={<ShieldCheck className="icon" />}>
+              {checking ? "校验中…" : "静态校验"}
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* 画布区：侧栏的上下左右边界都取自这里 */}
-      <div className="flex flex-1 min-h-0 mt-3 relative">
+      <div className="flex flex-1 min-h-0 relative">
         <DagCanvas
           nodes={nodes}
           edges={edges}

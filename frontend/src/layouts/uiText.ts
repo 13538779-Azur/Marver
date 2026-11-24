@@ -16,7 +16,6 @@ export const uiText = {
   nav: {
     processing: "运行中心",
     workflow: "流程编排",
-    workOrder: "工单配置",
     labelParams: "阈值设置",
     labelEditor: "标签编辑",
     arch: "现状盘点",
@@ -29,14 +28,14 @@ export const uiText = {
   /* ── 页面标题、副标题与备注（一页一条） ── */
   pages: {
     processing: { title: "运行中心", subtitle: "", subtitle2: "", subtitle3: "", describe: "不让每一步进黑盒子" },
-    workOrder: { title: "工单配置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    workFlowr: { title: "流程编排", subtitle: "", subtitle2: "", subtitle3: "", describe: "自定义业务流程" },
     labelParams: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     labelEditor: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     arch: { title: "现状盘点", subtitle: "", subtitle2: "", subtitle3: "", describe: "磁盘事实的唯一视图" },
     board: { title: "重构看板", subtitle: "", subtitle2: "", subtitle3: "", describe: "资产重构的过程管理看板" },
-    sync: { title: "数据同步", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
-    frontendCombo: { title: "前端组合", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
-    titleSettings: { title: "标题设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "全局菜单标题文字设置" },
+    sync: { title: "数据同步", subtitle: "", subtitle2: "", subtitle3: "", describe: "源数据的同步" },
+    frontendCombo: { title: "前端组合", subtitle: "", subtitle2: "", subtitle3: "", describe: "前端页面" },
+    titleSettings: { title: "标题设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "全局菜单页面标题文字" },
   },
 
   /* ── 页内局部文案 ── */

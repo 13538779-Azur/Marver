@@ -6,7 +6,6 @@ import TempTest from "@/pages/TempTest";
 const LabelParams = lazy(() => import("@/pages/label/LabelParams").then(m => ({ default: m.LabelParams })));
 const LabelEditor = lazy(() => import("@/pages/label/LabelEditor").then(m => ({ default: m.LabelEditor })));
 const Processing = lazy(() => import("@/pages/processing/Processing").then(m => ({ default: m.Processing })));
-const WorkOrderEditor = lazy(() => import("@/pages/work_order/WorkOrder").then(m => ({ default: m.WorkOrderEditor })));
 const WorkFlow = lazy(() => import("@/pages/work_flow/WorkFlow").then(m => ({ default: m.WorkFlow })));
 const GlobalParams = lazy(() => import("@/pages/system/GlobalParams").then(m => ({ default: m.GlobalParams })));
 const SyncData = lazy(() => import("@/pages/syncdata/SyncData").then(m => ({ default: m.SyncData })));
@@ -29,7 +28,6 @@ export const router = createBrowserRouter([
     path: "/run",
     children: [
       { path: "processing", element: wrap(Processing) },
-      { path: "work-order", element: wrap(WorkOrderEditor) },
       { path: "workflow", element: wrap(WorkFlow) },
     ]
   },
