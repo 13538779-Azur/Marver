@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from infra.core import db
 from infra.support.task_control import request_stop, clear_stop, is_stop_requested
 # 从 api_tasks 导入共享的任务状态字典
-from infra.api.api_tasks import TASKS_DB 
+TASKS_DB: dict = {} 
 from sync_data.fetch_daily import run_download_and_save
 from sync_data.sync import run_metrics_sync
 

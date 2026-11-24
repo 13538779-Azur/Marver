@@ -5,7 +5,7 @@
 """
 from processing import store_local
 
-NAME = "stock_input"
+NAME = "pool"
 
 
 def _load() -> list[dict]:

@@ -1,33 +1,49 @@
 # -*- coding: utf-8 -*-
-"""api_asset_rebuild.py —— 资产扫描与重构任务统一接口"""
+"""infra/api/api_assets.py —— 资产域全部接口（扫描 / 树 / 节点 / 看板 / 红绿灯 / git）
+
+原 api_asset_rebuild.py 的三组职责合回一份文件，防止"改一处散三处"。
+路径与前端 frontend/src/services/serviceAssetRebuild.ts 完全一致。
+
+  GET  /api/assets/scan                    扫描算法资产
+  POST /api/assets/export-plan             导出资产计划
+  GET  /api/assets/architect               架构树数据
+  GET  /api/task-board                     读看板
+  POST /api/task-board                     改看板
+  POST /api/task-board/set-current-task    设当前任务
+  GET  /api/assets/tasks                   读红绿灯
+  POST /api/assets/tasks                   改红绿灯（action / path / node）
+  GET  /api/git/log                        最近提交
+  POST /api/git/execute                    按 last_hash 之后提交
+  GET  /api/assets/nodes                   可进 DAG 的算子（唯一来源 registry）
+"""
 from fastapi import APIRouter, Body
 from pydantic import BaseModel
 
-# 👈 全部从 support 层引入，API 绝对不碰 core
 from infra.support.assets.asset_rebuild import (
     scan_assets,
     get_architect_tree_data,
     get_latest_snapshot,
-    save_snapshot,
     update_board_logic,
     set_current_task_logic,
     update_task_state_logic,
     get_git_logs_data,
-    execute_git_logic
+    execute_git_logic,
 )
 from infra.support.assets.asset_plan_writer import write_asset_plan
-from infra.support.state_light_logic import StateLightLogic
 
 router = APIRouter()
 
-# ================== 资产扫描接口 ==================
+
+# ═══ 1. 扫描 / 导出计划 / 架构树 ═══
 class AssetItem(BaseModel):
     category: str
     file: str
     func: str
 
+
 class ExportPlanRequest(BaseModel):
     items: list[AssetItem]
+
 
 @router.get("/api/assets/scan")
 async def scan_calculator_assets():
@@ -36,14 +52,15 @@ async def scan_calculator_assets():
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
+
 @router.post("/api/assets/export-plan")
 async def export_asset_plan(req: ExportPlanRequest):
     try:
         items = [i.model_dump() for i in req.items]
-        path = write_asset_plan(items)
-        return {"status": "success", "path": path, "count": len(items)}
+        return {"status": "success", "path": write_asset_plan(items), "count": len(items)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
 
 @router.get("/api/assets/architect")
 async def get_architect_tree():
@@ -52,14 +69,15 @@ async def get_architect_tree():
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
-# ================== 任务看板接口 ==================
+
+# ═══ 2. 任务看板 / 红绿灯 ═══
 @router.get("/api/task-board")
 async def read_board():
     try:
-        snapshot = get_latest_snapshot()
-        return {"status": "success", "data": snapshot.get("board", {})}
+        return {"status": "success", "data": get_latest_snapshot().get("board", {})}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+
 
 @router.post("/api/task-board")
 async def update_board(data: dict = Body(...)):
@@ -68,6 +86,7 @@ async def update_board(data: dict = Body(...)):
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
+
 @router.post("/api/task-board/set-current-task")
 async def set_current_task(line_content: str = Body(..., embed=True)):
     try:
@@ -75,41 +94,33 @@ async def set_current_task(line_content: str = Body(..., embed=True)):
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
-# ================== 红绿灯状态接口 ==================
+
 @router.get("/api/assets/tasks")
 async def read_active_tasks():
     try:
-        snapshot = get_latest_snapshot()
-        return {"status": "success", "data": snapshot.get("active_tasks", {})}
+        return {"status": "success", "data": get_latest_snapshot().get("active_tasks", {})}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
-        
+
+
 @router.post("/api/assets/tasks")
 async def update_active_tasks(
     action: str = Body(..., embed=True),
     path: str = Body(..., embed=True),
-    node: dict = Body(None, embed=True)
+    node: dict = Body(None, embed=True),
 ):
     try:
-        # 直接调用 asset_rebuild 里的调度器
-        new_tasks = update_task_state_logic(action, path, node)
-        return {"status": "success", "data": new_tasks}
+        return {"status": "success", "data": update_task_state_logic(action, path, node)}
     except ValueError as e:
         return {"status": "error", "msg": str(e)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
-                
-        # 👈 增加落盘保存
-        board = snapshot.get("board", {})
-        save_snapshot(board, new_tasks)
-        
-        return {"status": "success", "data": new_tasks}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
 
-# ================== Git 记录接口 ==================
+
+# ═══ 3. git ═══
 class GitExecuteRequest(BaseModel):
     last_hash: str = ""
+
 
 @router.get("/api/git/log")
 async def read_git_logs(last_hash: str = ""):
@@ -118,6 +129,7 @@ async def read_git_logs(last_hash: str = ""):
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
+
 @router.post("/api/git/execute")
 async def execute_git_commit(req: GitExecuteRequest):
     try:
@@ -125,10 +137,10 @@ async def execute_git_commit(req: GitExecuteRequest):
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
-# ==================== 节点库（唯一来源：registry） ====================
+
+# ═══ 4. 节点库（唯一来源：registry） ═══
 def _param_schema(params: dict) -> list:
-    """contract.params → 前端可渲染的 [{key, type, default, desc}]
-    值写字符串 = 纯说明；写 dict = 带类型与默认值"""
+    """contract.params → [{key, type, default, desc}]"""
     out = []
     for k, v in (params or {}).items():
         if isinstance(v, dict):

@@ -1,36 +1,38 @@
 # -*- coding: utf-8 -*-
-"""Infra/api/api_workflow.py —— 流程编排与执行域"""
+"""infra/api/api_workflow.py —— 编排（图纸）+ 运行（执行）+ 股票池"""
+import importlib
+from typing import Any, Dict, List
+
 from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel
-from typing import List, Dict, Any
-import json
-import importlib
 
-from infra.core import db
+from processing import workflow, read_source, stock_input, store_local
 from processing.runner import run
-from processing import workflow, read_source, stock_input
+from infra.support.run_id import gen_run_id
 
-# 函数名 → 函数对象：从新契约体系装配（磁盘 .py 是唯一事实，不再扫描老包）
-def load_all_functions():
+
+# ═══ 函数名 → 函数对象 / 元信息（磁盘 .py 是唯一事实） ═══
+def load_registry():
     from infra.contracts.registry import build
-    registry = {}
+    reg, meta = {}, {}
     for node in build()["nodes"]:
         mod = importlib.import_module(node["path"][:-3].replace("/", "."))
         fn = getattr(mod, node["func"], None)
         if fn is None:
             print(f"⚠️ {node['path']} 里取不到 {node['func']}")
             continue
-        registry[node["func"]] = fn
-    return registry
+        reg[node["func"]] = fn
+        meta[node["func"]] = node
+    return reg, meta
 
-ALL_REGISTRY = load_all_functions()
+
+REGISTRY, META = load_registry()
 
 router = APIRouter()
 
-# ==========================================
-# 1. 数据模型定义
-# ==========================================
+
+# ═══ 数据模型 ═══
 class NodeModel(BaseModel):
     id: str
     type: str
@@ -43,68 +45,130 @@ class EdgeModel(BaseModel):
 class DagRequest(BaseModel):
     nodes: List[NodeModel]
     edges: List[EdgeModel]
-    code: str = "600272"
+    code: str = "000002"
+    plan_name: str = ""
+    universe: str = "singel"
 
-# ==========================================
-# 2. 执行 API
-# ==========================================
-@router.post("/api/dag/execute")
-async def execute_dag_api(req: DagRequest):
-    try:
-        # 1. 准备初始上下文
-        code = req.code
-        df = read_source.fetch_df(code)
-        initial_context = {"code": code, "df": df}
+class PlanSaveRequest(BaseModel):
+    nodes: List[NodeModel]
+    edges: List[EdgeModel]
+    name: str = ""
+    description: str = ""
 
-        # 2. 组装执行计划
-        # 3. 直接使用动态加载的物理函数注册表
-        flat_registry = ALL_REGISTRY
-                
-        # 4. 执行 DAG
-        plan = workflow.build_plan([n.model_dump() for n in req.nodes], [e.model_dump() for e in req.edges])
-        result = run(plan, flat_registry, initial_context, params_of=read_source.params_of_func)
-        final_context = result["context"]
-        trace = result["trace"]
-        
-        if "df" in final_context:
-            final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
-            
-        return jsonable_encoder({"status": "success", "msg": "DAG 执行成功", "trace": trace, "context": final_context})
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-
-
-
-# ==========================================
-# 3. 案例池
-# ==========================================
-class CaseStockRequest(BaseModel):
+class StockRequest(BaseModel):
     code: str
     name: str
     tag: str = "default"
     note: str = ""
 
-@router.post("/api/case_stocks")
-async def add_case(payload: CaseStockRequest):
+
+def _last_file(nodes) -> str:
+    """默认工单名取最后一步的 .py 文件名。"""
+    for n in reversed(list(nodes)):
+        m = META.get(n.type if hasattr(n, "type") else n.get("type")) or {}
+        if m.get("file"):
+            return m["file"]
+    return "workflow"
+
+
+# ═══ 1. 执行 ═══
+@router.post("/api/workflow/run")
+@router.post("/api/dag/execute", include_in_schema=False)
+async def execute_dag_api(req: DagRequest):
     try:
-        stock_input.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
-        return {"status": "success", "msg": "已加入案例池"}
+        nodes = [n.model_dump() for n in req.nodes]
+        edges = [e.model_dump() for e in req.edges]
+        plan = workflow.build_plan(nodes, edges)
+
+        run_id = gen_run_id()
+        plan_name = store_local.save_plan(
+            {"nodes": nodes, "edges": edges, "plan": plan},
+            name=req.plan_name.strip(),
+            last_file=_last_file(nodes), run_id=run_id,
+        )["plan_name"]
+
+        code = req.code
+        initial_context = {"code": code, "df": read_source.fetch_df(code)}
+
+        result = run(plan, REGISTRY, initial_context,
+                     params_of=read_source.params_of_func,
+                     run_id=run_id, plan_name=plan_name, meta=META)
+
+        snap = result["snapshot"]
+        snap["universe"] = req.universe
+        snap["params"] = {s["func"]: read_source.params_of_func(s["func"]) for s in snap["steps"]}
+        saved = store_local.save_run(run_id, snap, result["trace"])
+
+        final_context = result["context"]
+        if "df" in final_context:
+            final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
+
+        return jsonable_encoder({
+            "status": result["status"],
+            "msg": "DAG 执行成功" if result["status"] == "ok" else f"在 {result['failed_at']} 失败",
+            "run_id": run_id,
+            "plan_name": plan_name,
+            "run_dir": saved["run_dir"],
+            "files": [f.split("/")[-1] for f in saved["files"]],
+            "failed_at": result["failed_at"],
+            "trace": result["trace"],
+            "context": final_context,
+        })
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+
+
+# ═══ 2. 工单保存 / 列表 ═══
+@router.post("/api/workflow/save")
+async def save_plan_api(req: PlanSaveRequest):
+    try:
+        nodes = [n.model_dump() for n in req.nodes]
+        edges = [e.model_dump() for e in req.edges]
+        plan = workflow.build_plan(nodes, edges)
+        r = store_local.save_plan(
+            payload={"nodes": nodes, "edges": edges, "plan": plan},
+            name=req.name, last_file=_last_file(nodes),
+            description=req.description,
+        )
+        return {"status": "success", "plan_name": r["plan_name"], "path": r["path"]}
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+
+
+@router.get("/api/workflow/plans")
+async def list_plans_api():
+    return {"status": "success", "data": store_local.list_plans()}
+
+
+@router.get("/api/workflow/plan/{name}")
+async def load_plan_api(name: str):
+    body = store_local.load_plan(name)
+    if not body:
+        return {"status": "error", "msg": "工单不存在"}
+    return {"status": "success", "data": body}
+
+
+# ═══ 3. 股票池 ═══
+@router.post("/api/stock_input")
+async def add_stock_api(payload: StockRequest):
+    try:
+        return {"status": "success", "data": stock_input.add_stock(
+            payload.code, payload.name, payload.tag, payload.note)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
-@router.get("/api/case_stocks")
-async def list_cases(tag: str = None):
+
+@router.get("/api/stock_input")
+async def list_stocks_api(tag: str = None):
     try:
-        df = stock_input.list_case_stocks(tag)
-        return {"status": "success", "data": [] if df is None else df.to_dict("records")}
+        return {"status": "success", "data": stock_input.list_stocks(tag)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
-@router.delete("/api/case_stocks/{code}")
-async def remove_case(code: str, tag: str = "default"):
+
+@router.delete("/api/stock_input/{code}")
+async def remove_stock_api(code: str, tag: str = "default"):
     try:
-        stock_input.remove_case_stock(code, tag)
-        return {"status": "success", "msg": "已移出案例池"}
+        return {"status": "success", "data": stock_input.remove_stock(code, tag)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

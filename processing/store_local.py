@@ -1,71 +1,178 @@
 # -*- coding: utf-8 -*-
-"""store_local.py —— processing 的唯一本地存储出口（模块配置 / 记录表）
+"""store_local.py —— processing 的唯一本地存储出口
 
-数据路径只在这里决定：模块配置在 data/module_config/<module>/，
-记录表在 data/records/<name>.json。将来换表只换这里。
+三个入口，全部落在 data/runs/ 下：
+  工单图纸   runs/workflow/<plan_name>.json
+  列表/记录  runs/stock_input/<name>.json
+  运行结果   runs/output/<stamp>/snapshot_<stamp>.json
+                            <plan_name>__<func>__<stamp>.json
+
+时间戳口径：外部 run_id 保持 YYMMDD_HHMM（gen_run_id 的原样输出），
+落盘一律经 stamp() 截成 MMDD_HHMM；由此保证 run_id 唯一、路径短。
+将来换表只换这里。
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
+import re
 
 from infra.core.paths import DATA_DIR
 from infra.contracts.tools.time_utils import make_timestamp
 
-CONFIG_DIR = os.path.join(DATA_DIR, "module_config")
-RECORD_DIR = os.path.join(DATA_DIR, "records")
+RUNS_DIR = os.path.join(DATA_DIR, "runs")
+PLAN_DIR = os.path.join(RUNS_DIR, "workflow")
+STOCK_DIR = os.path.join(RUNS_DIR, "stock_input")
+OUTPUT_DIR = os.path.join(RUNS_DIR, "output")
+
+_ILLEGAL = re.compile(r'[\\/:*?"<>|\s]+')
 
 
+# ═══ 基础设施 ═══
 def _ensure(path: str) -> str:
     os.makedirs(path, exist_ok=True)
     return path
 
 
-# ═══ 模块配置（图纸等） ═══
-def save_module(module: str, payload, description: str = "") -> dict:
-    def_version = f"{module}_{make_timestamp()}"
-    base = _ensure(os.path.join(CONFIG_DIR, module))
-    body = {"module": module, "def_version": def_version,
-            "description": description, "payload": payload}
-    for name in (f"{def_version}.json", "latest.json"):
-        with open(os.path.join(base, name), "w", encoding="utf-8") as f:
-            json.dump(body, f, ensure_ascii=False, indent=2)
-    return {"def_version": def_version, "payload": payload}
+def _write(path: str, body) -> str:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(body, f, ensure_ascii=False, indent=2)
+    return path
 
 
-def latest_module(module: str) -> dict:
-    path = os.path.join(CONFIG_DIR, module, "latest.json")
+def _read(path: str):
     if not os.path.exists(path):
-        return {"def_version": None, "payload": None}
-    with open(path, encoding="utf-8") as f:
-        body = json.load(f)
-    return {"def_version": body.get("def_version"), "payload": body.get("payload")}
-
-
-# ═══ 记录表（案例池等） ═══
-def _record_path(name: str) -> str:
-    return os.path.join(_ensure(RECORD_DIR), f"{name}.json")
-
-
-def save_records(name: str, rows) -> dict:
-    rows = list(rows or [])
-    with open(_record_path(name), "w", encoding="utf-8") as f:
-        json.dump(rows, f, ensure_ascii=False, indent=2)
-    return {"name": name, "count": len(rows)}
-
-
-def load_records(name: str) -> list:
-    path = _record_path(name)
-    if not os.path.exists(path):
-        return []
+        return None
     with open(path, encoding="utf-8") as f:
         try:
             return json.load(f)
         except json.JSONDecodeError:
-            return []
+            return None
+
+
+def stamp(run_id: str) -> str:
+    """统一时间戳口径：T_YYMMDD_HHMM / YYMMDD_HHMM → MMDD_HHMM。"""
+    core = re.sub(r"[^0-9_]", "", run_id or "").lstrip("_")
+    return core[2:] if len(core) > 9 else core
+
+
+def _safe_name(name: str, limit: int = 48) -> str:
+    """只做落盘安全清洗，不改语义；中文保留。"""
+    return _ILLEGAL.sub("_", (name or "").strip())[:limit]
+
+
+def _dedupe(path: str) -> str:
+    """同名不覆盖：foo.json → foo_2.json → foo_3.json。"""
+    if not os.path.exists(path):
+        return path
+    stem, ext = os.path.splitext(path)
+    i = 2
+    while os.path.exists(f"{stem}_{i}{ext}"):
+        i += 1
+    return f"{stem}_{i}{ext}"
+
+
+def plan_name(last_file: str, run_id: str | None = None) -> str:
+    """默认工单名 = 最后一步文件名（去 .py） + MMDD_HHMM。"""
+    stem = last_file[:-3] if last_file.endswith(".py") else last_file
+    return f"{stem}_{stamp(run_id or make_timestamp())}"
+
+
+# ═══ 工单图纸 ═══
+def save_plan(payload, name: str = "", last_file: str = "",
+              run_id: str | None = None, description: str = "") -> dict:
+    """name 为空则按 last_file + MMDD_HHMM 自动生成；返回最终 plan_name。"""
+    run_id = run_id or make_timestamp()
+    name = _safe_name(name) or plan_name(last_file, run_id)
+    path = _dedupe(os.path.join(_ensure(PLAN_DIR), f"{name}.json"))
+    name = os.path.basename(path)[:-len(".json")]
+    body = {
+        "plan_name": name,
+        "run_id_at_save": run_id,
+        "saved_at": make_timestamp(),
+        "description": description,
+        "payload": payload,
+    }
+    _write(path, body)
+    return {"plan_name": name, "path": path}
+
+
+def load_plan(name: str) -> dict | None:
+    return _read(os.path.join(PLAN_DIR, f"{_safe_name(name)}.json"))
+
+
+def list_plans() -> list[dict]:
+    rows = []
+    for p in sorted(glob.glob(os.path.join(PLAN_DIR, "*.json")), key=os.path.getmtime):
+        body = _read(p) or {}
+        rows.append({"plan_name": body.get("plan_name", os.path.basename(p)[:-5]),
+                     "saved_at": body.get("saved_at"),
+                     "description": body.get("description", ""),
+                     "path": p})
+    return rows
+
+
+# 兼容旧调用（api_module_config 仍用这两个名字）
+def save_module(module: str, payload, description: str = "") -> dict:
+    r = save_plan(payload, name="", last_file=module, description=description)
+    return {"def_version": r["plan_name"], "payload": payload}
+
+
+def latest_module(module: str) -> dict:
+    files = sorted(glob.glob(os.path.join(PLAN_DIR, f"{_safe_name(module)}_*.json")),
+                   key=os.path.getmtime)
+    if not files:
+        return {"def_version": None, "payload": None}
+    body = _read(files[-1]) or {}
+    return {"def_version": body.get("plan_name"), "payload": body.get("payload")}
+
+
+# ═══ 股票池 / 记录表 ═══
+def _record_path(name: str) -> str:
+    return os.path.join(_ensure(STOCK_DIR), f"{_safe_name(name)}.json")
+
+
+def save_records(name: str, rows) -> dict:
+    rows = list(rows or [])
+    _write(_record_path(name), rows)
+    return {"name": name, "count": len(rows)}
+
+
+def load_records(name: str) -> list:
+    return _read(_record_path(name)) or []
 
 
 def append_record(name: str, row: dict) -> dict:
     rows = load_records(name)
     rows.append(row)
     return save_records(name, rows)
+
+
+# ═══ 运行结果 ═══
+def run_dir(run_id: str) -> str:
+    return _ensure(os.path.join(OUTPUT_DIR, stamp(run_id)))
+
+
+def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
+    """snapshot 记本次用了哪份工单、起止时间、每步状态；
+    steps 为每步输出，文件名 <plan_name>__<func>__<stamp>.json。"""
+    st = stamp(run_id)
+    base = run_dir(run_id)
+    written = []
+
+    if snapshot is not None:
+        written.append(_write(os.path.join(base, f"snapshot_{st}.json"), snapshot))
+
+    plan = (snapshot or {}).get("plan_name", "plan")
+    for s in (steps or []):
+        func = s.get("func") or "step"
+        body = {"run_id": run_id, "stamp": st, "plan_name": plan,
+                "func": func, "emit": s.get("emit"),
+                "status": s.get("status", "ok"), "ms": s.get("ms"),
+                "output": s.get("output")}
+        if s.get("error"):
+            body["error"] = s["error"]
+        written.append(_write(os.path.join(base, f"{plan}__{func.lstrip('_')}__{st}.json"), body))
+
+    return {"run_dir": base, "files": written}
