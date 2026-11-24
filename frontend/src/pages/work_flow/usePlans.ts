@@ -1,9 +1,10 @@
 /**
  * usePlans —— 工单（图纸）清单与保存。只管"哪张图纸、存没存"。
+ * 保存可显式传名字（弹层输入），不传则用当前名；空串交给后端自动命名。
  */
 import { useCallback, useState } from "react";
 
-import { listPlans, loadPlan, latestPlan, savePlan, type PlanPayload } from "@/services/workflow";
+import { listPlans, loadPlan, latestPlan, savePlan, type PlanPayload } from "@/services/workFlow";
 
 export function usePlans() {
   const [plans, setPlans] = useState<string[]>([]);
@@ -40,12 +41,18 @@ export function usePlans() {
     } catch { return null; }
   }, []);
 
-  const save = useCallback(async (
-    nodes: any[], edges: any[],
-  ): Promise<{ ok: boolean; name?: string; msg?: string }> => {
+  /**
+   * name 未传 → 沿用当前工单名；显式传空串 → 让后端自动命名。
+   */
+  const save = useCallback(async (input: {
+    name?: string;
+    nodes: any[];
+    edges: any[];
+  }): Promise<{ ok: boolean; name?: string; msg?: string }> => {
+    const target = (input.name ?? planName).trim();
     setSaving(true);
     try {
-      const d = await savePlan(planName.trim(), nodes, edges);
+      const d = await savePlan(target, input.nodes, input.edges);
       setPlanName(d.plan_name);
       setDirty(false);
       await reload();

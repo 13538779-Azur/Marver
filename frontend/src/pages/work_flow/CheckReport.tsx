@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, CircleCheck, CircleAlert, TriangleAlert } from "lucide-react";
 
-export type Problem = {
-  level: "error" | "warn";
-  func?: string | null;
-  code: string;      // structure / registry / type / emit / depend / params
-  msg: string;
-};
+import type { Problem } from "@/services/workFlow";
+export type { Problem };
 
 const CODE_LABEL: Record<string, string> = {
   structure: "结构",

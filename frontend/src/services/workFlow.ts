@@ -6,6 +6,20 @@
 export type PlanBrief = { plan_name: string; saved_at?: string };
 export type PlanPayload = { nodes: any[]; edges: any[] };
 
+/** 校验问题条目：契约住服务层，显示层只消费 */
+export type Problem = {
+  level: "error" | "warn";
+  func?: string;
+  code: string;
+  msg: string;
+};
+
+export type CheckReportData = {
+  ok: boolean;
+  order?: string[];
+  problems?: Problem[];
+};
+
 async function unwrap(res: Response): Promise<any> {
   let body: any = {};
   try { body = await res.json(); } catch { throw new Error(`接口返回异常（HTTP ${res.status}）`); }

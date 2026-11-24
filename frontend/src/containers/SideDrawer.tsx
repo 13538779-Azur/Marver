@@ -75,7 +75,7 @@ export function SideDrawer({
           >
             <span className="text-muted-foreground">{icon}</span>
             <span
-              className="text-[11px] text-muted-foreground tracking-widest"
+              className="type-meta text-muted-foreground tracking-widest"
               style={{ writingMode: "vertical-rl" }}
             >
               {title}

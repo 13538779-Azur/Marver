@@ -1,11 +1,10 @@
 /**
  * usePlanCheck —— 静态校验。只发 nodes/edges，不跑数据。
+ * 类型全部来自 services/workFlow.ts，不反向依赖显示层。
  */
 import { useCallback, useState } from "react";
 
-import { checkPlan } from "@/services/workflow";
-import type { Problem } from "./CheckReport";
-export type CheckReportData = { ok: boolean; order?: string[]; problems?: Problem[] };
+import { checkPlan, type CheckReportData } from "@/services/workFlow";
 
 export function usePlanCheck() {
   const [report, setReport] = useState<CheckReportData | null>(null);

@@ -11,6 +11,7 @@ import { PageHeader } from "@/containers/PageHeader";
 import { uiText } from "@/layouts/uiText";
 import { DagCanvas } from "./DagCanvas";
 import { PlanBar } from "./PlanBar";
+import { SavePlanDialog } from "./SavePlanDialog";
 import { NodePicker } from "./NodePicker";
 import { ParamsPane } from "./ParamsPane";
 import { CheckReport } from "./CheckReport";
@@ -26,6 +27,7 @@ function WorkflowEditor() {
   const graph = useGraph({ onChange: plans.markDirty });
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
   const { showToast } = useToast();
 
   // 仅挂载时拉一次：进页面先恢复最近一张图纸，再拉清单
@@ -55,10 +57,14 @@ function WorkflowEditor() {
     setPickerOpen(false);
   };
 
-  const handleSave = async () => {
-    const r = await plans.save(graph.nodes, graph.edges);
-    if (r.ok) showToast({ type: "success", title: "保存成功", message: `已存入工单：${r.name}` });
-    else showToast({ type: "error", title: "保存失败", message: r.msg || "未知错误" });
+  const handleSaveConfirm = async (name: string) => {
+    const r = await plans.save({ name, nodes: graph.nodes, edges: graph.edges });
+    if (r.ok) {
+      setSaveOpen(false);
+      showToast({ type: "success", title: "保存成功", message: `已存入工单：${r.name}` });
+    } else {
+      showToast({ type: "error", title: "保存失败", message: r.msg || "未知错误" });
+    }
   };
 
   const handleCheck = async () => {
@@ -83,7 +89,7 @@ function WorkflowEditor() {
         nodeCount={graph.nodes.length}
         edgeCount={graph.edges.length}
         onLoad={handleLoad}
-        onSave={handleSave}
+        onSave={() => setSaveOpen(true)}
         onCheck={handleCheck}
       />
 
@@ -123,6 +129,14 @@ function WorkflowEditor() {
       <div className="border-t border-border/50 pt-3">
         <CheckReport report={report} onPick={func => func && graph.select(func)} />
       </div>
+
+      <SavePlanDialog
+        open={saveOpen}
+        initialName={plans.planName}
+        saving={plans.saving}
+        onCancel={() => setSaveOpen(false)}
+        onConfirm={handleSaveConfirm}
+      />
     </div>
   );
 }
