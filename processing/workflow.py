@@ -12,7 +12,7 @@ plan：
 from __future__ import annotations
 
 # 初始上下文里天然可用的列（由 Processing 在运行前注入）
-INIT_FIELDS = {"code", "df"}
+INIT_FIELDS = {"code", "df", "open", "high", "low", "close", "volume", "amount"}
 
 
 def build_plan(nodes, edges) -> dict:
@@ -111,27 +111,45 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
             ancestors(p, seen)
         return seen
 
+    def _is_node_key(x):
+        return bool((meta.get(x) or {}).get("is_node"))
+
+    def _emits(f):
+        return set(((meta.get(f) or {}).get("contract") or {}).get("emit") or [])
+
     for f in order:
         need = set(((meta.get(f) or {}).get("contract") or {}).get("depend_on") or [])
         need -= INIT_FIELDS
-        have: set[str] = set()
-        for a in ancestors(f):
-            have |= set(((meta.get(a) or {}).get("contract") or {}).get("emit") or [])
-        miss = sorted(need - have)
-        if miss:
-            add("error", f, "depend", f"上游缺字段：{', '.join(miss)}")
+        ancs = ancestors(f)
+        have = set()
+        for a in ancs:
+            have |= _emits(a)
+        missing_funcs, missing_fields, missing_unknown = [], [], []
+        for item in sorted(need):
+            if item in meta:
+                if _is_node_key(item) and item not in ancs:
+                    missing_funcs.append(item)
+                # 纯函数（is_node=False）：存在于 registry 即视为满足
+            elif item not in have:
+                missing_unknown.append(item)
 
+            if missing_funcs:
+                add("error", f, "depend", f"缺少上游算子：{', '.join(missing_funcs)}")
+            if missing_unknown:
+                add("error", f, "depend", f"未注册依赖：{', '.join(missing_unknown)}")
     # 5 必要参数
     for f in order:
         spec = ((meta.get(f) or {}).get("contract") or {}).get("params") or {}
         base = (params_of(f) if params_of else {}) or {}
-        given = {**base, **(node_map.get(f) or {})}
+        node = node_map.get(f) or {}
+        given = {**base, **(node.get("params") or {})}
         for k, v in spec.items():
-            if k in given:
+            if given.get(k) is not None:
                 continue
             default = v.get("default") if isinstance(v, dict) else None
-            if default is None:
-                add("warn", f, "params", f"必要参数 {k} 未设值")
+            if default is not None:
+                continue
+            add("warn", f, "params", f"必要参数 {k} 未设值且无默认值")
 
     ok = not any(p["level"] == "error" for p in problems)
     return {"ok": ok, "order": order, "problems": problems}

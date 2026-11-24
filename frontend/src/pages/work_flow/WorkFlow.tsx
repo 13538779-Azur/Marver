@@ -131,9 +131,7 @@ function WorkflowEditor() {
         />
       </div>
 
-      <div className="border-t border-border/50 pt-3">
-        <CheckReport report={report} onPick={func => func && graph.select(func)} />
-      </div>
+      <CheckReport report={report} />
 
       <SavePlanDialog
         open={saveOpen}

@@ -58,6 +58,6 @@ _anchor_d0.__contract__ = {
         "bin_size_days": "统计分箱天数",
     },
     "emit": ["d0_idx", "d0_date", "d0_close", "d0_ma60", "d0_dist_end", "find_d0_stats"],
-    "depend_on": ["_standard_stats"],
+    "depend_on": ["_bin_range"],
     "rules": ["df 空或第二段为空时返回空 dict", "两段最低点取更低者为 D0"],
 }

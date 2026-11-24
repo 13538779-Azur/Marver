@@ -1,6 +1,7 @@
 /**
  * useNodeLibrary —— 可选节点（算子）清单
  * 唯一来源：GET /api/assets/nodes（后端由 registry 过滤 is_node=True）
+ * 接口返回的是 registry 原始条目（func / contract.*），这里归一成 NodeMeta。
  * 不含画布状态；只提供清单与按 key 取 schema。
  */
 import { useCallback, useEffect, useState } from "react";
@@ -10,6 +11,7 @@ export type ParamField = {
   type: string;          // text | number | ...
   default: any;
   desc: string;
+  required: boolean;
 };
 
 export type NodeMeta = {
@@ -17,11 +19,50 @@ export type NodeMeta = {
   display_name: string;
   label?: string;
   slot?: string;
-  path: string;
+  path?: string;
+  file?: string;
   schema: ParamField[];
   emit: string[];
   depend_on: string[];
 };
+
+/** contract.params 可能是 {k: {type, default, desc}} 也可能是 {k: 10}，两种都铺平 */
+function flattenParams(p: any): ParamField[] {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return [];
+  return Object.entries(p).map(([key, v]: [string, any]) => {
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const d = v.default ?? null;
+      return {
+        key,
+        type: v.type ?? (typeof d === "number" ? "number" : "text"),
+        default: d,
+        desc: v.desc ?? v.description ?? "",
+        required: v.required ?? (d === null),
+      };
+    }
+    return {
+      key,
+      type: typeof v === "number" ? "number" : "text",
+      default: v ?? null,
+      desc: "",
+      required: v == null,
+    };
+  });
+}
+
+function normalize(n: any): NodeMeta {
+  const c = n.contract || {};
+  return {
+    key: n.key ?? n.func ?? n.id,
+    display_name: n.display_name ?? c.display_name ?? n.func ?? n.id,
+    slot: n.slot ?? c.slot ?? "",
+    path: n.path ?? "",
+    file: n.file ?? "",
+    schema: Array.isArray(n.schema) ? n.schema : flattenParams(n.params ?? c.params),
+    emit: n.emit ?? c.emit ?? [],
+    depend_on: n.depend_on ?? c.depend_on ?? [],
+  };
+}
 
 export function useNodeLibrary() {
   const [nodes, setNodes] = useState<NodeMeta[]>([]);
@@ -33,12 +74,13 @@ export function useNodeLibrary() {
     fetch("/api/assets/nodes")
       .then(r => r.json())
       .then(d => {
-        if (d.status === "success") {
-          setNodes(d.nodes || []);
-          setError("");
-        } else {
+        if (d.status !== "success") {
           setError(d.msg || "节点清单加载失败");
+          return;
         }
+        const raw = d.nodes ?? d.data ?? [];
+        setNodes(Array.isArray(raw) ? raw.map(normalize) : []);
+        setError("");
       })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
@@ -47,10 +89,7 @@ export function useNodeLibrary() {
   useEffect(() => { reload(); }, [reload]);
 
   const byKey = useCallback((key: string) => nodes.find(n => n.key === key), [nodes]);
-  const schemaOf = useCallback(
-    (key: string): ParamField[] => byKey(key)?.schema ?? [],
-    [byKey],
-  );
+  const schemaOf = useCallback((key: string): ParamField[] => byKey(key)?.schema ?? [], [byKey]);
 
   return { nodes, loading, error, reload, byKey, schemaOf };
 }
