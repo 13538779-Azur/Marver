@@ -38,6 +38,7 @@ export function NodePicker({
 
   return (
     <SideDrawer
+      trigger="hover"
       open={open}
       onOpen={onOpen}
       onClose={onClose}

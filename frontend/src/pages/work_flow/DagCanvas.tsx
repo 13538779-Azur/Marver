@@ -6,16 +6,15 @@ import {
   Position,
 } from "@xyflow/react";
 
-const CustomNode = ({ data }: any) => {
-  return (
-    <div className="bg-card border border-border rounded-md px-3 py-2 shadow-sm w-40 text-center cursor-pointer hover:border-primary/70 transition-colors">
-      <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 bg-blue-500 -left-1.5" />
-      <div className="text-xs font-bold text-foreground truncate">{data.label}</div>
-      <div className="text-xs text-[#94a3b8] mt-0.5 truncate font-mono">{data.type}</div>
-      <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 bg-green-500 -right-1.5" />
-    </div>
-  );
-};
+/** 节点卡片：紧凑尺寸（原 w-40 / py-2 偏大），圆角与色值全部走令牌 */
+const CustomNode = ({ data }: any) => (
+  <div className="bg-card border border-border rounded-[var(--radius)] px-2.5 py-1.5 w-32 text-center cursor-pointer hover:border-primary/70 transition-colors">
+    <Handle type="target" position={Position.Left} className="w-2 h-2 bg-primary -left-1" />
+    <div className="text-xs font-bold text-foreground truncate">{data.label}</div>
+    <div className="type-meta text-muted-foreground truncate">{data.type}</div>
+    <Handle type="source" position={Position.Right} className="w-2 h-2 bg-success -right-1" />
+  </div>
+);
 
 // v12 的节点样式由 CSS 变量控制，默认白底；这里让外壳透明，样式交给我们自己的节点
 const FLOW_STYLE = {
@@ -24,15 +23,15 @@ const FLOW_STYLE = {
   "--xy-node-color": "inherit",
   "--xy-node-boxshadow-hover": "none",
   "--xy-node-boxshadow-selected": "none",
-  "--xy-handle-background-color": "#3b82f6",
-  "--xy-handle-border-color": "#3b82f6",
+  "--xy-handle-background-color": "hsl(var(--primary))",
+  "--xy-handle-border-color": "hsl(var(--primary))",
 } as React.CSSProperties;
 
 const nodeTypes = { custom: CustomNode };
 
 export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect, onNodeClick }: any) {
   return (
-    <div className="flex-1 border border-border/50 rounded-xl bg-background overflow-hidden relative">
+    <div className="flex-1 border border-border/50 rounded-[var(--radius)] bg-background overflow-hidden relative">
       <ReactFlow
         style={FLOW_STYLE}
         nodes={nodes}
@@ -43,11 +42,12 @@ export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnec
         onNodeClick={onNodeClick}
         nodeTypes={nodeTypes}
         fitView
+        fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
         minZoom={0.2}
         proOptions={{ hideAttribution: true }}
       >
         <Controls className="bg-card border-border/50 fill-foreground shadow-sm" />
-        <Background gap={16} color="#2d2d2d" size={2} />
+        <Background gap={16} color="hsl(var(--border))" size={2} />
       </ReactFlow>
     </div>
   );

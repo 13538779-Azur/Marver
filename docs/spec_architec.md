@@ -36,29 +36,37 @@
 - 回测 BackTest（运用 PrevTest 结论，在历史数据中持续修正）
 - 预测 ForeCast（运用 BackTest 结论，在实盘中预测并持续修正）
 - 实盘 LiveTrade（运用 ForeCast 结论，实盘操作）
-5. 全局架构及职能边界（以页面ArchitectTree为准）
+5. 全局架构及职能边界
 Marver
 ├── infra/ 基础设施
 │   ├── core/        全局基础基座；严禁出现任何业务
 │   │   ├── db.py  全局唯一的数据库接口；只做连接/query / execute
 │   │   └──  api/         网关，按业务域划分
 │   ├── contracts/   契约层
-│   └──  support/     全局支撑+Asset_Rebuild模块
+│   │   ├── rules/  备用规则
+│   │   ├── schema/  契约文件
+│   │   └── tools/  契约层工具
+│   └── support/     全局支撑
+│                   └── Assets/    全局重构管理模块
 ├── sync_data/  源数据处理
-├── factory/  核心业务进程，待改造成“运行中心”
-│   ├── work_order + process = 状态机。work_order 是 editor，process 是 executor
-│   ├── DAG 流程编排可视化工具
-├── calculators/  算子中心
-│   ├── functions 四类函数（最小单元），解耦中。
-│   │      ├── 原则：自注册、包含函数名、依赖及输出标的。
-│   │      ├── calc        纯数学计算，输出数值；
-│   │      ├── verify      逻辑判断，决定逻辑树的走向；
-│   │      ├── evaluate    用于比较“对抗/边缘/合理”的函数；
-│   │      └── classify    类型分辨；输出标签；
+├── processing/  核心业务进程，“运行中心”
+│   └──work_flow + processing = 状态机。work_flow 是 editor，process 是 executor
+├── algorithm/  算子中心
+│   ├── calculators/  基础算子
 │   ├── operators/ 算子，为流程节点
 │   └── label 标签模块
 ├──  frontend/ 前端 与后端业务一一映射（同处解耦中）
-└── Qlib_src  (qlib 源码，已完成 adapter 伪代码）
+│   ├── main/  主入口 
+│   │       ├── index.css 全局令牌
+│   │       └── config/ 全局配置 多个css
+│   ├── src/  源代码 
+│   │       ├── services/ 取数/写入服务
+│   │       ├── layouts/ 页面布局、自定义文字
+│   │       ├── components/ 公共重型组件
+│   │       ├── containers/ 公共容器
+│   │       ├── hooks/ 公共钩子
+│   │       └── pages/ 二级菜单页面，子文件夹包含页面专用组件及use
+└── qlib_src  (qlib 源码，已完成 adapter 伪代码）
 
 ## 四、数据
 1. 数据的安全、规范、及持续运行是第一要务。
