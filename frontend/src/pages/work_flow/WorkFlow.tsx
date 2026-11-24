@@ -7,19 +7,18 @@ import { ShieldCheck, Save, Plus } from "lucide-react";
 import { PageHeader } from "../../containers/PageHeader";
 import { Button, useToast } from "@/widgets";
 import { DagCanvas } from "../work_order/DagCanvas";
-import { ParamsPane } from "./ParamsPane";
 import { CheckReport, Problem } from "./CheckReport";
 import { NodePicker } from "./NodePicker";
+import { ParamsPane } from "./ParamsPane";
 import { useNodeLibrary } from "./useNodeLibrary";
 
 /**
  * WorkFlow —— 容器只做布局与组装。
- * 状态分三摊：useNodeLibrary（可选节点）/ 画布（nodes/edges/selection）/ 工单（plans、save）。
- * 不跑数据：数据运行属于 Processing，交接物是 runs/workflow/<plan_name>.json。
+ * 状态三摊：useNodeLibrary（可选节点）/ 画布（nodes/edges/selection）/ 工单（plans、save）。
+ * 不跑数据：运行属于 Processing，交接物是 runs/workflow/<plan_name>.json。
+ * 侧栏（NodePicker / ParamsPane）绝对定位在画布区内，边界即画布区，不遮菜单。
  */
 
-// 后端旧图纸只保留 id/type/params，react-flow 必须有 position
-// type 在图纸里存的是函数名；react-flow 的 type 是"用哪个组件渲染"，必须固定 custom
 const normalizeNodes = (ns: any[]) => ns.map((n, i) => {
   const func = n.data?.type ?? (n.type && n.type !== "custom" ? n.type : n.id);
   return {
@@ -77,7 +76,6 @@ function WorkflowEditor() {
     }
   }, [setNodes, setEdges]);
 
-  // 首屏：最新一份图纸 + 工单列表
   useEffect(() => {
     fetch("/api/workflow/plan/latest")
       .then(r => r.json())
@@ -94,7 +92,7 @@ function WorkflowEditor() {
   }, [setNodes, setEdges, reloadPlans]);
 
   const onConnect = useCallback((p: Connection | Edge) => {
-    setEdges(eds => addEdge({ ...p, animated: true, style: { stroke: "#3b82f6", strokeWidth: 2 } }, eds));
+    setEdges(eds => addEdge({ ...p, animated: true, style: { stroke: "hsl(var(--primary))", strokeWidth: 2 } }, eds));
     setDirty(true);
     setReport(null);
   }, [setEdges]);
@@ -180,8 +178,8 @@ function WorkflowEditor() {
   );
 
   return (
-    <div className="p-4 max-w-[1800px] mx-auto flex flex-col h-screen bg-background">
-      <div className="flex items-center justify-between border-b border-border/50 pb-3 shrink-0">
+    <div className="page relative flex flex-col h-screen">
+      <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
         <PageHeader
           title="WorkFlow 编排"
           describe={`当前工单: ${planName || "未保存"}${dirty ? " · 有改动" : ""}`}
@@ -190,7 +188,7 @@ function WorkflowEditor() {
           <select
             value={plans.some(p => p.plan_name === planName) ? planName : ""}
             onChange={e => loadPlan(e.target.value)}
-            className="px-2 py-1 text-xs bg-transparent border border-border/50 rounded text-foreground max-w-[220px]"
+            className="field field-box max-w-[220px]"
           >
             <option value="">— 选择工单 —</option>
             {plans.map(p => (
@@ -201,9 +199,9 @@ function WorkflowEditor() {
             value={planName}
             onChange={e => { setPlanName(e.target.value); setDirty(true); }}
             placeholder="工单名（留空自动生成）"
-            className="w-56 px-2 py-1 text-xs bg-transparent border border-border/50 rounded text-foreground"
+            className="field field-box w-56"
           />
-          <span className="text-xs text-[#94a3b8]">
+          <span className="text-xs text-muted-foreground">
             节点 {nodes.length} · 连线 {edges.length}
           </span>
           <Button variant="secondary" onClick={() => setPickerOpen(true)} icon={<Plus className="icon" />}>
@@ -218,7 +216,8 @@ function WorkflowEditor() {
         </div>
       </div>
 
-      <div className="flex flex-1 gap-4 min-h-0 mt-4">
+      {/* 画布区：侧栏的上下左右边界都取自这里 */}
+      <div className="flex flex-1 min-h-0 mt-3 relative">
         <DagCanvas
           nodes={nodes}
           edges={edges}
@@ -227,6 +226,18 @@ function WorkflowEditor() {
           onConnect={onConnect}
           onNodeClick={(_: any, node: any) => setSelectedNodeId(node.id)}
         />
+
+        <NodePicker
+          open={pickerOpen}
+          onOpen={() => setPickerOpen(true)}
+          onClose={() => setPickerOpen(false)}
+          nodes={lib.nodes}
+          loading={lib.loading}
+          error={lib.error}
+          onAdd={addNode}
+          inCanvas={k => nodes.some(n => n.id === k)}
+        />
+
         <ParamsPane
           node={selectedNode}
           meta={selectedNode ? lib.byKey(selectedNode.data.type) : undefined}
@@ -235,17 +246,6 @@ function WorkflowEditor() {
           onClose={() => setSelectedNodeId(null)}
         />
       </div>
-
-      <NodePicker
-        open={pickerOpen}
-        onOpen={() => setPickerOpen(true)}
-        onClose={() => setPickerOpen(false)}
-        nodes={lib.nodes}
-        loading={lib.loading}
-        error={lib.error}
-        onAdd={addNode}
-        inCanvas={k => nodes.some(n => n.id === k)}
-      />
 
       <CheckReport
         report={report}

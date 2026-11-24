@@ -1,6 +1,7 @@
 /**
- * SideDrawer —— 页面内左右侧栏（常驻窄条 + 展开抽屉）
- * 关闭时不隐藏，保留 48px 竖条，点击竖条展开；遮罩与 Esc 可收起。
+ * SideDrawer —— 侧栏（纯展示组件）
+ * 只负责"窄条 / 展开 / 遮罩 / 动画"，不含业务、不取数、不认识节点或工单。
+ * 定位由父级提供：父容器需 position: relative，边界即父容器边界（如画布区）。
  */
 import { X } from "lucide-react";
 import { useEffect } from "react";
@@ -33,10 +34,16 @@ export function SideDrawer({
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-30 bg-black/40" onClick={onClose} />}
+      {open && (
+        <div
+          className="absolute inset-0 z-10 bg-background/70"
+          onClick={onClose}
+          aria-hidden
+        />
+      )}
 
       <aside
-        className={`fixed top-0 bottom-0 z-40 flex flex-col bg-card border-border
+        className={`absolute inset-y-0 z-20 flex flex-col bg-card border-border
           transition-[width] duration-200 ease-out
           ${side === "left" ? "left-0 border-r" : "right-0 border-l"}
           ${open ? width : "w-12"}`}
@@ -45,7 +52,11 @@ export function SideDrawer({
           <>
             <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
               <span className="text-xs font-bold text-foreground truncate">{title}</span>
-              <button onClick={onClose} className="btn btn-ghost btn-icon" aria-label="收起">
+              <button
+                onClick={onClose}
+                className="btn btn-ghost btn-icon"
+                aria-label="收起"
+              >
                 <X className="icon" />
               </button>
             </div>
