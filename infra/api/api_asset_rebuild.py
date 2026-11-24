@@ -4,7 +4,7 @@ from fastapi import APIRouter, Body
 from pydantic import BaseModel
 
 # 👈 全部从 support 层引入，API 绝对不碰 core
-from infra.support.asset_rebuild import (
+from infra.support.assets.asset_rebuild import (
     scan_assets,
     get_architect_tree_data,
     get_latest_snapshot,
@@ -15,7 +15,7 @@ from infra.support.asset_rebuild import (
     get_git_logs_data,
     execute_git_logic
 )
-from infra.support.asset_plan_writer import write_asset_plan
+from infra.support.assets.asset_plan_writer import write_asset_plan
 from infra.support.state_light_logic import StateLightLogic
 
 router = APIRouter()
