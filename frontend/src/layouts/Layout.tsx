@@ -17,6 +17,7 @@ const navItems = [
       icon: Play,
       items: [
         { to: "/run/processing", label: uiText.nav.processing },
+        { to: "/run/workflow", label: uiText.nav.workflow },
         { to: "/run/work-order", label: uiText.nav.workOrder }
       ]
     },

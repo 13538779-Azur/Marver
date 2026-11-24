@@ -15,6 +15,7 @@ export const uiText = {
   /* ── 二级项名 ── */
   nav: {
     processing: "运行中心",
+    workflow: "流程编排",
     workOrder: "工单配置",
     labelParams: "阈值设置",
     labelEditor: "标签编辑",

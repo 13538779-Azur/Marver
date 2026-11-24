@@ -49,3 +49,4 @@ Infra/coordinate/ctx_store/
 build_dataset.py
 test_qlib_train.py
 *.bak*
+data/runs/

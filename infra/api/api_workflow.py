@@ -5,7 +5,7 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from processing import workflow, read_source, stock_input, store_local
 from processing.runner import run
@@ -34,6 +34,7 @@ router = APIRouter()
 
 # ═══ 数据模型 ═══
 class NodeModel(BaseModel):
+    model_config = ConfigDict(extra="allow")   # 保留前端 position / data
     id: str
     type: str
     params: Dict[str, Any] = {}
@@ -119,6 +120,23 @@ async def execute_dag_api(req: DagRequest):
 
 
 # ═══ 2. 工单保存 / 列表 ═══
+# ═══ 1.6 静态校验（不跑数据） ═══
+class CheckRequest(BaseModel):
+    nodes: List[NodeModel]
+    edges: List[EdgeModel]
+
+
+@router.post("/api/workflow/check")
+async def check_workflow_api(req: CheckRequest):
+    try:
+        nodes = [n.model_dump() for n in req.nodes]
+        edges = [e.model_dump() for e in req.edges]
+        return {"status": "success",
+                **workflow.check_plan(nodes, edges, META, params_of=read_source.params_of_func)}
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+
+
 @router.post("/api/workflow/save")
 async def save_plan_api(req: PlanSaveRequest):
     try:

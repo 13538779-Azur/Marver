@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-"""processing/workflow.py —— 编排：图纸 → 执行计划
+"""processing/workflow.py —— 编排：图纸 → 执行计划 / 静态校验
 
 图纸只有两样东西：节点（func）与边（func → func）。
 node.id 就是函数名；params 原样透传给算子。
-存与取在 infra/support/config_store.py（本地，稳定后写表）。
 
 plan：
   order  [func, ...]      拓扑序
@@ -11,6 +10,9 @@ plan：
   edges  [{source, target}]
 """
 from __future__ import annotations
+
+# 初始上下文里天然可用的列（由 Processing 在运行前注入）
+INIT_FIELDS = {"code", "df"}
 
 
 def build_plan(nodes, edges) -> dict:
@@ -53,3 +55,83 @@ def build_plan(nodes, edges) -> dict:
         "node": {f: (node_map[f].get("params") or {}) for f in funcs},
         "edges": [{"source": e["source"], "target": e["target"]} for e in edges],
     }
+
+
+# ═══ 静态校验：结构 / 注册通顺 / 依赖字段 / 必要参数 ═══
+def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
+    """meta: {func: registry 节点信息}，含 contract(is_node/emit/depend_on/params)。
+
+    检查项：
+      1 结构：空图 / 无起点 / 有环 / emit 冲突
+      2 注册通顺：func 在 registry 里、能取到函数对象、且 is_node
+      4 上下游依赖：target 的 depend_on 必须由上游 emit 或初始字段提供（忽略 df）
+      5 必要参数：contract.params 声明的 key 在「组默认 + 工单覆盖」里无值则告警
+    """
+    problems: list[dict] = []
+
+    def add(level, func, code, msg):
+        problems.append({"level": level, "func": func, "code": code, "msg": msg})
+
+    try:
+        plan = build_plan(nodes, edges)
+    except ValueError as e:
+        add("error", None, "structure", str(e))
+        return {"ok": False, "order": None, "problems": problems}
+
+    order = plan["order"]
+    node_map = plan["node"]
+
+    # 2 注册通顺 + emit 冲突
+    owners: dict[str, list[str]] = {}
+    for f in order:
+        m = meta.get(f)
+        if not m:
+            add("error", f, "registry", f"未注册：registry 里没有 {f}")
+            continue
+        if not m.get("is_node"):
+            add("error", f, "type", f"{f} 不是节点（type={m.get('type')}），不能进图")
+        for col in (m.get("contract") or {}).get("emit", []):
+            owners.setdefault(col, []).append(f)
+    for col, fs in owners.items():
+        if len(fs) > 1:
+            for f in fs:
+                add("error", f, "emit", f"emit 冲突：{col} 同时由 {', '.join(fs)} 产出")
+
+    # 4 上下游依赖
+    parents: dict[str, list[str]] = {f: [] for f in order}
+    for e in edges:
+        parents[e["target"]].append(e["source"])
+
+    def ancestors(f, seen=None):
+        seen = set() if seen is None else seen
+        for p in parents.get(f, []):
+            if p in seen:
+                continue
+            seen.add(p)
+            ancestors(p, seen)
+        return seen
+
+    for f in order:
+        need = set(((meta.get(f) or {}).get("contract") or {}).get("depend_on") or [])
+        need -= INIT_FIELDS
+        have: set[str] = set()
+        for a in ancestors(f):
+            have |= set(((meta.get(a) or {}).get("contract") or {}).get("emit") or [])
+        miss = sorted(need - have)
+        if miss:
+            add("error", f, "depend", f"上游缺字段：{', '.join(miss)}")
+
+    # 5 必要参数
+    for f in order:
+        spec = ((meta.get(f) or {}).get("contract") or {}).get("params") or {}
+        base = (params_of(f) if params_of else {}) or {}
+        given = {**base, **(node_map.get(f) or {})}
+        for k, v in spec.items():
+            if k in given:
+                continue
+            default = v.get("default") if isinstance(v, dict) else None
+            if default is None:
+                add("warn", f, "params", f"必要参数 {k} 未设值")
+
+    ok = not any(p["level"] == "error" for p in problems)
+    return {"ok": ok, "order": order, "problems": problems}
