@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """infra/api/api_workflow.py —— 编排（图纸）+ 运行（执行）+ 股票池"""
 import importlib
+import traceback
 from typing import Any, Dict, List
 
 from fastapi import APIRouter
@@ -77,9 +78,16 @@ def _last_file(nodes) -> str:
 @router.post("/api/dag/execute", include_in_schema=False)
 async def execute_dag_api(req: DagRequest):
     try:
-        nodes = [n.model_dump() for n in req.nodes]
-        edges = [e.model_dump() for e in req.edges]
-        plan = workflow.build_plan(nodes, edges)
+        if not req.nodes and req.plan_name:
+            stored = store_local.load_plan(req.plan_name) or {}
+            payload = stored.get("payload") or stored
+            nodes = payload.get("nodes") or []
+            edges = payload.get("edges") or []
+            plan = payload.get("plan") or workflow.build_plan(nodes, edges)
+        else:
+            nodes = [n.model_dump() for n in req.nodes]
+            edges = [e.model_dump() for e in req.edges]
+            plan = workflow.build_plan(nodes, edges)
 
         run_id = gen_run_id()
         plan_name = store_local.save_plan(
@@ -116,6 +124,7 @@ async def execute_dag_api(req: DagRequest):
             "context": final_context,
         })
     except Exception as e:
+        traceback.print_exc()
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 
 
@@ -195,6 +204,27 @@ async def save_config_api(name: str, req: ConfigSaveRequest):
 
 
 # ═══ 3. 股票池 ═══
+class PoolRequest(BaseModel):
+    name: str = "group"
+    codes: List[str] = []
+
+
+@router.post("/api/stock_input/pool")
+async def save_pool_api(payload: PoolRequest):
+    try:
+        return {"status": "success", "data": store_local.save_pool(payload.name, payload.codes)}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+
+@router.get("/api/stock_input/pool")
+async def load_pool_api(name: str = "group"):
+    try:
+        return {"status": "success", "data": store_local.load_pool(name)}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+
 @router.post("/api/stock_input")
 async def add_stock_api(payload: StockRequest):
     try:

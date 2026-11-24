@@ -6,6 +6,12 @@
 export type PlanBrief = { plan_name: string; saved_at?: string };
 export type PlanPayload = { nodes: any[]; edges: any[] };
 
+/** 与后端 store_local.stamp() 同口径：MMDD_HHMM */
+export function stamp(d: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
 /** 校验问题条目：契约住服务层，显示层只消费 */
 export type Problem = {
   level: "error" | "warn";
@@ -62,4 +68,27 @@ export async function checkPlan(nodes: any[], edges: any[]): Promise<any> {
   const d = await res.json();
   if (d.status !== "success") throw new Error(d.msg || "校验接口异常");
   return d;
+}
+
+/** 运行：只认图纸名，nodes/edges 留空由后端读盘 */
+export async function runPlan(input: {
+  plan_name: string;
+  universe?: string;
+  codes?: string[];
+  signal?: AbortSignal;
+}): Promise<any> {
+  const res = await fetch("/api/workflow/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: input.signal,
+    body: JSON.stringify({
+      plan_name: input.plan_name,
+      universe: input.universe ?? "singel",
+      codes: input.codes ?? [],
+      code: (input.codes ?? [])[0] ?? "",
+      nodes: [],
+      edges: [],
+    }),
+  });
+  return res.json();
 }

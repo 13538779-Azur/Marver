@@ -1,9 +1,21 @@
+/**
+ * StockInput —— 股票池输入（横向紧凑：模式 + 标的 + 保存）
+ * single 只取一只且不落盘；group / full_market 走清单并落 runs/stock_input/<name>.json。
+ * 保存走 services/stockInput，不直接 fetch。
+ */
 import { useEffect, useState } from "react";
-import { Button, Dropdown, TextInput, Textarea } from "@/widgets";
+
+import { Button, Dropdown, Textarea, TextInput } from "@/widgets";
+import { savePool } from "@/services/stockInput";
 
 export type StockMode = "single" | "group" | "full_market";
 
-// 股票池输入：三种模式，导出 code 列表给调用方
+const POOL_NAME: Record<StockMode, string> = {
+  single: "singel",
+  group: "group",
+  full_market: "fullmarket",
+};
+
 export function StockInput({ onChange }: { onChange: (codes: string[]) => void }) {
   const [mode, setMode] = useState<StockMode>("single");
   const [text, setText] = useState("000002");
@@ -11,91 +23,72 @@ export function StockInput({ onChange }: { onChange: (codes: string[]) => void }
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    const codes =
-      mode === "full_market"
-        ? []
-        : text.split("\n").map((c) => c.trim()).filter(Boolean);
+    const codes = mode === "full_market"
+      ? []
+      : text.split("\n").map(c => c.trim()).filter(Boolean);
     onChange(codes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, text]);
 
   const save = async () => {
-    setSaving(true);
     setMsg("");
+    if (mode === "single") { setMsg("单票不落盘"); return; }
+    const codes = text.split("\n").map(c => c.trim()).filter(Boolean);
+    if (!codes.length) { setMsg("清单为空"); return; }
+    setSaving(true);
     try {
-      const codes = text.split("\n").map((c) => c.trim()).filter(Boolean);
-      const res = await fetch("/api/test/stock_list", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, codes }),
-      });
-      const data = await res.json();
-      setMsg(data.status === "success" ? `已写入 ${data.count} 个 code` : `❌ ${data.msg || "保存失败"}`);
+      const pool = await savePool(POOL_NAME[mode], codes);
+      setMsg(`已写入 ${pool.codes.length} 个 code`);
     } catch (e: any) {
-      setMsg(`❌ ${e.message}`);
+      setMsg(`保存失败：${e.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <div className="text-xs text-[#94a3b8] mb-1">股票池模式</div>
-          <Dropdown
-            value={mode}
-            onChange={(v) => { setMode(v as StockMode); setMsg(""); }}
-            options={[
-              { value: "single", label: "单票 single" },
-              { value: "group", label: "股票池 group" },
-              { value: "full_market", label: "全市场 full_market" },
-            ]}
-            className="h-7"
-          />
-        </div>
-        <div>
-          <div className="text-xs text-[#94a3b8] mb-1">保存状态</div>
-          <div className="text-xs font-semibold text-white h-7 flex items-center border-b border-border/50">
-            {msg || "未保存"}
-          </div>
-        </div>
-      </div>
+    <div className="flex items-start gap-3 min-w-0">
+      <Dropdown
+        value={mode}
+        onChange={(v: string) => { setMode(v as StockMode); setMsg(""); }}
+        options={[
+          { value: "single", label: "单票" },
+          { value: "group", label: "清单" },
+          { value: "full_market", label: "全市场" },
+        ]}
+        className="w-32 shrink-0"
+      />
 
       {mode === "single" && (
-        <div>
-          <div className="text-xs text-[#94a3b8] mb-1">code（单个）</div>
-          <TextInput
-            value={text}
-            onChange={(v: string) => setText(v)}
-            placeholder="如 000002"
-            className="h-7 border-b border-t-0 border-l-0 border-r-0 rounded-none px-0 focus:ring-0 focus:border-[#255485] text-xs font-mono"
-          />
-        </div>
+        <TextInput
+          value={text}
+          onChange={(v: string) => setText(v)}
+          placeholder="code"
+          className="w-36 shrink-0"
+        />
       )}
 
       {mode === "group" && (
-        <div>
-          <div className="text-xs text-[#94a3b8] mb-1">codes（每行一个）</div>
-          <Textarea
-            value={text}
-            onChange={(v: string) => setText(v)}
-            placeholder={"000002\n600519"}
-            className="min-h-[120px] text-xs font-mono"
-          />
-        </div>
+        <Textarea
+          value={text}
+          onChange={(v: string) => setText(v)}
+          rows={3}
+          placeholder="每行一个 code"
+          className="w-48 shrink-0"
+        />
       )}
 
       {mode === "full_market" && (
-        <div className="text-xs text-[#94a3b8]">全市场模式不写本地文件，测试时直接读数据库。</div>
+        <span className="type-meta text-muted-foreground self-center">全市场不填清单</span>
       )}
 
-      {mode !== "full_market" && (
-        <div className="flex justify-end">
-          <Button variant="secondary" onClick={save}>
-            {saving ? "保存中…" : "保存股票池"}
-          </Button>
-        </div>
+      {mode !== "single" && (
+        <Button variant="secondary" onClick={save} disabled={saving} className="self-start">
+          {saving ? "保存中…" : "保存池"}
+        </Button>
       )}
+
+      {msg && <span className="type-meta text-muted-foreground self-center whitespace-nowrap">{msg}</span>}
     </div>
   );
 }

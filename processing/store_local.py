@@ -194,3 +194,36 @@ def save_config(name: str, payload, description: str = "") -> dict:
 def latest_config(name: str) -> dict:
     body = _read(os.path.join(CONFIG_DIR, _safe_name(name), "latest.json")) or {}
     return {"def_version": body.get("def_version"), "payload": body.get("payload")}
+
+
+# ═══ 股票池（group / fullmarket，singel 不落盘） ═══
+def pool_path(name: str) -> str:
+    return os.path.join(STOCK_DIR, f"{_safe_name(name)}.json")
+
+
+def save_pool(name: str, codes: list[str]) -> dict:
+    os.makedirs(STOCK_DIR, exist_ok=True)
+    body = {
+        "name": name,
+        "updated_at": make_timestamp(),
+        "codes": list(dict.fromkeys([c for c in codes if c])),
+    }
+    with open(pool_path(name), "w", encoding="utf-8") as f:
+        json.dump(body, f, ensure_ascii=False, indent=2)
+    return body
+
+
+def load_pool(name: str) -> dict | None:
+    return _read(pool_path(name))
+
+
+def list_pools() -> list[dict]:
+    rows = []
+    for p in sorted(glob.glob(os.path.join(STOCK_DIR, "*.json")), key=os.path.getmtime):
+        body = _read(p) or {}
+        rows.append({
+            "name": body.get("name", os.path.basename(p)[:-5]),
+            "updated_at": body.get("updated_at"),
+            "count": len(body.get("codes") or []),
+        })
+    return rows

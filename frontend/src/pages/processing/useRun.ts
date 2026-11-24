@@ -1,0 +1,69 @@
+/**
+ * useRun —— 跑一张已保存图纸（Processing 的唯一逻辑入口）
+ * 只发 plan_name + universe + codes；nodes/edges 由后端读 runs/workflow/<plan>.json。
+ * 支持中止（AbortController），因此可以安全地驱动 RunButton 的 running 态。
+ */
+import { useCallback, useRef, useState } from "react";
+
+import { runPlan } from "@/services/workFlow";
+
+export type TraceStep = {
+  func: string;
+  slot?: string;
+  ms?: number;
+  status?: string;
+  output?: Record<string, any>;
+  error?: string;
+};
+
+export function useRun() {
+  const [running, setRunning] = useState(false);
+  const [trace, setTrace] = useState<TraceStep[]>([]);
+  const [msg, setMsg] = useState("");
+  const [meta, setMeta] = useState<any>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setRunning(false);
+    setMsg("已中止");
+  }, []);
+
+  const run = useCallback(async (input: {
+    planName: string;
+    codes: string[];
+    universe: string;
+  }) => {
+    if (!input.planName) { setMsg("请先选择工单"); return; }
+    if (!input.codes.length) { setMsg("请先选择股票"); return; }
+
+    const ac = new AbortController();
+    abortRef.current = ac;
+    setRunning(true);
+    setMsg("");
+    setTrace([]);
+
+    try {
+      const d = await runPlan({
+        plan_name: input.planName,
+        universe: input.universe,
+        codes: input.codes,
+        signal: ac.signal,
+      });
+      setTrace(d.trace || []);
+      setMeta(d);
+      if (d.status !== "ok" && d.status !== "success") {
+        setMsg(d.msg || "执行失败");
+      }
+    } catch (e: any) {
+      if (e.name === "AbortError") setMsg("已中止");
+      else setMsg(e.message);
+    } finally {
+      setRunning(false);
+      abortRef.current = null;
+    }
+  }, []);
+
+  return { running, trace, msg, meta, run, stop };
+}
