@@ -41,13 +41,13 @@ function WorkflowEditorContent() {
         if (data.status === "success") setContracts(data.nodes || []);
       });
 
-    fetch("/api/module_config/work_order_dag/latest")
+    fetch("/api/workflow/plan/latest")
       .then(res => res.json())
       .then(data => {
         if (data.status === "success" && data.payload) {
           setNodes(data.payload.nodes || []);
           setEdges(data.payload.edges || []);
-          setDefVersion(data.def_version || "");
+          setDefVersion(data.plan_name || "");
         }
       })
       .catch(err => console.error("加载画布失败", err));
@@ -100,17 +100,17 @@ function WorkflowEditorContent() {
         nodes,
         edges
       };
-      const res = await fetch("/api/module_config/work_order_dag", {
+      const res = await fetch("/api/workflow/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payload, description: "保存工单画布" })
+        body: JSON.stringify({ nodes, edges })
       });
       const data = await res.json();
       if (data.status === "success") {
-        setDefVersion(data.def_version);
+        setDefVersion(data.plan_name);
         setIsDirty(false);
         setShowToast(true);
-        showToast({ type: "success", title: "保存成功", message: `已存入版本：${data.def_version}` });
+        showToast({ type: "success", title: "保存成功", message: `已存入工单：${data.plan_name}` });
       } else {
         setShowToast(true);
         showToast({ type: "error", title: "保存失败", message: data.msg });

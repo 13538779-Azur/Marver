@@ -10,7 +10,7 @@ export function LabelEditor() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/module_config/label_params/latest")
+    fetch("/api/config/label_params/latest")
       .then(r => r.json())
       .then(data => {
         if (data.status === "success") {
@@ -34,7 +34,7 @@ export function LabelEditor() {
           const newLabels = [...labels, newLabel];
           setLabels(newLabels);
           
-          await fetch("/api/module_config/label_params", {
+          await fetch("/api/config/label_params", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ payload: { groups, labels: newLabels } })

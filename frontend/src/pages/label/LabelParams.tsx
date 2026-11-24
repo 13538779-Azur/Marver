@@ -37,7 +37,7 @@ export function LabelParams() {
   const [groups, setGroups] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch("/api/module_config/label_params/latest")
+    fetch("/api/config/label_params/latest")
       .then(r => r.json())
       .then(data => {
         if (data.status === "success") {
@@ -149,7 +149,7 @@ export function LabelParams() {
       }),
     }));
     try {
-      const res = await fetch("/api/module_config/label_params", {
+      const res = await fetch("/api/config/label_params", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ payload: { groups: formattedGroups } }),

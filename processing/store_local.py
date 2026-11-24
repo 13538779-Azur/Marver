@@ -113,19 +113,13 @@ def list_plans() -> list[dict]:
     return rows
 
 
-# 兼容旧调用（api_module_config 仍用这两个名字）
+# 兼容旧名（新代码用 save_config / latest_config）
 def save_module(module: str, payload, description: str = "") -> dict:
-    r = save_plan(payload, name="", last_file=module, description=description)
-    return {"def_version": r["plan_name"], "payload": payload}
+    return save_config(module, payload, description)
 
 
 def latest_module(module: str) -> dict:
-    files = sorted(glob.glob(os.path.join(PLAN_DIR, f"{_safe_name(module)}_*.json")),
-                   key=os.path.getmtime)
-    if not files:
-        return {"def_version": None, "payload": None}
-    body = _read(files[-1]) or {}
-    return {"def_version": body.get("plan_name"), "payload": body.get("payload")}
+    return latest_config(module)
 
 
 # ═══ 股票池 / 记录表 ═══
@@ -176,3 +170,27 @@ def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
         written.append(_write(os.path.join(base, f"{plan}__{func.lstrip('_')}__{st}.json"), body))
 
     return {"run_dir": base, "files": written}
+
+
+# ═══ 键值配置（label_params 这类非图纸配置） ═══
+CONFIG_DIR = os.path.join(RUNS_DIR, "config")
+
+
+def _stamp_now() -> str:
+    return stamp(make_timestamp())
+
+
+def save_config(name: str, payload, description: str = "") -> dict:
+    name = _safe_name(name)
+    def_version = f"{name}_{_stamp_now()}"
+    base = _ensure(os.path.join(CONFIG_DIR, name))
+    body = {"name": name, "def_version": def_version,
+            "description": description, "payload": payload}
+    _write(os.path.join(base, f"{def_version}.json"), body)
+    _write(os.path.join(base, "latest.json"), body)
+    return {"def_version": def_version, "payload": payload}
+
+
+def latest_config(name: str) -> dict:
+    body = _read(os.path.join(CONFIG_DIR, _safe_name(name), "latest.json")) or {}
+    return {"def_version": body.get("def_version"), "payload": body.get("payload")}

@@ -140,12 +140,40 @@ async def list_plans_api():
     return {"status": "success", "data": store_local.list_plans()}
 
 
+@router.get("/api/workflow/plan/latest")
+async def load_latest_plan():
+    rows = store_local.list_plans()
+    if not rows:
+        return {"status": "error", "msg": "还没有保存过工单"}
+    body = store_local.load_plan(rows[-1]["plan_name"]) or {}
+    return {"status": "success", "plan_name": body.get("plan_name"),
+            "saved_at": body.get("saved_at"), "payload": body.get("payload")}
+
+
 @router.get("/api/workflow/plan/{name}")
 async def load_plan_api(name: str):
     body = store_local.load_plan(name)
     if not body:
         return {"status": "error", "msg": "工单不存在"}
     return {"status": "success", "data": body}
+
+
+# ═══ 1.5 键值配置（label_params 等非图纸配置） ═══
+class ConfigSaveRequest(BaseModel):
+    payload: Dict[str, Any]
+    description: str = ""
+
+
+@router.get("/api/config/{name}/latest")
+async def get_latest_config(name: str):
+    r = store_local.latest_config(name)
+    return {"status": "success", **r}
+
+
+@router.post("/api/config/{name}")
+async def save_config_api(name: str, req: ConfigSaveRequest):
+    r = store_local.save_config(name, req.payload, req.description)
+    return {"status": "success", **r}
 
 
 # ═══ 3. 股票池 ═══
