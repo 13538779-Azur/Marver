@@ -9,7 +9,7 @@ import importlib
 
 from infra.core import db
 from processing.runner import run
-from processing import workflow, read_source, case_pool
+from processing import workflow, read_source, stock_input
 
 # 函数名 → 函数对象：从新契约体系装配（磁盘 .py 是唯一事实，不再扫描老包）
 def load_all_functions():
@@ -88,7 +88,7 @@ class CaseStockRequest(BaseModel):
 @router.post("/api/case_stocks")
 async def add_case(payload: CaseStockRequest):
     try:
-        case_pool.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
+        stock_input.add_case_stock(payload.code, payload.name, payload.tag, payload.note)
         return {"status": "success", "msg": "已加入案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -96,7 +96,7 @@ async def add_case(payload: CaseStockRequest):
 @router.get("/api/case_stocks")
 async def list_cases(tag: str = None):
     try:
-        df = case_pool.list_case_stocks(tag)
+        df = stock_input.list_case_stocks(tag)
         return {"status": "success", "data": [] if df is None else df.to_dict("records")}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
@@ -104,7 +104,7 @@ async def list_cases(tag: str = None):
 @router.delete("/api/case_stocks/{code}")
 async def remove_case(code: str, tag: str = "default"):
     try:
-        case_pool.remove_case_stock(code, tag)
+        stock_input.remove_case_stock(code, tag)
         return {"status": "success", "msg": "已移出案例池"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
