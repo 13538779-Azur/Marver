@@ -90,7 +90,7 @@ def save_plan(payload, name: str = "", last_file: str = "",
     body = {
         "plan_name": name,
         "run_id_at_save": run_id,
-        "saved_at": make_timestamp(),
+        "saved_at": stamp(make_timestamp()),
         "description": description,
         "payload": payload,
     }

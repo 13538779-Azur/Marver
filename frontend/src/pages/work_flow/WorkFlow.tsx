@@ -2,24 +2,25 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Connection, Edge, addEdge, useEdgesState, useNodesState, useReactFlow, ReactFlowProvider,
 } from "@xyflow/react";
-import { ShieldCheck, Save } from "lucide-react";
+import { ShieldCheck, Save, Plus } from "lucide-react";
 
 import { PageHeader } from "../../containers/PageHeader";
 import { Button, useToast } from "@/widgets";
-import { NodeLibrary } from "../work_order/NodeLibrary";
 import { DagCanvas } from "../work_order/DagCanvas";
-import { NodeParamsPanel } from "../work_order/NodeParamsPanel";
+import { ParamsPane } from "./ParamsPane";
 import { CheckReport, Problem } from "./CheckReport";
+import { NodePicker } from "./NodePicker";
+import { useNodeLibrary } from "./useNodeLibrary";
 
 /**
- * WorkFlow：只做编排 + 静态校验，不跑数据。
- * 校验三类：结构（无环/连通/emit 冲突）、注册通顺（能取到函数且是 operators）、
- * 上下游依赖字段（忽略 df）、必要参数（告警）。
- * 数据运行属于 Processing，两者之间唯一交接物是 runs/workflow/<plan_name>.json。
+ * WorkFlow —— 容器只做布局与组装。
+ * 状态分三摊：useNodeLibrary（可选节点）/ 画布（nodes/edges/selection）/ 工单（plans、save）。
+ * 不跑数据：数据运行属于 Processing，交接物是 runs/workflow/<plan_name>.json。
  */
-// 后端旧图纸只保留 id/type/params，react-flow 必须有 position，否则 node.position.x 报崩
+
+// 后端旧图纸只保留 id/type/params，react-flow 必须有 position
+// type 在图纸里存的是函数名；react-flow 的 type 是"用哪个组件渲染"，必须固定 custom
 const normalizeNodes = (ns: any[]) => ns.map((n, i) => {
-  // type 在图纸里存的是函数名；react-flow 的 type 是"用哪个组件渲染"，必须固定成 custom
   const func = n.data?.type ?? (n.type && n.type !== "custom" ? n.type : n.id);
   return {
     ...n,
@@ -33,15 +34,18 @@ const normalizeNodes = (ns: any[]) => ns.map((n, i) => {
     },
   };
 });
+
 const normalizeEdges = (es: any[]) =>
   es.map(e => ({ ...e, id: e.id ?? `${e.source}-${e.target}` }));
 
 function WorkflowEditor() {
   const [nodes, setNodes, onNodesChange] = useNodesState<any>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<any>([]);
-  const [contracts, setContracts] = useState<any[]>([]);
+  const lib = useNodeLibrary();
 
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [planName, setPlanName] = useState("");
+  const [plans, setPlans] = useState<any[]>([]);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -51,11 +55,30 @@ function WorkflowEditor() {
   const { showToast } = useToast();
   const { screenToFlowPosition } = useReactFlow();
 
-  useEffect(() => {
-    fetch("/api/assets/nodes")
+  const reloadPlans = useCallback(() => {
+    fetch("/api/workflow/plans")
       .then(r => r.json())
-      .then(d => { if (d.status === "success") setContracts(d.nodes || []); });
+      .then(d => { if (d.status === "success") setPlans(d.data || []); })
+      .catch(() => {});
+  }, []);
 
+  const loadPlan = useCallback(async (name: string) => {
+    if (!name) return;
+    const r = await fetch(`/api/workflow/plan/${encodeURIComponent(name)}`);
+    const d = await r.json();
+    if (d.status === "success") {
+      const payload = (d.data || {}).payload || {};
+      setNodes(normalizeNodes(payload.nodes || []));
+      setEdges(normalizeEdges(payload.edges || []));
+      setPlanName((d.data || {}).plan_name || name);
+      setDirty(false);
+      setReport(null);
+      setSelectedNodeId(null);
+    }
+  }, [setNodes, setEdges]);
+
+  // 首屏：最新一份图纸 + 工单列表
+  useEffect(() => {
     fetch("/api/workflow/plan/latest")
       .then(r => r.json())
       .then(d => {
@@ -66,7 +89,9 @@ function WorkflowEditor() {
         }
       })
       .catch(err => console.error("加载图纸失败", err));
-  }, [setNodes, setEdges]);
+
+    reloadPlans();
+  }, [setNodes, setEdges, reloadPlans]);
 
   const onConnect = useCallback((p: Connection | Edge) => {
     setEdges(eds => addEdge({ ...p, animated: true, style: { stroke: "#3b82f6", strokeWidth: 2 } }, eds));
@@ -74,18 +99,21 @@ function WorkflowEditor() {
     setReport(null);
   }, [setEdges]);
 
-  const addNode = (c: any) => {
-    if (nodes.some(n => n.id === c.key)) {
-      showToast({ type: "error", title: "已存在", message: `${c.display_name} 已在图中，一个算子只放一次` });
+  const addNode = (key: string) => {
+    const meta = lib.byKey(key);
+    if (!meta) return;
+    if (nodes.some(n => n.id === key)) {
+      showToast({ type: "error", title: "已存在", message: `${meta.display_name} 已在图中，一个算子只放一次` });
       return;
     }
     const position = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 - 100 });
     setNodes(nds => [...nds, {
-      id: c.key, type: "custom", position,
-      data: { label: c.display_name, type: c.key, params: {} },
+      id: key, type: "custom", position,
+      data: { label: meta.display_name, type: key, params: {} },
     }]);
     setDirty(true);
     setReport(null);
+    setPickerOpen(false);
   };
 
   const handleParamChange = (nodeId: string, key: string, value: any) => {
@@ -108,6 +136,7 @@ function WorkflowEditor() {
       if (d.status === "success") {
         setPlanName(d.plan_name);
         setDirty(false);
+        reloadPlans();
         showToast({ type: "success", title: "保存成功", message: `已存入工单：${d.plan_name}` });
       } else {
         showToast({ type: "error", title: "保存失败", message: d.msg });
@@ -146,8 +175,8 @@ function WorkflowEditor() {
 
   const selectedNode = nodes.find(n => n.id === selectedNodeId);
   const selectedSchema = useMemo(
-    () => (selectedNode ? contracts.find(c => c.key === selectedNode.data.type)?.schema || [] : []),
-    [selectedNode, contracts],
+    () => (selectedNode ? lib.schemaOf(selectedNode.data.type) : []),
+    [selectedNode, lib],
   );
 
   return (
@@ -158,6 +187,16 @@ function WorkflowEditor() {
           describe={`当前工单: ${planName || "未保存"}${dirty ? " · 有改动" : ""}`}
         />
         <div className="flex items-center gap-3">
+          <select
+            value={plans.some(p => p.plan_name === planName) ? planName : ""}
+            onChange={e => loadPlan(e.target.value)}
+            className="px-2 py-1 text-xs bg-transparent border border-border/50 rounded text-foreground max-w-[220px]"
+          >
+            <option value="">— 选择工单 —</option>
+            {plans.map(p => (
+              <option key={p.plan_name} value={p.plan_name}>{p.plan_name}</option>
+            ))}
+          </select>
           <input
             value={planName}
             onChange={e => { setPlanName(e.target.value); setDirty(true); }}
@@ -167,6 +206,9 @@ function WorkflowEditor() {
           <span className="text-xs text-[#94a3b8]">
             节点 {nodes.length} · 连线 {edges.length}
           </span>
+          <Button variant="secondary" onClick={() => setPickerOpen(true)} icon={<Plus className="icon" />}>
+            添加节点
+          </Button>
           <Button variant="secondary" onClick={handleSave} icon={<Save className="icon" />}>
             {saving ? "保存中…" : "保存工单"}
           </Button>
@@ -177,7 +219,6 @@ function WorkflowEditor() {
       </div>
 
       <div className="flex flex-1 gap-4 min-h-0 mt-4">
-        <NodeLibrary nodes={contracts} onAddNode={addNode} />
         <DagCanvas
           nodes={nodes}
           edges={edges}
@@ -186,13 +227,25 @@ function WorkflowEditor() {
           onConnect={onConnect}
           onNodeClick={(_: any, node: any) => setSelectedNodeId(node.id)}
         />
-        <NodeParamsPanel
+        <ParamsPane
           node={selectedNode}
-          schema={selectedSchema}
-          onChange={handleParamChange}
+          meta={selectedNode ? lib.byKey(selectedNode.data.type) : undefined}
+          fields={selectedSchema}
+          onChange={(k: string, v: any) => { if (selectedNode) handleParamChange(selectedNode.id, k, v); }}
           onClose={() => setSelectedNodeId(null)}
         />
       </div>
+
+      <NodePicker
+        open={pickerOpen}
+        onOpen={() => setPickerOpen(true)}
+        onClose={() => setPickerOpen(false)}
+        nodes={lib.nodes}
+        loading={lib.loading}
+        error={lib.error}
+        onAdd={addNode}
+        inCanvas={k => nodes.some(n => n.id === k)}
+      />
 
       <CheckReport
         report={report}
