@@ -1,121 +1,114 @@
 /**
- * 标题设置 —— uiText 的唯一编辑入口
- * 写入落到 frontend/src/layouts/uiText.ts（后端按固定模板重渲染）
+ * layouts/TitleSettings.tsx —— 全站文字的唯一编辑页。
+ *
+ * 结构：按菜单顺序（menu.ts 的 MENU）自上而下列出，输入即所见，不做预览。
+ *   一级组名 → 二级项名 → 页面标题 → 备注 → 副标题 1/2/3 → 路由（只读，仅作定位）
+ *
+ * 数据只有一个来源：hooks/useUiText（模块级单例 + 订阅）。
+ * 改一个字：在这一页输入一次 → 点保存 → 结束。不再改任何代码文件。
+ *
+ * 不用管的事：没有本地草稿、没有 diff、没有右侧预览——输入框里的值就是渲染值。
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PageHeader } from "@/containers/PageHeader";
-import { uiText } from "@/layouts/uiText";
-import { SubTitle, CodeNote } from "../../main/config/typography";
+import { MENU } from "@/layouts/menu";
+import { useUiText } from "@/hooks/useUiText";
 import { TextInput, SaveButton, useToast } from "@/widgets";
-import { serviceUiText, type UiTextPage, type UiTextPayload } from "@/services/serviceUiText";
+import { CodeNote } from "../../main/config/typography";
 
-const ROW = "grid grid-cols-[140px_1fr] items-center gap-3 py-1";
+const ROW = "grid grid-cols-[96px_1fr] items-center gap-3 py-1";
+
+type PageText = { title: string; subtitle: string; subtitle2: string; subtitle3: string; describe: string };
+
+const EMPTY: PageText = { title: "", subtitle: "", subtitle2: "", subtitle3: "", describe: "" };
 
 export function TitleSettings() {
   const { showToast } = useToast();
-  const [text, setText] = useState<UiTextPayload | null>(null);
-  const [loaded, setLoaded] = useState("");
+  const text = useUiText();
   const [saving, setSaving] = useState(false);
 
-  const dirty = !!text && JSON.stringify(text) !== loaded;
+  const setMenu = (key: string, val: string) =>
+    text.update(t => ({ ...t, menu: { ...t.menu, [key]: val } }));
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const t = await serviceUiText.fetch();
-        setText(t);
-        setLoaded(JSON.stringify(t));
-      } catch (e: any) {
-        showToast({ type: "error", title: "读取失败", message: e.message });
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const setNav = (key: string, val: string) =>
+    text.update(t => ({ ...t, nav: { ...t.nav, [key]: val } }));
+
+  const setPage = (key: string, field: keyof PageText, val: string) =>
+    text.update(t => ({
+      ...t,
+      pages: { ...t.pages, [key]: { ...(t.pages[key] || EMPTY), [field]: val } },
+    }));
 
   const save = async () => {
-    if (!text) return;
     setSaving(true);
     try {
-      const r = await serviceUiText.save(text);
-      if (r.status !== "success") throw new Error(r.msg || "保存失败");
-      setLoaded(JSON.stringify(text));
-      showToast({ type: "success", title: "已写入 uiText.ts" });
+      const r = await text.save();
+      if (r?.status !== "success") throw new Error(r?.msg || "保存失败");
+      showToast({ type: "success", title: "已保存", message: "文字已写入服务端模板" });
     } catch (e: any) {
-      showToast({ type: "error", title: "保存失败", message: e.message });
+      showToast({ type: "error", title: "保存失败", message: e?.message || "未知错误" });
     } finally {
       setSaving(false);
     }
   };
 
-  const setField = (sec: "menu" | "nav", key: string, val: string) =>
-    setText(t => (t ? { ...t, [sec]: { ...t[sec], [key]: val } } : t));
-
-  const setPageField = (key: string, field: keyof UiTextPage, val: string) =>
-    setText(t =>
-      t ? { ...t, pages: { ...t.pages, [key]: { ...t.pages[key], [field]: val } } } : t
-    );
-
   return (
-    <div className="page">
-      <PageHeader
-        title={uiText.pages.titleSettings.title}
-        describe={uiText.pages.titleSettings.describe}
-      />
+    <div className="p-6 max-w-[1100px] mx-auto space-y-6">
+      <PageHeader page="titleSettings" />
 
-      <div className="page-bar">
-        <div className="pb-1 flex items-center min-h-[36px]">
-          <SaveButton isDirty={dirty} saving={saving} onClick={save} />
-        </div>
+      <div className="flex items-center justify-end">
+        <SaveButton isDirty={text.dirty} saving={saving} onClick={save} text="保存" />
       </div>
 
-      {!text ? (
-        <div className="card p-4 type-body text-muted-foreground">读取中…</div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="card p-4">
-            <SubTitle className="mb-3">一级菜单</SubTitle>
-            {Object.entries(text.menu).map(([k, v]) => (
-              <div key={k} className={ROW}>
-                <CodeNote>{k}</CodeNote>
-                <TextInput className="type-subtitle" value={v} onChange={s => setField("menu", k, s)} />
-              </div>
-            ))}
+      {MENU.map(g => (
+        <section key={g.key} className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
+          <div className={ROW}>
+            <CodeNote>一级组</CodeNote>
+            <TextInput value={text.menu[g.key] || ""} onChange={v => setMenu(g.key, v)} placeholder="一级组名" />
           </div>
 
-          <div className="card p-4">
-            <SubTitle className="mb-3">二级菜单</SubTitle>
-            {Object.entries(text.nav).map(([k, v]) => (
-              <div key={k} className={ROW}>
-                <CodeNote>{k}</CodeNote>
-                <TextInput className="type-subtitle" value={v} onChange={s => setField("nav", k, s)} />
-              </div>
-            ))}
-          </div>
-
-          <div className="card p-4">
-            <SubTitle className="mb-3">页面文案</SubTitle>
-            {Object.entries(text.pages).map(([k, v]) => (
-              <div
-                key={k}
-                className="grid grid-cols-[140px_1fr] items-start gap-3 py-2 border-b border-border/30 last:border-0"
-              >
-                <CodeNote className="pt-2">{k}</CodeNote>
-                <div className="flex flex-col gap-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <TextInput className="type-subtitle" value={v.title} onChange={s => setPageField(k, "title", s)} placeholder="页面" />
-                    <TextInput value={v.describe} onChange={s => setPageField(k, "describe", s)} placeholder="备注" />
+          {"items" in g &&
+            g.items.map(it => {
+              const page = text.pages[it.nav] || EMPTY;
+              return (
+                <div key={it.nav} className="pl-4 space-y-2 border-l border-border/40">
+                  <div className={ROW}>
+                    <CodeNote>菜单项</CodeNote>
+                    <TextInput value={text.nav[it.nav] || ""} onChange={v => setNav(it.nav, v)} placeholder="二级项名" />
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <TextInput className="type-subtitle" value={v.subtitle} onChange={s => setPageField(k, "subtitle", s)} placeholder="副标题 1" />
-                    <TextInput className="type-subtitle" value={v.subtitle2} onChange={s => setPageField(k, "subtitle2", s)} placeholder="副标题 2" />
-                    <TextInput className="type-subtitle" value={v.subtitle3} onChange={s => setPageField(k, "subtitle3", s)} placeholder="副标题 3" />
+
+                  <div className={ROW}>
+                    <CodeNote>页面标题</CodeNote>
+                    <TextInput
+                      className="type-subtitle"
+                      value={page.title}
+                      onChange={v => setPage(it.nav, "title", v)}
+                      placeholder="页面标题"
+                    />
+                  </div>
+
+                  <div className={ROW}>
+                    <CodeNote>备注</CodeNote>
+                    <TextInput value={page.describe} onChange={v => setPage(it.nav, "describe", v)} placeholder="页头下方一行说明" />
+                  </div>
+
+                  <div className={ROW}>
+                    <CodeNote>副标题</CodeNote>
+                    <div className="grid grid-cols-3 gap-2">
+                      <TextInput className="type-subtitle" value={page.subtitle} onChange={v => setPage(it.nav, "subtitle", v)} placeholder="副标题 1" />
+                      <TextInput className="type-subtitle" value={page.subtitle2} onChange={v => setPage(it.nav, "subtitle2", v)} placeholder="副标题 2" />
+                      <TextInput className="type-subtitle" value={page.subtitle3} onChange={v => setPage(it.nav, "subtitle3", v)} placeholder="副标题 3" />
+                    </div>
+                  </div>
+
+                  <div className="pt-1">
+                    <CodeNote>{it.to}</CodeNote>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+              );
+            })}
+        </section>
+      ))}
     </div>
   );
 }
