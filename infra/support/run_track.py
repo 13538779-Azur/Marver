@@ -670,13 +670,8 @@ def install(app) -> None:
         detail = (body or {}).get("detail") or {}
         try:
             get_logger("action").info("%s %s", action, detail)
-            status = detail.get("status")
-            if action.startswith("api.") and isinstance(status, int) and status >= 500:
-                record(channel="frontend", action=action,
-                       error_type=str(detail.get("msg", "")),
-                       msg=json.dumps(detail, ensure_ascii=False),
-                       frame=str(detail.get("path", "")))
-            elif action == "track.manual":
+            # 业务 5xx 不入账：那是业务结果，归 runs；这里只留时间流（上面已写 log.log）。
+            if action == "track.manual":
                 # 前端人工录入：可以贴整段 bash 报错，能解析就抽 type/msg/frame，原文同时留档
                 raw = str(detail.get("note") or "").strip()
                 if raw:
