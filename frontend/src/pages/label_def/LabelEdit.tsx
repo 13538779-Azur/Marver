@@ -1,33 +1,39 @@
 /**
- * pages/label_def/LabelEdit/index.tsx —— 标签编辑页：上画布、下定义条，两层都常显。
+ * pages/label_def/LabelEdit.tsx —— 标签编辑页：上画布、下定义条，两层都常显。
  *
- * 布局沿用 WorkFlow 的页面写法：page h-screen + flex-1 画布区 + 底部常显层。
+ * 依赖方向（单向，页面在末端）
+ *   services/labels  ← 唯一网络出口（params / graph / save）
+ *   ./graphToLadder  ← 定义域 + 列状态 → 画布视图（纯函数）
+ *   ./buildRuleJson  ← 列状态 → 规则树（唯一拼树入口，纯函数）
+ *   ./LabelCanvas    ← 只渲染点阵、上抛点选
+ *   ./ResultPanel    ← 只收集人输入
+ * 本页只做编排：持列状态与输入，调 service，把结果喂给下面四个。
  *
- * 结构
- *   上：LabelCanvas（一列一个组，列内档位点可点选，最多 4 因 + 1 果）
- *   下：ResultPanel（人输入中文名 / key / 组，触发保存）
- *
- * 数据
- *   定义域事实：/api/labels/graph（rails/slots/graph_excluded）
- *   列状态：本页持有（初始两列，最多四列）
- *   规则树：buildRuleJson 的 hubToNode + combine（唯一拼树入口），只用于分级与保存
- *   画布视图：graphToLadder(定义域, 列状态, 结果名, 分级)
+ * 本页不写：fetch、URL、返回壳解包、颜色、令牌。
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { useToast } from "@/widgets";
 import { CodeNote } from "../../../main/config/typography";
+import {
+  getLabelParams,
+  getLabelGraph,
+  saveLabelParams,
+  type LabelParamGroup,
+  type LabelParamItem,
+} from "@/services/labels";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, type ColSel, type DomainView } from "./graphToLadder";
-import { hubToNode, combine, gradeOf, treeText } from "./buildRuleJson";
+import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
 
 const MAX_COLS = 4;
 
 export function LabelEdit() {
   const { showToast } = useToast();
-  const [labels, setLabels] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
+
+  const [labels, setLabels] = useState<LabelParamItem[]>([]);
+  const [groups, setGroups] = useState<LabelParamGroup[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [graph, setGraph] = useState<DomainView | null>(null);
@@ -38,23 +44,21 @@ export function LabelEdit() {
   const [labelKey, setLabelKey] = useState("");
   const [groupName, setGroupName] = useState("默认组");
 
+  /** 定义域视图：传输形状 → 视图形状，只在这一处转换 */
   const loadGraph = useCallback(async () => {
     setGraphLoading(true);
     try {
-      const r = await fetch(`/api/labels/graph?t=${Date.now()}`);
-      const d = await r.json();
-      if (d.status !== "success") throw new Error(d.msg || "读取定义域视图失败");
-      const p = d.payload;
+      const d = await getLabelGraph();
       setGraph({
-        nodes: p.nodes || [],
-        edges: p.edges || [],
-        rails: p.rails || [],
-        slots: p.slots || [],
-        graph_excluded: p.graph_excluded || [],
-      });
-      if (p.problems?.length) {
-        showToast({ type: "info", title: `定义域有 ${p.problems.length} 处问题`, message: "详情见控制台" });
-        console.warn("[labels] problems", p.problems);
+        nodes: d.nodes,
+        edges: d.edges,
+        rails: d.rails,
+        slots: d.slots,
+        graph_excluded: d.graph_excluded,
+      } as unknown as DomainView);
+      if (d.problems?.length) {
+        showToast({ type: "info", title: `定义域有 ${d.problems.length} 处问题`, message: "详情见控制台" });
+        console.warn("[labels] problems", d.problems);
       }
     } catch (e: any) {
       setGraph(null);
@@ -65,23 +69,25 @@ export function LabelEdit() {
   }, [showToast]);
 
   useEffect(() => {
-    fetch("/api/config/label_params/latest")
-      .then(r => r.json())
-      .then(data => {
-        if (data.status === "success") {
-          setGroups(data.payload?.groups || []);
-          setLabels(data.payload?.labels || []);
-        } else {
-          showToast({ type: "error", title: "定义域读取失败", message: data.msg || "" });
-        }
+    (async () => {
+      try {
+        const d = await getLabelParams();
+        setGroups(d.groups || []);
+        setLabels(d.labels || []);
+      } catch (e: any) {
+        showToast({ type: "error", title: "定义域读取失败", message: e?.message || "未知错误" });
+      } finally {
         setLoading(false);
-      })
-      .catch(e => {
-        setLoading(false);
-        showToast({ type: "error", title: "定义域读取失败", message: e?.message || "" });
-      });
-    void loadGraph();
+      }
+      void loadGraph();
+    })();
   }, [loadGraph, showToast]);
+
+  /** 规则树只认 key + rule，别的字段留在 service 形状里 */
+  const labelDefs = useMemo(
+    () => labels.map(l => ({ key: l.key, rule: l.rule as RuleNode | undefined })),
+    [labels],
+  );
 
   const railsOpt = useMemo<RailOption[]>(() => {
     if (!graph) return [];
@@ -100,9 +106,9 @@ export function LabelEdit() {
     () => combine(cols.map(c => hubToNode({ group: c.rail, keys: c.tiers, isRef: false }))),
     [cols],
   );
-  const grade = gradeOf(rule, labels);
-  const treeLines = treeText(rule, labels);
-  const view = graph ? graphToLadder(graph, cols, name, grade) : null;
+  const grade = gradeOf(rule, labelDefs);
+  const treeLines = treeText(rule, labelDefs);
+  const view = graph ? graphToLadder(graph, cols, name.trim() || "果", grade) : null;
 
   const toggle = useCallback((x: number, tier: string) => {
     setCols(prev =>
@@ -161,23 +167,17 @@ export function LabelEdit() {
       return;
     }
 
-    const newLabel = {
+    const newLabel: LabelParamItem = {
       key: labelKey.trim() || `label_${Date.now()}`,
       display_name: name.trim(),
       group: groupName.trim() || "默认组",
       rule,
     };
     const newLabels = [...labels, newLabel];
-    setLabels(newLabels);
 
     try {
-      const r = await fetch("/api/config/label_params", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payload: { groups, labels: newLabels } }),
-      });
-      const d = await r.json();
-      if (d.status !== "success") throw new Error(d.msg || "保存失败");
+      await saveLabelParams({ groups, labels: newLabels });
+      setLabels(newLabels);
       showToast({ type: "success", title: "已保存", message: `${newLabel.display_name}（L${grade}）` });
       setName("");
       setLabelKey("");
@@ -200,12 +200,12 @@ export function LabelEdit() {
           {graphLoading
             ? "读取中…"
             : view
-              ? `${view.cols.length} 因 + 1 果 · 亮点 ${view.marks.length} · L${grade || "-"}`
+              ? `${view.cols.length} 因 + 1 果 · 亮点 ${view.marks.length} · ${grade ? `L${grade}` : "未定级"}`
               : "未成形"}
         </CodeNote>
       </div>
 
-      {/* 画布层：上下两层都常显，不做弹出 */}
+      {/* 画布层：高度跟随容器，常显，不弹层 */}
       <div className="flex-1 min-h-[300px] px-4 pb-2 flex flex-col">
         <LabelCanvas
           view={view}

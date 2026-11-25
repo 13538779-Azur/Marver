@@ -100,7 +100,7 @@ export function LabelCanvas({
     data.push({
       value: [view.result.x, view.result.y],
       kind: "result",
-      text: `${view.result.display} L${view.result.grade}`,
+      text: `${view.result.display || "果"} ${view.result.grade ? "L" + view.result.grade : "L-"}`,
     });
     dataRef.current = data;
 
