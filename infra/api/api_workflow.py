@@ -21,7 +21,7 @@ def load_registry():
         mod = importlib.import_module(node["path"][:-3].replace("/", "."))
         fn = getattr(mod, node["func"], None)
         if fn is None:
-            get_logger("api").warning("cannot resolve %s in %s", node["func"], node["path"])
+            get_logger("api.workflow").warning("cannot resolve %s in %s", node["func"], node["path"])
             continue
         reg[node["func"]] = fn
         meta[node["func"]] = node
@@ -124,7 +124,7 @@ async def execute_dag_api(req: DagRequest):
             "context": final_context,
         })
     except Exception as e:
-        get_logger("api").error("run failed", exc_info=True)
+        get_logger("api.workflow").error("run failed", exc_info=True)
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 
 

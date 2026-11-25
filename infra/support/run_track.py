@@ -7,11 +7,11 @@ infra/support/run_track.py —— 运行追踪的唯一实现（日志 / 台账 
     runtime.json 正常运行的配置基线（stable + volatile + 上一版 stable）
 
 对外四件事：
-    boot()                    进程启动时装 trace、装 excepthook
-    get_logger(name)          拿 logger
-    step(name, **extra)       包一步执行（runner 用）
-    io(kind, path, **extra)   包一次本地读写 / db 取数（store_local、read_source 用）
-    install(app)              FastAPI 中间件 + /api/log 接前端动作
+    boot()                    进程装 trace / excepthook（--reload 或 python -m 启动时调用）
+    get_logger(name)          拿 logger，只写 log.log
+    record(...)               写一条异常进 error.jsonl（唯一入账函数）
+    install(app)              FastAPI 中间件 + /api/log（接前端上报与人工录入）
+    doctor(save=False)        九项体检：前后端连接是否正常（先通，再谈解析）
 
 CLI（唯一入口）：
     python -m infra.support.run_track snapshot
@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import atexit
-import contextlib
 import contextvars
 import hashlib
 import json
@@ -185,57 +184,6 @@ def _atexit_line() -> None:
         get_logger("exit").debug("process exit trace=%s", current_trace())
     except Exception:  # noqa: BLE001
         pass
-
-
-# ---------------------------------------------------------------- spans
-
-@contextlib.contextmanager
-def _span(name: str, **extra: Any):
-    """业务步骤：只写时间流，不记账。
-
-    某步没通过是业务结果（原因在 runs/output/<stamp>/snapshot_*.json），
-    不是系统故障，所以这里既不写 error.jsonl，也不用 ERROR 级别。
-    """
-    lg = get_logger("step")
-    kv = " ".join(f"{k}={v}" for k, v in extra.items()) if extra else ""
-    t0 = time.perf_counter()
-    lg.info("→ %s %s", name, kv)
-    try:
-        yield
-    except Exception as e:  # noqa: BLE001
-        ms = (time.perf_counter() - t0) * 1000
-        lg.warning("✗ %s %.1fms %s: %s（业务结果见 runs）", name, ms, type(e).__name__, e)
-        raise
-    else:
-        ms = (time.perf_counter() - t0) * 1000
-        lg.info("✓ %s %.1fms", name, ms)
-
-
-def step(name: str, **extra: Any):
-    """runner 包一步。"""
-    return _span(name, **extra)
-
-
-@contextlib.contextmanager
-def io(kind: str, path: str = "", level: str = "info", **extra: Any):
-    """本地读写 / db 取数的统一追踪点。只写时间流，不记账。
-
-    真正的 IO 故障会继续向上抛，最终落到 api 中间件（5xx）或进程钩子，
-    由那两处统一入账，这里不重复记一条。
-    """
-    lg = get_logger("io")
-    emit = getattr(lg, level if level in ("debug", "info", "warning") else "info")
-    t0 = time.perf_counter()
-    try:
-        yield
-    except Exception as e:  # noqa: BLE001
-        ms = (time.perf_counter() - t0) * 1000
-        lg.error("✗ io.%s %s %.1fms %s: %s", kind, path, ms, type(e).__name__, e)
-        raise
-    else:
-        ms = (time.perf_counter() - t0) * 1000
-        kv = " ".join(f"{k}={v}" for k, v in extra.items())
-        emit("io.%s %s %.1fms %s", kind, path or "-", ms, kv)
 
 
 def _frame_of(exc: BaseException) -> str:
