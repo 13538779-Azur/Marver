@@ -5,7 +5,7 @@
  * 不做：不拼规则树、不算分级、不碰画布。
  */
 import { Button, TextInput } from "@/widgets";
-import { CodeNote } from "../../../../main/config/typography";
+import { CodeNote } from "../../../main/config/typography";
 
 interface ResultPanelProps {
   grade: number;

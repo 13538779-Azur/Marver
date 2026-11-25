@@ -1,5 +1,5 @@
 /**
- * widgets/charts/LabelCanvas.tsx —— 标签画布（左画布 + 右 Y 列），只做渲染与点选。
+ * pages/label_def/LabelEdit/LabelCanvas.tsx —— 标签画布（左画布 + 右 Y 列），只做渲染与点选。
  *
  * 职责
  *   只做：把 graphToLadder 的 LadderView 画出来；把"点了一下某个档"上抛给调用方
@@ -9,6 +9,7 @@
  *   列：每个因一列（左起 0..n-1），最后一列 x = n 是 Y（果）
  *   行：列内行号 0 顶档；行距 = 画布高 / rowMax（≤13），所有列同一行距、顶部对齐
  *   线：逐列推进，最后一列才收 Y（由 graphToLadder 给出）
+ *   高：跟随父容器（h-full + flex-1），不写死像素
  *
  * 颜色暂用占位常量，令牌化留到最后统一处理（TODO: token）。
  */
@@ -29,7 +30,6 @@ interface LabelCanvasProps {
   view: LadderView | null;
   rails: RailOption[];
   canAdd: boolean;
-  height?: number;
   onToggle?: (x: number, tier: string) => void;
   onAdd?: () => void;
   onRemove?: (x: number) => void;
@@ -50,7 +50,6 @@ export function LabelCanvas({
   view,
   rails,
   canAdd,
-  height = 560,
   onToggle,
   onAdd,
   onRemove,
@@ -209,7 +208,7 @@ export function LabelCanvas({
     const ro = new ResizeObserver(() => inst.resize());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [view, height, onToggle]);
+  }, [view, onToggle]);
 
   useEffect(() => {
     return () => {
@@ -218,13 +217,12 @@ export function LabelCanvas({
     };
   }, []);
 
-  // 列头与画布同一列宽：用相同左右内边距 + 等分栅格对齐
   const colCount = (view?.cols.length ?? 0) + 1;
 
   return (
-    <div className="space-y-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {/* ── 列头：组选择 / 增删 ── */}
-      <div style={{ paddingLeft: 56, paddingRight: 140 }}>
+      <div className="shrink-0" style={{ paddingLeft: 56, paddingRight: 140 }}>
         <div
           className="grid items-end gap-2"
           style={{ gridTemplateColumns: `repeat(${Math.max(colCount, 1)}, minmax(0, 1fr))` }}
@@ -269,10 +267,8 @@ export function LabelCanvas({
         </div>
       </div>
 
-      {/* ── 画布 ── */}
-      <>{" "}
-        <div ref={boxRef} style={{ width: "100%", height }} />
-      </>
+      {/* ── 画布：高度由父容器决定 ── */}
+      <div ref={boxRef} className="min-h-0 w-full flex-1" />
     </div>
   );
 }

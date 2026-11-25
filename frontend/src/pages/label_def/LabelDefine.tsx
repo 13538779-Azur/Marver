@@ -1,8 +1,8 @@
-import { PageHeader } from "../../../containers/PageHeader";
+import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
-import { CodeLabel, CodeMain, ItemTitle } from "../../../../main/config/typography";
+import { CodeLabel, CodeMain, ItemTitle } from "../../../main/config/typography";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅",

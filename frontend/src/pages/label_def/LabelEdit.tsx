@@ -16,7 +16,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { useToast } from "@/widgets";
-import { CodeNote } from "../../../../main/config/typography";
+import { CodeNote } from "../../../main/config/typography";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, type ColSel, type DomainView } from "./graphToLadder";
 import { hubToNode, combine, gradeOf, treeText } from "./buildRuleJson";
@@ -206,12 +206,11 @@ export function LabelEdit() {
       </div>
 
       {/* 画布层：上下两层都常显，不做弹出 */}
-      <div className="flex-1 min-h-[360px] px-4 pb-2">
+      <div className="flex-1 min-h-[300px] px-4 pb-2 flex flex-col">
         <LabelCanvas
           view={view}
           rails={railsOpt}
           canAdd={cols.length < MAX_COLS}
-          height={520}
           onToggle={toggle}
           onAdd={add}
           onRemove={remove}

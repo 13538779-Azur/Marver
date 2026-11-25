@@ -11,7 +11,7 @@
  */
 import { useState, useEffect, useRef } from "react";
 import { Button, Dropdown, TextInput, useToast } from "@/widgets";
-import { CodeNote } from "../../../../main/config/typography";
+import { CodeNote } from "../../../main/config/typography";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
 
 interface RuleBuilderProps {
