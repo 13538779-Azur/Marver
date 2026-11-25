@@ -1,13 +1,15 @@
 /**
  * pages/label_def/LabelEdit/RuleBuilder.tsx —— 因 1 × 因 2 → 果。
  *
- * 布局沿用现有（左因1 / + / 因2 / ➔ / 果），只在下方加一块“加工结果”。
+ * 布局沿用现有（左因1 / + / 因2 / ➔ / 果），下方一块“加工结果”。
  * 结果实时算，不点按钮也能看到：结构树 / 分级 / 规则 JSON。
  * 拼树一律走 buildRuleJson.hubToNode + combine，本文件不再自己拼。
  *
  * 叶子形状：{rail,tier}；引用已有标签：{label}（保引用，不内联）。
+ * 单向出口 onChange(rule, resultName)：只上报当前成形规则与结果名，供画布读取；
+ * 不发回、不改本地状态，避免父子互相触发。
  */
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button, Dropdown, TextInput, useToast } from "@/widgets";
 import { CodeNote } from "../../../../main/config/typography";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
@@ -16,11 +18,12 @@ interface RuleBuilderProps {
   groups: any[];
   existingLabels: any[];
   onSave: (ruleJson: any, labelName: string, labelKey: string, groupName: string) => void;
+  onChange?: (rule: RuleNode | null, resultName: string) => void;
 }
 
 type Cause = { group: string; keys: string[] };
 
-export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps) {
+export function RuleBuilder({ groups, existingLabels, onSave, onChange }: RuleBuilderProps) {
   const { showToast } = useToast();
   const [cause1, setCause1] = useState<Cause>({ group: "", keys: [] });
   const [cause2, setCause2] = useState<Cause>({ group: "", keys: [] });
@@ -45,6 +48,14 @@ export function RuleBuilder({ groups, existingLabels, onSave }: RuleBuilderProps
   const preview = combine([nodeOf(cause1), nodeOf(cause2)]);
   const level = gradeOf(preview, existingLabels);
   const lines = treeText(preview, existingLabels);
+
+  // ── 单向上报：按规则内容与结果名比较，避免每帧触发父组件 ──
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const previewKey = preview ? JSON.stringify(preview) : "";
+  useEffect(() => {
+    onChangeRef.current?.(preview, resultName);
+  }, [previewKey, resultName]);
 
   const handleGenerate = () => {
     if (!preview) {

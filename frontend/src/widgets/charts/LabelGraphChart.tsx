@@ -1,27 +1,33 @@
 /**
- * widgets/charts/LabelGraphChart.tsx —— 定义域关系图。
+ * widgets/charts/LabelGraphChart.tsx —— 收敛面板（ECharts custom 自绘）。
  *
- * 画法
- *   横轴 = L1 列（rail）+ 右侧「果」列
- *   纵轴 = 档级槽 0–12（上强下弱，↑/↓ 表示强度方向）+ fact 区 13–17（boolean 独立一组）
- *   淡色点 = 每列全部启用档的阶梯；亮色点/线 = 标签路径，末端标 `名字 L叶子数`
+ * 为什么 custom：画布要"每列一套自己的档位刻度"，而跨列的收敛线在原生
+ * cartesian 序列里没有对应写法（一条线只能属于一个 grid/轴）。所以只用一个
+ * 隐藏纵轴 + 自己算坐标，点、线、果节点一次 renderItem 画完。
  *
- * 与 EChartsBumpChart 的差别：实例只 init 一次，数据变化走 setOption(notMerge)，
- * 尺寸跟随容器（ResizeObserver），卸载才 dispose。
+ * 几何：x = 第几个因（0..n-1），最后一列 x = n 是果；y = 列内行号（0 顶档）。
+ * 行距 = 画布高 / rowMax，rowMax ≤ 13。
+ *
+ * 颜色暂用占位常量，令牌化留到最后统一处理（TODO: token）。
  */
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { LadderView } from "./graphToLadder";
 
-const SLOT_NAME: Record<number, string> = {
-  0: "极端↑", 1: "巨幅↑", 2: "大幅↑", 3: "正常↑", 4: "小幅↑", 5: "微弱↑",
-  6: "平",
-  7: "微弱↓", 8: "小幅↓", 9: "正常↓", 10: "大幅↓", 11: "巨幅↓", 12: "极端↓",
+const C_FAINT = "#64748b";
+const C_STRONG = "#22c55e";
+const C_RESULT = "#2dd4bf";
+const C_LINE = "#38bdf8";
+const C_TEXT = "#94a3b8";
+
+type Item = {
+  value: [number, number];
+  kind: "ladder" | "mark" | "line" | "result";
+  text?: string;
+  to?: [number, number];
 };
 
-const FACT_BOUNDARY = 12.5;
-
-export function LabelGraphChart({ view, height = 480 }: { view: LadderView; height?: number }) {
+export function LabelGraphChart({ view, height = 520 }: { view: LadderView; height?: number }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
 
@@ -31,87 +37,113 @@ export function LabelGraphChart({ view, height = 480 }: { view: LadderView; heig
     if (!chartRef.current) chartRef.current = echarts.init(el);
     const inst = chartRef.current;
 
-    const slotName = (v: number): string => {
-      const fixed = SLOT_NAME[Math.round(v)];
-      if (fixed) return fixed;
-      const fact = view.factRows.find(r => r.slot === Math.round(v));
-      return fact ? fact.display || fact.tier : "";
+    const data: Item[] = [];
+    for (const p of view.ladders) data.push({ value: [p.x, p.y], kind: "ladder" });
+    for (const l of view.lines) data.push({ value: [l.from.x, l.from.y], kind: "line", to: [l.to.x, l.to.y] });
+    for (const m of view.marks) data.push({ value: [m.x, m.y], kind: "mark", text: m.display || m.tier || "" });
+    data.push({
+      value: [view.result.x, view.result.y],
+      kind: "result",
+      text: `${view.result.display} L${view.result.grade}`,
+    });
+
+    const renderItem = (_params: any, api: any) => {
+      const item = data[_params.dataIndex];
+      const c = api.coord([item.value[0], item.value[1]]);
+
+      if (item.kind === "line" && item.to) {
+        const e = api.coord([item.to[0], item.to[1]]);
+        return {
+          type: "line",
+          shape: { x1: c[0], y1: c[1], x2: e[0], y2: e[1] },
+          style: { stroke: C_LINE, lineWidth: 1.5, opacity: 0.75 },
+        };
+      }
+
+      if (item.kind === "ladder") {
+        return {
+          type: "circle",
+          shape: { cx: c[0], cy: c[1], r: 4 },
+          style: { fill: C_FAINT, opacity: 0.5 },
+        };
+      }
+
+      if (item.kind === "mark") {
+        return {
+          type: "group",
+          children: [
+            { type: "circle", shape: { cx: c[0], cy: c[1], r: 6 }, style: { fill: C_STRONG } },
+            {
+              type: "text",
+              style: {
+                text: item.text || "",
+                x: c[0] + 10,
+                y: c[1],
+                fill: C_STRONG,
+                fontSize: 11,
+                textAlign: "left",
+                textVerticalAlign: "middle",
+              },
+            },
+          ],
+        };
+      }
+
+      return {
+        type: "group",
+        children: [
+          { type: "circle", shape: { cx: c[0], cy: c[1], r: 10 }, style: { fill: C_RESULT, opacity: 0.85 } },
+          {
+            type: "text",
+            style: {
+              text: item.text || "果",
+              x: c[0] + 14,
+              y: c[1],
+              fill: C_TEXT,
+              fontSize: 12,
+              textAlign: "left",
+              textVerticalAlign: "middle",
+            },
+          },
+        ],
+      };
     };
-
-    const xData = [...view.cols.map(c => c.rail), "果"];
-
-    const ladder = {
-      name: "档位",
-      type: "scatter" as const,
-      data: view.ladders.map(p => [p.x, p.y]),
-      symbolSize: 5,
-      itemStyle: { color: "#64748b", opacity: 0.5 },
-      z: 1,
-      markLine: {
-        silent: true,
-        symbol: "none",
-        data: [{ yAxis: FACT_BOUNDARY }],
-        lineStyle: { color: "#2dd4bf", type: "dashed" as const, opacity: 0.45 },
-        label: {
-          formatter: "事实区",
-          position: "insideEndTop" as const,
-          color: "#2dd4bf",
-          fontSize: 10,
-        },
-      },
-    };
-
-    const labelSeries = view.paths.map(path => ({
-      name: path.display || path.key,
-      type: "line" as const,
-      data: path.pts.map(pt => [pt.x, pt.y]),
-      lineStyle: { width: 2, color: path.color },
-      itemStyle: { color: path.color },
-      symbol: "circle",
-      symbolSize: 9,
-      z: 3,
-      endLabel: {
-        show: true,
-        formatter: `${path.display || path.key} L${path.grade}`,
-        color: path.color,
-        fontSize: 11,
-      },
-      emphasis: { focus: "series" as const },
-    }));
 
     const option = {
-      tooltip: {
-        trigger: "item" as const,
-        formatter: (p: any) => {
-          const [x, y] = p.value || [];
-          const head = `${xData[x] ?? x} · ${slotName(Number(y))}`;
-          const detail = p.marker && p.seriesName !== "档位" ? `<br/>${p.seriesName}` : "";
-          const point = view.ladders.find(pt => pt.x === x && pt.y === y);
-          const name = point?.display ? `<br/>${point.display}` : "";
-          return head + (detail || name);
-        },
-      },
-      legend: { top: 0, right: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
-      grid: { left: 76, right: 110, top: 36, bottom: 44 },
+      animation: false,
+      grid: { left: 56, right: 140, top: 44, bottom: 32 },
       xAxis: {
         type: "category" as const,
-        data: xData,
-        boundaryGap: false,
-        axisLine: { lineStyle: { color: "#475569" } },
-        axisLabel: { color: "#94a3b8", fontSize: 11 },
+        data: [
+          ...view.cols.map(c => (c.ref ? c.display || "标签" : c.rail || "?")),
+          "果",
+        ],
+        position: "top" as const,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: C_TEXT, fontSize: 11 },
       },
       yAxis: {
         type: "value" as const,
         inverse: true,
         min: -0.5,
-        max: view.slotMax + 0.5,
+        max: view.rowMax - 0.5,
         interval: 1,
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: "#94a3b8", fontSize: 11, formatter: (v: number) => slotName(v) },
-        splitLine: { lineStyle: { color: "#334155", type: "dashed" as const, opacity: 0.6 } },
+        axisLabel: { show: false },
+        splitLine: { show: true, lineStyle: { color: "#334155", type: "dashed" as const, opacity: 0.5 } },
       },
-      series: [ladder, ...labelSeries],
+      series: [
+        {
+          type: "custom" as const,
+          renderItem,
+          data,
+          encode: { x: 0, y: 1 },
+          silent: true,
+          z: 3,
+        },
+      ],
     };
 
     inst.setOption(option as echarts.EChartsOption, true);

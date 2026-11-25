@@ -1,18 +1,21 @@
 /**
- * widgets/charts/graphToLadder.ts —— 定义域视图 → LabelGraphChart 输入。
+ * widgets/charts/graphToLadder.ts —— 规则 → 收敛面板（一个果、最多四个因）。
  *
- * 轴口径
- *   横轴 = L1 列（rail，定义域顺序，排除 graph_excluded）+ 右侧一列标签节点
- *   纵轴 = 档级槽：0–5 上侧、6 flat、7–12 下侧；13–17 fact 区（boolean 独立一组，不进档级编号）
- *   标签节点不落档级轴：只表达叶子数（grade），在槽区间内等距铺开
- *   一条线 = 一个标签，端点 = 它引用的叶子，或它引用的标签（L3）
+ * 画布几何
+ *   横向：一因一列（≤4），右侧一列留给果；同组不会二次出现，故列数 = 不同组数 + 引用标签数
+ *   纵向：13 行封顶；每列行数 = 该因所属组的档数（顶部对齐，行距一致，不补齐、不留空槽）
+ *   点位上限：13×4 + 1（52 个档位点 + 1 个果节点）
  *
- * 档级槽、enabled、display 一律由 /api/labels/graph 的 rails 段给出，前端不解析档名。
+ * 语义
+ *   一个因可勾多档：该列画整组阶梯（淡色），勾中的档全部亮色，逐条连到果
+ *   因是已有标签时不展开阶梯，只在该列放一个节点，纵向取 rowMax/2
+ *   果节点只挂人输入的名字与叶子数，不带档位语义，纵向取 rowMax/2
+ *   线 = 每个亮色点 → 果节点，条数 = 勾中的档数（含引用标签）
+ *
+ * 不含任何视觉参数（颜色、点径、线宽）—— 由组件按令牌决定。
  */
-const COLORS = [
-  "#22c55e", "#38bdf8", "#f472b6", "#facc15", "#a78bfa",
-  "#fb923c", "#2dd4bf", "#f87171", "#94a3b8", "#e879f9",
-];
+const MAX_FACTORS = 4;
+const ROW_CAP = 13;
 
 export type TierMeta = {
   tier: string;
@@ -34,101 +37,166 @@ export type DomainView = {
   graph_excluded: string[];
 };
 
-export type LadderPoint = {
-  id: string;
-  rail: string | null;
-  tier: string | null;
+export type PanelCol = {
   x: number;
-  y: number;
+  rail: string | null;
+  kind: string;
+  rows: number;
+  ref: boolean;                 // 该因是"已有标签"而非叶子
   display: string | null;
+  tiers: string[];              // 该因勾中的档（引用标签时为空）
 };
 
-export type LadderPath = {
-  key: string;
+export type PanelPoint = {
+  id: string;
+  x: number;
+  y: number;
+  rail: string | null;
+  tier: string | null;
   display: string | null;
-  grade: number;
-  color: string;
-  pts: { x: number; y: number }[];
+  level: string | null;
+  strong: boolean;              // true = 该因勾中的那一档
 };
 
 export type LadderView = {
-  cols: { rail: string; kind: string; x: number }[];
-  ladders: LadderPoint[];
-  marks: LadderPoint[];
-  labelsPts: LadderPoint[];
-  paths: LadderPath[];
-  factRows: { slot: number; tier: string; display: string | null }[];
-  slotMax: number;
+  cols: PanelCol[];
+  ladders: PanelPoint[];                      // 淡色：各因列的启用档
+  marks: PanelPoint[];                        // 亮色：勾中的档 / 引用的标签
+  lines: { from: { x: number; y: number }; to: { x: number; y: number } }[];
+  result: { x: number; y: number; display: string; grade: number };
+  rowMax: number;
 };
 
-export function graphToLadder(view: DomainView): LadderView | null {
-  const excluded = new Set(view.graph_excluded || []);
-  const rails = (view.rails || []).filter(r => !excluded.has(r.name));
-  if (!rails.length) return null;
+type Factor = { rail: string; tiers: string[] } | { label: string };
 
-  const cols = rails.map((r, i) => ({ rail: r.name, kind: r.kind, x: i }));
+/** 规则树 → 因列表：叶子按 rail 归并（同组只占一列），引用标签各占一列 */
+function factorsOf(rule: unknown): Factor[] {
+  const out: Factor[] = [];
 
-  const byId = new Map<string, LadderPoint>();
-  const ladders: LadderPoint[] = [];
-  const factRows: { slot: number; tier: string; display: string | null }[] = [];
-  let slotMax = 0;
-
-  rails.forEach((r, x) => {
-    for (const t of r.tiers) {
-      if (t.slot == null) continue;                 // 排除档：不进坐标，也不静默造点
-      const p: LadderPoint = {
-        id: `${r.name}.${t.tier}`,
-        rail: r.name,
-        tier: t.tier,
-        x,
-        y: t.slot,
-        display: t.display ?? null,
-      };
-      byId.set(p.id, p);
-      slotMax = Math.max(slotMax, t.slot);
-      if (t.enabled) ladders.push(p);
-      if (r.kind === "fact") factRows.push({ slot: t.slot, tier: t.tier, display: t.display ?? null });
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== "object") return;
+    const r = node as Record<string, any>;
+    if (Array.isArray(r.all)) { r.all.forEach(walk); return; }
+    if (Array.isArray(r.any)) { r.any.forEach(walk); return; }
+    if (r.not) { walk(r.not); return; }
+    if (r.label) {
+      if (!out.some(f => "label" in f && f.label === r.label)) out.push({ label: r.label });
+      return;
     }
+    if (r.rail && r.tier) {
+      const hit = out.find(f => "rail" in f && f.rail === r.rail) as { rail: string; tiers: string[] } | undefined;
+      if (hit) {
+        if (!hit.tiers.includes(r.tier)) hit.tiers.push(r.tier);
+      } else {
+        out.push({ rail: r.rail, tiers: [r.tier] });
+      }
+    }
+  };
+
+  walk(rule);
+  return out;
+}
+
+function countLeaves(node: unknown): number {
+  if (!node || typeof node !== "object") return 0;
+  const r = node as Record<string, any>;
+  if (Array.isArray(r.all)) return r.all.reduce((n: number, c: unknown) => n + countLeaves(c), 0);
+  if (Array.isArray(r.any)) return r.any.reduce((n: number, c: unknown) => n + countLeaves(c), 0);
+  if (r.not) return countLeaves(r.not);
+  if (r.rail && r.tier) return 1;
+  return 0;
+}
+
+export function graphToLadder(
+  view: DomainView,
+  rule: unknown,
+  resultDisplay?: string | null,
+): LadderView | null {
+  const factors = factorsOf(rule);
+  if (factors.length === 0 || factors.length > MAX_FACTORS) return null;
+
+  const rails = new Map((view.rails || []).map(r => [r.name, r]));
+  const excluded = new Set(view.graph_excluded || []);
+  const nodeById = new Map((view.nodes || []).map(n => [n.id, n]));
+  const slotLevel = new Map<number, string>();
+  for (const s of view.slots || []) slotLevel.set(s.slot, s.level);
+
+  const cols: PanelCol[] = [];
+  const ladders: PanelPoint[] = [];
+  const marks: PanelPoint[] = [];
+  let rowMax = 1;
+
+  factors.forEach((f, x) => {
+    // 因 = 已有标签：不展开阶梯，只在该列放一个节点
+    if ("label" in f) {
+      const dn = nodeById.get(f.label);
+      cols.push({ x, rail: null, kind: "label", rows: 0, ref: true, display: dn?.display ?? f.label, tiers: [] });
+      return;
+    }
+
+    const rail = rails.get(f.rail);
+    if (!rail || excluded.has(f.rail)) {
+      cols.push({ x, rail: f.rail, kind: rail?.kind ?? "?", rows: 0, ref: false, display: null, tiers: f.tiers });
+      return;
+    }
+
+    const tiers = rail.tiers.filter(t => t.slot !== null);
+    const rows = Math.min(tiers.length, ROW_CAP);
+    rowMax = Math.max(rowMax, rows);
+    cols.push({ x, rail: rail.name, kind: rail.kind, rows, ref: false, display: null, tiers: f.tiers });
+
+    tiers.forEach((t, row) => {
+      if (row >= rows) return;
+      const strong = f.tiers.includes(t.tier);
+      const p: PanelPoint = {
+        id: `${rail.name}.${t.tier}`,
+        x,
+        y: row,
+        rail: rail.name,
+        tier: t.tier,
+        display: t.display ?? null,
+        level: slotLevel.get(t.slot as number) ?? null,
+        strong,
+      };
+      if (t.enabled) ladders.push(p);
+      if (strong) marks.push(p);
+    });
   });
 
-  const labelNodes = view.nodes.filter(n => n.label);
-  const labelX = cols.length;
-  const span = slotMax + 1;
-  const labelsPts: LadderPoint[] = labelNodes.map((ln, i) => ({
-    id: ln.id,
-    rail: null,
-    tier: null,
-    x: labelX,
-    y: (span * (i + 1)) / (labelNodes.length + 1),
-    display: ln.display ?? null,
+  const resultX = cols.length;
+  const resultY = rowMax / 2;
+
+  // 因是标签时，节点落在该列的纵向中段
+  cols.forEach(c => {
+    if (!c.ref) return;
+    marks.push({
+      id: `ref:${c.x}`,
+      x: c.x,
+      y: resultY,
+      rail: null,
+      tier: null,
+      display: c.display,
+      level: null,
+      strong: true,
+    });
+  });
+
+  const lines = marks.map(m => ({
+    from: { x: m.x, y: m.y },
+    to: { x: resultX, y: resultY },
   }));
-  for (const p of labelsPts) byId.set(p.id, p);
 
-  const paths: LadderPath[] = labelNodes.map((ln, i) => {
-    const pts = view.edges
-      .filter(e => e.to === ln.id)
-      .map(e => byId.get(e.from))
-      .filter((p): p is LadderPoint => !!p)
-      .map(p => ({ x: p.x, y: p.y }))
-      .sort((a, b) => a.x - b.x || a.y - b.y);
-    pts.push({ x: labelX, y: byId.get(ln.id)!.y });
-    return {
-      key: ln.id,
-      display: ln.display ?? null,
-      grade: ln.layer,
-      color: COLORS[i % COLORS.length],
-      pts,
-    };
-  });
-
-  const markIds = new Set<string>();
-  for (const e of view.edges) {
-    const p = byId.get(e.from);
-    if (p && p.tier) markIds.add(e.from);           // 只收叶子；标签节点不算亮色叶子
-  }
-  const marks = [...markIds]
-    .map(id => byId.get(id)!)
-    .sort((a, b) => a.x - b.x || a.y - b.y);
-
-  return { cols, ladders, marks, labelsPts, paths, factRows, slotMax };
+  return {
+    cols,
+    ladders,
+    marks,
+    lines,
+    result: {
+      x: resultX,
+      y: resultY,
+      display: resultDisplay?.trim() || "果",
+      grade: countLeaves(rule),
+    },
+    rowMax,
+  };
 }
