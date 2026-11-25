@@ -37,16 +37,21 @@ export async function addNote(note: string, page: string, where = ""): Promise<v
   });
 }
 
+/** 同一段错误在一次会话里只报一次；页面崩了要能上报，但不能刷屏。 */
+const reportedKeys = new Set<string>();
+
 /** 运行期错误上报：路由渲染崩溃、promise 拒绝等。失败静默，绝不再抛。 */
 export function reportRuntime(where: string, detail: unknown): void {
   const note = String(
     detail instanceof Error ? `${detail.name}: ${detail.message}\n${detail.stack ?? ""}` : detail,
   ).slice(0, 1800);
   if (!note || note.includes("ResizeObserver loop")) return;
+  const key = `${where}|${note.slice(0, 200)}`;
+  if (reportedKeys.has(key)) return;
+  reportedKeys.add(key);
   void fetch("http://127.0.0.1:8899/api/log", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action: "track.manual", detail: { page: "runtime", where, note } }),
   }).catch(() => {});
 }
-
