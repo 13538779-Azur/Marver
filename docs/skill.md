@@ -40,3 +40,12 @@ Marver 人机协作准则
 5 最后删除原有备份文件，再次冒烟测试
 6 git
 
+六、**运行追踪 run_track**
+- 正常路径：`python -m xxx` 与 api/runner 启动后自动记日志，无需加前缀，也无需手工调用。
+- 若某次运行没留痕（日志里查不到 cmd），人把运行结果贴回，按下面补账：
+  1. 先 `python -m infra.support.run_track find <关键词>` 查是否已有同 sig；
+  2. 没有才 `add --channel bash --action <模块名> --type <异常类> --msg <消息> --frame <文件:函数> --cmd <原命令>`；
+  3. 修完 `fix <id> "<一句话结论>"`。
+- `add` 只写 `error.jsonl`；`log.log` 由程序自动写，禁止人工追加；`runtime.json` 只由 `snapshot` 生成。
+- `--action` 一律写模块名（`_base_assessment` / `api_workflow` / `processor`），不写自然语言。
+

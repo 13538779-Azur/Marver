@@ -17,6 +17,8 @@ app.include_router(api_sync_data.router)
 app.include_router(api_assets.router)
 app.include_router(api_ui_text.router)
 app.include_router(api_workflow.router)
+from infra.support import run_track
+run_track.install(app)
 
 
 if __name__ == "__main__":

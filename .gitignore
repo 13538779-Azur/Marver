@@ -50,3 +50,9 @@ build_dataset.py
 test_qlib_train.py
 *.bak*
 data/runs/
+patch_*.py
+
+data/logs/*.log
+data/logs/incidents.jsonl
+
+data/*.db
