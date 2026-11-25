@@ -5,7 +5,6 @@
  */
 import { useEffect } from "react";
 import { PageHeader } from "@/containers/PageHeader";
-import { uiText } from "@/layouts/uiText";
 import { RefreshButton } from "@/widgets";
 import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
@@ -25,7 +24,7 @@ export function ArchitectTreePage() {
 
   return (
     <div className="page">
-      <PageHeader title={uiText.pages.arch.title} describe={uiText.pages.arch.describe} />
+      <PageHeader page="arch" />
 
       <div className="page-bar">
         <div className="pb-1 flex items-center min-h-[36px]">

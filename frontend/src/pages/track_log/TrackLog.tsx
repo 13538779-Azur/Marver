@@ -10,12 +10,10 @@
 import { useState } from "react";
 
 import { PageHeader } from "@/containers/PageHeader";
-import { uiText } from "@/layouts/uiText";
 import { Button, Textarea } from "@/widgets";
 
 import { useNotes } from "./useNotes";
 
-const T = uiText.pages.trackLog;
 const TL = {
   placeholder: "粘贴 bash 报错，或写一句：哪一页、什么问题",
   submit: "记一条",
@@ -51,7 +49,7 @@ export function TrackLog() {
 
   return (
     <div className="page">
-      <PageHeader title={T.title} describe={T.describe} />
+      <PageHeader page="trackLog" />
 
       <div className="page-bar items-start">
         <div className="flex items-start gap-2 min-w-0">

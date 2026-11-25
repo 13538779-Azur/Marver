@@ -4,7 +4,6 @@
  */
 import { PageHeader } from "@/containers/PageHeader";
 import { useEffect, useState } from "react";
-import { uiText } from "@/layouts/uiText";
 import { Button } from "@/widgets";
 
 import { RebuildTask } from "./RebuildTask";
@@ -29,8 +28,7 @@ export function AssetRebuild() {
   return (
     <div className="page">
       <PageHeader
-        title={uiText.pages.board.title}
-        describe={uiText.pages.board.describe}
+        page="board"
       />
 
       <div className="page-bar">

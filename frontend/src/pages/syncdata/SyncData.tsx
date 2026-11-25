@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Database, RefreshCw, Layers } from "lucide-react";
 import { Button, Feedback } from "@/widgets";
 import { Play, Square } from "lucide-react";
-import { uiText } from "@/layouts/uiText";
 
 /** 连续同类进度行只保留最后一条：数字抹掉得“结构键”，键相同且含 ⏳ 即覆盖 */
 const progressKey = (line: string) => line.replace(/\d+/g, "#");
@@ -103,7 +102,7 @@ export function SyncData() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6">
-        <PageHeader title={uiText.pages.sync.title} />
+        <PageHeader page="sync" />
       </div>
       <div className="flex items-center gap-3 flex-wrap h-8">
         {status === "running" ? (

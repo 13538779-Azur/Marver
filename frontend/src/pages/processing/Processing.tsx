@@ -8,7 +8,6 @@ import { useToast } from "@/widgets";
 
 import { PageHeader } from "@/containers/PageHeader";
 import { RunningOutput } from "@/containers/RunningOutput";
-import { uiText } from "@/layouts/uiText";
 import { StockInput } from "@/components/StockInput";
 import { RunButton } from "@/widgets/buttons/RunButton";
 import { Dropdown } from "@/widgets/selects/Dropdown";
@@ -48,7 +47,7 @@ export function Processing() {
 
   return (
     <div className="page h-screen">
-      <PageHeader title={uiText.pages.processing.title} describe={uiText.pages.processing.describe} />
+      <PageHeader page="processing" />
 
       <div className="page-bar">
         <div className="flex items-start gap-3 min-w-0">

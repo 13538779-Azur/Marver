@@ -48,6 +48,9 @@ const SEED: UiTextPayload = {
   tabs: {},
 };
 
+/** 静态兜底：只给不需要响应式的地方（如 SubTitle 的默认词）用 */
+export const uiTextSeed: UiTextPayload = SEED;
+
 let cache: UiTextPayload = SEED;
 let loaded = false;
 const listeners = new Set<() => void>();

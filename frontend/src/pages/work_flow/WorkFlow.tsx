@@ -8,7 +8,6 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { useToast } from "@/widgets";
 
 import { PageHeader } from "@/containers/PageHeader";
-import { uiText } from "@/layouts/uiText";
 import { DagCanvas } from "./DagCanvas";
 import { PlanBar } from "./PlanBar";
 import { SavePlanDialog } from "./SavePlanDialog";
@@ -83,7 +82,7 @@ function WorkflowEditor() {
 
   return (
     <div className="page h-screen">
-      <PageHeader title={uiText.pages.workflow.title} describe={uiText.pages.workflow.describe} />
+      <PageHeader page="workflow" />
 
       <PlanBar
         plans={plans.plans}
