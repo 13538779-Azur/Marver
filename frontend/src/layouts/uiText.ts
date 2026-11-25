@@ -7,7 +7,7 @@ export const uiText = {
   /* ── 一级组名 ── */
   menu: {
     run: "运行中心",
-    config: "业务配置",
+    config: "标签设定",
     asset: "资产重构",
     other: "其他设置",
   },
@@ -16,7 +16,7 @@ export const uiText = {
   nav: {
     processing: "运行中心",
     workflow: "流程编排",
-    labelDefine: "阈值设置",
+    labelDefine: "标签定义",
     labelEdit: "标签编辑",
     arch: "现状盘点",
     board: "任务看板",
@@ -29,8 +29,8 @@ export const uiText = {
   pages: {
     processing: { title: "运行中心", subtitle: "", subtitle2: "", subtitle3: "", describe: "不让每一步进黑盒子" },
     workflow: { title: "流程编排", subtitle: "", subtitle2: "", subtitle3: "", describe: "自定义业务流程" },
-    labelDefine: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
-    labelEdit: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    labelDefine: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "基础标签阈值设置" },
+    labelEdit: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "复合标签组装" },
     arch: { title: "现状盘点", subtitle: "", subtitle2: "", subtitle3: "", describe: "磁盘事实的唯一视图" },
     board: { title: "重构看板", subtitle: "", subtitle2: "", subtitle3: "", describe: "资产重构的过程管理看板" },
     sync: { title: "数据同步", subtitle: "", subtitle2: "", subtitle3: "", describe: "源数据的同步" },
@@ -39,16 +39,6 @@ export const uiText = {
   },
 
   /* ── 页内局部文案 ── */
-  trackLog: {
-    placeholder: "粘贴 bash 报错，或写一句：哪一页、什么问题",
-    submit: "记一条",
-    empty: "还没有记录",
-    countSuffix: "条",
-    openOnly: "只看未修",
-    query: "查询",
-    keyword: "关键词：msg / 位置 / 动作",
-  },
-
   board: {
     plan: "任务规划",
     intent: "任务要求",
