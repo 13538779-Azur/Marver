@@ -1,0 +1,114 @@
+/**
+ * src/services/labels.ts —— 标签域的取数 / 写入。页面与 hook 只从这里拿数据。
+ *
+ * 只做
+ *   URL、方法、payload 组装、外层 {status,msg,payload} 解包、错误消息归一化。
+ * 不做
+ *   视图模型（那是 pages 的 graphToLadder）、状态、样式、令牌。
+ *
+ * 约定
+ *   成功返回数据本身（已解包），失败抛 Error(msg)，调用方只管 try/catch。
+ */
+import type { Json } from "./types";
+
+const PATH_PARAMS = "/api/config/label_params/latest";
+const PATH_PARAMS_SAVE = "/api/config/label_params";
+const PATH_GRAPH = "/api/labels/graph";
+
+/* ── 传输层：一个入口，两种方法 ─────────────────────────── */
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  let body: any = null;
+  try {
+    body = await res.json();
+  } catch {
+    throw new Error(`返回不是 JSON（HTTP ${res.status}）`);
+  }
+  if (!res.ok) throw new Error(body?.msg || `HTTP ${res.status}`);
+  if (body?.status !== "success") throw new Error(body?.msg || "接口返回失败");
+  return body.payload as T;
+}
+
+const get = <T>(url: string) => request<T>(url);
+
+const post = <T>(url: string, payload: unknown) =>
+  request<T>(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ payload }),
+  });
+
+/* ── 数据形状（后端 graph()/defs() 的镜像，供页面建视图模型） ── */
+
+export interface LabelTier {
+  tier: string;
+  seq: number;
+  slot: number | null;
+  boundary: number;
+  display: string;
+  enabled: boolean;
+}
+
+export interface LabelRail {
+  name: string;
+  kind: string;
+  tiers: LabelTier[];
+}
+
+/** 槽位（后端 SLOTS 的镜像，字段以实际返回为准） */
+export interface LabelSlot {
+  slot: number;
+  label: string;
+  [k: string]: Json;
+}
+
+export interface LabelGraphData {
+  nodes: Json[];
+  edges: Json[];
+  rails: LabelRail[];
+  slots: LabelSlot[];
+  graph_excluded: string[];
+  problems: string[];
+}
+
+export interface LabelParamGroup {
+  key?: string;
+  display_name?: string;
+  rows?: Json[];
+  [k: string]: Json;
+}
+
+export interface LabelParamItem {
+  key: string;
+  display_name?: string;
+  group?: string;
+  rule?: Json;
+  [k: string]: Json;
+}
+
+export interface LabelParamsData {
+  groups: LabelParamGroup[];
+  labels: LabelParamItem[];
+  [k: string]: Json;
+}
+
+/* ── 三个入口 ─────────────────────────────────────────── */
+
+/** 定义域参数（12 组 / 112 档 + 已有标签） */
+export function getLabelParams(): Promise<LabelParamsData> {
+  return get<LabelParamsData>(PATH_PARAMS);
+}
+
+/** 定义域视图（rails / slots / graph_excluded + nodes / edges） */
+export function getLabelGraph(): Promise<LabelGraphData> {
+  return get<LabelGraphData>(`${PATH_GRAPH}?t=${Date.now()}`);
+}
+
+/** 保存标签定义（整份回写 groups + labels） */
+export function saveLabelParams(data: {
+  groups: LabelParamGroup[];
+  labels: LabelParamItem[];
+}): Promise<void> {
+  return post<void>(PATH_PARAMS_SAVE, data);
+}
