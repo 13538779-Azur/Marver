@@ -320,7 +320,7 @@ def top(limit: int = 10) -> list[tuple[str, int, str, bool]]:
     return out
 
 
-def notes(limit: int = 30) -> list[dict[str, Any]]:
+def notes(limit: int = 30, open_only: bool = False, q: str = "") -> list[dict[str, Any]]:
     """给前端历史列表用：按 sig 合并同类，倒序返回，带出现次数。
 
     同一次失败会被 Vite 报两遍（Internal server error / Pre-transform error），
@@ -349,6 +349,12 @@ def notes(limit: int = 30) -> list[dict[str, Any]]:
                 if r.get(k):
                     item[k] = r[k]
     out = sorted(groups.values(), key=lambda x: x.get("ts", ""))
+    if open_only:
+        out = [x for x in out if x.get("state") != "fixed"]
+    kw = (q or "").strip().lower()
+    if kw:
+        out = [x for x in out
+               if kw in " ".join(str(x.get(k, "")) for k in ("msg", "frame", "action", "error_type")).lower()]
     return out[-limit:][::-1]
 
 
@@ -649,9 +655,9 @@ def install(app) -> None:
     router = APIRouter()
 
     @router.get("/api/log")
-    def _log_list(n: int = 30) -> dict[str, Any]:
-        """历史列表（给前端页面用）：倒序，已修带处理说明。"""
-        return {"status": "success", "data": notes(n)}
+    def _log_list(n: int = 30, open: int = 0, q: str = "") -> dict[str, Any]:
+        """历史列表（给前端页面用）：倒序、按 sig 合并；open=1 只看未修，q 关键词筛。"""
+        return {"status": "success", "data": notes(n, bool(open), q)}
 
     @router.post("/api/log")
     async def _action_log(request: Request) -> dict[str, str]:

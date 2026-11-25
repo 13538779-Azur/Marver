@@ -50,7 +50,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "sync", element: wrap(SyncData) },
       { path: "title-settings", element: wrap(TitleSettings) },
-      { path: "frontend-combo", element: wrap(TrackLogPage) },
+      { path: "track-log", element: wrap(TrackLogPage) },
       { path: "asset-registry", element: wrap(AssetRegistry) },
       { path: "asset-rebuild", element: wrap(AssetRebuild) },
       { path: "global", element: wrap(GlobalParams) },

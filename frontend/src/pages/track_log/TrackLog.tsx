@@ -16,7 +16,9 @@ import { Button, Textarea } from "@/widgets";
 import { useNotes } from "./useNotes";
 
 const T = uiText.pages.trackLog;
+const TL = uiText.trackLog;
 const PAGE = "track_log";
+const FIELD = "w-56 px-2 py-1 text-xs bg-transparent border border-border/50 rounded text-foreground";
 
 const COL = {
   ts: "w-28 shrink-0",
@@ -28,6 +30,10 @@ const COL = {
 export function TrackLog() {
   const { items, loading, msg, reload, submit } = useNotes(30);
   const [note, setNote] = useState("");
+  const [openOnly, setOpenOnly] = useState(false);
+  const [q, setQ] = useState("");
+
+  const query = () => void reload({ open: openOnly, q });
 
   const handleSubmit = async () => {
     if (await submit(note, PAGE)) setNote("");
@@ -45,19 +51,36 @@ export function TrackLog() {
             value={note}
             onChange={(v: string) => setNote(v)}
             rows={3}
-            placeholder={T.placeholder}
+            placeholder={TL.placeholder}
             className="w-[560px]"
           />
           <div className="flex flex-col gap-2 shrink-0">
-            <Button variant="secondary" onClick={handleSubmit}>{T.submit}</Button>
-            <Button variant="secondary" onClick={reload} disabled={loading}>
-              {loading ? "…" : T.refresh}
-            </Button>
+            <Button variant="secondary" onClick={handleSubmit}>{TL.submit}</Button>
           </div>
         </div>
-        <span className="type-meta text-muted-foreground whitespace-nowrap pt-1">
-          {msg || `${items.length} ${T.countSuffix} · 未修 ${openCount}`}
-        </span>
+        <div className="flex items-center gap-2 min-w-0">
+          <label className="flex items-center gap-1 type-meta text-muted-foreground whitespace-nowrap">
+            <input
+              type="checkbox"
+              checked={openOnly}
+              onChange={e => { setOpenOnly(e.target.checked); void reload({ open: e.target.checked, q }); }}
+            />
+            {TL.openOnly}
+          </label>
+          <input
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter") query(); }}
+            placeholder={TL.keyword}
+            className={FIELD}
+          />
+          <Button variant="secondary" onClick={query} disabled={loading}>{TL.query}</Button>
+          <span className="type-meta text-muted-foreground whitespace-nowrap">
+            {msg || (openOnly
+              ? `${items.length} ${TL.countSuffix}`
+              : `${items.length} ${TL.countSuffix} · 未修 ${openCount}`)}
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center gap-3 px-1 py-1 border-b border-border/50 type-meta text-muted-foreground">
@@ -69,7 +92,7 @@ export function TrackLog() {
       </div>
 
       {!items.length && !loading && (
-        <div className="py-3 type-meta text-muted-foreground">{T.empty}</div>
+        <div className="py-3 type-meta text-muted-foreground">{TL.empty}</div>
       )}
 
       {items.map(it => (

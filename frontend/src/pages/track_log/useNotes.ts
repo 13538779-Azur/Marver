@@ -4,18 +4,18 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-import { addNote, listNotes, type TrackItem } from "@/services/track";
+import { addNote, listNotes, type NoteQuery, type TrackItem } from "@/services/track";
 
 export function useNotes(limit = 30) {
   const [items, setItems] = useState<TrackItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (opt: NoteQuery = {}) => {
     setLoading(true);
     setMsg("");
     try {
-      setItems(await listNotes(limit));
+      setItems(await listNotes(limit, opt));
     } catch (e: any) {
       setMsg(`加载失败：${e.message}`);
     } finally {

@@ -41,7 +41,7 @@ const navItems = [
       icon: Settings,
       items: [
         { to: "/settings/sync", label: uiText.nav.sync },
-        { to: "/settings/frontend-combo", label: uiText.nav.frontendCombo },
+        { to: "/settings/track-log", label: uiText.nav.trackLog },
         { to: "/settings/title-settings", label: uiText.nav.titleSettings }
       ]
     }

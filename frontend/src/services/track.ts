@@ -21,8 +21,12 @@ export type TrackItem = {
   first_ts?: string;   // 最早一次的时间
 };
 
-export async function listNotes(n = 30): Promise<TrackItem[]> {
-  const d = await request<any>(`/api/log?n=${n}`);
+export type NoteQuery = { open?: boolean; q?: string };
+
+export async function listNotes(n = 30, opt: NoteQuery = {}): Promise<TrackItem[]> {
+  const p = new URLSearchParams({ n: String(n), open: opt.open ? "1" : "0" });
+  if (opt.q?.trim()) p.set("q", opt.q.trim());
+  const d = await request<any>(`/api/log?${p.toString()}`);
   return d.data ?? [];
 }
 
