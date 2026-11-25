@@ -56,6 +56,10 @@ except Exception:  # noqa: BLE001 —— 未装 web 依赖时，日志 / 台账 
     Request = None  # type: ignore[assignment]
 
 _ROOT = Path(__file__).resolve().parents[2]
+# 健康基准：这两个端口对上，就算「前后端连接正常」。改端口只改这一行。
+API_PORT = int(os.getenv("MARVER_API_PORT", "8899"))
+WEB_PORT = int(os.getenv("MARVER_WEB_PORT", "5899"))
+_API_BASE = os.getenv("MARVER_API_BASE", "http://127.0.0.1:%d" % API_PORT)
 TRACK_DIR = Path(os.getenv("MARVER_TRACK_DIR", _ROOT / "data" / "run_track"))
 LOG_FILE = TRACK_DIR / "log.log"
 ERR_FILE = TRACK_DIR / "error.jsonl"
@@ -439,6 +443,14 @@ def _git() -> dict[str, Any]:
             "dirty_files": len([l for l in status.splitlines() if l.strip()])}
 
 
+def _openapi_paths() -> list[str]:
+    """线上真实路由：只认服务自己吐的 openapi，不靠正则猜。"""
+    oa = _http_json(_API_BASE + "/openapi.json", timeout=0.8)
+    if isinstance(oa, dict):
+        return sorted((oa.get("paths") or {}).keys())
+    return []
+
+
 def _routes() -> dict[str, Any]:
     out: dict[str, Any] = {"backend": {}, "frontend": []}
     api_dir = _ROOT / "infra" / "api"
@@ -562,8 +574,11 @@ def snapshot(write: bool = True) -> dict[str, Any]:
         "python": sys.version.split()[0],
         "git": _git(),
         "entry": _entry(),
+        "web_port": WEB_PORT,
+        "web_port": WEB_PORT,
         "tables": _tables(),
         "routes": _routes(),
+        "openapi": _openapi_paths(),
         "registry": _registry(),
         "params": _params_summary(),
         "data": _data_dirs(),
@@ -780,9 +795,129 @@ def _kv(items: Optional[list[str]]) -> dict[str, str]:
     return dict(i.split("=", 1) for i in (items or []) if "=" in i)
 
 
+def _port_open(port: int, host: str = "127.0.0.1", timeout: float = 0.8) -> bool:
+    import socket
+    try:  # create_connection 自己解析 v4/v6，别手动建 AF_INET socket
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _port_open_any(port: int, timeout: float = 0.8) -> str:
+    """Vite 可能只绑 ::1，浏览器走 localhost 就通；逐个地址试。"""
+    for host in ("127.0.0.1", "::1", "localhost"):
+        if _port_open(port, host, timeout):
+            return host
+    return ""
+
+
+def _http_json(url: str, timeout: float = 2.0) -> Any:
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"_err": str(e)}
+
+
+def doctor(save: bool = False) -> dict[str, Any]:
+    """系统运行体检：只有全绿才算「前后端连接正常」。
+
+    判据固定九项，分三个归口：
+        system  进程 / 端口 / 路由是否在跑
+        config  配置基线（params / tables / registry）是否与代码一致
+        business 不打 —— 业务失败归 runs
+    """
+    rows: list[dict[str, Any]] = []
+
+    def add(name: str, ok: bool, detail: str = "", owner: str = "system") -> None:
+        rows.append({"check": name, "ok": bool(ok), "detail": detail, "owner": owner})
+
+    st = snapshot(write=False)["stable"]
+
+    add("py", True, st.get("python", ""), "system")
+    add("entry", bool(st.get("entry")), str(st.get("entry", "")), "system")
+
+    base = _API_BASE
+    from urllib.parse import urlparse
+    u = urlparse(base)
+    up = _port_open(u.port or 8899, u.hostname or "127.0.0.1")
+    add("api.port", up, "%s:%s" % (u.hostname or "127.0.0.1", u.port or 8899), "system")
+
+    oa = _http_json(base + "/openapi.json") if up else {"_err": "api down"}
+    paths = sorted((oa.get("paths") or {}).keys()) if isinstance(oa, dict) else []
+    add("api.openapi", bool(paths), "%d paths" % len(paths) if paths else str(oa.get("_err", "")), "system")
+
+    snap_paths = set(st.get("openapi") or [])
+    live_paths = set(paths)
+    if not snap_paths:
+        add("api.routes", False, "no baseline, run snapshot", "config")
+    else:
+        added = sorted(live_paths - snap_paths)
+        gone = sorted(snap_paths - live_paths)
+        if not added and not gone:
+            detail = "same %d" % len(live_paths)
+        else:
+            detail = "new %d %s | gone %d %s" % (len(added), added[:2], len(gone), gone[:2])
+        add("api.routes", not added and not gone, detail, "config")
+
+    log_api = _http_json(base + "/api/log?n=1") if up else {"_err": "api down"}
+    ok_log = isinstance(log_api, dict) and log_api.get("status") == "success"
+    add("api.track", ok_log, "GET /api/log" if ok_log else str(log_api.get("_err", "bad payload")), "system")
+
+    whost = _port_open_any(WEB_PORT)
+    add("web.port", bool(whost), "%s:%d" % (whost or "127.0.0.1", WEB_PORT), "system")
+
+    if PARAMS_FILE.exists():
+        try:
+            params_detail = str(PARAMS_FILE.relative_to(_ROOT))
+        except ValueError:
+            params_detail = str(PARAMS_FILE)
+        try:
+            pdoc = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
+            n = len(pdoc.get("groups") or {})
+            params_detail += " / %d groups" % n
+        except Exception:  # noqa: BLE001
+            params_detail += " / unreadable"
+    else:
+        params_detail = "missing"
+    add("params", PARAMS_FILE.exists(), params_detail, "config")
+    add("tables", bool(st.get("tables")), ", ".join(st.get("tables") or []) or "none", "config")
+
+    bad = [r for r in rows if not r["ok"]]
+    report = {"at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "pass": not bad,
+              "n": len(rows), "fail": len(bad), "checks": rows}
+
+    width = max(len(r["check"]) for r in rows)
+    print("")
+    for r in rows:
+        print("  %s  %-*s  %-7s  %s" % ("✓" if r["ok"] else "✗", width, r["check"], r["owner"], r["detail"]))
+    print("")
+    print("  HEALTH: %s (%d/%d)" % ("PASS" if report["pass"] else "FAIL", len(rows) - len(bad), len(rows)))
+    if bad:
+        print("  归口：%s" % ", ".join(sorted({r["owner"] for r in bad})))
+
+    if save:
+        _ensure_dirs()
+        doc: dict[str, Any] = {}
+        if RUNTIME_FILE.exists():
+            try:
+                doc = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                doc = {}
+        doc["health"] = report
+        RUNTIME_FILE.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("  已写入 runtime.json: health")
+    return report
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="run_track", description="Marver 运行追踪")
     sub = ap.add_subparsers(dest="op", required=True)
+
+    p_doc = sub.add_parser("doctor", help="系统运行体检：前后端连接是否正常")
+    p_doc.add_argument("--save", action="store_true", help="把 health 段写入 runtime.json")
+    p_doc.set_defaults(func=lambda a: 0 if doctor(a.save)["pass"] else 1)
 
     p_snap = sub.add_parser("snapshot", help="生成 data/run_track/runtime.json")
     p_snap.set_defaults(func=lambda a: print(json.dumps(snapshot(), ensure_ascii=False, indent=2)[:2000]) or 0)
