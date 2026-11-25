@@ -731,7 +731,9 @@ def install(app) -> None:
 # ---------------------------------------------------------------- 解析 / CLI
 
 _TB_FRAME = re.compile(r'File "([^"]+)", line (\d+), in ([^\n]+)')
-_TB_LAST = re.compile(r"^([A-Za-z_][\w.]*(?:Error|Exception|Interrupt)): (.+)$", re.M)
+_TB_LAST = re.compile(r"^((?:[A-Za-z_][\w.]*)?(?:Error|Exception|Interrupt)): (.+)$", re.M)
+# JS 栈：Chrome "at fn (http://x/a.tsx:20:15)" / Safari "fn@http://x/a.tsx:20:15"
+_JS_FRAME = re.compile(r"(?:(?P<fn>[\w$.]+)\s*)?\(?@?(?:https?://)?[^\s()\[]*?\b(?P<file>[^\s():]+\.(?:js|jsx|ts|tsx|mjs)):(?P<line>\d+):(?P<col>\d+)")
 
 
 def parse_traceback(text: str) -> tuple[str, str, str]:
@@ -742,6 +744,10 @@ def parse_traceback(text: str) -> tuple[str, str, str]:
         err_type, err_msg = m[-1][0].split(".")[-1], m[-1][1].strip()
     frames = _TB_FRAME.findall(text or "")
     frame = f"{Path(frames[-1][0]).name}:{frames[-1][2]}" if frames else ""
+    if not frame:  # 不是 Python traceback，试 JS 栈
+        js = _JS_FRAME.findall(text or "")
+        if js:
+            frame = "%s:%s" % (Path(js[0][1]).name, js[0][2])  # JS 栈首帧=出错点
     if not err_type:
         tail = [l for l in (text or "").strip().splitlines() if l.strip()][-1:]
         err_msg = tail[0][:300] if tail else ""
