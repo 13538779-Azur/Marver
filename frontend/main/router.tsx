@@ -13,8 +13,9 @@ const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ de
 const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
 const AssetRebuild = lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
 const TitleSettings = lazy(() => import("@/pages/system/TitleSettings").then(m => ({ default: m.TitleSettings })));
-const FrontendCombo = lazy(() => import("@/pages/system/FrontendCombo").then(m => ({ default: m.FrontendCombo })));
 const ArchitectTreePage = lazy(() => import("@/pages/architect_tree/ArchitectTreePage").then(m => ({ default: m.ArchitectTreePage })));
+
+const TrackLogPage = lazy(() => import("@/pages/track_log/TrackLog").then(m => ({ default: m.TrackLog })));
 
 const wrap = (Component: any) => (
   <Layout>
@@ -49,7 +50,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "sync", element: wrap(SyncData) },
       { path: "title-settings", element: wrap(TitleSettings) },
-      { path: "frontend-combo", element: wrap(FrontendCombo) },
+      { path: "frontend-combo", element: wrap(TrackLogPage) },
       { path: "asset-registry", element: wrap(AssetRegistry) },
       { path: "asset-rebuild", element: wrap(AssetRebuild) },
       { path: "global", element: wrap(GlobalParams) },

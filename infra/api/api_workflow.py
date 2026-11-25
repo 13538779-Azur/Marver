@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """infra/api/api_workflow.py —— 编排（图纸）+ 运行（执行）+ 股票池"""
 import importlib
-import traceback
 from typing import Any, Dict, List
 
 from fastapi import APIRouter
@@ -11,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from processing import workflow, read_source, stock_input, store_local
 from processing.runner import run
 from infra.support.run_id import gen_run_id
+from infra.support.run_track import get_logger
 
 
 # ═══ 函数名 → 函数对象 / 元信息（磁盘 .py 是唯一事实） ═══
@@ -21,7 +21,7 @@ def load_registry():
         mod = importlib.import_module(node["path"][:-3].replace("/", "."))
         fn = getattr(mod, node["func"], None)
         if fn is None:
-            print(f"⚠️ {node['path']} 里取不到 {node['func']}")
+            get_logger("api").warning("cannot resolve %s in %s", node["func"], node["path"])
             continue
         reg[node["func"]] = fn
         meta[node["func"]] = node
@@ -124,7 +124,7 @@ async def execute_dag_api(req: DagRequest):
             "context": final_context,
         })
     except Exception as e:
-        traceback.print_exc()
+        get_logger("api").error("run failed", exc_info=True)
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 
 

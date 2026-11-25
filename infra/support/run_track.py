@@ -187,6 +187,11 @@ def _atexit_line() -> None:
 
 @contextlib.contextmanager
 def _span(name: str, **extra: Any):
+    """业务步骤：只写时间流，不记账。
+
+    某步没通过是业务结果（原因在 runs/output/<stamp>/snapshot_*.json），
+    不是系统故障，所以这里既不写 error.jsonl，也不用 ERROR 级别。
+    """
     lg = get_logger("step")
     kv = " ".join(f"{k}={v}" for k, v in extra.items()) if extra else ""
     t0 = time.perf_counter()
@@ -195,9 +200,7 @@ def _span(name: str, **extra: Any):
         yield
     except Exception as e:  # noqa: BLE001
         ms = (time.perf_counter() - t0) * 1000
-        lg.error("✗ %s %.1fms %s: %s\n%s", name, ms, type(e).__name__, e, _tb.format_exc())
-        record(channel="step", action=name, error_type=type(e).__name__, msg=str(e),
-               frame=_frame_of(e), context=extra)
+        lg.warning("✗ %s %.1fms %s: %s（业务结果见 runs）", name, ms, type(e).__name__, e)
         raise
     else:
         ms = (time.perf_counter() - t0) * 1000
@@ -211,11 +214,10 @@ def step(name: str, **extra: Any):
 
 @contextlib.contextmanager
 def io(kind: str, path: str = "", level: str = "info", **extra: Any):
-    """本地读写 / db 取数的统一追踪点。
+    """本地读写 / db 取数的统一追踪点。只写时间流，不记账。
 
-        with io("read", path=p, rows=len(df)):
-        with io("db", code=code, table="daily"):
-        with io("read", path=p, level="debug"):   # 批量读用 debug，避免刷屏
+    真正的 IO 故障会继续向上抛，最终落到 api 中间件（5xx）或进程钩子，
+    由那两处统一入账，这里不重复记一条。
     """
     lg = get_logger("io")
     emit = getattr(lg, level if level in ("debug", "info", "warning") else "info")
@@ -225,9 +227,6 @@ def io(kind: str, path: str = "", level: str = "info", **extra: Any):
     except Exception as e:  # noqa: BLE001
         ms = (time.perf_counter() - t0) * 1000
         lg.error("✗ io.%s %s %.1fms %s: %s", kind, path, ms, type(e).__name__, e)
-        record(channel="io", action=f"io.{kind}", error_type=type(e).__name__,
-               msg=str(e), frame=_frame_of(e),
-               context={"path": path, **extra})
         raise
     else:
         ms = (time.perf_counter() - t0) * 1000
@@ -356,9 +355,69 @@ def top(limit: int = 10) -> list[tuple[str, int, str]]:
     return [(s, n, f"{last[s]['error_type']}: {last[s]['msg'][:100]}") for s, n in ranked]
 
 
+def notes(limit: int = 30) -> list[dict[str, Any]]:
+    """给前端历史列表用：倒序返回，已修的带处理说明。"""
+    rows = _load_errs()
+    fixed: dict[str, str] = {}
+    for r in rows:
+        if r.get("error_type") == "FIXED":
+            fixed[(r.get("context") or {}).get("incident_id", "")] = r.get("msg", "")
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        if r.get("error_type") == "FIXED":
+            continue
+        fix_note = fixed.get(r.get("id", "")) or fixed.get(r.get("sig", "")) or ""
+        out.append({**r, "state": "fixed" if fix_note else "open", "fix": fix_note})
+    return out[-limit:][::-1]
+
+
 def mark_fixed(incident_id: str, note: str) -> dict[str, Any]:
+    """incident_id 可以给 id，也可以给 sig（按 sig 收拢时用后者）。"""
     return record(channel="bash", action=f"fix:{incident_id}", error_type="FIXED",
                   msg=note, context={"incident_id": incident_id})
+
+
+DIGEST_FILE = TRACK_DIR / "error_digest.md"
+
+
+def digest(write: bool = True) -> str:
+    """把 error.jsonl 整理成一份可读清单 error_digest.md：按 sig 聚合 + 修没修。"""
+    _ensure_dirs()
+    rows = _load_errs()
+    fixed = {}  # sig/id -> 说明
+    for r in rows:
+        if r.get("error_type") == "FIXED":
+            cid = (r.get("context") or {}).get("incident_id", "")
+            fixed[cid] = r.get("msg", "")
+
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        if r.get("error_type") == "FIXED":
+            continue
+        groups.setdefault(r.get("sig", "-"), []).append(r)
+
+    lines = [f"# 运行问题清单 · {datetime.now():%Y-%m-%d %H:%M}",
+             f"共 {sum(len(v) for v in groups.values())} 条 / {len(groups)} 类\n"]
+    for i, (sig, items) in enumerate(sorted(groups.items(), key=lambda kv: -len(kv[1])), 1):
+        last = items[-1]
+        is_fixed = any(r["id"] in fixed or r["sig"] in fixed for r in items)
+        lines.append(f"## {i}. {sig} · {len(items)} 次 · {'已修' if is_fixed else '未修'}")
+        lines.append(f"- 最近：{last['ts']} `{last['channel']}/{last['action']}`")
+        lines.append(f"- `{last['error_type']}: {last['msg'][:160]}`")
+        if last.get("frame"):
+            lines.append(f"- 位置：`{last['frame']}`")
+        if last.get("cmd"):
+            lines.append(f"- 命令：`{last['cmd'][:120]}`")
+        if is_fixed:
+            key = next((k for k in (last["id"], sig) if k in fixed), sig)
+            lines.append(f"- 处理：{fixed[key]}")
+        elif len(items) > 1:
+            lines.append(f"- ⚠ 反复出现 {len(items)} 次，说明没修或没修干净")
+        lines.append("")
+    text = "\n".join(lines)
+    if write:
+        DIGEST_FILE.write_text(text, encoding="utf-8")
+    return text
 
 
 # ---------------------------------------------------------------- snapshot
@@ -583,8 +642,6 @@ def install(app) -> None:
         except Exception as e:  # noqa: BLE001
             ms = (time.perf_counter() - t0) * 1000
             log.error("✗ %s %s 500 %.1fms %s: %s", method, path, ms, type(e).__name__, e)
-            record(channel="api", action=f"{method} {path}", error_type=type(e).__name__,
-                   msg=str(e), frame=_frame_of(e))
             raise
         ms = (time.perf_counter() - t0) * 1000
         code = resp.status_code
@@ -600,6 +657,11 @@ def install(app) -> None:
 
     router = APIRouter()
 
+    @router.get("/api/log")
+    def _log_list(n: int = 30) -> dict[str, Any]:
+        """历史列表（给前端页面用）：倒序，已修带处理说明。"""
+        return {"status": "success", "data": notes(n)}
+
     @router.post("/api/log")
     async def _action_log(request: Request) -> dict[str, str]:
         # 不用 pydantic 模型：局部定义的模型会让 FastAPI 误判成 query 参数（422）
@@ -611,11 +673,23 @@ def install(app) -> None:
         detail = (body or {}).get("detail") or {}
         try:
             get_logger("action").info("%s %s", action, detail)
-            if action.startswith("api.") or action.endswith(".error"):
+            status = detail.get("status")
+            if action.startswith("api.") and isinstance(status, int) and status >= 500:
                 record(channel="frontend", action=action,
                        error_type=str(detail.get("msg", "")),
                        msg=json.dumps(detail, ensure_ascii=False),
                        frame=str(detail.get("path", "")))
+            elif action == "track.manual":
+                # 前端人工录入：可以贴整段 bash 报错，能解析就抽 type/msg/frame，原文同时留档
+                raw = str(detail.get("note") or "").strip()
+                if raw:
+                    et, msg, frame = parse_any(raw)
+                    record(channel="manual",
+                           action=str(detail.get("page") or "frontend"),
+                           error_type=et or str(detail.get("kind") or "Note"),
+                           msg=msg or raw[:500],
+                           frame=frame or str(detail.get("where") or ""),
+                           context={"raw": raw[:2000]})
         except Exception:  # noqa: BLE001
             pass
         return {"status": "ok"}
@@ -643,6 +717,65 @@ def parse_traceback(text: str) -> tuple[str, str, str]:
     return err_type, err_msg, frame
 
 
+_TS_ERR = re.compile(
+    r"^(?P<file>[^\s()]+)\((?P<line>\d+),(?P<col>\d+)\):\s+error\s+(?P<code>TS\d+):\s*(?P<msg>.*)$",
+    re.M,
+)
+
+
+def parse_tsc(text: str) -> tuple[str, str, str]:
+    """tsc --noEmit 输出：按错误码分组，一个批次算一条，不逐行刷屏。"""
+    rows = [m.groupdict() for m in _TS_ERR.finditer(text or "")]
+    if not rows:
+        return "", "", ""
+    counts: dict[str, int] = {}
+    for r in rows:
+        counts[r["code"]] = counts.get(r["code"], 0) + 1
+    codes = sorted(counts.items(), key=lambda kv: -kv[1])
+    err_type = codes[0][0] if len(codes) == 1 else "TSC"
+    summary = ", ".join(f"{c} x{n}" for c, n in codes[:4])
+    files = sorted({Path(r["file"]).name for r in rows})
+    first = rows[0]
+    msg = f"{summary} in {len(files)} file(s); first: {first['file'].split('/')[-1]}:{first['line']} {first['msg'][:90]}"
+    frame = f"{Path(first['file']).name}:{first['line']}"
+    return err_type, msg, frame
+
+
+_VITE_RESOLVE = re.compile(r"Failed to resolve import\s+[\"']([^\"']+)[\"']")
+_VITE_ERRHEAD = re.compile(r"^(?:Internal server error:\s*)?(.+\.(?:tsx?|jsx?|css)[^\n]*)$", re.M)
+_VITE_SRC = re.compile(r"([^\s():]+?\.(?:tsx?|jsx?|css)):(\d+):(\d+)")
+_VITE_TAG = re.compile(r"(?:\[plugin:|Plugin:\s*)\s*([^\s\]()]+)")
+
+
+def parse_vite(text: str) -> tuple[str, str, str]:
+    """Vite 插件/解析报错：Failed to resolve import "X" from "Y"。"""
+    m = _VITE_RESOLVE.search(text or "")
+    tag = _VITE_TAG.search(text or "")
+    if not m and not tag:
+        return "", "", ""
+    err_type = "Vite:" + (tag.group(1).split(":")[-1] if tag else "import")
+    if m:
+        mod = m.group(1)
+        msg = 'Failed to resolve import "%s"' % mod
+    else:
+        head = [l for l in (text or "").splitlines() if l.strip()][:1]
+        msg = head[0][:200] if head else "vite error"
+    frame = ""
+    found = _VITE_SRC.search(text or "")
+    if found:
+        frame = "%s:%s" % (Path(found.group(1)).name, found.group(2))
+    return err_type, msg, frame
+
+
+def parse_any(text: str) -> tuple[str, str, str]:
+    """tsc -> vite -> Python traceback，最具体的格式优先。"""
+    for parser in (parse_tsc, parse_vite):
+        et, msg, frame = parser(text)
+        if et:
+            return et, msg, frame
+    return parse_traceback(text)
+
+
 def _kv(items: Optional[list[str]]) -> dict[str, str]:
     return dict(i.split("=", 1) for i in (items or []) if "=" in i)
 
@@ -660,8 +793,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_params = sub.add_parser("params", help="导出 params 表为 data/run_track/params_config.json")
     p_params.set_defaults(func=lambda a: _do_params())
 
+    p_dig = sub.add_parser("digest", help="整理 error.jsonl 成 error_digest.md")
+    p_dig.set_defaults(func=lambda a: print(digest()[:1500]) or 0)
+
     p_add = sub.add_parser("add", help="人工补一条异常（只写 error.jsonl）")
-    p_add.add_argument("--channel", default="bash", choices=["bash", "api", "frontend", "runner", "step", "io"])
+    p_add.add_argument("--channel", default="bash",
+                       choices=["bash", "api", "frontend", "manual", "runner", "step", "io"])
     p_add.add_argument("--action", required=True)
     p_add.add_argument("--type", default="")
     p_add.add_argument("--msg", default="")
@@ -685,10 +822,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_top.add_argument("-n", type=int, default=10)
     p_top.set_defaults(func=lambda a: [print(f"{s}  x{n}  {sample}") for s, n, sample in top(a.n)] and 0)
 
-    p_fix = sub.add_parser("fix", help="标记已修")
+    p_fix = sub.add_parser("fix", help="标记已修（id 或 sig 都行）")
     p_fix.add_argument("id")
     p_fix.add_argument("note")
-    p_fix.set_defaults(func=lambda a: print(f"fix recorded -> {a.id}") or 0)
+    p_fix.set_defaults(func=lambda a: print(f"fix recorded -> {a.id}") or mark_fixed(a.id, a.note) and 0)
 
     p_run = sub.add_parser("run", help="执行命令，失败自动入账")
     p_run.add_argument("--action", default="")
@@ -754,7 +891,7 @@ def _do_run(a) -> int:
     sys.stdout.write(proc.stdout)
     if proc.returncode != 0:
         sys.stderr.write(proc.stderr)
-        et, msg, frame = parse_traceback(proc.stderr)
+        et, msg, frame = parse_any(proc.stderr)
         rec = record("bash", a.action or shown[:80], et or f"ExitCode{proc.returncode}",
                      msg or f"退出码 {proc.returncode}", frame, _kv(a.ctx), shown)
         print(f"\n[run_track] 已记录 sig={rec['sig']} id={rec['id']}")
@@ -763,8 +900,10 @@ def _do_run(a) -> int:
 
 def _do_ingest(a) -> int:
     text = Path(a.file).read_text(encoding="utf-8") if a.file else sys.stdin.read()
-    et, msg, frame = parse_traceback(text)
-    rec = record("bash", a.action, et, msg, frame, _kv(a.ctx), "ingest")
+    et, msg, frame = parse_any(text)
+    ctx = _kv(a.ctx)
+    ctx["raw"] = text[:2000]
+    rec = record("bash", a.action, et, msg, frame, ctx, "ingest")
     print(f"已记录 sig={rec['sig']} id={rec['id']} {et}: {msg[:80]}")
     return 0
 
