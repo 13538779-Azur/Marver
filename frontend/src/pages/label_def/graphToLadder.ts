@@ -56,6 +56,10 @@ export type PanelPoint = {
   tier: string | null;
   display: string | null;
   level: string | null;
+  /** 是否为平盘档（槽 6）；画布按令牌取色时用它分流 */
+  flat: boolean;
+  /** 槽位序号（0 顶 … 12 底；装不下为 null） */
+  slot: number | null;
   strong: boolean;
 };
 
@@ -111,6 +115,8 @@ export function graphToLadder(
         tier: t.tier,
         display: t.display ?? null,
         level: slotLevel.get(t.slot as number) ?? null,
+        flat: t.slot === 6,
+        slot: t.slot,
         strong,
       };
       if (t.enabled) ladders.push(p);
