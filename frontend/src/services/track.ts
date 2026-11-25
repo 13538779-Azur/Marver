@@ -36,3 +36,17 @@ export async function addNote(note: string, page: string, where = ""): Promise<v
     body: { action: "track.manual", detail: { note, page, where } },
   });
 }
+
+/** 运行期错误上报：路由渲染崩溃、promise 拒绝等。失败静默，绝不再抛。 */
+export function reportRuntime(where: string, detail: unknown): void {
+  const note = String(
+    detail instanceof Error ? `${detail.name}: ${detail.message}\n${detail.stack ?? ""}` : detail,
+  ).slice(0, 1800);
+  if (!note || note.includes("ResizeObserver loop")) return;
+  void fetch("http://127.0.0.1:8899/api/log", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "track.manual", detail: { page: "runtime", where, note } }),
+  }).catch(() => {});
+}
+

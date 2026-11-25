@@ -1,5 +1,6 @@
 import { lazy } from "react";
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, useRouteError } from "react-router-dom";
+import { reportRuntime } from "@/services/track";
 import { Layout } from "@/layouts/Layout";
 import TempTest from "@/pages/TempTest";
 
@@ -16,6 +17,24 @@ const TitleSettings = lazy(() => import("@/pages/system/TitleSettings").then(m =
 const ArchitectTreePage = lazy(() => import("@/pages/architect_tree/ArchitectTreePage").then(m => ({ default: m.ArchitectTreePage })));
 
 const TrackLogPage = lazy(() => import("@/pages/track_log/TrackLog").then(m => ({ default: m.TrackLog })));
+
+const routeReported = new Set<string>();
+
+function RouteError() {
+  const err = useRouteError() as any;
+  const msg = String(err?.statusText || err?.message || err || "未知错误");
+  if (!routeReported.has(msg)) {
+    routeReported.add(msg);
+    reportRuntime("route.error", err);
+  }
+  return (
+    <div className="page">
+      <div className="type-meta text-muted-foreground">页面出错：{msg}（已记入运行台账）</div>
+    </div>
+  );
+}
+
+
 
 const wrap = (Component: any) => (
   <Layout>
@@ -47,6 +66,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/settings",
+    errorElement: <RouteError />,
     children: [
       { path: "sync", element: wrap(SyncData) },
       { path: "title-settings", element: wrap(TitleSettings) },
