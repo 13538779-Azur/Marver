@@ -210,13 +210,15 @@ def step(name: str, **extra: Any):
 
 
 @contextlib.contextmanager
-def io(kind: str, path: str = "", **extra: Any):
+def io(kind: str, path: str = "", level: str = "info", **extra: Any):
     """本地读写 / db 取数的统一追踪点。
 
         with io("read", path=p, rows=len(df)):
         with io("db", code=code, table="daily"):
+        with io("read", path=p, level="debug"):   # 批量读用 debug，避免刷屏
     """
     lg = get_logger("io")
+    emit = getattr(lg, level if level in ("debug", "info", "warning") else "info")
     t0 = time.perf_counter()
     try:
         yield
@@ -230,7 +232,7 @@ def io(kind: str, path: str = "", **extra: Any):
     else:
         ms = (time.perf_counter() - t0) * 1000
         kv = " ".join(f"{k}={v}" for k, v in extra.items())
-        lg.info("io.%s %s %.1fms %s", kind, path or "-", ms, kv)
+        emit("io.%s %s %.1fms %s", kind, path or "-", ms, kv)
 
 
 def _frame_of(exc: BaseException) -> str:
@@ -401,13 +403,41 @@ def _routes() -> dict[str, Any]:
 
 def _registry() -> dict[str, Any]:
     try:
-        from infra.contracts.registry import load_registry  # 延迟导入，避免循环
-        reg, meta = load_registry()
-        nodes = [k for k, v in (meta or {}).items() if v.get("is_node")]
-        funcs = [k for k, v in (meta or {}).items() if not v.get("is_node")]
-        return {"nodes": len(nodes), "functions": len(funcs), "total": len(nodes) + len(funcs)}
+        from infra.contracts.registry import build  # 延迟导入，避免循环
+        nodes = build().get("nodes", [])
+        is_node = [n for n in nodes if n.get("is_node")]
+        return {"nodes": len(is_node), "functions": len(nodes) - len(is_node), "total": len(nodes)}
     except Exception as e:  # noqa: BLE001
         return {"error": f"{type(e).__name__}: {e}"}
+
+
+_STR_RE = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', re.S)
+_FROM_RE = re.compile(r"\bFROM\s+`?([A-Za-z_]\w*)")
+
+
+def _tables() -> list[str]:
+    """从 processing 的 SQL 字符串里抽表名（只在引号内匹配大写 FROM，避开 import 语句）。"""
+    names: set[str] = set()
+    for py in (_ROOT / "processing").glob("*.py"):
+        try:
+            text = py.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for lit in _STR_RE.findall(text):
+            names.update(_FROM_RE.findall(lit))
+    return sorted(names)
+
+
+def _entry() -> dict[str, Any]:
+    """系统怎么起来：入口、端口、追踪目录。"""
+    return {
+        "api_entry": "python -m infra.api.api_server",
+        "api_port": 8899,
+        "frontend": "cd frontend && npm run dev",
+        "typecheck": "cd frontend && ./node_modules/.bin/tsc --noEmit",
+        "track_dir": str(TRACK_DIR.relative_to(_ROOT)) if str(TRACK_DIR).startswith(str(_ROOT)) else str(TRACK_DIR),
+        "level": LEVEL,
+    }
 
 
 def _data_dirs() -> dict[str, Any]:
@@ -423,14 +453,60 @@ def _data_dirs() -> dict[str, Any]:
     return out
 
 
+RUNS_DIR = Path(os.getenv("MARVER_RUNS_DIR", _ROOT / "data" / "runs"))
+PARAMS_FILE = RUNS_DIR / "workflow" / "params_config.json"
+
+
+def params_config(write: bool = True) -> dict[str, Any]:
+    """把 params 表（enabled=1）导成 runs/workflow/params_config.json：group -> {key: value}。
+
+    params 表的组名 = 算子文件 stem，与图纸节点一一对应，所以这份参数快照
+    跟着图纸一起放 runs/workflow/，而不是放 run_track/。
+    """
+    from infra.core import db  # 延迟导入：CLI 其他子命令不需要数据库
+
+    rows = db.query("SELECT group_name, `key`, param_json FROM params WHERE enabled = 1")
+    groups: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        g = str(r.get("group_name") or "")
+        k = str(r.get("key") or "")
+        raw = r.get("param_json")
+        try:
+            val = json.loads(raw) if isinstance(raw, str) else raw
+        except Exception:  # noqa: BLE001
+            val = raw
+        if g and k:
+            groups.setdefault(g, {})[k] = val
+    doc = {"at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+           "groups": groups, "count": sum(len(v) for v in groups.values())}
+    if write:
+        PARAMS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PARAMS_FILE.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    return doc
+
+
+def _params_summary() -> dict[str, Any]:
+    """runtime.json 里只放参数摘要（组名 -> 键数），明细看 params_config.json。"""
+    if not PARAMS_FILE.exists():
+        return {}
+    try:
+        doc = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
+        return {g: len(v or {}) for g, v in (doc.get("groups") or {}).items()}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def snapshot(write: bool = True) -> dict[str, Any]:
     """生成 runtime.json：stable（可比对）+ volatile（每次不同，diff 时忽略）。"""
     _ensure_dirs()
     stable = {
         "python": sys.version.split()[0],
         "git": _git(),
+        "entry": _entry(),
+        "tables": _tables(),
         "routes": _routes(),
         "registry": _registry(),
+        "params": _params_summary(),
         "data": _data_dirs(),
     }
     volatile = {"at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "pid": os.getpid()}
@@ -581,6 +657,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_diff = sub.add_parser("diff", help="与上一版基线比对")
     p_diff.set_defaults(func=lambda a: [print(l) for l in diff()] and 0)
 
+    p_params = sub.add_parser("params", help="导出 params 表为 data/run_track/params_config.json")
+    p_params.set_defaults(func=lambda a: _do_params())
+
     p_add = sub.add_parser("add", help="人工补一条异常（只写 error.jsonl）")
     p_add.add_argument("--channel", default="bash", choices=["bash", "api", "frontend", "runner", "step", "io"])
     p_add.add_argument("--action", required=True)
@@ -625,6 +704,18 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     args = ap.parse_args(argv)
     return args.func(args) or 0
+
+
+def _do_params() -> int:
+    try:
+        doc = params_config(write=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"导出失败 {type(e).__name__}: {e}")
+        return 1
+    print(f"已写入 {PARAMS_FILE}：{len(doc['groups'])} 组 / {doc['count']} 个键")
+    for g, kv in doc["groups"].items():
+        print(f"  {g}: {len(kv)}")
+    return 0
 
 
 def _do_find(a) -> int:

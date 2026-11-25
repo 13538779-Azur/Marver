@@ -113,6 +113,8 @@ def list_plans() -> list[dict]:
     rows = []
     for p in sorted(glob.glob(os.path.join(PLAN_DIR, "*.json")), key=os.path.getmtime):
         body = _read(p, quiet=True) or {}
+        if not body.get("payload"):  # params_config.json 等非图纸文件跳过
+            continue
         rows.append({"plan_name": body.get("plan_name", os.path.basename(p)[:-5]),
                      "saved_at": body.get("saved_at"),
                      "description": body.get("description", ""),
