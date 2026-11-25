@@ -1,15 +1,16 @@
 /**
- * pages/label_def/LabelEdit/LabelCanvas.tsx —— 标签画布（左画布 + 右 Y 列），只做渲染与点选。
+ * pages/label_def/LabelCanvas.tsx —— 标签画布：一列一个因，最右一列固定是果。
  *
- * 职责
- *   只做：把 graphToLadder 的 LadderView 画出来；把"点了一下某个档"上抛给调用方
- *   不做：不持有列状态、不拼规则树、不保存（这些在页面层）
+ * 只做
+ *   把 graphToLadder 的 LadderView 画出来；把"点了一下某个档"上抛给调用方。
+ * 不做
+ *   不持有列状态、不拼规则树、不保存、不取数。
  *
  * 几何
- *   列：每个因一列（左起 0..n-1），最后一列 x = n 是 Y（果）
- *   行：列内行号 0 顶档；行距 = 画布高 / rowMax（≤13），所有列同一行距、顶部对齐
- *   线：逐列推进，最后一列才收 Y（由 graphToLadder 给出）
- *   高：跟随父容器（h-full + flex-1），不写死像素
+ *   横向：一因一列（≤4）+ 果 = 最多 5 列。左右边缘固定，列位按列数等分，
+ *         档位线（yAxis splitLine）左端对齐第一列、右端对齐果列，不越界。
+ *   纵向：13 行封顶，所有列同一行距、顶部对齐。
+ *   线：逐列推进，最后一列才收果（由 graphToLadder 给出）。
  *
  * 颜色暂用占位常量，令牌化留到最后统一处理（TODO: token）。
  */
@@ -23,6 +24,11 @@ const C_STRONG = "#22c55e";
 const C_RESULT = "#2dd4bf";
 const C_LINE = "#38bdf8";
 const C_TEXT = "#94a3b8";
+
+/** 列头与 ECharts grid 共用：左端=第一列，右端=果列；右侧留出抽屉宽度 w-64 + 果文字 */
+const PAD_L = 28;
+const PAD_R = 330;
+const COL_W = 150;
 
 export type RailOption = { name: string; kind: string; rows: number };
 
@@ -78,9 +84,7 @@ export function LabelCanvas({
       data.push({ value: [l.from.x, l.from.y], kind: "line", to: [l.to.x, l.to.y] });
     }
 
-    const strongSet = new Set(
-      view.marks.filter(m => m.tier).map(m => `${m.x}:${m.tier}`),
-    );
+    const strongSet = new Set(view.marks.filter(m => m.tier).map(m => `${m.x}:${m.tier}`));
     for (const p of view.ladders) {
       data.push({
         value: [p.x, p.y],
@@ -166,12 +170,19 @@ export function LabelCanvas({
       };
     };
 
+    // 轴只给实际列（因 + 果），boundaryGap:false → 首列贴左边界、果列贴右边界，列间等分
+    const axisData = [
+      ...view.cols.map(col => (col.ref ? col.display || "标签" : col.rail || "?")),
+      "果",
+    ];
+
     const option = {
       animation: false,
-      grid: { left: 56, right: 140, top: 24, bottom: 24 },
+      grid: { left: PAD_L, right: PAD_R, top: 16, bottom: 16 },
       xAxis: {
         type: "category" as const,
-        data: [...view.cols.map(c => (c.ref ? c.display || "标签" : c.rail || "?")), "果"],
+        data: axisData,
+        boundaryGap: false,
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: { show: false },
@@ -217,54 +228,64 @@ export function LabelCanvas({
     };
   }, []);
 
-  const colCount = (view?.cols.length ?? 0) + 1;
+  // 列头与图内列位同一套百分比：首列贴左、其余居中于列位
+  const cols = view?.cols ?? [];
+  const n = cols.length + 1;
+  const pct = (i: number) => (n > 1 ? (i * 100) / (n - 1) : 50);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {/* ── 列头：组选择 / 增删 ── */}
-      <div className="shrink-0" style={{ paddingLeft: 56, paddingRight: 140 }}>
-        <div
-          className="grid items-end gap-2"
-          style={{ gridTemplateColumns: `repeat(${Math.max(colCount, 1)}, minmax(0, 1fr))` }}
-        >
-          {(view?.cols || []).map(col => (
-            <div key={col.x} className="space-y-1">
-              {col.ref ? (
-                <div className="text-xs text-[#94a3b8] truncate">{col.display || col.rail}</div>
-              ) : (
-                <div className="flex items-center gap-1">
-                  <Dropdown
-                    className="w-full"
-                    value={col.rail || ""}
-                    onChange={v => onSwitch?.(col.x, v)}
-                    options={rails.map(r => ({ value: r.name, label: `${r.name} · ${r.rows}` }))}
-                  />
-                  {onRemove && view && view.cols.length > 2 && (
-                    <button
-                      type="button"
-                      onClick={() => onRemove(col.x)}
-                      className="text-xs text-[#64748b] hover:text-[#94a3b8] px-1"
-                      title="移除这一因"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-          {onAdd && (
-            <button
-              type="button"
-              onClick={onAdd}
-              disabled={!canAdd}
-              className="h-8 rounded border border-border/50 text-xs text-[#94a3b8] disabled:opacity-40"
-              title="新增一因"
-            >
-              + 新增
-            </button>
-          )}
-        </div>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card/40">
+      {/* ── 列头：组选择 / 增删，落在与图内相同的列位上 ── */}
+      <div className="relative h-9 shrink-0 mt-2" style={{ marginLeft: PAD_L, marginRight: PAD_R }}>
+        {cols.map((col, i) => (
+          <div
+            key={`col-${col.x}`}
+            className="absolute top-0"
+            style={{ left: `${pct(i)}%`, transform: i === 0 ? "none" : "translateX(-50%)" }}
+          >
+            {col.ref ? (
+              <div className="text-xs text-[#94a3b8] truncate" style={{ width: COL_W }}>
+                {col.display || col.rail}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1" style={{ width: COL_W }}>
+                <Dropdown
+                  className="w-full"
+                  value={col.rail || ""}
+                  onChange={v => onSwitch?.(col.x, v)}
+                  options={rails.map(r => ({ value: r.name, label: `${r.name} · ${r.rows}` }))}
+                />
+                {onRemove && cols.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => onRemove(col.x)}
+                    className="text-xs text-[#64748b] hover:text-[#94a3b8] px-1"
+                    title="移除这一因"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+
+        {onAdd && cols.length < 4 && (
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={!canAdd}
+            className="absolute top-0 h-8 rounded border border-border/50 text-xs text-[#94a3b8] disabled:opacity-40"
+            style={{
+              left: `${pct(cols.length)}%`,
+              width: COL_W,
+              transform: cols.length === 0 ? "none" : "translateX(-50%)",
+            }}
+            title="新增一因"
+          >
+            + 新增
+          </button>
+        )}
       </div>
 
       {/* ── 画布：高度由父容器决定 ── */}

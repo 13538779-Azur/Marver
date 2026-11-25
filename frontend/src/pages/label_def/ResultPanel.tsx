@@ -1,10 +1,12 @@
 /**
- * pages/label_def/LabelEdit/ResultPanel.tsx —— 常显的定义条（画布下方一层，不弹出）。
+ * pages/label_def/ResultPanel.tsx —— 果的定义面板：右侧抽屉（常开，side=right, w-72）。
  *
- * 只做：收集人输入的中文名 / 英文 key / 组名，显示分级与结构树，触发保存。
- * 不做：不拼规则树、不算分级、不碰画布。
+ * 只做：收集人输入（中文名 / key / 组）、显示分级与结构树、触发保存。
+ * 不做：拼树、算分级、取数、画布。
  */
+import { Target } from "lucide-react";
 import { Button, TextInput } from "@/widgets";
+import { SideDrawer } from "@/containers/SideDrawer";
 import { CodeNote } from "../../../main/config/typography";
 
 interface ResultPanelProps {
@@ -33,36 +35,47 @@ export function ResultPanel({
   onSave,
 }: ResultPanelProps) {
   return (
-    <div className="border-t border-border/50 bg-card px-4 py-3">
-      <div className="flex items-start gap-4">
-        <div className="w-20 shrink-0 pt-2 text-xs font-bold text-green-500">果 (L{grade || "-"})</div>
+    <SideDrawer
+      open
+      onOpen={() => undefined}
+      onClose={() => undefined}
+      side="right"
+      scrim={false}
+      width="w-64"
+      title={grade ? `果 · L${grade}` : "果"}
+      icon={<Target className="icon" />}
+    >
+      <div className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="type-meta text-foreground">中文名</span>
+          <TextInput value={name} onChange={onName} placeholder="例：涨停且放量" />
+        </label>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-44">
-            <TextInput placeholder="中文名..." value={name} onChange={onName} />
-          </div>
-          <div className="w-44">
-            <TextInput placeholder="英文 Key (可选)..." value={labelKey} onChange={onKey} />
-          </div>
-          <div className="w-36">
-            <TextInput placeholder="分组..." value={group} onChange={onGroup} />
-          </div>
-        </div>
+        <label className="flex flex-col gap-1">
+          <span className="type-meta text-foreground">英文 Key</span>
+          <TextInput value={labelKey} onChange={onKey} placeholder="留空自动生成" />
+        </label>
 
-        <Button onClick={onSave} variant="primary" disabled={!canSave}>
-          生成并保存
-        </Button>
+        <label className="flex flex-col gap-1">
+          <span className="type-meta text-foreground">分组</span>
+          <TextInput value={group} onChange={onGroup} placeholder="默认组" />
+        </label>
 
-        <div className="flex-1 min-w-0">
+        <div className="pt-2 border-t border-border/50">
+          <div className="type-meta text-muted-foreground mb-1">结构树</div>
           {treeLines.length ? (
-            <pre className="type-meta whitespace-pre-wrap font-mono text-[#94a3b8] text-xs leading-5 max-h-24 overflow-auto">
+            <pre className="type-meta whitespace-pre-wrap font-mono text-xs leading-5 max-h-48 overflow-auto">
               {treeLines.join("\n")}
             </pre>
           ) : (
             <CodeNote>至少两列各点一个档，结构树才会出现。</CodeNote>
           )}
         </div>
+
+        <Button onClick={onSave} variant="primary" disabled={!canSave}>
+          生成并保存
+        </Button>
       </div>
-    </div>
+    </SideDrawer>
   );
 }

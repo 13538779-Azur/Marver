@@ -205,8 +205,8 @@ export function LabelEdit() {
         </CodeNote>
       </div>
 
-      {/* 画布层：高度跟随容器，常显，不弹层 */}
-      <div className="flex-1 min-h-[300px] px-4 pb-2 flex flex-col">
+      {/* 画布区：与 WorkFlow 同构——铺满 flex-1，右侧抽屉浮在其上 */}
+      <div className="relative flex flex-1 min-h-[360px]">
         <LabelCanvas
           view={view}
           rails={railsOpt}
@@ -216,23 +216,19 @@ export function LabelEdit() {
           onRemove={remove}
           onSwitch={switchRail}
         />
-        {(!view || view.marks.length === 0) && (
-          <CodeNote>在每一列点一个档；至少两列有点，线才会逐列连到果。</CodeNote>
-        )}
+        <ResultPanel
+          grade={grade}
+          name={name}
+          onName={setName}
+          labelKey={labelKey}
+          onKey={setLabelKey}
+          group={groupName}
+          onGroup={setGroupName}
+          treeLines={treeLines}
+          canSave={canSave}
+          onSave={handleSave}
+        />
       </div>
-
-      <ResultPanel
-        grade={grade}
-        name={name}
-        onName={setName}
-        labelKey={labelKey}
-        onKey={setLabelKey}
-        group={groupName}
-        onGroup={setGroupName}
-        treeLines={treeLines}
-        canSave={canSave}
-        onSave={handleSave}
-      />
     </div>
   );
 }

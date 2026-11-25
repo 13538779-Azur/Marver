@@ -3,6 +3,7 @@
  * 只负责"窄条 / 展开 / 遮罩 / 动画"，不含业务、不取数、不认识节点或工单。
  * 定位由父级提供：父容器需 position: relative，边界即父容器边界（如画布区）。
  * trigger="click" 点击窄条展开；trigger="hover" 鼠标移入展开、移出收起（无遮罩）。
+ * scrim=false：常驻面板不铺遮罩，父容器内其他区域仍可交互。
  */
 import { X } from "lucide-react";
 import { useEffect } from "react";
@@ -16,6 +17,7 @@ export function SideDrawer({
   side = "left",
   width = "w-72",
   trigger = "click",
+  scrim = true,
   children,
 }: {
   open: boolean;
@@ -26,6 +28,8 @@ export function SideDrawer({
   side?: "left" | "right";
   width?: string;
   trigger?: "click" | "hover";
+  /** 是否铺全屏遮罩；常驻面板（如画布内定义条）传 false，保证画布可点 */
+  scrim?: boolean;
   children: React.ReactNode;
 }) {
   const hover = trigger === "hover";
@@ -39,7 +43,7 @@ export function SideDrawer({
 
   return (
     <>
-      {open && !hover && (
+      {open && !hover && scrim && (
         <div
           className="absolute inset-0 z-10 bg-background/70"
           onClick={onClose}
