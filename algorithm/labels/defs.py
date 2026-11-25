@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-"""processing/label_defs.py —— 标签定义：词表 + 读取 + 校验 + 缓存
+"""algorithm/labels/defs.py —— 标签定义：词表 + 读取 + 校验 + 缓存
 
 标签的阈值、档位、条件树全部来自 params 表；本文件只取和校验，不做判定。
-判定在 algorithm/labels/classify.py 与 valid_eval.py。
+判定在同目录 classify.py 与 valid_eval.py。
 
 对外：
   load(def_version=None)   读 + 校验 + 按 def_version 缓存
   get_levels / get_params / get_rules / get_valids
+
+原 processing/label_defs.py，整体迁入 algorithm/labels/，逻辑未改。
 """
 from __future__ import annotations
 
