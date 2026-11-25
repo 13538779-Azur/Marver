@@ -10,9 +10,6 @@
 时间戳口径：外部 run_id 保持 YYMMDD_HHMM（gen_run_id 的原样输出），
 落盘一律经 stamp() 截成 MMDD_HHMM；由此保证 run_id 唯一、路径短。
 将来换表只换这里。
-
-追踪：所有读写经 _read / _write，两者包了 run_track.io()，自动带 trace；
-批量列表用 level="debug" 防止刷屏。
 """
 from __future__ import annotations
 
@@ -23,7 +20,6 @@ import re
 
 from infra.core.paths import DATA_DIR
 from infra.contracts.tools.time_utils import make_timestamp
-from infra.support.run_track import io
 
 RUNS_DIR = os.path.join(DATA_DIR, "runs")
 PLAN_DIR = os.path.join(RUNS_DIR, "workflow")
@@ -40,22 +36,19 @@ def _ensure(path: str) -> str:
 
 
 def _write(path: str, body) -> str:
-    text = json.dumps(body, ensure_ascii=False, indent=2)
-    with io("write", path, bytes=len(text.encode("utf-8"))):
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(body, f, ensure_ascii=False, indent=2)
     return path
 
 
-def _read(path: str, quiet: bool = False):
+def _read(path: str):
     if not os.path.exists(path):
         return None
-    with io("read", path, level="debug" if quiet else "info"):
-        with open(path, encoding="utf-8") as f:
-            try:
-                return json.load(f)
-            except json.JSONDecodeError:
-                return None
+    with open(path, encoding="utf-8") as f:
+        try:
+            return json.load(f)
+        except json.JSONDecodeError:
+            return None
 
 
 def stamp(run_id: str) -> str:
@@ -112,9 +105,7 @@ def load_plan(name: str) -> dict | None:
 def list_plans() -> list[dict]:
     rows = []
     for p in sorted(glob.glob(os.path.join(PLAN_DIR, "*.json")), key=os.path.getmtime):
-        body = _read(p, quiet=True) or {}
-        if not body.get("payload"):  # params_config.json 等非图纸文件跳过
-            continue
+        body = _read(p) or {}
         rows.append({"plan_name": body.get("plan_name", os.path.basename(p)[:-5]),
                      "saved_at": body.get("saved_at"),
                      "description": body.get("description", ""),
@@ -143,7 +134,7 @@ def save_records(name: str, rows) -> dict:
 
 
 def load_records(name: str) -> list:
-    return _read(_record_path(name), quiet=True) or []
+    return _read(_record_path(name)) or []
 
 
 def append_record(name: str, row: dict) -> dict:
@@ -217,7 +208,8 @@ def save_pool(name: str, codes: list[str]) -> dict:
         "updated_at": make_timestamp(),
         "codes": list(dict.fromkeys([c for c in codes if c])),
     }
-    _write(pool_path(name), body)
+    with open(pool_path(name), "w", encoding="utf-8") as f:
+        json.dump(body, f, ensure_ascii=False, indent=2)
     return body
 
 
@@ -228,7 +220,7 @@ def load_pool(name: str) -> dict | None:
 def list_pools() -> list[dict]:
     rows = []
     for p in sorted(glob.glob(os.path.join(STOCK_DIR, "*.json")), key=os.path.getmtime):
-        body = _read(p, quiet=True) or {}
+        body = _read(p) or {}
         rows.append({
             "name": body.get("name", os.path.basename(p)[:-5]),
             "updated_at": body.get("updated_at"),
