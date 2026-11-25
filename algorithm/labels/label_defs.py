@@ -8,13 +8,21 @@
 定义域
   defs = {
     "def_version": str|None,
-    "rails":  { <rail>: {"kind": str, "tiers": [{"tier","boundary","display"}], "by_tier": {tier: tier节点}} },
+    "rails":  { <rail>: {"kind": str, "tiers": [{"tier","boundary","display","enabled"}], "by_tier": {tier: tier节点}} },
     "labels": { <key>: {"display": str, "rule": dict} },
   }
 
 kind 五值：signed / oneway / ratio / percent / fact
   档位边界共用的既有设计：档位倒序排列，顶部档用严格 lt 表示越界，flat 用 eq 表示"恰好等于"，
   中间档按位置取开闭。同一数值出现两次是有意的边界共用，禁止拆成区间。
+
+图的槽位口径（y 轴不是档行序号，是档级 + 方向）
+  0–5   上侧 extreme → negligible
+  6     flat
+  7–12  下侧 negligible → extreme
+  13–17 fact 区：boolean 的 5 条按定义序，独立成组，不进档级编号
+  单向 rail（无 _up/_down 后缀）落上侧；_expand 归上、_shrink 归下。
+  percent 类（kline_body_ratio）属异构档，图里显式排除：slot 置 None 并列入 graph_excluded，不静默丢点。
 """
 from __future__ import annotations
 
@@ -36,6 +44,44 @@ KIND = {
 KINDS = {"signed", "oneway", "ratio", "percent", "fact"}
 MONOTONE = {"signed", "oneway", "percent"}   # 只有这三种的边界必须单调不增
 
+# ═══ 图槽位（档级 × 方向） ═══
+LEVEL_UP = {"extreme": 0, "huge": 1, "sharp": 2, "moderate": 3, "slight": 4, "negligible": 5}
+LEVEL_DOWN = {"negligible": 7, "slight": 8, "moderate": 9, "sharp": 10, "huge": 11, "extreme": 12}
+FLAT_SLOT = 6
+FACT_BASE = 13                                # fact 区起始槽，按定义序 13+seq
+UP_SUFFIX = ("_up", "_expand")
+DOWN_SUFFIX = ("_down", "_shrink")
+GRAPH_EXCLUDED_KINDS = {"percent"}            # 异构档不进图，显式排除
+SLOTS = (
+    [{"slot": LEVEL_UP[k], "level": k, "side": "up"}
+     for k in ("extreme", "huge", "sharp", "moderate", "slight", "negligible")]
+    + [{"slot": FLAT_SLOT, "level": "flat", "side": "flat"}]
+    + [{"slot": LEVEL_DOWN[k], "level": k, "side": "down"}
+       for k in ("negligible", "slight", "moderate", "sharp", "huge", "extreme")]
+)
+
+
+def _flag(v) -> bool:
+    """定义文件里的 enabled：缺省视为启用，兼容 1/0 与 "true"/"false"。"""
+    if v is None:
+        return True
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "true", "yes", "on")
+    return bool(v)
+
+
+def _slot(kind: str, tier: str, seq: int) -> int | None:
+    """档名 → y 槽。解析不出返回 None，由调用方决定排除还是抛错。"""
+    if kind == "fact":
+        return FACT_BASE + seq
+    tokens = tier.split("_")
+    if tokens[0] == "flat":
+        return FLAT_SLOT
+    level = tokens[0]
+    if tier.endswith(DOWN_SUFFIX):
+        return LEVEL_DOWN.get(level)
+    return LEVEL_UP.get(level)                # _up / _expand，以及单向后缀（按上侧）
+
 
 def build(raw: dict) -> dict:
     """原文 → 定义域。形状问题一律抛错，不静默补齐。"""
@@ -55,6 +101,7 @@ def build(raw: dict) -> dict:
                 "tier": r.get("key"),
                 "boundary": r.get("param_num"),
                 "display": r.get("display_name"),
+                "enabled": _flag(r.get("enabled")),
             })
         rails[name] = {
             "kind": KIND.get(name, "?"),
@@ -166,17 +213,39 @@ def _refs(node) -> list[str]:
 
 # ═══ 图（Echarts） ═══
 def graph(defs: dict) -> dict:
-    """定义域 → {nodes, edges}。
+    """定义域 → {nodes, edges, rails, slots, graph_excluded}。
 
-    nodes：L01 实体点（rail.tier）+ L2 起汇聚点（label key）
+    nodes：L1 实体点（rail.tier，layer=1）+ 标签点（label key，layer=grade）
     edges：每片叶子连到它所属的标签；被引用的标签也连一条
-    layer：L01 = 1，标签 = grade（展开叶子数）
+    rails：每列口径（kind + 每档 seq/slot/boundary/display/enabled），前端不再自解析档名
+    slots：13 个档级槽的中性刻度；fact 区由 boolean 的档自带
+    graph_excluded：不参与图的 rail（异构档），显式列出
     """
     from .label_classify import grade
 
     nodes: list[dict] = []
+    rails_meta: list[dict] = []
+    excluded: list[str] = []
+
     for rail, rd in (defs.get("rails") or {}).items():
-        for t in rd.get("tiers") or []:
+        kind = rd.get("kind")
+        is_excluded = kind in GRAPH_EXCLUDED_KINDS
+        if is_excluded:
+            excluded.append(rail)
+
+        tiers_meta: list[dict] = []
+        for seq, t in enumerate(rd.get("tiers") or []):
+            slot = None if is_excluded else _slot(kind, t["tier"], seq)
+            if not is_excluded and slot is None:
+                raise ValueError(f"❌ 档位解析不出档级: {rail}.{t['tier']}")
+            tiers_meta.append({
+                "tier": t["tier"],
+                "seq": seq,
+                "slot": slot,
+                "boundary": t["boundary"],
+                "display": t["display"],
+                "enabled": t["enabled"],
+            })
             nodes.append({
                 "id": f"{rail}.{t['tier']}",
                 "rail": rail,
@@ -184,6 +253,8 @@ def graph(defs: dict) -> dict:
                 "display": t["display"],
                 "layer": 1,
             })
+
+        rails_meta.append({"name": rail, "kind": kind, "tiers": tiers_meta})
 
     edges: list[dict] = []
     for key, ld in (defs.get("labels") or {}).items():
@@ -195,4 +266,10 @@ def graph(defs: dict) -> dict:
         for ref in _refs(rule_body):
             edges.append({"from": ref, "to": key})
 
-    return {"nodes": nodes, "edges": edges}
+    return {
+        "nodes": nodes,
+        "edges": edges,
+        "rails": rails_meta,
+        "slots": SLOTS,
+        "graph_excluded": excluded,
+    }
