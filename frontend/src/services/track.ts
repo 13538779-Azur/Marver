@@ -17,6 +17,8 @@ export type TrackItem = {
   cmd?: string;
   state: "open" | "fixed";
   fix?: string;
+  count?: number;      // 同一指纹累计出现次数（后端已按 sig 合并）
+  first_ts?: string;   // 最早一次的时间
 };
 
 export async function listNotes(n = 30): Promise<TrackItem[]> {

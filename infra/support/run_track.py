@@ -251,7 +251,8 @@ def _frame_of(exc: BaseException) -> str:
 
 _HEX = re.compile(r"\b(0x)?[0-9a-fA-F]{6,}\b")
 _NUM = re.compile(r"\b\d+\b")
-_PATHRE = re.compile(r"(/[^\s:'\"]+)+")
+# 只折叠真正的绝对路径；紧跟在 @ 或字母后的斜杠是别名/相对路径，保留原样（否则不同模块会撞同一个 sig）
+_PATHRE = re.compile(r"(?<![-@\w])/(?:[^\s:'\"]+)+")
 _QUOTES = re.compile(r"['\"]")
 _WS = re.compile(r"\s+")
 
@@ -360,18 +361,34 @@ def top(limit: int = 10) -> list[tuple[str, int, str]]:
 
 
 def notes(limit: int = 30) -> list[dict[str, Any]]:
-    """给前端历史列表用：倒序返回，已修的带处理说明。"""
+    """给前端历史列表用：按 sig 合并同类，倒序返回，带出现次数。
+
+    同一次失败会被 Vite 报两遍（Internal server error / Pre-transform error），
+    台账只留一行，count 记总次数，first_ts 记最早那次。
+    """
     rows = _load_errs()
     fixed: dict[str, str] = {}
     for r in rows:
         if r.get("error_type") == "FIXED":
             fixed[(r.get("context") or {}).get("incident_id", "")] = r.get("msg", "")
-    out: list[dict[str, Any]] = []
+
+    groups: dict[str, dict[str, Any]] = {}
     for r in rows:
         if r.get("error_type") == "FIXED":
             continue
-        fix_note = fixed.get(r.get("id", "")) or fixed.get(r.get("sig", "")) or ""
-        out.append({**r, "state": "fixed" if fix_note else "open", "fix": fix_note})
+        sig = r.get("sig") or r.get("id") or ""
+        fix_note = fixed.get(r.get("id", "")) or fixed.get(sig, "")
+        item = groups.get(sig)
+        if item is None:
+            groups[sig] = {**r, "sig": sig, "count": 1, "first_ts": r.get("ts", ""),
+                           "state": "fixed" if fix_note else "open", "fix": fix_note}
+        else:
+            item["count"] += 1
+            # 保留最新一条的内容（状态/消息会随时间更准）
+            for k in ("ts", "id", "trace", "msg", "frame", "cmd", "context", "channel", "action"):
+                if r.get(k):
+                    item[k] = r[k]
+    out = sorted(groups.values(), key=lambda x: x.get("ts", ""))
     return out[-limit:][::-1]
 
 
@@ -575,7 +592,6 @@ def snapshot(write: bool = True) -> dict[str, Any]:
         "git": _git(),
         "entry": _entry(),
         "web_port": WEB_PORT,
-        "web_port": WEB_PORT,
         "tables": _tables(),
         "routes": _routes(),
         "openapi": _openapi_paths(),
@@ -756,6 +772,7 @@ def parse_tsc(text: str) -> tuple[str, str, str]:
     return err_type, msg, frame
 
 
+_VITE_PREFIX = re.compile(r"^(?:Internal server error:|Pre-transform error:|Internal server error\s*|Pre-transform error\s*)\s*", re.M)
 _VITE_RESOLVE = re.compile(r"Failed to resolve import\s+[\"']([^\"']+)[\"']")
 _VITE_ERRHEAD = re.compile(r"^(?:Internal server error:\s*)?(.+\.(?:tsx?|jsx?|css)[^\n]*)$", re.M)
 _VITE_SRC = re.compile(r"([^\s():]+?\.(?:tsx?|jsx?|css)):(\d+):(\d+)")
@@ -763,9 +780,14 @@ _VITE_TAG = re.compile(r"(?:\[plugin:|Plugin:\s*)\s*([^\s\]()]+)")
 
 
 def parse_vite(text: str) -> tuple[str, str, str]:
-    """Vite 插件/解析报错：Failed to resolve import "X" from "Y"。"""
-    m = _VITE_RESOLVE.search(text or "")
-    tag = _VITE_TAG.search(text or "")
+    """Vite 插件/解析报错：Failed to resolve import "X" from "Y"。
+
+    Internal server error / Pre-transform error 只是 Vite 不同阶段的包装，
+    先剥掉再匹配，否则同一根因会算出两个指纹。
+    """
+    text = _VITE_PREFIX.sub("", text or "", count=1)
+    m = _VITE_RESOLVE.search(text)
+    tag = _VITE_TAG.search(text)
     if not m and not tag:
         return "", "", ""
     err_type = "Vite:" + (tag.group(1).split(":")[-1] if tag else "import")
@@ -773,10 +795,10 @@ def parse_vite(text: str) -> tuple[str, str, str]:
         mod = m.group(1)
         msg = 'Failed to resolve import "%s"' % mod
     else:
-        head = [l for l in (text or "").splitlines() if l.strip()][:1]
+        head = [l for l in text.splitlines() if l.strip()][:1]
         msg = head[0][:200] if head else "vite error"
     frame = ""
-    found = _VITE_SRC.search(text or "")
+    found = _VITE_SRC.search(text)
     if found:
         frame = "%s:%s" % (Path(found.group(1)).name, found.group(2))
     return err_type, msg, frame

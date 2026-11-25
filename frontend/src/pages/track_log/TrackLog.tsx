@@ -75,7 +75,10 @@ export function TrackLog() {
       {items.map(it => (
         <div key={it.id} className="flex items-start gap-3 px-1 py-2 border-b border-border/25">
           <span className={`${COL.ts} type-meta text-muted-foreground`}>{it.ts.slice(5)}</span>
-          <span className={`${COL.sig} type-meta font-mono`}>{it.sig}</span>
+          <span className={`${COL.sig} type-meta font-mono`}>
+            {it.sig}
+            {(it.count ?? 1) > 1 && <span className="text-muted-foreground"> ×{it.count}</span>}
+          </span>
           <span className={COL.state}>
             <span className={it.state === "fixed" ? "type-meta text-muted-foreground" : "type-meta"}>
               {it.state === "fixed" ? "已修" : "未修"}
