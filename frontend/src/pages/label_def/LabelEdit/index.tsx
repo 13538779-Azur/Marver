@@ -1,7 +1,6 @@
 import { PageHeader } from "../../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { RuleBuilder } from "./RuleBuilder";
-import { uiText } from "@/layouts/uiText";
 
 export function LabelEdit() {
   const [groups, setGroups] = useState<any[]>([]);
@@ -24,7 +23,7 @@ export function LabelEdit() {
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
-      <PageHeader title={uiText.pages.labelEdit.title} />
+      <PageHeader page="labelEdit" />
       <RuleBuilder 
         groups={groups} 
         existingLabels={labels}

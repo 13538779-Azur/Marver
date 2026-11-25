@@ -13,7 +13,7 @@ const SyncData = lazy(() => import("@/pages/syncdata/SyncData").then(m => ({ def
 const AssetRegistry = lazy(() => import("@/pages/AssetRegistry").then(m => ({ default: m.AssetRegistry })));
 const RallyPreview = lazy(() => import("@/pages/process/RallyPreview").then(m => ({ default: m.RallyPreview })));
 const AssetRebuild = lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild })));
-const TitleSettings = lazy(() => import("@/pages/system/TitleSettings").then(m => ({ default: m.TitleSettings })));
+const TitleSettings = lazy(() => import("@/layouts/TitleSettings").then(m => ({ default: m.TitleSettings })));
 const ArchitectTreePage = lazy(() => import("@/pages/architect_tree/ArchitectTreePage").then(m => ({ default: m.ArchitectTreePage })));
 
 const TrackLogPage = lazy(() => import("@/pages/track_log/TrackLog").then(m => ({ default: m.TrackLog })));

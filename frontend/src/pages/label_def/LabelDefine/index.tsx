@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
 import { CodeLabel, CodeMain, ItemTitle } from "../../../../main/config/typography";
-import { uiText } from "@/layouts/uiText";
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅",
@@ -183,7 +182,7 @@ export function LabelDefine() {
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
       <PageHeader
-        title={uiText.pages.labelDefine.title}
+        page="labelDefine"
         describe={`当前版本：${defVersion || "无数据"}`}
       />
 

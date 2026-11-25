@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { uiText } from "@/layouts/uiText";
-import { SubTitle, CodeNote } from "../../../main/config/typography";
+import { SubTitle, CodeNote } from "../../main/config/typography";
 import { TextInput, SaveButton, useToast } from "@/widgets";
 import { serviceUiText, type UiTextPage, type UiTextPayload } from "@/services/serviceUiText";
 

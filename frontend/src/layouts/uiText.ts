@@ -29,7 +29,7 @@ export const uiText = {
   pages: {
     processing: { title: "运行中心", subtitle: "", subtitle2: "", subtitle3: "", describe: "不让每一步进黑盒子" },
     workflow: { title: "流程编排", subtitle: "", subtitle2: "", subtitle3: "", describe: "自定义业务流程" },
-    labelDefine: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "基础标签阈值设置" },
+    labelDefine: { title: "标签定义", subtitle: "", subtitle2: "", subtitle3: "", describe: "基础标签阈值设置" },
     labelEdit: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "复合标签组装" },
     arch: { title: "现状盘点", subtitle: "", subtitle2: "", subtitle3: "", describe: "磁盘事实的唯一视图" },
     board: { title: "重构看板", subtitle: "", subtitle2: "", subtitle3: "", describe: "资产重构的过程管理看板" },

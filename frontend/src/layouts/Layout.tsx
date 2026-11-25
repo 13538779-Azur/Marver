@@ -1,9 +1,10 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { NavPrimary, NavSecondary } from "../../main/config/typography";
-import { Settings, ChevronLeft, ChevronRight, Moon, Sun, Play, Tags, FolderTree } from "lucide-react";
+import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
-import { uiText } from "./uiText";
+import { MENU } from "./menu";
+import { useUiText } from "@/hooks/useUiText";
 import { MarverLogo } from "@/components/MarverLogo";
 
 export function Layout({ children }: { children?: React.ReactNode }) {
@@ -11,41 +12,12 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [isDark, setIsDark] = useState(true);
 
-const navItems = [
-    {
-      group: uiText.menu.run,
-      icon: Play,
-      items: [
-        { to: "/run/processing", label: uiText.nav.processing },
-        { to: "/run/workflow", label: uiText.nav.workflow },
-      ]
-    },
-    {
-      group: uiText.menu.config,
-      icon: Tags,
-      items: [
-        { to: "/labels/define", label: uiText.nav.labelDefine },
-        { to: "/labels/edit", label: uiText.nav.labelEdit }
-      ]
-    },
-    {
-      group: uiText.menu.asset,
-      icon: FolderTree,
-      items: [
-        { to: "/architect-tree", label: uiText.nav.arch },
-        { to: "/settings/asset-rebuild", label: uiText.nav.board }
-      ]
-    },
-    {
-      group: uiText.menu.other,
-      icon: Settings,
-      items: [
-        { to: "/settings/sync", label: uiText.nav.sync },
-        { to: "/settings/track-log", label: uiText.nav.trackLog },
-        { to: "/settings/title-settings", label: uiText.nav.titleSettings }
-      ]
-    }
-  ];
+const text = useUiText();
+const navItems = MENU.map(g => ({
+  group: text.menu[g.key],
+  icon: g.icon,
+  items: g.items.map(i => ({ to: i.to, label: text.nav[i.nav] })),
+}));
 
   return (
     <div className={`flex h-screen bg-background text-foreground transition-all duration-300 ${isDark ? "dark" : ""}`}>

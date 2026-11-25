@@ -16,7 +16,15 @@ import { Button, Textarea } from "@/widgets";
 import { useNotes } from "./useNotes";
 
 const T = uiText.pages.trackLog;
-const TL = uiText.trackLog;
+const TL = {
+  placeholder: "粘贴 bash 报错，或写一句：哪一页、什么问题",
+  submit: "记一条",
+  empty: "还没有记录",
+  countSuffix: "条",
+  openOnly: "只看未修",
+  query: "查询",
+  keyword: "关键词：msg / 位置 / 动作",
+};
 const PAGE = "track_log";
 const FIELD = "w-56 px-2 py-1 text-xs bg-transparent border border-border/50 rounded text-foreground";
 

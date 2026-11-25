@@ -1,21 +1,40 @@
+import { uiText } from "@/layouts/uiText";
 import { PageTitle, CodeNote } from "../../main/config/typography";
 
 /**
- * 页头标准块 —— 全局唯一规格，页面只传 title / describe，不各自手写
- * 规格（全部来自 typography 语义类，本文件不写任何字号/颜色/字重）：
- * 1. 标题 = PageTitle（18/24 bold 主色）
- * 2. 描述 = CodeNote（14/20 normal 次辅 80%，等宽）
- * 3. 行距：标题→描述 mt-1.5；块→正文由 .page 的 gap 统一管，本块不加外边距
- * 分割线归下方 card，本块不画 border-b
+ * 页头标准件 —— 唯一渲染入口，只做渲染与占位，不承载文案。
+ *
+ * 用法（推荐，文案全由 uiText 提供，页面不再 import uiText / typography）
+ *   <PageHeader page="labelEdit" />
+ *
+ * 用法（覆盖，只有动态内容才用，例如带版本号）
+ *   <PageHeader page="labelDefine" describe={`当前版本：${ver}`} />
+ *
+ * 占位：page 在 uiText.pages 里没有时，标题显示 ⟨page⟩，不白屏、不报错。
+ * subtitle / subtitle2 / subtitle3 保留：非空才渲染。
+ * 规格全部来自 typography 语义类（PageTitle 18/24 bold、CodeNote 14/20 次辅），本文件不写字号颜色。
  */
-export function PageHeader({ title, describe }: {
-  title: string;
+type Props = {
+  page?: string;
+  title?: string;
   describe?: string;
-}) {
+};
+
+export function PageHeader({ page, title, describe }: Props) {
+  const entry = page ? (uiText.pages as Record<string, any>)[page] : undefined;
+  const head = title ?? entry?.title ?? (page ? `⟨${page}⟩` : "");
+  const note = describe ?? entry?.describe ?? "";
+  const subs: string[] = [entry?.subtitle, entry?.subtitle2, entry?.subtitle3].filter(Boolean);
+
   return (
     <div>
-      <PageTitle className="block">{title}</PageTitle>
-      {describe && <CodeNote className="block mt-1.5">{describe}</CodeNote>}
+      <PageTitle className="block">{head}</PageTitle>
+      {subs.map((s, i) => (
+        <CodeNote key={i} className="block mt-1.5">
+          {s}
+        </CodeNote>
+      ))}
+      {note && <CodeNote className="block mt-1.5">{note}</CodeNote>}
     </div>
   );
 }
