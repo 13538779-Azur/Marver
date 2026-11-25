@@ -3,7 +3,7 @@
  * 不再自己写 unwrap —— request() 已把 {status,msg} 拍成 HttpError。
  */
 
-import { request } from "./http";
+import { request } from "./track";
 
 export type PlanBrief = { plan_name: string; saved_at?: string };
 export type PlanPayload = { nodes: any[]; edges: any[] };

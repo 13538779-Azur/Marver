@@ -3,7 +3,7 @@
  * singel 不落盘，由调用方决定是否调用。请求统一走 http.ts。
  */
 
-import { request } from "./http";
+import { request } from "./track";
 
 export type Pool = { name: string; updated_at?: string; codes: string[] };
 
