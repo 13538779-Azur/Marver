@@ -349,15 +349,27 @@ def recent(limit: int = 10, channel: str = "") -> list[dict[str, Any]]:
     return rows[-limit:]
 
 
-def top(limit: int = 10) -> list[tuple[str, int, str]]:
+def top(limit: int = 10) -> list[tuple[str, int, str, bool]]:
+    """高频指纹排行：只统计真实异常，FIXED 标记只用来判状态，不参与计数。"""
+    rows = _load_errs()
+    fixed: dict[str, str] = {}
+    for r in rows:
+        if r.get("error_type") == "FIXED":
+            fixed[(r.get("context") or {}).get("incident_id", "")] = r.get("msg", "")
     cnt: dict[str, int] = {}
     last: dict[str, dict[str, Any]] = {}
-    for r in _load_errs():
+    for r in rows:
+        if r.get("error_type") == "FIXED":
+            continue
         sig = r.get("sig", "")
         cnt[sig] = cnt.get(sig, 0) + 1
         last[sig] = r
     ranked = sorted(cnt.items(), key=lambda kv: kv[1], reverse=True)[:limit]
-    return [(s, n, f"{last[s]['error_type']}: {last[s]['msg'][:100]}") for s, n in ranked]
+    out = []
+    for sig, n in ranked:
+        is_fixed = bool(fixed.get(sig) or fixed.get(last[sig].get("id", "")))
+        out.append((sig, n, "%s: %s" % (last[sig]["error_type"], last[sig]["msg"][:100]), is_fixed))
+    return out
 
 
 def notes(limit: int = 30) -> list[dict[str, Any]]:
@@ -850,12 +862,13 @@ def _http_json(url: str, timeout: float = 2.0) -> Any:
 
 
 def doctor(save: bool = False) -> dict[str, Any]:
-    """系统运行体检：只有全绿才算「前后端连接正常」。
+    """系统运行体检：先通，再谈解析。
 
-    判据固定九项，分三个归口：
-        system  进程 / 端口 / 路由是否在跑
-        config  配置基线（params / tables / registry）是否与代码一致
-        business 不打 —— 业务失败归 runs
+    顺序：停服 → 起后端 → 起前端 → 本命令全绿 → 才看台账。
+    基准：API 8899 / WEB 5899（见 API_PORT、WEB_PORT），九项全绿 = 前后端连接正常。
+    分层：业务失败看 runs（不记账）；系统异常一律进 error.jsonl；本命令只判通没通，
+         不分类、不记账——端口占用、别名写错、快照缺失是配置没对齐，不是异常。
+    任一项 ✗：先修连通。此时台账里的错误都不可信。
     """
     rows: list[dict[str, Any]] = []
 
@@ -983,7 +996,8 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     p_top = sub.add_parser("top", help="高频指纹排行")
     p_top.add_argument("-n", type=int, default=10)
-    p_top.set_defaults(func=lambda a: [print(f"{s}  x{n}  {sample}") for s, n, sample in top(a.n)] and 0)
+    p_top.set_defaults(func=lambda a: [print(f"{s}  x{n}  {'已修' if fixed else '未修'}  {sample}")
+                                       for s, n, sample, fixed in top(a.n)] and 0)
 
     p_fix = sub.add_parser("fix", help="标记已修（id 或 sig 都行）")
     p_fix.add_argument("id")
