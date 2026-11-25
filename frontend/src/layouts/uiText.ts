@@ -16,8 +16,8 @@ export const uiText = {
   nav: {
     processing: "运行中心",
     workflow: "流程编排",
-    labelParams: "阈值设置",
-    labelEditor: "标签编辑",
+    labelDefine: "阈值设置",
+    labelEdit: "标签编辑",
     arch: "现状盘点",
     board: "任务看板",
     sync: "数据同步",
@@ -29,8 +29,8 @@ export const uiText = {
   pages: {
     processing: { title: "运行中心", subtitle: "", subtitle2: "", subtitle3: "", describe: "不让每一步进黑盒子" },
     workflow: { title: "流程编排", subtitle: "", subtitle2: "", subtitle3: "", describe: "自定义业务流程" },
-    labelParams: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
-    labelEditor: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    labelDefine: { title: "阈值设置", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
+    labelEdit: { title: "标签编辑", subtitle: "", subtitle2: "", subtitle3: "", describe: "" },
     arch: { title: "现状盘点", subtitle: "", subtitle2: "", subtitle3: "", describe: "磁盘事实的唯一视图" },
     board: { title: "重构看板", subtitle: "", subtitle2: "", subtitle3: "", describe: "资产重构的过程管理看板" },
     sync: { title: "数据同步", subtitle: "", subtitle2: "", subtitle3: "", describe: "源数据的同步" },

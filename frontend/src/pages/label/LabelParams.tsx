@@ -98,7 +98,7 @@ export function LabelParams() {
           };
         }
         if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
-          let targetVal = roundedVal;
+          let targetVal: number | null = roundedVal;
           if (roundedVal !== null) {
             if (groupName === "turnover_dod" && g.name === "turnover_ma5") {
               targetVal = (roundedVal * 5) / (4 + roundedVal);

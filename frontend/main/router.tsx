@@ -4,8 +4,8 @@ import { reportRuntime } from "@/services/track";
 import { Layout } from "@/layouts/Layout";
 import TempTest from "@/pages/TempTest";
 
-const LabelParams = lazy(() => import("@/pages/label/LabelParams").then(m => ({ default: m.LabelParams })));
-const LabelEditor = lazy(() => import("@/pages/label/LabelEditor").then(m => ({ default: m.LabelEditor })));
+const LabelDefine = lazy(() => import("@/pages/label_def/LabelDefine").then(m => ({ default: m.LabelDefine })));
+const LabelEdit = lazy(() => import("@/pages/label_def/LabelEdit").then(m => ({ default: m.LabelEdit })));
 const Processing = lazy(() => import("@/pages/processing/Processing").then(m => ({ default: m.Processing })));
 const WorkFlow = lazy(() => import("@/pages/work_flow/WorkFlow").then(m => ({ default: m.WorkFlow })));
 const GlobalParams = lazy(() => import("@/pages/system/GlobalParams").then(m => ({ default: m.GlobalParams })));
@@ -54,8 +54,8 @@ export const router = createBrowserRouter([
   {
     path: "/labels",
     children: [
-      { path: "params", element: wrap(LabelParams) },
-      { path: "editor", element: wrap(LabelEditor) },
+      { path: "define", element: wrap(LabelDefine) },
+      { path: "edit", element: wrap(LabelEdit) },
     ]
   },
   {

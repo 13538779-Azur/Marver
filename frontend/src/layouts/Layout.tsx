@@ -24,8 +24,8 @@ const navItems = [
       group: uiText.menu.config,
       icon: Tags,
       items: [
-        { to: "/labels/params", label: uiText.nav.labelParams },
-        { to: "/labels/editor", label: uiText.nav.labelEditor }
+        { to: "/labels/define", label: uiText.nav.labelDefine },
+        { to: "/labels/edit", label: uiText.nav.labelEdit }
       ]
     },
     {
