@@ -35,8 +35,7 @@ SPEC = {
 }
 
 CANDIDATES = (
-    "data/runs/config/label_params/latest.json",
-    "data/runs/label_params/latest.json",
+    "data/runs/config/label_params/latest.json",   # 与 processing.store_local.CONFIG_DIR 同口径
 )
 
 
