@@ -2,11 +2,11 @@
 """api_labels.py —— 标签板块的只读出口。
 
 只暴露"定义域事实"，不出图表格式：
-  GET /api/labels/graph → { nodes, edges, rails, slots, graph_excluded,
+  GET /api/labels/graph → { nodes, edges, rails, graph_excluded,
                             labels{key:{display,grade}}, def_version, problems }
 
-rails 是每列口径（kind + 每档 seq/slot/boundary/display/enabled），slots 是 13 个档级槽，
-graph_excluded 列明不进图的异构 rail。前端据此定位，不自解析档名，也不复制后端词汇。
+rails 是每列口径（kind + 每档 seq/boundary/display/enabled），graph_excluded 列明不进图的异构 rail。
+档位画在第几行（槽位）属于画布，由前端 slotOf 自己算；后端不复制画布词汇。
 """
 from fastapi import APIRouter
 
@@ -51,7 +51,6 @@ def labels_graph():
             "nodes": g.get("nodes", []),
             "edges": g.get("edges", []),
             "rails": g.get("rails", []),
-            "slots": g.get("slots", []),
             "graph_excluded": g.get("graph_excluded", []),
             "labels": labels_meta,
             "problems": problems,
