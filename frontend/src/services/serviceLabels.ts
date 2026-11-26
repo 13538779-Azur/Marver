@@ -4,10 +4,11 @@
  * 只做
  *   URL、方法、payload 组装、外层 {status,msg,payload} 解包、错误消息归一化。
  * 不做
- *   视图模型（那是 pages 的 graphToLadder）、状态、样式、令牌。
+ *   视图模型（那是 pages/label_def/graphToLadder）、槽位与画布口径、状态、样式、令牌。
  *
  * 约定
  *   成功返回数据本身（已解包），失败抛 Error(msg)，调用方只管 try/catch。
+ *   形状是后端 label_defs / api_labels 的镜像；后端不给的字段这里不许出现。
  */
 const PATH_PARAMS = "/api/config/label_params/latest";
 const PATH_PARAMS_SAVE = "/api/config/label_params";
@@ -42,14 +43,14 @@ function unwrap<T>(body: any): { defVersion: string | null; payload: T } {
   return { defVersion: body?.def_version ?? null, payload: (body?.payload ?? {}) as T };
 }
 
-/* ── 数据形状（后端 graph()/defs() 的镜像，供页面建视图模型） ── */
+/* ── 数据形状（后端 graph() 的镜像，供页面建视图模型） ── */
 
+/** 一个档位：定义域事实，无槽位（槽位由 graphToLadder.slotOf 算） */
 export interface LabelTier {
   tier: string;
   seq: number;
-  slot: number | null;
-  boundary: number;
-  display: string;
+  boundary: number | null;
+  display: string | null;
   enabled: boolean;
 }
 
@@ -59,19 +60,15 @@ export interface LabelRail {
   tiers: LabelTier[];
 }
 
-/** 槽位（后端 SLOTS 的镜像，字段以实际返回为准） */
-export interface LabelSlot {
-  slot: number;
-  label: string;
-}
-
 export interface LabelGraphData {
   nodes: unknown[];
   edges: unknown[];
   rails: LabelRail[];
-  slots: LabelSlot[];
+  /** 不进图的 rail（percent 类），由后端显式列出 */
   graph_excluded: string[];
-  problems: string[];
+  /** 已保存标签的展示名与分级（api_labels 顺带给的） */
+  labels: Record<string, { display: string | null; grade: number }>;
+  problems: { where: string; msg: string }[];
 }
 
 /** 一个档位行：阈值 / 启用，页面实际读写的就这四个字段 */
@@ -92,7 +89,7 @@ export interface LabelParamGroup {
 export interface LabelParamItem {
   key: string;
   display_name?: string;
-  /** 标签分组：语义待定（rail 还是目录），先按现状保留字段名 */
+  /** 标签分组：语义待定，先按现状保留字段名 */
   group?: string;
   /** 规则树：形状由后端定，这里不承诺 */
   rule?: unknown;
@@ -113,16 +110,16 @@ export async function getLabelParams(): Promise<
   return { ...payload, defVersion };
 }
 
-/** 定义域视图（rails / slots / graph_excluded + nodes / edges） */
+/** 定义域视图（rails / graph_excluded + nodes / edges），槽位不在这里 */
 export async function getLabelGraph(): Promise<LabelGraphData> {
   const { payload } = unwrap<LabelGraphData>(await get(`${PATH_GRAPH}?t=${Date.now()}`));
   return payload;
 }
 
-/** 保存标签定义（整份回写 groups + labels） */
+/** 保存标签定义；labels 缺省表示"只改 groups，标签保持现状" */
 export async function saveLabelParams(data: {
   groups: LabelParamGroup[];
-  labels: LabelParamItem[];
+  labels?: LabelParamItem[];
 }): Promise<{ defVersion: string | null }> {
   const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, data));
   return { defVersion };

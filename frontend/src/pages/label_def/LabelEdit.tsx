@@ -59,9 +59,9 @@ export function LabelEdit() {
         showToast({ type: "info", title: `定义域有 ${d.problems.length} 处问题`, message: "详情见控制台" });
         console.warn("[labels] problems", d.problems);
       }
-    } catch (e: any) {
+    } catch (e) {
       setGraph(null);
-      showToast({ type: "error", title: "画布未加载", message: e?.message || "未知错误" });
+      showToast({ type: "error", title: "画布未加载", message: e instanceof Error ? e.message : "未知错误" });
     } finally {
       setGraphLoading(false);
     }
@@ -73,8 +73,8 @@ export function LabelEdit() {
         const d = await getLabelParams();
         setGroups(d.groups || []);
         setLabels(d.labels || []);
-      } catch (e: any) {
-        showToast({ type: "error", title: "定义域读取失败", message: e?.message || "未知错误" });
+      } catch (e) {
+        showToast({ type: "error", title: "定义域读取失败", message: e instanceof Error ? e.message : "未知错误" });
       } finally {
         setLoading(false);
       }
@@ -187,8 +187,8 @@ export function LabelEdit() {
       setLabelKey("");
       setCols(prev => prev.map(c => ({ ...c, tiers: [] })));
       void loadGraph();
-    } catch (e: any) {
-      showToast({ type: "error", title: "保存失败", message: e?.message || "未知错误" });
+    } catch (e) {
+      showToast({ type: "error", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
     }
   };
 

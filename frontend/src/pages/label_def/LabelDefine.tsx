@@ -1,8 +1,38 @@
+/**
+ * pages/label_def/LabelDefine.tsx —— 标签定义页：按组编辑阈值与启用。
+ *
+ * 依赖方向
+ *   services/serviceLabels ← 唯一网络出口（params / save）
+ *   本页只做：装载、就地编辑（含价格组与影线组联动、换手率两式互算）、保存
+ * 本页不写：fetch、URL、返回壳解包。
+ */
 import { PageHeader } from "../../containers/PageHeader";
 import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
 import { CodeLabel, CodeMain, ItemTitle } from "../../../main/config/typography";
+import {
+  getLabelParams,
+  saveLabelParams,
+  type LabelParamGroup,
+  type LabelParamRow,
+} from "@/services/serviceLabels";
+
+/** 本页可编辑形状：每档必有 param_num / enabled，便于就地改 */
+type EditRow = LabelParamRow & { param_num: number | null; enabled: number };
+type EditGroup = LabelParamGroup & { name: string; rows: EditRow[] };
+
+/** 传输形状 → 可编辑形状，只在这一处转换 */
+const toEditGroups = (gs: LabelParamGroup[]): EditGroup[] =>
+  gs.map(g => ({
+    ...g,
+    name: g.name ?? "",
+    rows: (g.rows ?? []).map(r => ({
+      ...r,
+      param_num: r.param_num ?? null,
+      enabled: r.enabled ?? 1,
+    })),
+  }));
 
 const GROUP_NAMES: Record<string, string> = {
   close_pct: "涨跌幅",
@@ -33,25 +63,23 @@ export function LabelDefine() {
   const [defVersion, setDefVersion] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("close_pct");
-  const [groups, setGroups] = useState<any[]>([]);
+  const [groups, setGroups] = useState<EditGroup[]>([]);
 
   useEffect(() => {
-    fetch("/api/config/label_params/latest")
-      .then(r => r.json())
-      .then(data => {
-        if (data.status === "success") {
-          setGroups(data.payload?.groups || []);
-          setDefVersion(data.def_version);
-        }
+    (async () => {
+      try {
+        const d = await getLabelParams();
+        setGroups(toEditGroups(d.groups || []));
+        setDefVersion(d.defVersion ?? "");
+      } catch (e) {
+        showToast({ type: "error", title: "加载失败", message: e instanceof Error ? e.message : "未知错误" });
+      } finally {
         setLoading(false);
-      })
-      .catch(err => {
-        console.error("加载失败", err);
-        setLoading(false);
-      });
-  }, []);
+      }
+    })();
+  }, [showToast]);
 
-  const uiTabs = groups.reduce((acc: any[], g) => {
+  const uiTabs = groups.reduce((acc: { name: string }[], g) => {
     if (g.name === "upper_shadow" || g.name === "lower_shadow") {
       if (!acc.find(t => t.name === "shadow")) acc.push({ name: "shadow" });
     } else if (g.name === "turnover_dod" || g.name === "turnover_ma5") {
@@ -72,13 +100,13 @@ export function LabelDefine() {
       ? groups.filter(g => g.name === "turnover_dod" || g.name === "turnover_ma5")
       : groups.filter(g => g.name === activeTab);
 
-  const handleNumChange = (groupName: string, key: string, val: number) => {
+  const handleNumChange = (groupName: string, key: string, val: number | null) => {
     setIsDirty(true);
     setGroups(prev => {
       const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
       const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
       const currentGroup = prev.find(g => g.name === groupName);
-      const rowIndex = currentGroup?.rows.findIndex((r: any) => r.key === key);
+      const rowIndex = currentGroup?.rows.findIndex((r: EditRow) => r.key === key);
       let roundedVal = val;
       if (val !== null && val !== undefined && !isNaN(val)) {
         roundedVal = parseFloat(val.toFixed(2));
@@ -87,13 +115,13 @@ export function LabelDefine() {
         if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
           return {
             ...g,
-            rows: g.rows.map((r: any, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
+            rows: g.rows.map((r: EditRow, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
           };
         }
         if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
           return {
             ...g,
-            rows: g.rows.map((r: any, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
+            rows: g.rows.map((r: EditRow, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
           };
         }
         if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
@@ -109,14 +137,14 @@ export function LabelDefine() {
           if (["turnover_dod", "turnover_ma5"].includes(g.name)) {
             return {
               ...g,
-              rows: g.rows.map((r: any, i: number) => (i === rowIndex ? { ...r, param_num: targetVal } : r)),
+              rows: g.rows.map((r: EditRow, i: number) => (i === rowIndex ? { ...r, param_num: targetVal } : r)),
             };
           }
         }
         if (g.name !== groupName) return g;
         return {
           ...g,
-          rows: g.rows.map((r: any) => (r.key === key ? { ...r, param_num: roundedVal } : r)),
+          rows: g.rows.map((r: EditRow) => (r.key === key ? { ...r, param_num: roundedVal } : r)),
         };
       });
     });
@@ -129,7 +157,7 @@ export function LabelDefine() {
         if (g.name !== groupName) return g;
         return {
           ...g,
-          rows: g.rows.map((r: any) => (r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)),
+          rows: g.rows.map((r: EditRow) => (r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)),
         };
       })
     );
@@ -139,33 +167,24 @@ export function LabelDefine() {
     setSaving(true);
     const formattedGroups = groups.map(g => ({
       ...g,
-      rows: g.rows.map((r: any) => {
+      rows: g.rows.map((r: EditRow) => {
         let val = r.param_num;
-        if (val !== null && val !== undefined && val !== "") {
+        if (val !== null && val !== undefined) {
           val = parseFloat(Number(val).toFixed(2));
         }
         return { ...r, param_num: val };
       }),
     }));
     try {
-      const res = await fetch("/api/config/label_params", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payload: { groups: formattedGroups } }),
-      });
-      const data = await res.json();
-      if (data.status === "success") {
-        showToast({ type: "success", title: "保存成功", message: `生成版本: ${data.def_version}` });
-        setDefVersion(data.def_version);
-        if (data.payload && data.payload.groups) {
-          setGroups(data.payload.groups);
-          setIsDirty(false);
-        }
-      } else {
-        showToast({ type: "error", title: "保存失败", message: data.msg });
-      }
-    } catch (e: any) {
-      showToast({ type: "error", title: "保存失败", message: e.message });
+      const { defVersion: v } = await saveLabelParams({ groups: formattedGroups });
+      // 保存后按后端规范化结果回读一次（形状以定义文件为准，不在前端猜）
+      const d = await getLabelParams();
+      setGroups(toEditGroups(d.groups || []));
+      setDefVersion(v ?? d.defVersion ?? "");
+      setIsDirty(false);
+      showToast({ type: "success", title: "保存成功", message: `生成版本: ${v ?? "未知"}` });
+    } catch (e) {
+      showToast({ type: "error", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
     } finally {
       setSaving(false);
     }
@@ -220,7 +239,7 @@ export function LabelDefine() {
                   </tr>
                 </thead>
                 <tbody className="text-xs">
-                  {group.rows.map((row: any) => (
+                  {group.rows.map((row: EditRow) => (
                     <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
                       <td className="py-2 px-4"><ItemTitle>{row.display_name || row.key}</ItemTitle></td>
                       <td className="py-2 px-4"><CodeMain>{row.key}</CodeMain></td>
@@ -228,7 +247,7 @@ export function LabelDefine() {
                         {activeTab !== "boolean" && (
                           <NumberInput
                             value={row.param_num}
-                            onChange={(val: any) => handleNumChange(group.name, row.key, val)}
+                            onChange={(val: number | null) => handleNumChange(group.name, row.key, val)}
                           />
                         )}
                       </td>
