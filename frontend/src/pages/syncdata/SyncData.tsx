@@ -102,7 +102,7 @@ export function SyncData() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6">
-        <PageHeader page="sync" />
+        <PageHeader page="SyncData" />
       </div>
       <div className="flex items-center gap-3 flex-wrap h-8">
         {status === "running" ? (

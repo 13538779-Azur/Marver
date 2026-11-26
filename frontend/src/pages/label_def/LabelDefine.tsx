@@ -185,7 +185,7 @@ export function LabelDefine() {
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
       <PageHeader
-        page="labelDefine"
+        page="LabelDefine"
         describe={`当前版本：${defVersion || "无数据"}`}
       />
 

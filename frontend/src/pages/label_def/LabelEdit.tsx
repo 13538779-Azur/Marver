@@ -179,7 +179,7 @@ export function LabelEdit() {
 
   return (
     <div className="page h-screen flex flex-col">
-      <PageHeader page="labelEdit" />
+      <PageHeader page="LabelEdit" />
 
       <div className="flex items-center gap-3 px-4 py-2">
         <span className="font-bold text-xs text-teal-400">画布</span>

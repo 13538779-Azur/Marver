@@ -82,7 +82,7 @@ function WorkflowEditor() {
 
   return (
     <div className="page h-screen">
-      <PageHeader page="workflow" />
+      <PageHeader page="WorkFlow" />
 
       <PlanBar
         plans={plans.plans}

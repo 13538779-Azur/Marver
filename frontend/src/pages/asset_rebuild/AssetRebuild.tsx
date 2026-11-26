@@ -28,7 +28,7 @@ export function AssetRebuild() {
   return (
     <div className="page">
       <PageHeader
-        page="board"
+        page="AssetRebuild"
       />
 
       <div className="page-bar">

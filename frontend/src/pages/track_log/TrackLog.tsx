@@ -49,7 +49,7 @@ export function TrackLog() {
 
   return (
     <div className="page">
-      <PageHeader page="trackLog" />
+      <PageHeader page="TrackLog" />
 
       <div className="page-bar items-start">
         <div className="flex items-start gap-2 min-w-0">

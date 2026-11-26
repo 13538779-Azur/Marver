@@ -47,7 +47,7 @@ export function Processing() {
 
   return (
     <div className="page h-screen">
-      <PageHeader page="processing" />
+      <PageHeader page="Processing" />
 
       <div className="page-bar">
         <div className="flex items-start gap-3 min-w-0">

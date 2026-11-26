@@ -24,7 +24,7 @@ export function ArchitectTreePage() {
 
   return (
     <div className="page">
-      <PageHeader page="arch" />
+      <PageHeader page="ArchitectTreePage" />
 
       <div className="page-bar">
         <div className="pb-1 flex items-center min-h-[36px]">

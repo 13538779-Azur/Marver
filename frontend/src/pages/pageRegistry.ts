@@ -66,6 +66,11 @@ export const PAGES = {
     nav: "数据同步", title: "数据同步", describe: "源数据的同步",
     component: lazy(() => import("@/pages/syncdata/SyncData").then(m => ({ default: m.SyncData }))),
   },
+  LabelResult: {
+    route: "/labels/result", group: "config",
+    nav: "标签结果", title: "标签结果", describe: "已保存标签的只读视图",
+    component: lazy(() => import("@/pages/label_def/LabelResult").then(m => ({ default: m.LabelResult }))),
+  },
   TrackLog: {
     route: "/settings/track-log", group: "other",
     nav: "运行台账", title: "运行追踪", describe: "系统运行状态及错误日志上传",
