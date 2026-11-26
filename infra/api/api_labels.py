@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from algorithm.labels import label_defs
 from algorithm.labels.utils.volume_convert import turnover_convert
+from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_convert
 from processing.store_local import latest_config, save_config
 
 router = APIRouter()
@@ -81,3 +82,18 @@ def labels_save(req: LabelParamsSaveRequest):
     merged = label_defs.merge(cur, req.payload)
     r = save_config(CONFIG_NAME, merged, req.description)
     return {"status": "success", "def_version": r.get("def_version"), "payload": merged}
+
+
+
+@router.get("/api/labels/convert/shadow_ratio")
+def labels_convert_shadow_ratio(
+    body: float | None = Query(None),
+    upper: float | None = Query(None),
+    lower: float | None = Query(None),
+):
+    """实体 / 上影 / 下影占比的剩余上限（纯工具，权威实现见 labels/utils）。"""
+    try:
+        r = shadow_ratio_convert(body, upper, lower)
+    except ValueError as e:
+        return {"status": "error", "msg": str(e)}
+    return {"status": "success", "msg": "", "payload": r}
