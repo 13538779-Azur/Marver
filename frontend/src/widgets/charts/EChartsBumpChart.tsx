@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
+import { getChartTheme } from "@/widgets/charts/chart-theme";
 
 // 定义数据契约：每个实体在各个时间点的排名或数值
 export type BumpChartSeries = {
@@ -26,6 +27,8 @@ export function EChartsBumpChart({ periods, series, height = 400 }: EChartsBumpC
       chartInstance.current = echarts.init(chartRef.current);
     }
 
+    const theme = getChartTheme();
+
     // 配置项
     const option: echarts.EChartsOption = {
       tooltip: {
@@ -35,7 +38,7 @@ export function EChartsBumpChart({ periods, series, height = 400 }: EChartsBumpC
       legend: {
         top: 0,
         right: 0,
-        textStyle: { color: "#94a3b8" }
+        textStyle: { color: theme.textColor }
       },
       grid: {
         left: "3%",
@@ -48,8 +51,8 @@ export function EChartsBumpChart({ periods, series, height = 400 }: EChartsBumpC
         type: "category",
         data: periods,
         boundaryGap: false,
-        axisLine: { lineStyle: { color: "#475569" } },
-        axisLabel: { color: "#94a3b8" }
+        axisLine: { lineStyle: { color: theme.axisColor } },
+        axisLabel: { color: theme.textColor }
       },
       yAxis: {
         type: "value",
@@ -57,8 +60,8 @@ export function EChartsBumpChart({ periods, series, height = 400 }: EChartsBumpC
         min: 1,        // 假设排名从 1 开始
         axisLine: { show: false },
         axisTick: { show: false },
-        splitLine: { lineStyle: { color: "#334155", type: "dashed" } },
-        axisLabel: { color: "#94a3b8" }
+        splitLine: { lineStyle: { color: theme.splitColor, type: "dashed" } },
+        axisLabel: { color: theme.textColor }
       },
       series: series.map((s) => ({
         name: s.name,

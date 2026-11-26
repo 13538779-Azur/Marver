@@ -1,7 +1,10 @@
 export function getChartTheme() {
+  const css = getComputedStyle(document.documentElement);
+  const hsl = (name: string) => `hsl(${css.getPropertyValue(name).trim()})`;
   return {
-    textColor: "#94a3b8",
-    axisColor: "#334155",
-    bgColor: "transparent"
+    textColor: hsl("--fg-2"),
+    axisColor: hsl("--border"),
+    splitColor: hsl("--border"),
+    bgColor: "transparent",
   };
 }
