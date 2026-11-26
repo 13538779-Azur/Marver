@@ -189,7 +189,7 @@ def _refs(node) -> list[str]:
 
 # ═══ 图（Echarts） ═══
 def graph(defs: dict) -> dict:
-    """定义域 → {nodes, edges, rails, graph_excluded}。
+    """定义域 → {nodes, edges, rails, graph_excluded, families, labels}。
 
     只出定义域事实，不出画布口径：
     nodes：L1 实体点（rail.tier，layer=1）+ 标签点（label key，layer=grade）
@@ -236,9 +236,11 @@ def graph(defs: dict) -> dict:
         })
 
     edges: list[dict] = []
+    labels_meta: dict = {}
     for key, ld in (defs.get("labels") or {}).items():
         rule_body = ld.get("rule")
         n = grade(rule_body, defs) if isinstance(rule_body, dict) else 0
+        labels_meta[key] = {"display": ld.get("display"), "grade": n}
         nodes.append({"id": key, "label": True, "display": ld.get("display"), "layer": n})
         for rail, tier in _leaves(rule_body):
             edges.append({"from": f"{rail}.{tier}", "to": key})
@@ -251,4 +253,5 @@ def graph(defs: dict) -> dict:
         "rails": rails_meta,
         "graph_excluded": excluded,
         "families": defs.get("families") or {},
+        "labels": labels_meta,
     }

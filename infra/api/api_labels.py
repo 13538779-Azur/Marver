@@ -10,7 +10,7 @@ rails 是每列口径（kind + 每档 seq/boundary/display/enabled），graph_ex
 """
 from fastapi import APIRouter
 
-from algorithm.labels import label_defs, label_classify
+from algorithm.labels import label_defs
 from processing.store_local import latest_config
 
 router = APIRouter()
@@ -35,14 +35,6 @@ def labels_graph():
     problems = label_defs.check(defs)
     g = label_defs.graph(defs)
 
-    labels_meta = {}
-    for key, ld in (defs.get("labels") or {}).items():
-        body = ld.get("rule")
-        labels_meta[key] = {
-            "display": ld.get("display"),
-            "grade": label_classify.grade(body, defs) if isinstance(body, dict) else 0,
-        }
-
     return {
         "status": "success",
         "msg": "",
@@ -53,7 +45,7 @@ def labels_graph():
             "rails": g.get("rails", []),
             "graph_excluded": g.get("graph_excluded", []),
             "families": g.get("families", {}),
-            "labels": labels_meta,
+            "labels": g.get("labels", {}),
             "problems": problems,
         },
     }
