@@ -29,8 +29,8 @@ const LEVEL_UP: Record<string, number> = { extreme: 0, huge: 1, sharp: 2, modera
 const LEVEL_DOWN: Record<string, number> = { negligible: 7, slight: 8, moderate: 9, sharp: 10, huge: 11, extreme: 12 };
 const DOWN_SUFFIX = ["_down", "_shrink"];
 
-export function slotOf(kind: string, tier: string, seq: number): number | null {
-  if (kind === "rail_boolean") return FACT_BASE + seq;
+export function slotOf(side: string, tier: string, seq: number): number | null {
+  if (side === "fact") return FACT_BASE + seq;
   const head = tier.split("_")[0];
   if (head === "flat") return FLAT_SLOT;
   if (DOWN_SUFFIX.some(s => tier.endsWith(s))) return LEVEL_DOWN[head] ?? null;
@@ -110,7 +110,7 @@ export function graphToLadder(
     }
 
     const mapped = rail.tiers
-      .map((t, seq) => ({ t, slot: slotOf(rail.kind, t.tier, seq) }))
+      .map((t, seq) => ({ t, slot: slotOf(rail.side, t.tier, seq) }))
       .filter((o): o is { t: LabelTier; slot: number } => o.slot !== null)
       .slice(0, ROW_CAP);
 

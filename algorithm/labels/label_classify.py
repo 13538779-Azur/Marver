@@ -22,7 +22,7 @@ COMPARE = {"gt": operator.gt, "gte": operator.ge, "lt": operator.lt, "lte": oper
 
 
 # ═══ 数值 → tier ═══
-def _cmp_of(kind: str, tier_key: str, is_last: bool) -> str:
+def _cmp_of(tier_key: str, is_last: bool) -> str:
     if tier_key.startswith("flat"):
         return "eq"
     if tier_key.endswith(("_down", "_shrink")):
@@ -40,12 +40,11 @@ def fold(value, rail: str, defs: dict) -> str | None:
 
     tiers = rd["tiers"]
     last = len(tiers) - 1
-    kind = rd["kind"]
     for i, t in enumerate(tiers):
         b = t["boundary"]
         if b is None:
             continue
-        if COMPARE[_cmp_of(kind, t["tier"], i == last)](value, float(b)):
+        if COMPARE[_cmp_of(t["tier"], i == last)](value, float(b)):
             return t["tier"]
     return "none"
 

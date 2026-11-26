@@ -8,38 +8,27 @@
 定义域
   defs = {
     "def_version": str|None,
-    "rails":  { <rail>: {"kind": str, "tiers": [{"tier","boundary","display","enabled"}], "by_tier": {tier: tier节点}} },
+    "rails":  { <rail>: {"kind","side","in_graph","monotone",
+                          "tiers": [{"tier","boundary","display","enabled"}],
+                          "by_tier": {tier: tier节点}} },
     "labels": { <key>: {"display": str, "rule": dict} },
   }
 
-kind 五值：signed / oneway / ratio / percent / rail_boolean
+四列事实，各有各的读者，不许互相兼任
+  kind      业务族：price / volume / kline / boolean   —— 只看语义与分组，不参与判定
+  side      档位形状，纯画布口径：both / up_only / fact  —— 前端 slotOf 用
+  in_graph  是否进图                                   —— graph() 用它出 graph_excluded
+  monotone  边界是否必须单调不增                        —— check() 用它校验
+
 档位边界共用的既有设计：档位倒序排列，顶部档用严格 lt 表示越界，flat 用 eq 表示"恰好等于"，
 中间档按位置取开闭。同一数值出现两次是有意的边界共用，禁止拆成区间。
 
-percent 类（kline_body_ratio）属异构档，图里显式排除并列入 graph_excluded，不静默丢点。
-画布口径（哪一档画在第几行、平盘在哪、事实区怎么接）不在本文件 —— 属前端 graphToLadder.slotOf。
+画布口径（哪一档画在第几行、平盘在哪）不在本文件 —— 属前端 graphToLadder.slotOf。
 """
 from __future__ import annotations
 
-# rail → kind。rail 清单本身是定义域的一部分，缺一条就报错，不做隐式推断。
-KIND = {
-    "close_pct": "signed",
-    "open_pct": "signed",
-    "high_pct": "signed",
-    "low_pct": "signed",
-    "body": "signed",
-    "amplitude": "oneway",
-    "upper_shadow": "oneway",
-    "lower_shadow": "oneway",
-    "turnover_dod": "ratio",
-    "turnover_ma5": "ratio",
-    "kline_body_ratio": "percent",
-    "boolean": "rail_boolean",
-}
-KINDS = {"signed", "oneway", "ratio", "percent", "rail_boolean"}
-MONOTONE = {"signed", "oneway", "percent"}   # 只有这三种的边界必须单调不增
-
-GRAPH_EXCLUDED_KINDS = {"percent"}            # 异构档不进图，显式排除
+FAMS = {"price", "volume", "kline", "boolean"}
+SIDES = {"both", "up_only", "fact"}
 
 
 def _flag(v) -> bool:
@@ -61,6 +50,16 @@ def build(raw: dict) -> dict:
         name = g.get("name")
         if not name:
             raise ValueError("❌ 定义域里有 rail 缺 name")
+
+        kind = g.get("kind")
+        if kind not in FAMS:
+            raise ValueError(f"❌ rail {name} 的 kind 不在四族（{kind}）")
+        side = g.get("side")
+        if side not in SIDES:
+            raise ValueError(f"❌ rail {name} 的 side 不合法（{side}）")
+        in_graph = bool(g.get("in_graph", True))
+        monotone = bool(g.get("monotone", False))
+
         tiers: list = []
         for r in g.get("rows") or []:
             if not r.get("key"):
@@ -72,7 +71,10 @@ def build(raw: dict) -> dict:
                 "enabled": _flag(r.get("enabled")),
             })
         rails[name] = {
-            "kind": KIND.get(name, "?"),
+            "kind": kind,
+            "side": side,
+            "in_graph": in_graph,
+            "monotone": monotone,
             "tiers": tiers,
             "by_tier": {t["tier"]: t for t in tiers},
         }
@@ -100,19 +102,22 @@ def check(defs: dict) -> list[dict]:
     # rails
     for name, rd in (defs.get("rails") or {}).items():
         kind = rd.get("kind")
-        if kind not in KINDS:
+        side = rd.get("side")
+        if kind not in FAMS:
             add(name, f"kind 未登记（{kind}）")
+        if side not in SIDES:
+            add(name, f"side 不合法（{side}）")
         tiers = rd.get("tiers") or []
-        if not tiers and kind != "rail_boolean":
+        if not tiers and side != "fact":
             add(name, "tier 为空")
         seen = set()
         for t in tiers:
             if t["tier"] in seen:
                 add(name, f"tier 重名：{t['tier']}")
             seen.add(t["tier"])
-            if kind != "rail_boolean" and t["boundary"] is None:
+            if side != "fact" and t["boundary"] is None:
                 add(name, f"tier 缺 boundary：{t['tier']}")
-        if kind in MONOTONE and tiers:
+        if rd.get("monotone") and tiers:
             last = None
             for t in tiers:
                 b = t["boundary"]
@@ -186,8 +191,8 @@ def graph(defs: dict) -> dict:
     只出定义域事实，不出画布口径：
     nodes：L1 实体点（rail.tier，layer=1）+ 标签点（label key，layer=grade）
     edges：每片叶子连到它所属的标签；被引用的标签也连一条
-    rails：每列口径（kind + 每档 seq/boundary/display/enabled），不含槽位
-    graph_excluded：不参与图的 rail（异构档），显式列出
+    rails：每列口径（kind/side/in_graph/monotone + 每档 seq/boundary/display/enabled）
+    graph_excluded：in_graph=false 的 rail，显式列出
     """
     from .label_classify import grade
 
@@ -196,8 +201,7 @@ def graph(defs: dict) -> dict:
     excluded: list[str] = []
 
     for rail, rd in (defs.get("rails") or {}).items():
-        kind = rd.get("kind")
-        if kind in GRAPH_EXCLUDED_KINDS:
+        if not rd.get("in_graph", True):
             excluded.append(rail)
 
         tiers_meta: list[dict] = []
@@ -217,7 +221,14 @@ def graph(defs: dict) -> dict:
                 "layer": 1,
             })
 
-        rails_meta.append({"name": rail, "kind": kind, "tiers": tiers_meta})
+        rails_meta.append({
+            "name": rail,
+            "kind": rd.get("kind"),
+            "side": rd.get("side"),
+            "in_graph": rd.get("in_graph", True),
+            "monotone": rd.get("monotone", False),
+            "tiers": tiers_meta,
+        })
 
     edges: list[dict] = []
     for key, ld in (defs.get("labels") or {}).items():

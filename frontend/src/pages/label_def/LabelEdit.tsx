@@ -80,7 +80,7 @@ export function LabelEdit() {
       .map(r => ({
         name: r.name,
         kind: r.kind,
-        rows: r.tiers.filter((t, i) => slotOf(r.kind, t.tier, i) !== null).length,
+        rows: r.tiers.filter((t, i) => slotOf(r.side, t.tier, i) !== null).length,
       }));
   }, [graph]);
 

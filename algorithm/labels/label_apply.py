@@ -42,7 +42,7 @@ def _values(rec: dict, defs: dict) -> dict:
     for rail, rd in (defs.get("rails") or {}).items():
         if rail not in rec:
             continue
-        if rd["kind"] == "rail_boolean":
+        if rd.get("side") == "fact":
             for tier, hit in (rec[rail] or {}).items():
                 if hit:
                     vals[f"{rail}.{tier}"] = True

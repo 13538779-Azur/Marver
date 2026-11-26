@@ -56,7 +56,12 @@ export interface LabelTier {
 
 export interface LabelRail {
   name: string;
+  /** 业务族：price / volume / kline / boolean */
   kind: string;
+  /** 档位形状（画布口径）：both / up_only / fact */
+  side: string;
+  in_graph: boolean;
+  monotone: boolean;
   tiers: LabelTier[];
 }
 
