@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import json
 import os
+from processing.store_local import CONFIG_DIR
 
-DEFAULT_PATH = os.path.join("data", "runs", "config", "label_params", "latest.json")   # 与 processing.store_local.CONFIG_DIR 同口径
+DEFAULT_PATH = os.path.join(CONFIG_DIR, "label_params", "latest.json")   # 路径口径唯一源：store_local.CONFIG_DIR
 
 
 def get(path: str | None = None) -> dict:
