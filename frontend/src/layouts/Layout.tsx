@@ -3,8 +3,7 @@ import { NavPrimary, NavSecondary } from "../../main/config/typography";
 import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
-import { MENU } from "./menu";
-import { useUiText } from "@/hooks/useUiText";
+import { GROUPS, PAGES } from "@/pages/pageRegistry";
 import { MarverLogo } from "@/components/MarverLogo";
 
 export function Layout({ children }: { children?: React.ReactNode }) {
@@ -12,12 +11,14 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [isDark, setIsDark] = useState(true);
 
-const text = useUiText();
-const navItems = MENU.map(g => ({
-  group: text.menu[g.key],
-  icon: g.icon,
-  items: g.items.map(i => ({ to: i.to, label: text.nav[i.nav] })),
-}));
+  const navItems = GROUPS.map(g => ({
+    key: g.key,
+    group: g.name,
+    icon: g.icon,
+    items: Object.entries(PAGES)
+      .filter(([, p]) => p.group === g.key)
+      .map(([key, p]) => ({ key, to: p.route, label: p.nav })),
+  }));
 
   return (
     <div className={`flex h-screen bg-background text-foreground transition-all duration-300 ${isDark ? "dark" : ""}`}>
@@ -34,27 +35,25 @@ const navItems = MENU.map(g => ({
 
         <div className="flex-1 overflow-y-auto py-6 px-3 space-y-3">
           {navItems.map(group => (
-            <div key={group.group} className="w-full">
+            <div key={group.key} className="w-full">
               {!collapsed && (
                 <NavPrimary className="mt-1 mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
                   <group.icon className="icon shrink-0" />
                   <span>{group.group}</span>
                 </NavPrimary>
               )}
-              
+
               <div className="flex flex-col space-y-1">
                 {group.items.map(item => {
                   const active = location.pathname.startsWith(item.to);
                   return (
-                    <Link 
-                      key={item.label}       
-                      to={item.to} 
+                    <Link
+                      key={item.key}
+                      to={item.to}
                       title={collapsed ? item.label : undefined}
                       className={cn(
                         "grid grid-cols-[18px_1fr] items-center gap-3 py-2 px-2 card-slot hover transition-colors",
-                        active 
-                          ? "selected" 
-                          : ""
+                        active ? "selected" : ""
                       )}
                     >
                       {!collapsed && (
