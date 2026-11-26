@@ -1,5 +1,5 @@
 /**
- * src/services/labels.ts —— 标签域的取数 / 写入。页面与 hook 只从这里拿数据。
+ * src/services/serviceLabels.ts —— 标签域的取数 / 写入。页面与 hook 只从这里拿数据。
  *
  * 只做
  *   URL、方法、payload 组装、外层 {status,msg,payload} 解包、错误消息归一化。
@@ -9,8 +9,6 @@
  * 约定
  *   成功返回数据本身（已解包），失败抛 Error(msg)，调用方只管 try/catch。
  */
-import type { Json } from "./types";
-
 const PATH_PARAMS = "/api/config/label_params/latest";
 const PATH_PARAMS_SAVE = "/api/config/label_params";
 const PATH_GRAPH = "/api/labels/graph";
@@ -65,37 +63,44 @@ export interface LabelRail {
 export interface LabelSlot {
   slot: number;
   label: string;
-  [k: string]: Json;
 }
 
 export interface LabelGraphData {
-  nodes: Json[];
-  edges: Json[];
+  nodes: unknown[];
+  edges: unknown[];
   rails: LabelRail[];
   slots: LabelSlot[];
   graph_excluded: string[];
   problems: string[];
 }
 
+/** 一个档位行：阈值 / 启用，页面实际读写的就这四个字段 */
+export interface LabelParamRow {
+  key: string;
+  display_name?: string;
+  param_num?: number | null;
+  enabled?: number;
+}
+
 export interface LabelParamGroup {
+  name?: string;
   key?: string;
   display_name?: string;
-  rows?: Json[];
-  [k: string]: Json;
+  rows?: LabelParamRow[];
 }
 
 export interface LabelParamItem {
   key: string;
   display_name?: string;
+  /** 标签分组：语义待定（rail 还是目录），先按现状保留字段名 */
   group?: string;
-  rule?: Json;
-  [k: string]: Json;
+  /** 规则树：形状由后端定，这里不承诺 */
+  rule?: unknown;
 }
 
 export interface LabelParamsData {
   groups: LabelParamGroup[];
   labels: LabelParamItem[];
-  [k: string]: Json;
 }
 
 /* ── 三个入口 ─────────────────────────────────────────── */

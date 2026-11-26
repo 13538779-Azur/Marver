@@ -21,7 +21,7 @@ import {
   saveLabelParams,
   type LabelParamGroup,
   type LabelParamItem,
-} from "@/services/labels";
+} from "@/services/serviceLabels";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, type ColSel, type DomainView } from "./graphToLadder";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";

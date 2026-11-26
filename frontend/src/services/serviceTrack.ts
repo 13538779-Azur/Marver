@@ -1,5 +1,5 @@
 /**
- * services/track.ts —— 前端唯一 HTTP 出口 + 运行台账读写。
+ * services/serviceTrack.ts —— 前端唯一 HTTP 出口 + 运行台账读写。
  *
  * 职责（原 http.ts 的 request / HttpError / pick 已并入，原文件删除）
  * 1. request()：拼 URL、带 JSON、超时中止、统一解包 {status,msg,data}，非 success 抛 HttpError。
