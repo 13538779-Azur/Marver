@@ -27,17 +27,22 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) throw new Error(body?.msg || `HTTP ${res.status}`);
   if (body?.status !== "success") throw new Error(body?.msg || "接口返回失败");
-  return body.payload as T;
+  return body as any;
 }
 
-const get = <T>(url: string) => request<T>(url);
+const get = (url: string) => request<unknown>(url);
 
-const post = <T>(url: string, payload: unknown) =>
-  request<T>(url, {
+const post = (url: string, payload: unknown) =>
+  request<unknown>(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ payload }),
   });
+
+/** 解信封：payload + 顶层的 def_version */
+function unwrap<T>(body: any): { defVersion: string | null; payload: T } {
+  return { defVersion: body?.def_version ?? null, payload: (body?.payload ?? {}) as T };
+}
 
 /* ── 数据形状（后端 graph()/defs() 的镜像，供页面建视图模型） ── */
 
@@ -95,20 +100,25 @@ export interface LabelParamsData {
 
 /* ── 三个入口 ─────────────────────────────────────────── */
 
-/** 定义域参数（12 组 / 112 档 + 已有标签） */
-export function getLabelParams(): Promise<LabelParamsData> {
-  return get<LabelParamsData>(PATH_PARAMS);
+/** 定义域参数（12 组 / 112 档 + 已有标签），附带 def_version */
+export async function getLabelParams(): Promise<
+  LabelParamsData & { defVersion: string | null }
+> {
+  const { defVersion, payload } = unwrap<LabelParamsData>(await get(PATH_PARAMS));
+  return { ...payload, defVersion };
 }
 
 /** 定义域视图（rails / slots / graph_excluded + nodes / edges） */
-export function getLabelGraph(): Promise<LabelGraphData> {
-  return get<LabelGraphData>(`${PATH_GRAPH}?t=${Date.now()}`);
+export async function getLabelGraph(): Promise<LabelGraphData> {
+  const { payload } = unwrap<LabelGraphData>(await get(`${PATH_GRAPH}?t=${Date.now()}`));
+  return payload;
 }
 
 /** 保存标签定义（整份回写 groups + labels） */
-export function saveLabelParams(data: {
+export async function saveLabelParams(data: {
   groups: LabelParamGroup[];
   labels: LabelParamItem[];
-}): Promise<void> {
-  return post<void>(PATH_PARAMS_SAVE, data);
+}): Promise<{ defVersion: string | null }> {
+  const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, data));
+  return { defVersion };
 }
