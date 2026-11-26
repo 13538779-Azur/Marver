@@ -8,7 +8,7 @@
 输入
   rows：list[dict]，每行是 rail 名 → 值
         一般 rail：数值（如 {"close_pct": 3.2}）
-        fact rail：{tier: bool}（如 {"boolean": {"close_eq_high": True}}）
+        rail_boolean 组：{tier: bool}（如 {"boolean": {"close_eq_high": True}}）
         也可以是 pandas DataFrame，按其列名取值。
   defs：label_defs.build 的产物
 
@@ -42,7 +42,7 @@ def _values(rec: dict, defs: dict) -> dict:
     for rail, rd in (defs.get("rails") or {}).items():
         if rail not in rec:
             continue
-        if rd["kind"] == "fact":
+        if rd["kind"] == "rail_boolean":
             for tier, hit in (rec[rail] or {}).items():
                 if hit:
                     vals[f"{rail}.{tier}"] = True

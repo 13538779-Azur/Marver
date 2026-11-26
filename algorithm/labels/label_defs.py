@@ -12,7 +12,7 @@
     "labels": { <key>: {"display": str, "rule": dict} },
   }
 
-kind 五值：signed / oneway / ratio / percent / fact
+kind 五值：signed / oneway / ratio / percent / rail_boolean
   档位边界共用的既有设计：档位倒序排列，顶部档用严格 lt 表示越界，flat 用 eq 表示"恰好等于"，
   中间档按位置取开闭。同一数值出现两次是有意的边界共用，禁止拆成区间。
 
@@ -20,7 +20,7 @@ kind 五值：signed / oneway / ratio / percent / fact
   0–5   上侧 extreme → negligible
   6     flat
   7–12  下侧 negligible → extreme
-  13–17 fact 区：boolean 的 5 条按定义序，独立成组，不进档级编号
+  13–17 rail_boolean 区：boolean 的 5 条按定义序，独立成组，不进档级编号
   单向 rail（无 _up/_down 后缀）落上侧；_expand 归上、_shrink 归下。
   percent 类（kline_body_ratio）属异构档，图里显式排除：slot 置 None 并列入 graph_excluded，不静默丢点。
 """
@@ -39,9 +39,9 @@ KIND = {
     "turnover_dod": "ratio",
     "turnover_ma5": "ratio",
     "kline_body_ratio": "percent",
-    "boolean": "fact",
+    "boolean": "rail_boolean",
 }
-KINDS = {"signed", "oneway", "ratio", "percent", "fact"}
+KINDS = {"signed", "oneway", "ratio", "percent", "rail_boolean"}
 MONOTONE = {"signed", "oneway", "percent"}   # 只有这三种的边界必须单调不增
 
 # ═══ 图槽位（档级 × 方向） ═══
@@ -72,7 +72,7 @@ def _flag(v) -> bool:
 
 def _slot(kind: str, tier: str, seq: int) -> int | None:
     """档名 → y 槽。解析不出返回 None，由调用方决定排除还是抛错。"""
-    if kind == "fact":
+    if kind == "rail_boolean":
         return FACT_BASE + seq
     tokens = tier.split("_")
     if tokens[0] == "flat":
@@ -135,14 +135,14 @@ def check(defs: dict) -> list[dict]:
         if kind not in KINDS:
             add(name, f"kind 未登记（{kind}）")
         tiers = rd.get("tiers") or []
-        if not tiers and kind != "fact":
+        if not tiers and kind != "rail_boolean":
             add(name, "tier 为空")
         seen = set()
         for t in tiers:
             if t["tier"] in seen:
                 add(name, f"tier 重名：{t['tier']}")
             seen.add(t["tier"])
-            if kind != "fact" and t["boundary"] is None:
+            if kind != "rail_boolean" and t["boundary"] is None:
                 add(name, f"tier 缺 boundary：{t['tier']}")
         if kind in MONOTONE and tiers:
             last = None
@@ -218,7 +218,7 @@ def graph(defs: dict) -> dict:
     nodes：L1 实体点（rail.tier，layer=1）+ 标签点（label key，layer=grade）
     edges：每片叶子连到它所属的标签；被引用的标签也连一条
     rails：每列口径（kind + 每档 seq/slot/boundary/display/enabled），前端不再自解析档名
-    slots：13 个档级槽的中性刻度；fact 区由 boolean 的档自带
+    slots：13 个档级槽的中性刻度；rail_boolean 区由 boolean 的档自带
     graph_excluded：不参与图的 rail（异构档），显式列出
     """
     from .label_classify import grade

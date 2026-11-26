@@ -12,7 +12,7 @@
 
 rule 形状（五叶子只留两种）
   {"all": [...]} | {"any": [...]} | {"not": {...}} | {"rail","tier"} | {"label": <key>}
-  atom / valid 叶子已废：valid 属算子域，原子事实由 fact 类 rail 的 tier 承担。
+  atom / valid 叶子已废：valid 属算子域，布尔事实由 rail_boolean 组的 tier 承担。
 """
 from __future__ import annotations
 
