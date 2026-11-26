@@ -72,6 +72,8 @@ def build(raw: dict) -> dict:
             })
         rails[name] = {
             "kind": kind,
+            "display_name": g.get("display_name") or name,
+            "order": g.get("order"),
             "side": side,
             "in_graph": in_graph,
             "monotone": monotone,
@@ -86,7 +88,8 @@ def build(raw: dict) -> dict:
             raise ValueError("❌ 定义域里有 label 缺 key")
         labels[key] = {"display": l.get("display_name"), "rule": l.get("rule")}
 
-    return {"def_version": raw.get("def_version"), "rails": rails, "labels": labels}
+    families = (raw.get("payload") or {}).get("families") or {}
+    return {"def_version": raw.get("def_version"), "rails": rails, "labels": labels, "families": families}
 
 
 # ═══ 校验 ═══
@@ -224,6 +227,8 @@ def graph(defs: dict) -> dict:
         rails_meta.append({
             "name": rail,
             "kind": rd.get("kind"),
+            "display_name": rd.get("display_name"),
+            "order": rd.get("order"),
             "side": rd.get("side"),
             "in_graph": rd.get("in_graph", True),
             "monotone": rd.get("monotone", False),
@@ -245,4 +250,5 @@ def graph(defs: dict) -> dict:
         "edges": edges,
         "rails": rails_meta,
         "graph_excluded": excluded,
+        "families": defs.get("families") or {},
     }

@@ -52,6 +52,7 @@ def labels_graph():
             "edges": g.get("edges", []),
             "rails": g.get("rails", []),
             "graph_excluded": g.get("graph_excluded", []),
+            "families": g.get("families", {}),
             "labels": labels_meta,
             "problems": problems,
         },
