@@ -15,9 +15,12 @@
 """
 import collections
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
+
+from processing.store_local import CONFIG_DIR
 
 SPEC = {
     "close_pct":        ("price",   "both",    True,  True),
@@ -35,7 +38,7 @@ SPEC = {
 }
 
 CANDIDATES = (
-    "data/runs/config/label_params/latest.json",   # 与 processing.store_local.CONFIG_DIR 同口径
+    os.path.join(CONFIG_DIR, "label_params", "latest.json"),
 )
 
 
