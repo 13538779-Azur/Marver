@@ -20,6 +20,7 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # 支持直接 python scripts/xxx.py 运行
 from processing.store_local import CONFIG_DIR, latest_config_path
 
 SPEC = {
@@ -36,6 +37,13 @@ SPEC = {
     "turnover_ma5":     ("volume",  "both",    True,  False),
     "boolean":          ("boolean", "fact",    True,  False),
 }
+
+DEFAULT_FAMILIES = collections.OrderedDict([
+    ("price",   collections.OrderedDict([("display_name", "价格"), ("order", 1)])),
+    ("kline",   collections.OrderedDict([("display_name", "K线"),  ("order", 2)])),
+    ("volume",  collections.OrderedDict([("display_name", "量能"), ("order", 3)])),
+    ("boolean", collections.OrderedDict([("display_name", "其他"), ("order", 4)])),
+])
 
 CANDIDATES = tuple(x for x in [
     latest_config_path("label_params"),
@@ -75,15 +83,22 @@ def migrate(path: Path) -> str:
         out.append(ng)
         changed += 1
 
-    if not changed:
+    payload = d["payload"]
+    payload["groups"] = out
+    fam_added = False
+    if not (payload.get("families") or {}):
+        payload["families"] = collections.OrderedDict(DEFAULT_FAMILIES)
+        fam_added = True
+
+    if not changed and not fam_added:
         return f"skip（已迁移）{path}"
 
     bak = path.with_suffix(".json.bak")
     if not bak.exists():
         shutil.copy2(path, bak)
-    d["payload"]["groups"] = out
     json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    return f"ok  改了 {changed} 组、跳过 {skipped} 组  {path}（备份 {bak.name}）"
+    tag = "补 families" if (fam_added and not changed) else f"改了 {changed} 组、跳过 {skipped} 组"
+    return f"ok  {tag}  {path}（备份 {bak.name}）"
 
 
 def main(argv):
