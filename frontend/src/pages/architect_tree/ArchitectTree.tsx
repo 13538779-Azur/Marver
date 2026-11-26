@@ -62,7 +62,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           disabled={!node.path || menuOptions.length === 0}
           activeClassName="bg-card"
         >
-          {node.type === "function" ? (
+          {isFunctionNode(node) ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">
               <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-sm font-mono text-primary truncate">{node.name}</span>

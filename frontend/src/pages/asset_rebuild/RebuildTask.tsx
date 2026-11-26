@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, GitCommit } from "lucide-react";
+import { GitCommit } from "lucide-react";
 import { SubTitle } from "../../../main/config/typography";
 import { uiTextSeed } from "@/hooks/useUiText";
-import { Button, RefreshButton, ReadOnlyModule, LightSlot } from "@/widgets";
+import { Button, RefreshButton, ReadOnlyModule, LightSlot, StateLight } from "@/widgets";
 import { MarkdownText } from "./MarkdownText";
-import type { AssetRebuildGitLogItem, AssetRebuildTaskData } from "@/types/typesAssetRebuild";
 import { useGitHistory } from "./useGitHistory";
-import { ChecklistPanel } from "./ChecklistPanel";
 
 // 拆分路径：fileName 为文件名，dirPath 为弱化的目录
 const formatPath = (path: string) => {
@@ -18,14 +16,9 @@ const formatPath = (path: string) => {
 
 export function RebuildTask({
   markdown,
-  taskRequirementData,
   activeTaskLine,
   mainTaskLight,
-  getMarkdownNodeLight, 
-  nextMainTaskStatus,
-  onUpdateMainTaskStatus,
   loading,
-  onAutoSaveRequirement,
   onSetCurrentTask,
   onLoadPrev,
   onLoadNext,
@@ -33,7 +26,6 @@ export function RebuildTask({
   handleTaskMenuAction,
   relatedFiles,
   memoFiles,
-  onRemoveRelated,
   onRemoveMemo,
   onMemoDone,
   gitLogsData,
@@ -41,9 +33,7 @@ export function RebuildTask({
   executingGit,
   onFetchGitLogs,
   onExecuteGit,
-  onEditingChange,
 }: any) {
-  const [expandedGit, setExpandedGit] = useState<number | null>(null);
   const [bottomTab, setBottomTab] = useState<"related" | "memo">("related");
   const gitHistoryContent = useGitHistory(gitLogsData);
 
@@ -62,8 +52,25 @@ export function RebuildTask({
           </div>
         </div>
         
-        {/* 原 MarkdownText 正文 → ChecklistPanel */}
-        <ChecklistPanel />
+        <MarkdownText
+          treeData={markdown.treeData}
+          isEditing={markdown.isEditing}
+          draftText={markdown.draftText}
+          expandedNodes={markdown.expandedNodes}
+          activeTaskLine={activeTaskLine}
+          onEnterEditMode={markdown.enterEditMode}
+          onDraftTextChange={markdown.setDraftText}
+          onBlur={markdown.handleBlur}
+          onToggleExpand={markdown.toggleExpand}
+          contextMenuOptions={getContextMenuOptions}
+          onContextMenuSelect={handleTaskMenuAction}
+          renderRight={(node) => {
+            if (node.rawLine === activeTaskLine && mainTaskLight) {
+              return <StateLight color={mainTaskLight.color} shape={mainTaskLight.shape} size={mainTaskLight.size} />;
+            }
+            return null;
+          }}
+        />
       </div>
 
       {/* ② 标的 / 备忘 列表区 */}

@@ -1,7 +1,7 @@
 import { PageHeader } from "../../containers/PageHeader";
 import { RunningOutput } from "../../containers/RunningOutput";
 import { useState, useEffect } from "react";
-import { Database, RefreshCw, Layers } from "lucide-react";
+import { RefreshCw, Layers } from "lucide-react";
 import { Button, Feedback } from "@/widgets";
 import { Play, Square } from "lucide-react";
 

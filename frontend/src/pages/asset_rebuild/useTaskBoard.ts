@@ -162,7 +162,7 @@ export function useTaskBoard() {
   }, [setCurrentTask]);
   
   // 架构树右键菜单选项
-  const getArchitectMenuOptions = useCallback((path: string, isDirectory: boolean) => {
+  const getArchitectMenuOptions = useCallback((path: string) => {
     const state = activeTaskState[path];
     const options = [];
 

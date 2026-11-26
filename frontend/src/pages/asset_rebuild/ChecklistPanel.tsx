@@ -15,7 +15,7 @@ function ChecklistRow({ item, checkedMap, toggle, depth = 0 }: ChecklistPanelPro
       <div className="flex items-center gap-2 py-1">
         <Checkbox
           checked={!!checkedMap[item.id]}
-          onChange={(v) => toggle(item.id)}
+          onChange={() => toggle(item.id)}
         />
         <span className={checkedMap[item.id] ? "text-faint" : ""}>{item.label}</span>
       </div>
