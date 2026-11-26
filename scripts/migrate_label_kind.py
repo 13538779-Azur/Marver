@@ -20,7 +20,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from processing.store_local import CONFIG_DIR
+from processing.store_local import CONFIG_DIR, latest_config_path
 
 SPEC = {
     "close_pct":        ("price",   "both",    True,  True),
@@ -37,9 +37,10 @@ SPEC = {
     "boolean":          ("boolean", "fact",    True,  False),
 }
 
-CANDIDATES = (
+CANDIDATES = tuple(x for x in [
+    latest_config_path("label_params"),
     os.path.join(CONFIG_DIR, "label_params", "latest.json"),
-)
+] if x)
 
 
 def migrate(path: Path) -> str:

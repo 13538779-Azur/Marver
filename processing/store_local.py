@@ -180,19 +180,40 @@ def _stamp_now() -> str:
     return stamp(make_timestamp())
 
 
+def _config_dir(name: str) -> str:
+    return os.path.join(CONFIG_DIR, _safe_name(name))
+
+
+def config_versions(name: str) -> list[str]:
+    """该配置的全部版本文件名（按 mtime 升序）。不含 latest.json。"""
+    base = _config_dir(name)
+    if not os.path.isdir(base):
+        return []
+    files = [f for f in os.listdir(base) if f.endswith(".json") and f != "latest.json"]
+    return sorted(files, key=lambda f: (os.path.getmtime(os.path.join(base, f)), f))
+
+
+def latest_config_path(name: str) -> str | None:
+    """最新版本文件的绝对路径；没有版本文件时返回 None。"""
+    files = config_versions(name)
+    return os.path.join(_config_dir(name), files[-1]) if files else None
+
+
 def save_config(name: str, payload, description: str = "") -> dict:
+    """只写版本文件，从不覆盖既有版本。同分钟按设计直接覆盖（版本名粒度到分钟）。"""
     name = _safe_name(name)
+    base = _ensure(_config_dir(name))
     def_version = f"{name}_{_stamp_now()}"
-    base = _ensure(os.path.join(CONFIG_DIR, name))
     body = {"name": name, "def_version": def_version,
             "description": description, "payload": payload}
     _write(os.path.join(base, f"{def_version}.json"), body)
-    _write(os.path.join(base, "latest.json"), body)
     return {"def_version": def_version, "payload": payload}
 
 
 def latest_config(name: str) -> dict:
-    body = _read(os.path.join(CONFIG_DIR, _safe_name(name), "latest.json")) or {}
+    """读最新版本文件；只有 latest.json 的老目录也兼容。"""
+    p = latest_config_path(name) or os.path.join(_config_dir(name), "latest.json")
+    body = _read(p) or {}
     return {"def_version": body.get("def_version"), "payload": body.get("payload")}
 
 

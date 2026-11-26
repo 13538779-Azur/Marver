@@ -16,14 +16,16 @@ from __future__ import annotations
 import json
 import os
 
-from processing.store_local import CONFIG_DIR
+from processing.store_local import CONFIG_DIR, latest_config_path
 
-DEFAULT_PATH = os.path.join(CONFIG_DIR, "label_params", "latest.json")   # 路径口径唯一源：store_local.CONFIG_DIR
+def default_path() -> str:
+    """路径口径唯一源：store_local 的最新版本文件；老目录退 latest.json。"""
+    return latest_config_path("label_params") or os.path.join(CONFIG_DIR, "label_params", "latest.json")
 
 
 def get(path: str | None = None) -> dict:
-    """读定义原文。路径缺省用 DEFAULT_PATH；文件缺失时抛 FileNotFoundError，不吞。"""
-    p = path or os.environ.get("MARVER_LABEL_DEFS") or DEFAULT_PATH
+    """读定义原文。路径缺省用 default_path()；文件缺失时抛 FileNotFoundError，不吞。"""
+    p = path or os.environ.get("MARVER_LABEL_DEFS") or default_path()
     with open(p, encoding="utf-8") as f:
         body = json.load(f)
 
