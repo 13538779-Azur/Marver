@@ -35,7 +35,7 @@ const PAD_L = 28;
 const PAD_R = 330;
 const COL_W = 150;
 
-export type RailOption = { name: string; kind: string; rows: number };
+export type RailOption = { name: string; kind: string; rows: number; /** 中文名，列头显示 */ display: string };
 
 interface LabelCanvasProps {
   view: LadderView | null;
@@ -260,7 +260,7 @@ export function LabelCanvas({
                   className="w-full"
                   value={col.rail || ""}
                   onChange={v => onSwitch?.(col.x, v)}
-                  options={rails.map(r => ({ value: r.name, label: `${r.name} · ${r.rows}` }))}
+                  options={rails.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
                 />
                 {onRemove && cols.length > 2 && (
                   <button

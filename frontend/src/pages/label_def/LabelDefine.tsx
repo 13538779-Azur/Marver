@@ -1,13 +1,13 @@
 /**
- * pages/label_def/LabelDefine.tsx —— 标签定义页：按组编辑阈值与启用。
+ * pages/label_def/LabelDefine.tsx —— 标签定义页：按族分 tab，族内按 order 排组。
  *
  * 依赖方向
  *   services/serviceLabels ← 唯一网络出口（params / save）
- *   本页只做：装载、就地编辑（含价格组与影线组联动、换手率两式互算）、保存
- * 本页不写：fetch、URL、返回壳解包。
+ * 本页只做：装载、就地编辑（价格组与影线组联动、换手率两式互算）、保存
+ * 本页不写：fetch、URL、返回壳解包、族名、组名、顺序（全部来自定义文件）
  */
 import { PageHeader } from "../../containers/PageHeader";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
 import { CodeLabel, CodeMain, ItemTitle } from "../../../main/config/typography";
@@ -18,15 +18,19 @@ import {
   type LabelParamRow,
 } from "@/services/serviceLabels";
 
-/** 本页可编辑形状：每档必有 param_num / enabled，便于就地改 */
-type EditRow = LabelParamRow & { param_num: number | null; enabled: number };
-type EditGroup = LabelParamGroup & { name: string; rows: EditRow[] };
+/** 本页可编辑形状：每档必有 param_num / enabled，组必有中文名与顺序 */
+type EditRow = LabelParamRow;
+type EditGroup = LabelParamGroup & { name: string; display_name: string; order: number; rows: EditRow[] };
+
+type Families = Record<string, { display_name?: string; order?: number }>;
 
 /** 传输形状 → 可编辑形状，只在这一处转换 */
 const toEditGroups = (gs: LabelParamGroup[]): EditGroup[] =>
   gs.map(g => ({
     ...g,
     name: g.name ?? "",
+    display_name: g.display_name ?? g.name ?? "",
+    order: g.order ?? 99,
     rows: (g.rows ?? []).map(r => ({
       ...r,
       param_num: r.param_num ?? null,
@@ -34,42 +38,22 @@ const toEditGroups = (gs: LabelParamGroup[]): EditGroup[] =>
     })),
   }));
 
-const GROUP_NAMES: Record<string, string> = {
-  close_pct: "涨跌幅",
-  open_pct: "跳空",
-  high_pct: "最高",
-  low_pct: "最低",
-  amplitude: "振幅",
-  body: "实体",
-  shadow: "影线",
-  volume: "量能",
-  boolean: "其他",
-  kline_body_ratio: "实体分档",
-  upper_shadow: "上影线",
-  lower_shadow: "下影线",
-  turnover_dod: "换手率日比较",
-  turnover_ma5: "换手率均值比较",
-};
-
-const GROUP_ORDER = [
-  "close_pct", "open_pct", "high_pct", "low_pct", "amplitude",
-  "body", "shadow", "kline_body_ratio", "volume", "boolean",
-];
-
 export function LabelDefine() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { showToast } = useToast();
   const [defVersion, setDefVersion] = useState("");
   const [isDirty, setIsDirty] = useState(false);
-  const [activeTab, setActiveTab] = useState<string>("close_pct");
+  const [activeFam, setActiveFam] = useState<string>("");
   const [groups, setGroups] = useState<EditGroup[]>([]);
+  const [families, setFamilies] = useState<Families>({});
 
   useEffect(() => {
     (async () => {
       try {
         const d = await getLabelParams();
         setGroups(toEditGroups(d.groups || []));
+        setFamilies(d.families || {});
         setDefVersion(d.defVersion ?? "");
       } catch (e) {
         showToast({ type: "error", title: "加载失败", message: e instanceof Error ? e.message : "未知错误" });
@@ -79,26 +63,27 @@ export function LabelDefine() {
     })();
   }, [showToast]);
 
-  const uiTabs = groups.reduce((acc: { name: string }[], g) => {
-    if (g.name === "upper_shadow" || g.name === "lower_shadow") {
-      if (!acc.find(t => t.name === "shadow")) acc.push({ name: "shadow" });
-    } else if (g.name === "turnover_dod" || g.name === "turnover_ma5") {
-      if (!acc.find(t => t.name === "volume")) acc.push({ name: "volume" });
-    } else {
-      acc.push({ name: g.name });
-    }
-    return acc;
-  }, []).sort((a, b) => {
-    const idxA = GROUP_ORDER.indexOf(a.name);
-    const idxB = GROUP_ORDER.indexOf(b.name);
-    return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
-  });
+  /** tab = 族，只出数据里真实存在的族，按 families.order 排 */
+  const famTabs = useMemo(() => {
+    const present = new Set(groups.map(g => g.kind ?? ""));
+    return Object.entries(families)
+      .filter(([k]) => present.has(k))
+      .sort((a, b) => (a[1].order ?? 99) - (b[1].order ?? 99))
+      .map(([key, v]) => ({ key, label: v.display_name ?? key }));
+  }, [groups, families]);
 
-  const activeGroups = activeTab === "shadow"
-    ? groups.filter(g => g.name === "upper_shadow" || g.name === "lower_shadow")
-    : activeTab === "volume"
-      ? groups.filter(g => g.name === "turnover_dod" || g.name === "turnover_ma5")
-      : groups.filter(g => g.name === activeTab);
+  useEffect(() => {
+    if (!activeFam && famTabs.length) setActiveFam(famTabs[0].key);
+  }, [famTabs, activeFam]);
+
+  /** 族内按 order 排；顺序来自数据，不写死 */
+  const activeGroups = useMemo(
+    () => groups
+      .filter(g => (g.kind ?? "") === activeFam)
+      .slice()
+      .sort((a, b) => a.order - b.order),
+    [groups, activeFam],
+  );
 
   const handleNumChange = (groupName: string, key: string, val: number | null) => {
     setIsDirty(true);
@@ -106,25 +91,23 @@ export function LabelDefine() {
       const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
       const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
       const currentGroup = prev.find(g => g.name === groupName);
-      const rowIndex = currentGroup?.rows.findIndex((r: EditRow) => r.key === key);
+      const rowIndex = currentGroup?.rows.findIndex(r => r.key === key);
       let roundedVal = val;
-      if (val !== null && val !== undefined && !isNaN(val)) {
-        roundedVal = parseFloat(val.toFixed(2));
-      }
+      if (val !== null) roundedVal = parseFloat(val.toFixed(2));
       return prev.map(g => {
-        if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
+        if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== undefined && rowIndex !== -1) {
           return {
             ...g,
-            rows: g.rows.map((r: EditRow, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
+            rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
           };
         }
-        if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== -1 && rowIndex !== undefined) {
+        if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== undefined && rowIndex !== -1) {
           return {
             ...g,
-            rows: g.rows.map((r: EditRow, i: number) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
+            rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
           };
         }
-        if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== -1 && rowIndex !== undefined) {
+        if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== undefined && rowIndex !== -1) {
           let targetVal: number | null = roundedVal;
           if (roundedVal !== null) {
             if (groupName === "turnover_dod" && g.name === "turnover_ma5") {
@@ -134,17 +117,17 @@ export function LabelDefine() {
             }
             if (targetVal !== null) targetVal = parseFloat(targetVal.toFixed(2));
           }
-          if (["turnover_dod", "turnover_ma5"].includes(g.name)) {
+          if (g.name === "turnover_dod" || g.name === "turnover_ma5") {
             return {
               ...g,
-              rows: g.rows.map((r: EditRow, i: number) => (i === rowIndex ? { ...r, param_num: targetVal } : r)),
+              rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: targetVal } : r)),
             };
           }
         }
         if (g.name !== groupName) return g;
         return {
           ...g,
-          rows: g.rows.map((r: EditRow) => (r.key === key ? { ...r, param_num: roundedVal } : r)),
+          rows: g.rows.map(r => (r.key === key ? { ...r, param_num: roundedVal } : r)),
         };
       });
     });
@@ -157,7 +140,7 @@ export function LabelDefine() {
         if (g.name !== groupName) return g;
         return {
           ...g,
-          rows: g.rows.map((r: EditRow) => (r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)),
+          rows: g.rows.map(r => (r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)),
         };
       })
     );
@@ -167,7 +150,7 @@ export function LabelDefine() {
     setSaving(true);
     const formattedGroups = groups.map(g => ({
       ...g,
-      rows: g.rows.map((r: EditRow) => {
+      rows: g.rows.map(r => {
         let val = r.param_num;
         if (val !== null && val !== undefined) {
           val = parseFloat(Number(val).toFixed(2));
@@ -177,9 +160,9 @@ export function LabelDefine() {
     }));
     try {
       const { defVersion: v } = await saveLabelParams({ groups: formattedGroups });
-      // 保存后按后端规范化结果回读一次（形状以定义文件为准，不在前端猜）
       const d = await getLabelParams();
       setGroups(toEditGroups(d.groups || []));
+      setFamilies(d.families || {});
       setDefVersion(v ?? d.defVersion ?? "");
       setIsDirty(false);
       showToast({ type: "success", title: "保存成功", message: `生成版本: ${v ?? "未知"}` });
@@ -207,13 +190,13 @@ export function LabelDefine() {
 
       <div className="flex items-center justify-between">
         <div className="flex flex-wrap gap-2">
-          {uiTabs.map(g => (
+          {famTabs.map(f => (
             <Button
-              key={g.name}
-              variant={activeTab === g.name ? "primary" : "secondary"}
-              onClick={() => setActiveTab(g.name)}
+              key={f.key}
+              variant={activeFam === f.key ? "primary" : "secondary"}
+              onClick={() => setActiveFam(f.key)}
             >
-              {GROUP_NAMES[g.name] || g.name}
+              {f.label}
             </Button>
           ))}
         </div>
@@ -224,11 +207,9 @@ export function LabelDefine() {
         <div className="space-y-6">
           {activeGroups.map(group => (
             <div key={group.name} className="border border-border/50 rounded-lg overflow-hidden bg-card">
-              {(activeTab === "shadow" || activeTab === "volume") && (
-                <div className="bg-muted/10 px-4 py-2 font-bold text-xs text-[#94a3b8] border-b border-border/50">
-                  {GROUP_NAMES[group.name]}
-                </div>
-              )}
+              <div className="bg-muted/10 px-4 py-2 font-bold text-xs text-[#94a3b8] border-b border-border/50">
+                {group.display_name}
+              </div>
               <table className="w-full text-left border-collapse">
                 <thead className="bg-muted/20 border-b border-border/50 text-xs">
                   <tr>
@@ -239,14 +220,14 @@ export function LabelDefine() {
                   </tr>
                 </thead>
                 <tbody className="text-xs">
-                  {group.rows.map((row: EditRow) => (
+                  {group.rows.map(row => (
                     <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
                       <td className="py-2 px-4"><ItemTitle>{row.display_name || row.key}</ItemTitle></td>
                       <td className="py-2 px-4"><CodeMain>{row.key}</CodeMain></td>
                       <td className="py-2 px-4">
-                        {activeTab !== "boolean" && (
+                        {group.side !== "fact" && (
                           <NumberInput
-                            value={row.param_num}
+                            value={row.param_num ?? null}
                             onChange={(val: number | null) => handleNumChange(group.name, row.key, val)}
                           />
                         )}
@@ -266,7 +247,7 @@ export function LabelDefine() {
         </div>
       ) : (
         <div className="p-10 text-center text-[#94a3b8] bg-muted/5 border border-dashed rounded-lg">
-          暂无数据，或当前分组下无参数配置。
+          该族下暂无可编辑的组。
         </div>
       )}
     </div>

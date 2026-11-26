@@ -58,6 +58,10 @@ export interface LabelRail {
   name: string;
   /** 业务族：price / volume / kline / boolean */
   kind: string;
+  /** 组的中文名（来自定义文件 display_name），列头显示用 */
+  display_name: string | null;
+  /** 族内排序（来自定义文件 order） */
+  order: number | null;
   /** 档位形状（画布口径）：both / up_only / fact */
   side: string;
   in_graph: boolean;
@@ -71,6 +75,8 @@ export interface LabelGraphData {
   rails: LabelRail[];
   /** 不进图的 rail（percent 类），由后端显式列出 */
   graph_excluded: string[];
+  /** 族口径：中文名 + 顺序 */
+  families: Record<string, { display_name?: string; order?: number }>;
   /** 已保存标签的展示名与分级（api_labels 顺带给的） */
   labels: Record<string, { display: string | null; grade: number }>;
   problems: { where: string; msg: string }[];
@@ -86,6 +92,14 @@ export interface LabelParamRow {
 
 export interface LabelParamGroup {
   name?: string;
+  /** 业务族 */
+  kind?: string;
+  /** 档位形状：both / up_only / fact */
+  side?: string;
+  in_graph?: boolean;
+  monotone?: boolean;
+  /** 族内排序 */
+  order?: number;
   key?: string;
   display_name?: string;
   rows?: LabelParamRow[];
@@ -103,6 +117,8 @@ export interface LabelParamItem {
 export interface LabelParamsData {
   groups: LabelParamGroup[];
   labels: LabelParamItem[];
+  /** 族的口径：中文名 + 顺序（定义文件 payload.families） */
+  families: Record<string, { display_name?: string; order?: number }>;
 }
 
 /* ── 三个入口 ─────────────────────────────────────────── */
