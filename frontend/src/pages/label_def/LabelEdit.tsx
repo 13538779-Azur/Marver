@@ -3,13 +3,13 @@
  *
  * 依赖方向（单向，页面在末端）
  *   services/labels  ← 唯一网络出口（params / graph / save）
- *   ./graphToLadder  ← 定义域 + 列状态 → 画布视图（纯函数）
+ *   ./graphToLadder  ← 定义域 + 列状态 → 画布视图（纯函数，槽位口径在这里）
  *   ./buildRuleJson  ← 列状态 → 规则树（唯一拼树入口，纯函数）
  *   ./LabelCanvas    ← 只渲染点阵、上抛点选
  *   ./ResultPanel    ← 只收集人输入
  * 本页只做编排：持列状态与输入，调 service，把结果喂给下面四个。
  *
- * 本页不写：fetch、URL、返回壳解包、颜色、令牌。
+ * 本页不写：fetch、URL、返回壳解包、颜色、令牌、槽位计算。
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
@@ -23,7 +23,7 @@ import {
   type LabelParamItem,
 } from "@/services/serviceLabels";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
-import { graphToLadder, type ColSel, type DomainView } from "./graphToLadder";
+import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
 
@@ -44,7 +44,7 @@ export function LabelEdit() {
   const [labelKey, setLabelKey] = useState("");
   const [groupName, setGroupName] = useState("默认组");
 
-  /** 定义域视图：传输形状 → 视图形状，只在这一处转换 */
+  /** 定义域视图：传输形状 → 视图形状，只在这一处转换（槽位由画布自己算） */
   const loadGraph = useCallback(async () => {
     setGraphLoading(true);
     try {
@@ -53,7 +53,6 @@ export function LabelEdit() {
         nodes: d.nodes,
         edges: d.edges,
         rails: d.rails,
-        slots: d.slots,
         graph_excluded: d.graph_excluded,
       } as unknown as DomainView);
       if (d.problems?.length) {
@@ -89,12 +88,17 @@ export function LabelEdit() {
     [labels],
   );
 
+  /** 行数 = 能算出槽位的档数（口径同 graphToLadder.slotOf） */
   const railsOpt = useMemo<RailOption[]>(() => {
     if (!graph) return [];
     const ex = new Set(graph.graph_excluded || []);
     return graph.rails
       .filter(r => !ex.has(r.name))
-      .map(r => ({ name: r.name, kind: r.kind, rows: r.tiers.filter(t => t.slot !== null).length }));
+      .map(r => ({
+        name: r.name,
+        kind: r.kind,
+        rows: r.tiers.filter((t, i) => slotOf(r.kind, t.tier, i) !== null).length,
+      }));
   }, [graph]);
 
   useEffect(() => {

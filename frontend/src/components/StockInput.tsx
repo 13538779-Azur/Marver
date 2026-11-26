@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 
 import { Button, Dropdown, Textarea, TextInput } from "@/widgets";
-import { savePool } from "@/services/stockInput";
+import { savePool } from "@/services/serviceStockInput";
 
 export type StockMode = "single" | "group" | "full_market";
 

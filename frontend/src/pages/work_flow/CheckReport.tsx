@@ -4,7 +4,7 @@
  * 不折叠、不大字号、不写死列宽；状态与计数只体现在标题里。
  */
 import { RunningOutput } from "@/containers/RunningOutput";
-import type { Problem } from "@/services/workFlow";
+import type { Problem } from "@/services/serviceWorkFlow";
 export type { Problem };
 
 const CODE_LABEL: Record<string, string> = {

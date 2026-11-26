@@ -5,7 +5,7 @@ import { RouterProvider } from "react-router-dom";
 import { router } from "./router";
 import { ToastProvider } from "@/widgets";
 import "./index.css";
-import { reportRuntime } from "@/services/track";
+import { reportRuntime } from "@/services/serviceTrack";
 
 
 

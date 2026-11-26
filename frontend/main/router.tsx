@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { createBrowserRouter, Navigate, useRouteError } from "react-router-dom";
-import { reportRuntime } from "@/services/track";
+import { reportRuntime } from "@/services/serviceTrack";
 import { Layout } from "@/layouts/Layout";
 import TempTest from "@/pages/TempTest";
 

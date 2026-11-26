@@ -18,7 +18,7 @@ import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import { Dropdown } from "@/widgets";
 import type { LadderView } from "./graphToLadder";
-import { ALPHA_STEP, alphaOf, chartToken, tokenAlpha } from "./chartTokens";
+import { alphaOf, chartToken, tokenAlpha } from "./chartTokens";
 
 /** 平盘槽（与后端 FLAT_SLOT 一致） */
 const FLAT_SLOT = 6;

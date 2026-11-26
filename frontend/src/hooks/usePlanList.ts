@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-import { listPlans } from "@/services/workFlow";
+import { listPlans } from "@/services/serviceWorkFlow";
 
 export function usePlanList() {
   const [plans, setPlans] = useState<string[]>([]);

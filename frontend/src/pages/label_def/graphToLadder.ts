@@ -1,5 +1,5 @@
 /**
- * widgets/charts/graphToLadder.ts —— 列状态 → 画布视图（一个果、最多四个因）。
+ * pages/label_def/graphToLadder.ts —— 列状态 → 画布视图（一个果、最多四个因）。
  *
  * 入参是页面的列状态，不是规则树：
  *   画布在"还没选档"时也必须能出列、能点选，所以不能靠规则树反推因。
@@ -10,28 +10,49 @@
  *   纵向：13 行封顶；每列行数 = 该组档数（顶部对齐，行距一致，不补齐、不留空槽）
  *   点位上限：13×4 + 1（52 个档位点 + 1 个果节点）
  *
+ * 槽位口径（画布自有，归前端）
+ *   后端只出定义域事实（rail / tier / boundary / enabled），不给槽位、不给 level。
+ *   signed：_down/_shrink → 7–12（离平盘越远越靠底），flat → 6，其余 → 0–5
+ *   oneway：无后缀，按上侧 0–6
+ *   rail_boolean：按定义序接在 13+（事实区）
+ *
  * 连线：逐列推进，最后一列才收果；某列未选档则链在该处断开，不补点、不脑补。
  * 视觉参数（颜色、点径、线宽）不在本文件内 —— 由 LabelCanvas 按令牌决定。
  */
 const ROW_CAP = 13;
 
+const FLAT_SLOT = 6;
+const FACT_BASE = 13;
+const LEVEL_UP: Record<string, number> = { extreme: 0, huge: 1, sharp: 2, moderate: 3, slight: 4, negligible: 5 };
+const LEVEL_DOWN: Record<string, number> = { negligible: 7, slight: 8, moderate: 9, sharp: 10, huge: 11, extreme: 12 };
+const DOWN_SUFFIX = ["_down", "_shrink"];
+
+export function slotOf(kind: string, tier: string, seq: number): number | null {
+  if (kind === "rail_boolean") return FACT_BASE + seq;
+  const head = tier.split("_")[0];
+  if (head === "flat") return FLAT_SLOT;
+  if (DOWN_SUFFIX.some(s => tier.endsWith(s))) return LEVEL_DOWN[head] ?? null;
+  return LEVEL_UP[head] ?? null;
+}
+
+/** 档名首段即 level 名（extreme / flat / …）；事实区没有 level。 */
+function levelOf(tier: string, slot: number | null): string | null {
+  return slot !== null && slot <= 12 ? tier.split("_")[0] : null;
+}
+
 export type TierMeta = {
   tier: string;
-  seq: number;
-  slot: number | null;
   boundary: number | null;
   display: string | null;
   enabled: boolean;
 };
 
 export type RailMeta = { name: string; kind: string; tiers: TierMeta[] };
-export type SlotDef = { slot: number; level: string; side: string };
 
 export type DomainView = {
   nodes: { id: string; rail?: string; tier?: string; label?: boolean; display?: string | null; layer: number }[];
   edges: { from: string; to: string }[];
   rails: RailMeta[];
-  slots: SlotDef[];
   graph_excluded: string[];
 };
 
@@ -58,8 +79,8 @@ export type PanelPoint = {
   level: string | null;
   /** 是否为平盘档（槽 6）；画布按令牌取色时用它分流 */
   flat: boolean;
-  /** 槽位序号（0 顶 … 12 底；装不下为 null） */
-  slot: number | null;
+  /** 槽位序号（0 顶 … 12 底，事实区 13+） */
+  slot: number;
   strong: boolean;
 };
 
@@ -84,8 +105,6 @@ export function graphToLadder(
 
   const rails = new Map((view.rails || []).map(r => [r.name, r]));
   const excluded = new Set(view.graph_excluded || []);
-  const slotLevel = new Map<number, string>();
-  for (const s of view.slots || []) slotLevel.set(s.slot, s.level);
 
   const cols: PanelCol[] = [];
   const ladders: PanelPoint[] = [];
@@ -99,13 +118,16 @@ export function graphToLadder(
       return;
     }
 
-    const tiers = rail.tiers.filter(t => t.slot !== null);
-    const rows = Math.min(tiers.length, ROW_CAP);
+    const mapped = rail.tiers
+      .map((t, seq) => ({ t, slot: slotOf(rail.kind, t.tier, seq) }))
+      .filter((o): o is { t: TierMeta; slot: number } => o.slot !== null)
+      .slice(0, ROW_CAP);
+
+    const rows = mapped.length;
     rowMax = Math.max(rowMax, rows);
     cols.push({ x, rail: rail.name, kind: rail.kind, rows, ref: false, display: null, tiers: c.tiers });
 
-    tiers.forEach((t, row) => {
-      if (row >= rows) return;
+    mapped.forEach(({ t, slot }, row) => {
       const strong = c.tiers.includes(t.tier);
       const p: PanelPoint = {
         id: `${rail.name}.${t.tier}`,
@@ -114,9 +136,9 @@ export function graphToLadder(
         rail: rail.name,
         tier: t.tier,
         display: t.display ?? null,
-        level: slotLevel.get(t.slot as number) ?? null,
-        flat: t.slot === 6,
-        slot: t.slot,
+        level: levelOf(t.tier, slot),
+        flat: slot === FLAT_SLOT,
+        slot,
         strong,
       };
       if (t.enabled) ladders.push(p);
