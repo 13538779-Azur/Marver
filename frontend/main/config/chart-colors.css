@@ -1,0 +1,23 @@
+/**
+ * chart-colors.css —— 图表专用色阶令牌
+ * 
+ * 只做：提供 13 级连续有序色阶（红→绿）。
+ * 口径：两端明度高且鲜艳（S90 / L60），向中间呈反拱形微递减（暗且灰），形成强辨识度。
+ * 用法：HSL 结构 (H S% L%)，在 Tailwind 中可通过 var(--chart-tier-X) 使用。
+ */
+
+:root {
+  --chart-tier-0:  0 90% 60%;
+  --chart-tier-1:  12 85% 55%;
+  --chart-tier-2:  24 81% 50%;
+  --chart-tier-3:  36 77% 46%;
+  --chart-tier-4:  47 73% 43%;
+  --chart-tier-5:  59 70% 41%;
+  --chart-tier-6:  71 68% 40%;
+  --chart-tier-7:  83 70% 41%;
+  --chart-tier-8:  95 73% 43%;
+  --chart-tier-9:  107 77% 46%;
+  --chart-tier-10: 118 81% 50%;
+  --chart-tier-11: 130 85% 55%;
+  --chart-tier-12: 142 90% 60%;
+}

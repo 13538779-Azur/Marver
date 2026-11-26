@@ -8,6 +8,7 @@
 @import "./config/common_style.css";
 @import "./config/button.css";
 @import "./config/typography.css";
+@import "./config/chart-colors.css";
 @import "./config/prose.css";
 @import "./config/icon.css";
 @import "./config/interactive.css";
@@ -21,7 +22,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
   :root {
     /* ===== 表面 3 色: background → card → border ===== */
@@ -30,13 +30,11 @@
     --border: 220 14% 24%;
   --foreground: 220 10% 90%;
   --card-foreground: 220 10% 90%;
-
     /* ===== 文字色 3 档（别名，真值同上）===== */
   --fg-1: 220 10% 90%;
   --fg-2: 220 10% 66%;
   --fg-3: 220 10% 52%;
   --muted-foreground: 220 10% 66%;  /* 别名 = fg-2，供旧 muted 类 */
-
     /* ===== 强调 / 状态 ===== */
     --primary: 212 83% 66%;
     --primary-foreground: 0 0% 100%;
@@ -46,34 +44,28 @@
     --waiting: 211 57% 33%;         /* 甲案: 复用 primary-strong，修断链 */
     --success: 142 71% 45%;
     --danger: 0 62% 50%;
-    --warning: 25 95% 53%;
+    --warning: 30 100% 50%;
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
-
     /* ===== 字号 / 行高（唯一真值）===== */
     --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
     --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
     --text-sm: 0.875rem;    --lh-sm: 1.25rem;    /* 14 / 20 */
     --text-xs: 0.75rem;     --lh-xs: 1rem;       /* 12 / 16 */
-
     /* ===== 字重 ===== */
     --fw-bold: 700;
     --fw-light: 300;
     --fw-medium: 500;
     --fw-normal: 400;
-
     /* ===== 字体族 ===== */
     --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-
     /* ===== 圆角 ===== */
     --radius: 0.5rem;
   --row: 1.75rem;   /* 行/控件统一高度 28px */
     --radius-sm: 0.25rem;
-
     /* ===== 图标边长 ===== */
     --icon: 1rem;          /* 最小圆角: CodeLabel 用 */
-
     /* ===== Chart ===== */
     --chart-grid: 220 20% 14%;
     --chart-text: 220 10% 55%;

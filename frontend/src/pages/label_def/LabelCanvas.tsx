@@ -18,33 +18,19 @@ import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import { Dropdown } from "@/widgets";
 import type { LadderView } from "./graphToLadder";
-import { alphaOf, chartToken, tokenAlpha } from "./chartTokens";
-
-/** 平盘槽（与后端 FLAT_SLOT 一致） */
-const FLAT_SLOT = 6;
-/** 离平盘最远的档（6 档）算作"满浓度" */
-const MAX_DEPTH = 6;
+import { chartToken, tierColor } from "./chartTokens";
 
 /**
- * 档位取色（统一规则）
- *   平盘      → 亮白（--foreground）
- *   上侧（离平盘越远越浓）→ 红 --danger + 透明度，1/16 一档
- *   下侧（离平盘越远越浓）→ 绿 --success + 透明度，1/16 一档
+ * 档位取色统一走令牌
  */
 function pointColor(slot: number | null): string {
   if (slot === null) return chartToken.muted();
-  if (slot === FLAT_SLOT) return chartToken.foreground();
-  const depth = Math.min(Math.abs(slot - FLAT_SLOT), MAX_DEPTH);
-  const level = Math.round((depth / MAX_DEPTH) * 15);
-  const alpha = alphaOf(level);
-  return tokenAlpha(slot < FLAT_SLOT ? "--danger" : "--success", alpha);
+  return tierColor(slot);
 }
-
 
 /** 列头与 ECharts grid 共用：左端=第一列，右端=果列；右侧留出抽屉宽度 w-64 + 果文字 */
 /** 所有圆点统一半径 */
 const DOT_R = 6;
-
 const PAD_L = 28;
 const PAD_R = 330;
 const COL_W = 150;
