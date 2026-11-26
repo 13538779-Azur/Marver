@@ -19,6 +19,8 @@
  * 连线：逐列推进，最后一列才收果；某列未选档则链在该处断开，不补点、不脑补。
  * 视觉参数（颜色、点径、线宽）不在本文件内 —— 由 LabelCanvas 按令牌决定。
  */
+import type { LabelRail, LabelTier } from "@/services/serviceLabels";
+
 const ROW_CAP = 13;
 
 const FLAT_SLOT = 6;
@@ -40,23 +42,12 @@ function levelOf(tier: string, slot: number | null): string | null {
   return slot !== null && slot <= 12 ? tier.split("_")[0] : null;
 }
 
-export type TierMeta = {
-  tier: string;
-  boundary: number | null;
-  display: string | null;
-  enabled: boolean;
-};
-
-export type RailMeta = { name: string; kind: string; tiers: TierMeta[] };
-
 export type DomainView = {
-  nodes: { id: string; rail?: string; tier?: string; label?: boolean; display?: string | null; layer: number }[];
-  edges: { from: string; to: string }[];
-  rails: RailMeta[];
+  rails: LabelRail[];
+  /** 不进图的 rail（percent 类），后端显式列出 */
   graph_excluded: string[];
 };
 
-/** 页面列状态：一列 = 一个组，tiers = 该列点亮的档 */
 export type ColSel = { rail: string; tiers: string[] };
 
 export type PanelCol = {
@@ -120,7 +111,7 @@ export function graphToLadder(
 
     const mapped = rail.tiers
       .map((t, seq) => ({ t, slot: slotOf(rail.kind, t.tier, seq) }))
-      .filter((o): o is { t: TierMeta; slot: number } => o.slot !== null)
+      .filter((o): o is { t: LabelTier; slot: number } => o.slot !== null)
       .slice(0, ROW_CAP);
 
     const rows = mapped.length;

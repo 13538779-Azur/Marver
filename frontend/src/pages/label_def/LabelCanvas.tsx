@@ -129,7 +129,7 @@ export function LabelCanvas({
     });
     dataRef.current = data;
 
-    const renderItem = (_params: any, api: any) => {
+    const renderItem = (_params: echarts.CustomSeriesRenderItemParams, api: echarts.CustomSeriesRenderItemAPI) => {
       const item = data[_params.dataIndex];
       const c = api.coord([item.value[0], item.value[1]]);
 
@@ -231,7 +231,7 @@ export function LabelCanvas({
 
     inst.setOption(option as echarts.EChartsOption, true);
     inst.off("click");
-    inst.on("click", (p: any) => {
+    inst.on("click", (p: { dataIndex?: number }) => {
       const item = dataRef.current[p?.dataIndex ?? -1];
       if (!item || item.kind !== "point" || item.x === undefined || !item.tier) return;
       onToggle?.(item.x, item.tier);

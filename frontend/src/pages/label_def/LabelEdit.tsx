@@ -2,26 +2,22 @@
  * pages/label_def/LabelEdit.tsx —— 标签编辑页：上画布、下定义条，两层都常显。
  *
  * 依赖方向（单向，页面在末端）
- *   services/labels  ← 唯一网络出口（params / graph / save）
+ *   ./useLabelParams ← 定义域读模型（只读，labels / defVersion）
+ *   services/serviceLabels ← 唯一网络出口（graph / save）
  *   ./graphToLadder  ← 定义域 + 列状态 → 画布视图（纯函数，槽位口径在这里）
  *   ./buildRuleJson  ← 列状态 → 规则树（唯一拼树入口，纯函数）
  *   ./LabelCanvas    ← 只渲染点阵、上抛点选
  *   ./ResultPanel    ← 只收集人输入
  * 本页只做编排：持列状态与输入，调 service，把结果喂给下面四个。
  *
- * 本页不写：fetch、URL、返回壳解包、颜色、令牌、槽位计算。
+ * 本页不写：fetch、URL、返回壳解包、颜色、令牌、槽位计算、参数装载。
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { useToast } from "@/widgets";
 import { CodeNote } from "../../../main/config/typography";
-import {
-  getLabelParams,
-  getLabelGraph,
-  saveLabelParams,
-  type LabelParamGroup,
-  type LabelParamItem,
-} from "@/services/serviceLabels";
+import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
+import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
@@ -32,9 +28,8 @@ const MAX_COLS = 4;
 export function LabelEdit() {
   const { showToast } = useToast();
 
-  const [labels, setLabels] = useState<LabelParamItem[]>([]);
-  const [groups, setGroups] = useState<LabelParamGroup[]>([]);
-  const [loading, setLoading] = useState(true);
+  /** 定义域读模型：labels 用于分级，groups 保存时原样回写 */
+  const { groups, labels, loading, error, reload } = useLabelParams();
 
   const [graph, setGraph] = useState<DomainView | null>(null);
   const [graphLoading, setGraphLoading] = useState(false);
@@ -49,12 +44,7 @@ export function LabelEdit() {
     setGraphLoading(true);
     try {
       const d = await getLabelGraph();
-      setGraph({
-        nodes: d.nodes,
-        edges: d.edges,
-        rails: d.rails,
-        graph_excluded: d.graph_excluded,
-      } as unknown as DomainView);
+      setGraph({ rails: d.rails, graph_excluded: d.graph_excluded });
       if (d.problems?.length) {
         showToast({ type: "info", title: `定义域有 ${d.problems.length} 处问题`, message: "详情见控制台" });
         console.warn("[labels] problems", d.problems);
@@ -68,19 +58,12 @@ export function LabelEdit() {
   }, [showToast]);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const d = await getLabelParams();
-        setGroups(d.groups || []);
-        setLabels(d.labels || []);
-      } catch (e) {
-        showToast({ type: "error", title: "定义域读取失败", message: e instanceof Error ? e.message : "未知错误" });
-      } finally {
-        setLoading(false);
-      }
-      void loadGraph();
-    })();
-  }, [loadGraph, showToast]);
+    void loadGraph();
+  }, [loadGraph]);
+
+  useEffect(() => {
+    if (error) showToast({ type: "error", title: "定义域读取失败", message: error });
+  }, [error, showToast]);
 
   /** 规则树只认 key + rule，别的字段留在 service 形状里 */
   const labelDefs = useMemo(
@@ -177,15 +160,14 @@ export function LabelEdit() {
       group: groupName.trim() || "默认组",
       rule,
     };
-    const newLabels = [...labels, newLabel];
 
     try {
-      await saveLabelParams({ groups, labels: newLabels });
-      setLabels(newLabels);
+      await saveLabelParams({ groups, labels: [...labels, newLabel] });
       showToast({ type: "success", title: "已保存", message: `${newLabel.display_name}（L${grade}）` });
       setName("");
       setLabelKey("");
       setCols(prev => prev.map(c => ({ ...c, tiers: [] })));
+      await reload();   // 以服务端为准回读，不在本地拼
       void loadGraph();
     } catch (e) {
       showToast({ type: "error", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
