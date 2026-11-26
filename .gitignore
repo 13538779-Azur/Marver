@@ -60,3 +60,4 @@ data/*.db
 # 临时脚手架
 patch_*.py
 tools/
+docs/
