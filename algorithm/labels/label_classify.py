@@ -31,7 +31,7 @@ def _cmp_of(tier_key: str, is_last: bool) -> str:
 
 
 def fold(value, rail: str, defs: dict) -> str | None:
-    """一个数值 → 它在该 rail 上的 tier；不命中返回 "none"，值为空返回 None。"""
+    """一个数值 → 它在该 rail 上的 tier；没命中任何档返回 None（该档视为 False）。"""
     if value is None or value != value:          # None / NaN
         return None
     rd = (defs.get("rails") or {}).get(rail)
@@ -46,7 +46,7 @@ def fold(value, rail: str, defs: dict) -> str | None:
             continue
         if COMPARE[_cmp_of(t["tier"], i == last)](value, float(b)):
             return t["tier"]
-    return "none"
+    return None
 
 
 # ═══ 条件树求值 ═══

@@ -48,7 +48,7 @@ def _values(rec: dict, defs: dict) -> dict:
                     vals[f"{rail}.{tier}"] = True
             continue
         tier = fold(rec[rail], rail, defs)
-        if tier and tier != "none":
+        if tier:
             vals[f"{rail}.{tier}"] = True
     return vals
 

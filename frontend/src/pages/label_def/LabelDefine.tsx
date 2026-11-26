@@ -7,11 +7,12 @@
  * 本页不写：fetch、URL、返回壳解包、族名、组名、顺序（全部来自定义文件）
  */
 import { PageHeader } from "../../containers/PageHeader";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
 import { CodeLabel, CodeMain, ItemTitle } from "../../../main/config/typography";
 import {
+  convertTurnover,
   getLabelParams,
   saveLabelParams,
   type LabelParamGroup,
@@ -85,52 +86,52 @@ export function LabelDefine() {
     [groups, activeFam],
   );
 
+  const turnoverTimer = useRef<number | null>(null);
+
+  /** 同索引改值：价格四组 / 影线两组仍就地同步（业务约定，非通用联动） */
+  const syncSiblings = (prev: EditGroup[], groupName: string, rowIndex: number, val: number | null): EditGroup[] => {
+    const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
+    const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
+    if (PRICE_GROUPS.includes(groupName) || SHADOW_GROUPS.includes(groupName)) {
+      const peers = PRICE_GROUPS.includes(groupName) ? PRICE_GROUPS : SHADOW_GROUPS;
+      return prev.map(g => peers.includes(g.name)
+        ? { ...g, rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: val } : r)) }
+        : g);
+    }
+    return prev.map(g => g.name === groupName
+      ? { ...g, rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: val } : r)) }
+      : g);
+  };
+
+  /** 换手率两组档名不同名（daily / ma5 后缀不同），只能按行序写对侧 */
+  const writePeerByIndex = (prev: EditGroup[], groupName: string, rowIndex: number, val: number | null): EditGroup[] =>
+    prev.map(g => g.name === groupName
+      ? { ...g, rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: val } : r)) }
+      : g);
+
   const handleNumChange = (groupName: string, key: string, val: number | null) => {
     setIsDirty(true);
-    setGroups(prev => {
-      const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
-      const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
-      const currentGroup = prev.find(g => g.name === groupName);
-      const rowIndex = currentGroup?.rows.findIndex(r => r.key === key);
-      let roundedVal = val;
-      if (val !== null) roundedVal = parseFloat(val.toFixed(2));
-      return prev.map(g => {
-        if (PRICE_GROUPS.includes(groupName) && PRICE_GROUPS.includes(g.name) && rowIndex !== undefined && rowIndex !== -1) {
-          return {
-            ...g,
-            rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
-          };
-        }
-        if (SHADOW_GROUPS.includes(groupName) && SHADOW_GROUPS.includes(g.name) && rowIndex !== undefined && rowIndex !== -1) {
-          return {
-            ...g,
-            rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: roundedVal } : r)),
-          };
-        }
-        if ((groupName === "turnover_dod" || groupName === "turnover_ma5") && rowIndex !== undefined && rowIndex !== -1) {
-          let targetVal: number | null = roundedVal;
-          if (roundedVal !== null) {
-            if (groupName === "turnover_dod" && g.name === "turnover_ma5") {
-              targetVal = (roundedVal * 5) / (4 + roundedVal);
-            } else if (groupName === "turnover_ma5" && g.name === "turnover_dod") {
-              targetVal = roundedVal === 5 ? null : (4 * roundedVal) / (5 - roundedVal);
-            }
-            if (targetVal !== null) targetVal = parseFloat(targetVal.toFixed(2));
-          }
-          if (g.name === "turnover_dod" || g.name === "turnover_ma5") {
-            return {
-              ...g,
-              rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: targetVal } : r)),
-            };
-          }
-        }
-        if (g.name !== groupName) return g;
-        return {
-          ...g,
-          rows: g.rows.map(r => (r.key === key ? { ...r, param_num: roundedVal } : r)),
-        };
-      });
-    });
+    const rounded = val === null ? null : parseFloat(val.toFixed(2));
+    const curGroup = groups.find(g => g.name === groupName);
+    const rowIndex = curGroup ? curGroup.rows.findIndex(r => r.key === key) : -1;
+
+    if (rowIndex < 0) return;
+    setGroups(prev => syncSiblings(prev, groupName, rowIndex, rounded));
+
+    const TURNOVER = ["turnover_dod", "turnover_ma5"];
+    if (!TURNOVER.includes(groupName)) return;
+
+    if (turnoverTimer.current) window.clearTimeout(turnoverTimer.current);
+    turnoverTimer.current = window.setTimeout(async () => {
+      const sibling = groupName === "turnover_dod" ? "turnover_ma5" : "turnover_dod";
+      try {
+        const v = await convertTurnover(groupName as any, sibling as any, rounded);
+        const out = v === null ? null : parseFloat(v.toFixed(2));
+        setGroups(prev => writePeerByIndex(prev, sibling, rowIndex, out));
+      } catch (e) {
+        console.warn("[turnover] 换算失败", e);
+      }
+    }, 200);
   };
 
   const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {

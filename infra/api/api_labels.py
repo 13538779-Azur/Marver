@@ -8,10 +8,13 @@
 rails 是每列口径（kind + 每档 seq/boundary/display/enabled），graph_excluded 列明不进图的异构 rail。
 档位画在第几行（槽位）属于画布，由前端 slotOf 自己算；后端不复制画布词汇。
 """
-from fastapi import APIRouter
+from typing import Any, Dict
+from fastapi import APIRouter, Query
+from pydantic import BaseModel
 
 from algorithm.labels import label_defs
-from processing.store_local import latest_config
+from algorithm.labels.utils.volume_convert import turnover_convert
+from processing.store_local import latest_config, save_config
 
 router = APIRouter()
 
@@ -49,3 +52,32 @@ def labels_graph():
             "problems": problems,
         },
     }
+
+
+@router.get("/api/labels/convert/turnover")
+def labels_convert_turnover(
+    src: str = Query(..., description="dod | ma"),
+    dst: str = Query(..., description="dod | ma"),
+    v: float = Query(..., description="待换算的阈值"),
+):
+    """换手率两式互算（权威实现在 algorithm/labels/utils/volume_convert.py）。"""
+    try:
+        value = turnover_convert(v, src, dst)
+    except ValueError as e:
+        return {"status": "error", "msg": str(e)}
+    return {"status": "success", "msg": "", "payload": {"value": value}}
+
+
+
+class LabelParamsSaveRequest(BaseModel):
+    payload: Dict[str, Any]
+    description: str = ""
+
+
+@router.post("/api/labels/params")
+def labels_save(req: LabelParamsSaveRequest):
+    """保存标签定义：以文件为底做 merge，只覆盖 rows 的 param_num / enabled。"""
+    cur = (latest_config(CONFIG_NAME) or {}).get("payload") or {}
+    merged = label_defs.merge(cur, req.payload)
+    r = save_config(CONFIG_NAME, merged, req.description)
+    return {"status": "success", "def_version": r.get("def_version"), "payload": merged}

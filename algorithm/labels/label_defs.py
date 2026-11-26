@@ -255,3 +255,29 @@ def graph(defs: dict) -> dict:
         "families": defs.get("families") or {},
         "labels": labels_meta,
     }
+
+
+def merge(current: dict, patch: dict) -> dict:
+    """把前端改动合并进定义域：只接受 groups[*].rows[*] 的 param_num / enabled。
+
+    kind / side / in_graph / monotone / order / display_name / families 等元数据
+    一律以 current 为准，请求体里出现也不采纳——这些事实的所有权在后端。
+    未知组、未知档一律忽略（不新增结构）。
+    """
+    import copy
+    out = copy.deepcopy(current or {})
+    cur_groups = {g.get("name"): g for g in (out.get("groups") or [])}
+    for pg in (patch or {}).get("groups") or []:
+        cg = cur_groups.get(pg.get("name"))
+        if cg is None:
+            continue
+        row_map = {r.get("key"): r for r in (cg.get("rows") or [])}
+        for pr in pg.get("rows") or []:
+            cr = row_map.get(pr.get("key"))
+            if cr is None:
+                continue
+            if "param_num" in pr:
+                cr["param_num"] = pr["param_num"]
+            if "enabled" in pr:
+                cr["enabled"] = pr["enabled"]
+    return out

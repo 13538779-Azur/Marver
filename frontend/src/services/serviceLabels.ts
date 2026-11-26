@@ -11,8 +11,9 @@
  *   形状是后端 label_defs / api_labels 的镜像；后端不给的字段这里不许出现。
  */
 const PATH_PARAMS = "/api/config/label_params/latest";
-const PATH_PARAMS_SAVE = "/api/config/label_params";
+const PATH_PARAMS_SAVE = "/api/labels/params";
 const PATH_GRAPH = "/api/labels/graph";
+const PATH_CONVERT_TURNOVER = "/api/labels/convert/turnover";
 
 /* ── 传输层：一个入口，两种方法 ─────────────────────────── */
 
@@ -135,6 +136,26 @@ export async function getLabelParams(): Promise<
 export async function getLabelGraph(): Promise<LabelGraphData> {
   const { payload } = unwrap<LabelGraphData>(await get(`${PATH_GRAPH}?t=${Date.now()}`));
   return payload;
+}
+
+/** 换手率两式互算：权威在 algorithm/labels/utils/volume_convert.py，前端不持有公式。
+ *  同 (from,to,值) 只请求一次（编辑同格反复改动时命中缓存）。 */
+const TURNOVER_CACHE = new Map<string, number | null>();
+
+export async function convertTurnover(
+  from: "turnover_dod" | "turnover_ma5",
+  to: "turnover_dod" | "turnover_ma5",
+  value: number | null,
+): Promise<number | null> {
+  if (value === null) return null;
+  const src = from === "turnover_dod" ? "dod" : "ma";
+  const dst = to === "turnover_dod" ? "dod" : "ma";
+  const key = `${src}:${dst}:${value}`;
+  if (TURNOVER_CACHE.has(key)) return TURNOVER_CACHE.get(key) ?? null;
+  const body = await get(`${PATH_CONVERT_TURNOVER}?src=${src}&dst=${dst}&v=${value}`);
+  const out = (body as any)?.payload?.value ?? null;
+  TURNOVER_CACHE.set(key, out);
+  return out;
 }
 
 /** 保存标签定义；labels 缺省表示"只改 groups，标签保持现状" */
