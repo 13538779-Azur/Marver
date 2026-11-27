@@ -2,7 +2,7 @@ import { useState } from "react";
 import { GitCommit } from "lucide-react";
 
 import { PAGES } from "@/pages/pageRegistry";
-import { Button, RefreshButton, ReadOnlyModule, LightSlot, StateLight } from "@/widgets";
+import { TabBar, Button, RefreshButton, ReadOnlyModule, LightSlot, StateLight  } from "@/widgets";
 import { MarkdownText } from "./MarkdownText";
 import { useGitHistory } from "./useGitHistory";
 
@@ -37,7 +37,7 @@ export function RebuildTask({
   const [bottomTab, setBottomTab] = useState<"related" | "memo">("related");
   const gitHistoryContent = useGitHistory(gitLogsData);
 
-  if (loading) return <div className="text-sm text-[#94a3b8] py-8 text-center">加载看板数据中...</div>;
+  if (loading) return <div className="text-sm text-fg-2 py-8 text-center">加载看板数据中...</div>;
 
   return (
     <div className="space-y-8 py-4">
@@ -75,35 +75,29 @@ export function RebuildTask({
 
       {/* ② 标的 / 备忘 列表区 */}
       <div className="space-y-3 pt-4 border-t border-border/50">
-        <div className="flex gap-4 border-b border-border/30 pb-2">
-          <button 
-            className={`text-sm ${bottomTab === "related" ? "text-[#79a1d4] font-bold" : "text-[#94a3b8]"}`}
-            onClick={() => setBottomTab("related")}
-          >
-            当前标的 ({relatedFiles.length})
-          </button>
-          <button 
-            className={`text-sm ${bottomTab === "memo" ? "text-[#79a1d4] font-bold" : "text-[#94a3b8]"}`}
-            onClick={() => setBottomTab("memo")}
-          >
-            备忘清单 ({memoFiles.length})
-          </button>
-        </div>
+        <TabBar
+          items={[
+            { key: "related", label: `当前标的 (${relatedFiles.length})` },
+            { key: "memo", label: `备忘清单 (${memoFiles.length})` },
+          ]}
+          value={bottomTab}
+          onChange={(k: string) => setBottomTab(k as "related" | "memo")}
+        />
         
         {bottomTab === "related" && (
           <ReadOnlyModule
             content={
               relatedFiles.length === 0 ? (
-                <div className="text-sm text-[#475569]">暂无关联文件</div>
+                <div className="sans-note text-fg-3">暂无关联文件</div>
               ) : (
-                <div className="space-y-3 font-mono text-sm">
+                <div className="space-y-block mono-main">
                   {relatedFiles.map((item: any, idx: number) => {
                     const { fileName, dirPath } = formatPath(item.path);
                     return (
                       <div key={idx} className="flex items-center gap-3">
                         <LightSlot config={item.lightConfig} />
-                        <span className="text-white font-medium">{fileName}</span>
-                        <span className="text-xs text-[#475569]">{dirPath}</span>
+                        <span className="text-fg-1 font-medium">{fileName}</span>
+                        <span className="sans-note text-fg-3">{dirPath}</span>
                       </div>
                     );
                   })}
@@ -116,20 +110,20 @@ export function RebuildTask({
         {bottomTab === "memo" && (
           <ReadOnlyModule
             content={
-              memoFiles.length === 0 ? <div className="text-sm text-[#475569]">暂无备忘</div> : (
-                <div className="space-y-2 font-mono text-sm">
+              memoFiles.length === 0 ? <div className="sans-note text-fg-3">暂无备忘</div> : (
+                <div className="space-y-text mono-main">
                   {memoFiles.map((f: any) => {
                     const { fileName, dirPath } = formatPath(f.path);
                     return (
                       <div key={f.path} className="flex items-center justify-between group">
                         <div className="flex items-center gap-3">
                           <LightSlot config={f.lightConfig} />
-                          <span className="text-white font-medium">{fileName}</span>
-                          <span className="text-xs text-[#475569]">{dirPath}</span>
+                          <span className="text-fg-1 font-medium">{fileName}</span>
+                          <span className="sans-note text-fg-3">{dirPath}</span>
                         </div>
                         <div className="flex gap-2 opacity-0 group-hover:opacity-100">
-                          <button onClick={() => onMemoDone(f.path)} className="text-xs text-green-400">完成</button>
-                          <button onClick={() => onRemoveMemo(f.path)} className="text-xs text-red-400">移除</button>
+                          <Button variant="ghost" className="btn-bare sans-note text-success" onClick={() => onMemoDone(f.path)}>完成</Button>
+                          <Button variant="ghost" className="btn-bare sans-note text-danger" onClick={() => onRemoveMemo(f.path)}>移除</Button>
                         </div>
                       </div>
                     );

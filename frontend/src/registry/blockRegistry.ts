@@ -15,15 +15,13 @@ import type { ComponentType } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { RunningOutput } from "@/containers/RunningOutput";
 import { FlatTable } from "@/widgets";
-import { TabText } from "../../main/config/typography";
 
 export const BLOCK_UNKNOWN = "__unknown__";
 
 export type BlockType =
   | "page_header"
   | "run_output"
-  | "flat_table"
-  | "tab_text";
+  | "flat_table";
 
 export interface BlockSpec {
   /** 开发态显示名 */
@@ -53,12 +51,6 @@ export const blockRegistry: Record<BlockType, BlockSpec> = {
     component: FlatTable,
     defaults: { headers: [] },
     slots: ["children"],
-  },
-  tab_text: {
-    label: "页签文字",
-    component: TabText,
-    defaults: {},
-    slots: [],
   },
 };
 

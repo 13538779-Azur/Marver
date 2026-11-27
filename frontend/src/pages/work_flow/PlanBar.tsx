@@ -1,11 +1,11 @@
 /**
  * PlanBar —— 顶栏操作条（纯显示）
  * 单行：左（选工单 + 紧邻的规模统计） / 右（存储工单 + 静态校验）
- * 按钮全部走标准件：存储 = button.css 的 .btn.btn-secondary；校验 = RunButton。
+ * 按钮全部走标准件：存储 = Button(secondary)；校验 = RunButton。
  */
 import { Save } from "lucide-react";
 
-import { RunButton, Dropdown } from "@/widgets";
+import { Button, RunButton, Dropdown } from "@/widgets";
 
 export function PlanBar({
   plans,
@@ -46,15 +46,14 @@ export function PlanBar({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          className="btn btn-secondary"
+        <Button
+          variant="secondary"
+          icon={<Save className="icon" />}
           disabled={saving}
           onClick={onSave}
         >
-          <Save className="icon" />
           {saving ? "保存中…" : "存储工单"}
-        </button>
+        </Button>
 
         <RunButton
           status="idle"

@@ -10,7 +10,7 @@
 import { useState } from "react";
 
 import { PageHeader } from "@/containers/PageHeader";
-import { Button, Textarea } from "@/widgets";
+import { Button, Textarea, Checkbox, TextInput } from "@/widgets";
 
 import { useNotes } from "./useNotes";
 
@@ -65,20 +65,19 @@ export function TrackLog() {
           </div>
         </div>
         <div className="flex items-center gap-2 min-w-0">
-          <label className="flex items-center gap-1 sans-note text-muted-foreground whitespace-nowrap">
-            <input
-              type="checkbox"
-              checked={openOnly}
-              onChange={e => { setOpenOnly(e.target.checked); void reload({ open: e.target.checked, q }); }}
-            />
-            {TL.openOnly}
-          </label>
-          <input
+          <Checkbox
+            checked={openOnly}
+            label={TL.openOnly}
+            className="sans-note text-muted-foreground whitespace-nowrap"
+            onChange={(v: boolean) => { setOpenOnly(v); void reload({ open: v, q }); }}
+          />
+          <TextInput
             value={q}
-            onChange={e => setQ(e.target.value)}
-            onKeyDown={e => { if (e.key === "Enter") query(); }}
+            onChange={(v: string) => setQ(v)}
+            onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter") query(); }}
             placeholder={TL.keyword}
             className={FIELD}
+            variant="minimal"
           />
           <Button variant="secondary" onClick={query} disabled={loading}>{TL.query}</Button>
           <span className="sans-note text-muted-foreground whitespace-nowrap">

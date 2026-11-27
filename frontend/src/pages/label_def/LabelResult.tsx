@@ -1,3 +1,4 @@
+import { Button } from "@/widgets";
 /**
  * pages/label_def/LabelResult.tsx —— 标签结果页（过渡页，只读）。
  *
@@ -43,7 +44,7 @@ export function LabelResult() {
       {error && (
         <div className="sans-note text-muted-foreground">
           读取失败：{error}{"　"}
-          <button className="underline" onClick={reload}>重试</button>
+          <Button variant="ghost" className="btn-bare underline" onClick={reload}>重试</Button>
         </div>
       )}
 
