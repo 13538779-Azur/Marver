@@ -5,7 +5,7 @@
  * 不做：跑数据、编辑、保存、删除。
  */
 import { PageHeader } from "@/containers/PageHeader";
-import { CodeNote } from "../../../main/config/typography";
+
 import { useLabelParams } from "./useLabelParams";
 import type { LabelParamGroup } from "@/services/serviceLabels";
 
@@ -16,13 +16,13 @@ function RailCard({ group, name }: { group?: LabelParamGroup; name: string }) {
     return (
       <span className={`${CARD} opacity-60`} title="该 rail 尚未定义">
         <span className="font-mono text-xs">{name}</span>
-        <span className="type-meta text-muted-foreground">未定义</span>
+        <span className="sans-note text-muted-foreground">未定义</span>
       </span>
     );
   }
   return (
     <span className={`${CARD} border-border/70`}>
-      <span className="type-meta">{group.display_name || group.name}</span>
+      <span className="sans-note">{group.display_name || group.name}</span>
       <span className="font-mono text-xs text-muted-foreground">{(group.rows || []).length} 档</span>
     </span>
   );
@@ -41,13 +41,13 @@ export function LabelResult() {
       <PageHeader page="LabelResult" describe={`当前版本：${defVersion || "—"}`} />
 
       {error && (
-        <div className="type-meta text-muted-foreground">
+        <div className="sans-note text-muted-foreground">
           读取失败：{error}{"　"}
           <button className="underline" onClick={reload}>重试</button>
         </div>
       )}
 
-      {!loading && !famKeys.length && <CodeNote>尚无定义数据。</CodeNote>}
+      {!loading && !famKeys.length && <code className="mono-muted">尚无定义数据。</code>}
 
       {famKeys.map(fam => {
         const subs = subgroups
@@ -57,11 +57,11 @@ export function LabelResult() {
 
         return (
           <section key={fam} className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
-            <div className="type-item-title">{families[fam]?.display_name || fam}</div>
+            <div className="item-title">{families[fam]?.display_name || fam}</div>
 
             {subs.map(sub => (
               <div key={sub.key} className="space-y-1.5">
-                <div className="type-meta text-muted-foreground">{sub.display_name || sub.key}</div>
+                <div className="sans-note text-muted-foreground">{sub.display_name || sub.key}</div>
                 <div className="flex flex-wrap gap-2">
                   {sub.rails.map(rail => (
                     <RailCard key={rail} name={rail} group={groupOf(rail)} />

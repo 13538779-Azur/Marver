@@ -79,7 +79,7 @@ export function StockInput({ onChange }: { onChange: (codes: string[]) => void }
       )}
 
       {mode === "full_market" && (
-        <span className="type-meta text-muted-foreground self-center">全市场不填清单</span>
+        <span className="sans-note text-muted-foreground self-center">全市场不填清单</span>
       )}
 
       {mode !== "single" && (
@@ -88,7 +88,7 @@ export function StockInput({ onChange }: { onChange: (codes: string[]) => void }
         </Button>
       )}
 
-      {msg && <span className="type-meta text-muted-foreground self-center whitespace-nowrap">{msg}</span>}
+      {msg && <span className="sans-note text-muted-foreground self-center whitespace-nowrap">{msg}</span>}
     </div>
   );
 }

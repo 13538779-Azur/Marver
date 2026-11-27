@@ -4,10 +4,10 @@
  * 标准容器：只管「运行输出」这类瀑布流文字的呈现。
  * 职责：外壳 + 标题栏 + 滚动区 + 逐行渲染 + 运行时闪烁光标 + 日志更新自动滚底。
  * 范围：纯展示，不持业务状态；logs / status 由调用方喂入，不含 fetch/轮询。
- * 文字：默认用 CodeNote 渲染。
+ * 文字：默认用 mono-muted 渲染。
  */
 import { useEffect, useRef } from "react";
-import { CodeNote } from "../../main/config/typography";
+
 
 type Props = {
   title?: string;
@@ -33,12 +33,12 @@ export function RunningOutput({
       className={`panel overflow-hidden flex flex-col h-[450px] ${className}`}
     >
       <div className="px-4 py-2 flex items-center border-b border-border">
-        <CodeNote>{title}</CodeNote>
+        <code className="mono-muted">{title}</code>
       </div>
       <div className="p-4 flex-1 overflow-y-auto whitespace-pre-wrap">
         {logs.map((log, idx) => (
           <div key={idx} className="mb-1">
-            <CodeNote>{log}</CodeNote>
+            <code className="mono-muted">{log}</code>
           </div>
         ))}
         {status === "running" && (

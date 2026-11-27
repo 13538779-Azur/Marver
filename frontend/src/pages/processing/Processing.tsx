@@ -3,7 +3,7 @@
  * 容器只做布局与组装；选图纸、跑、中止都在 use 里。
  * 不编辑图纸：图纸由 WorkFlow 产出，落在 runs/workflow/<plan_name>.json。
  */
-import { CodeFaint } from "../../../main/config/typography";
+
 import { useState } from "react";
 import { useToast, RunButton, Dropdown } from "@/widgets";
 
@@ -62,9 +62,9 @@ export function Processing() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0 pb-1">
-          <CodeFaint className="whitespace-nowrap">
+          <code className="mono-faint whitespace-nowrap">
             {universe === "singel" ? `单票 ${codes[0] || "-"}` : `清单 ${codes.length} 只`}
-          </CodeFaint>
+          </code>
           <RunButton
             status={running ? "running" : "idle"}
             label="运行"
@@ -73,8 +73,8 @@ export function Processing() {
         </div>
       </div>
 
-      {error && <div className="type-meta text-destructive">{error}</div>}
-      {msg && <div className="type-meta text-destructive">{msg}</div>}
+      {error && <div className="sans-note text-destructive">{error}</div>}
+      {msg && <div className="sans-note text-destructive">{msg}</div>}
 
       <RunningOutput
         title={`逐步中间结果 · ${planName || "-"}`}

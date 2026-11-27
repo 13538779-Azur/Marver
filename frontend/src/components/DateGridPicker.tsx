@@ -1,3 +1,8 @@
+/**
+ * components/DateGridPicker.tsx —— 未挂载的日期网格选择件（备选，非 widgets 标准件）。
+ * 现状：当前无任何页面引用；需要时从 "@/components/DateGridPicker" 引入。
+ * 注意：不要当标准件复用，也不要放回 widgets。
+ */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -36,7 +41,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
     <div className="relative" ref={containerRef}>
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`field field-under field-click type-code-main w-full ${disabled ? "disabled" : ""}`}
+        className={`field field-under field-click mono-main w-full ${disabled ? "disabled" : ""}`}
       >
         <span>{value}</span>
         <CalendarIcon className="icon" />
@@ -45,7 +50,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
         <div className="panel absolute top-full left-0 mt-2 z-50 p-3 w-[220px] shadow-xl">
           <div className="flex items-center justify-between mb-2">
             <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="item item-cell hover"><ChevronLeft className="icon" /></button>
-            <span className="type-code-muted">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
+            <span className="sans-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
             <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="item item-cell hover"><ChevronRight className="icon" /></button>
           </div>
           <div className="grid grid-cols-5 gap-1">

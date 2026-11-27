@@ -5,7 +5,7 @@
  * 形态口径：无外框、无填充底；整条只有下方一根线（border-border），
  * 选中项用 primary 着色 + primary 下划线压在那一根线上；未选中为 muted 文字。
  */
-import { TabText } from "../../../main/config/typography";
+
 
 export type TabItem = { key: string; label: string };
 
@@ -36,12 +36,12 @@ export function TabBar({
             onClick={() => onChange(t.key)}
             className={[
               "px-8 py-2 -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px",
-              on ? "border-primary" : "border-transparent hover:border-border",
+              on ? "border-primary" : "border-transparent",
             ].join(" ")}
           >
-            <TabText className={on ? "text-primary" : "text-muted-foreground"}>
+            <span className={`page-tab ${on ? "text-primary" : "text-muted-foreground"}`}>
               {t.label}
-            </TabText>
+            </span>
           </button>
         );
       })}

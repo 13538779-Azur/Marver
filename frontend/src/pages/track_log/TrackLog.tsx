@@ -65,7 +65,7 @@ export function TrackLog() {
           </div>
         </div>
         <div className="flex items-center gap-2 min-w-0">
-          <label className="flex items-center gap-1 type-meta text-muted-foreground whitespace-nowrap">
+          <label className="flex items-center gap-1 sans-note text-muted-foreground whitespace-nowrap">
             <input
               type="checkbox"
               checked={openOnly}
@@ -81,7 +81,7 @@ export function TrackLog() {
             className={FIELD}
           />
           <Button variant="secondary" onClick={query} disabled={loading}>{TL.query}</Button>
-          <span className="type-meta text-muted-foreground whitespace-nowrap">
+          <span className="sans-note text-muted-foreground whitespace-nowrap">
             {msg || (openOnly
               ? `${items.length} ${TL.countSuffix}`
               : `${items.length} ${TL.countSuffix} · 未修 ${openCount}`)}
@@ -89,7 +89,7 @@ export function TrackLog() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 px-1 py-1 border-b border-border/50 type-meta text-muted-foreground">
+      <div className="flex items-center gap-3 px-1 py-1 border-b border-border/50 sans-note text-muted-foreground">
         <span className={COL.ts}>时间</span>
         <span className={COL.sig}>指纹</span>
         <span className={COL.state}>状态</span>
@@ -98,30 +98,30 @@ export function TrackLog() {
       </div>
 
       {!items.length && !loading && (
-        <div className="py-3 type-meta text-muted-foreground">{TL.empty}</div>
+        <div className="py-3 sans-note text-muted-foreground">{TL.empty}</div>
       )}
 
       {items.map(it => (
         <div key={it.id} className="flex items-start gap-3 px-1 py-2 border-b border-border/25">
-          <span className={`${COL.ts} type-meta text-muted-foreground`}>{it.ts.slice(5)}</span>
-          <span className={`${COL.sig} type-meta font-mono`}>
+          <span className={`${COL.ts} sans-note text-muted-foreground`}>{it.ts.slice(5)}</span>
+          <span className={`${COL.sig} sans-note font-mono`}>
             {it.sig}
             {(it.count ?? 1) > 1 && <span className="text-muted-foreground"> ×{it.count}</span>}
           </span>
           <span className={COL.state}>
-            <span className={it.state === "fixed" ? "type-meta text-muted-foreground" : "type-meta"}>
+            <span className={it.state === "fixed" ? "sans-note text-muted-foreground" : "sans-note"}>
               {it.state === "fixed" ? "已修" : "未修"}
             </span>
           </span>
-          <span className={`${COL.src} type-meta text-muted-foreground truncate`}>
+          <span className={`${COL.src} sans-note text-muted-foreground truncate`}>
             {it.channel}/{it.action}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="type-item-title break-words">{it.msg}</div>
+            <div className="item-title break-words">{it.msg}</div>
             {it.frame && (
-              <div className="type-meta text-muted-foreground truncate">{it.frame}</div>
+              <div className="sans-note text-muted-foreground truncate">{it.frame}</div>
             )}
-            {it.fix && <div className="type-meta truncate">处理：{it.fix}</div>}
+            {it.fix && <div className="sans-note truncate">处理：{it.fix}</div>}
           </div>
         </div>
       ))}

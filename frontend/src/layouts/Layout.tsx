@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { NavPrimary, NavSecondary } from "../../main/config/typography";
+
 import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
@@ -27,7 +27,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
         collapsed ? "w-[60px]" : "w-48"
       )}>
         <div className={cn("h-16 flex items-center border-b border-border/50", collapsed ? "justify-center" : "px-5")}>
-          <span className="type-item-title flex items-center gap-2">
+          <span className="item-title flex items-center gap-2">
             <MarverLogo size={28} />
             {!collapsed && <span>Marver_V2</span>}
           </span>
@@ -37,10 +37,10 @@ export function Layout({ children }: { children?: React.ReactNode }) {
           {navItems.map(group => (
             <div key={group.key} className="w-full">
               {!collapsed && (
-                <NavPrimary className="mt-1 mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
+                <span className="nav-primary mt-1 mb-2 grid grid-cols-[18px_1fr] items-center gap-3 px-2">
                   <group.icon className="icon shrink-0" />
                   <span>{group.group}</span>
-                </NavPrimary>
+                </span>
               )}
 
               <div className="flex flex-col space-y-1">
@@ -57,7 +57,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       )}
                     >
                       {!collapsed && (
-                        <NavSecondary className="col-start-2">{item.label}</NavSecondary>
+                        <span className="nav-secondary col-start-2">{item.label}</span>
                       )}
                     </Link>
                   );

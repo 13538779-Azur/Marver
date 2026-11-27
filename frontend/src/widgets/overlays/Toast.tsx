@@ -35,8 +35,8 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
         
         {/* 文字区 */}
         <div className="flex flex-col gap-1 pr-6">
-          <span className="type-item-title">{title}</span>
-          {message && <span className="type-meta break-words">{message}</span>}
+          <span className="item-title">{title}</span>
+          {message && <span className="sans-note break-words">{message}</span>}
         </div>
 
         {/* 关闭按钮 */}

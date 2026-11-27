@@ -24,9 +24,9 @@ export function StatusBadge({
       <div className="flex items-center justify-between gap-2 w-full">
         <div className="flex items-center gap-2 min-w-0">
           <span className={`icon shrink-0 ${color}`}>{icon}</span>
-          {reason && <span className="type-meta font-medium truncate">{reason}</span>}
+          {reason && <span className="sans-note font-medium truncate">{reason}</span>}
         </div>
-        <span className={`type-meta whitespace-nowrap shrink-0 ${color}`}>{label}</span>
+        <span className={`sans-note whitespace-nowrap shrink-0 ${color}`}>{label}</span>
       </div>
     </div>
   );

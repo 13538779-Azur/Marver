@@ -48,7 +48,7 @@ export function Feedback({
   return (
     <div className={`${baseStyle} ${color}`}>
       <Icon className={`icon ${isSpinning ? "animate-spin" : ""}`} />
-      <span className="type-meta">{message || defaultText}</span>
+      <span className="sans-note">{message || defaultText}</span>
     </div>
   );
 }

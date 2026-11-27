@@ -45,7 +45,7 @@ export function ParamsPane({
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
             <CodeTag>{node.data?.type || node.id}</CodeTag>
-            {meta?.slot && <span className="type-meta text-muted-foreground">{meta.slot}</span>}
+            {meta?.slot && <span className="sans-note text-muted-foreground">{meta.slot}</span>}
           </div>
 
           {fields.length === 0 ? (
@@ -58,7 +58,7 @@ export function ParamsPane({
                 const isNum = f.type === "number" || typeof f.default === "number";
                 return (
                   <label key={f.key} className="flex flex-col gap-1">
-                    <span className="type-meta text-foreground">{f.key}</span>
+                    <span className="sans-note text-foreground">{f.key}</span>
                     {isNum ? (
                       <Num
                         value={shown}
@@ -78,7 +78,7 @@ export function ParamsPane({
                       />
                     )}
                     {(f.desc || f.default != null) && (
-                      <span className="type-meta text-muted-foreground">
+                      <span className="sans-note text-muted-foreground">
                         {f.desc}
                         {f.default != null ? ` · 默认 ${String(f.default)}` : ""}
                       </span>
@@ -93,7 +93,7 @@ export function ParamsPane({
             <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
               {meta?.depend_on?.length ? (
                 <div>
-                  <div className="type-meta text-muted-foreground mb-1">依赖</div>
+                  <div className="sans-note text-muted-foreground mb-1">依赖</div>
                   <div className="flex flex-wrap gap-1">
                     {meta.depend_on.map(c => <CodeTag key={c}>{c}</CodeTag>)}
                   </div>
@@ -101,7 +101,7 @@ export function ParamsPane({
               ) : null}
               {meta?.emit?.length ? (
                 <div>
-                  <div className="type-meta text-muted-foreground mb-1">产出</div>
+                  <div className="sans-note text-muted-foreground mb-1">产出</div>
                   <div className="flex flex-wrap gap-1">
                     {meta.emit.map(c => <CodeTag key={c}>{c}</CodeTag>)}
                   </div>

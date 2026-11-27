@@ -1,5 +1,5 @@
 import { PAGES, type PageKey } from "@/pages/pageRegistry";
-import { PageTitle, CodeNote } from "../../main/config/typography";
+
 
 /**
  * 页头标准件 —— 唯一渲染入口，只做渲染与占位，不承载文案。
@@ -21,8 +21,8 @@ export function PageHeader({ page, title, describe }: Props) {
 
   return (
     <div>
-      <PageTitle className="block">{head}</PageTitle>
-      {note && <CodeNote className="block mt-1.5">{note}</CodeNote>}
+      <h1 className="page-title block">{head}</h1>
+      {note && <code className="mono-muted block mt-1.5">{note}</code>}
     </div>
   );
 }

@@ -84,10 +84,10 @@ export function ConfirmDialog({
         className="panel w-full max-w-sm p-5 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="confirm-dialog-title" className="type-subtitle">
+        <h2 id="confirm-dialog-title" className="subtitle">
           {title}
         </h2>
-        {description && <p className="type-meta mt-2">{description}</p>}
+        {description && <p className="sans-note mt-2">{description}</p>}
         {children && <div className="mt-3">{children}</div>}
         <div className="mt-5 flex justify-end gap-3">
           <Button variant="secondary" onClick={onCancel}>

@@ -37,11 +37,11 @@ export function NodePicker({
       icon={<Blocks className="icon" />}
       width="w-56"
     >
-      {loading && <div className="type-meta text-muted-foreground">加载中…</div>}
-      {error && <div className="type-meta text-destructive">{error}</div>}
+      {loading && <div className="sans-note text-muted-foreground">加载中…</div>}
+      {error && <div className="sans-note text-destructive">{error}</div>}
 
       {!loading && !error && nodes.length === 0 && (
-        <div className="type-meta text-muted-foreground">没有可选节点</div>
+        <div className="sans-note text-muted-foreground">没有可选节点</div>
       )}
 
       <div className="flex flex-col gap-2">
@@ -57,7 +57,7 @@ export function NodePicker({
               <div className="flex items-center justify-between gap-2 w-full min-w-0">
                 <span className="text-xs font-bold text-foreground truncate">{n.display_name}</span>
                 {used
-                  ? <span className="type-meta text-muted-foreground shrink-0">已放</span>
+                  ? <span className="sans-note text-muted-foreground shrink-0">已放</span>
                   : <Plus className="icon text-muted-foreground shrink-0" />}
               </div>
               <CodeTag>{n.key}</CodeTag>

@@ -9,7 +9,7 @@ import { DataTable, type DataCol, type DataRow } from "../../containers/DataTabl
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, useToast, TabBar } from "@/widgets";
-import { ItemTitle } from "../../../main/config/typography";
+
 import {
   convertTurnover,
   getLabelParams,
@@ -210,7 +210,7 @@ export function LabelDefine() {
     group.rows.map(row => ({
       id: row.key,
       cells: {
-        name: <ItemTitle>{row.display_name || row.key}</ItemTitle>,
+        name: <span className="item-title">{row.display_name || row.key}</span>,
         key: row.key,
         value: group.side !== "fact" ? (
           <NumberInput

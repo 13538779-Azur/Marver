@@ -15,7 +15,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widgets";
-import { CodeNote, ItemTitle, SubTitle } from "../../../main/config/typography";
+
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
@@ -198,14 +198,14 @@ export function LabelEdit() {
       <PageHeader page="LabelEdit" />
 
       <div className="flex items-center gap-3 px-4 py-2">
-        <ItemTitle>画布</ItemTitle>
-        <CodeNote>
+        <span className="item-title">画布</span>
+        <code className="mono-muted">
           {graphLoading
             ? "读取中…"
             : view
               ? `${view.cols.length} 因 + 1 果 · 亮点 ${view.marks.length} · ${grade ? `L${grade}` : "未定级"}`
               : "未成形"}
-        </CodeNote>
+        </code>
       </div>
 
       {/* 左栏=工具条+画布，右栏=面板（顶部同高占位，保持与画布对齐） */}
@@ -245,7 +245,7 @@ export function LabelEdit() {
 
         <div className="flex w-80 shrink-0 flex-col gap-2">
           <div className="h-10 shrink-0 flex items-center justify-between gap-2">
-            <SubTitle>标签编辑结果</SubTitle>
+            <h2 className="subtitle">标签编辑结果</h2>
             <SaveButton isDirty={canSave} saving={saving} onClick={handleSave} text="生成并保存" />
           </div>
           <ResultPanel

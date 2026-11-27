@@ -5,12 +5,12 @@
  * 不做：排序、分页、取数、编辑态——要改值请自己往 cells 里塞受控控件。
  *
  * 口径
- *   表头：h-10，CodeMain（type-code-main，等宽 14/20 主色），只留下方一根线
+ *   表头：h-10，mono-main（mono-main，等宽 14/20 主色），只留下方一根线
  *   行：  h-11，等间距，最后一行的下框线去掉
  *   列：  一律等分（repeat(n, minmax(0,1fr))），DataCol.width 仅作语义占位不再生效
  */
 import type { ReactNode } from "react";
-import { CodeMain } from "../../main/config/typography";
+
 
 export type DataCol = { key: string; label: string; width?: string; token?: boolean };
 export type DataRow = { id: string; cells: Record<string, ReactNode> };
@@ -42,14 +42,14 @@ export function DataTable({
       <div className="grid" style={grid}>
         {cols.map(c => (
           <div key={c.key} className={HEAD}>
-            <CodeMain className="truncate">{c.label}</CodeMain>
+            <code className="mono-main truncate">{c.label}</code>
           </div>
         ))}
       </div>
 
       {!rows.length && (
         <div className="h-11 flex items-center px-4">
-          <CodeMain className="truncate text-muted-foreground">{empty}</CodeMain>
+          <code className="mono-main truncate text-muted-foreground">{empty}</code>
         </div>
       )}
 

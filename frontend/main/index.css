@@ -40,13 +40,14 @@
     --primary-foreground: 0 0% 100%;
     --primary-strong: 211 57% 33%;
     --primary-muted: 214 51% 65%;   /* 按钮文字色，勿删 */
-    --info: 212 83% 66%;            /* 语义别名，与 primary 同值 */
-    --waiting: 211 57% 33%;         /* 甲案: 复用 primary-strong，修断链 */
+    --info: var(--primary);              /* 语义别名：同 primary，只引用不复制 */
+    --waiting: var(--primary-strong);    /* 甲案: 复用 primary-strong，修断链 */
     --success: 142 71% 45%;
     --danger: 0 62% 50%;
+    --danger-foreground: 0 0% 100%;
+    --destructive: var(--danger);                  /* 兼容旧名（注册层已归一，仅语义备份） */
+    --destructive-foreground: var(--danger-foreground);
     --warning: 30 100% 50%;
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 100%;
     /* ===== 字号 / 行高（唯一真值）===== */
     --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
     --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
@@ -62,10 +63,14 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     /* ===== 圆角 ===== */
     --radius: 0.5rem;
-  --row: 1.75rem;   /* 行/控件统一高度 28px */
-    --radius-sm: 0.25rem;
+    --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
+    /* ===== 尺寸 ===== */
+    --row: 1.75rem;   /* 行/控件统一高度 28px（依赖根字号 16） */
+    /* 文字间距（块与块之间） */
+    --gap-text: 0.5rem;
+    --gap-block: 1rem;
     /* ===== 图标边长 ===== */
-    --icon: 1rem;          /* 最小圆角: CodeLabel 用 */
+    --icon: 1rem;          /* 图标边长 16px；icon.css 的唯一出口 */
     /* ===== Chart ===== */
     --chart-grid: 220 20% 14%;
     --chart-text: 220 10% 55%;

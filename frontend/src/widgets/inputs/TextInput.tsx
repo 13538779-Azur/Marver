@@ -12,7 +12,7 @@ export function TextInput({
   value, onChange, placeholder, className = "", disabled, variant = "default", ...props
 }: TextInputProps) {
   // default=全框（.field-box）；minimal=单线（.field-under）。
-  // 原 containers/StandardTextLine 已并入本件：等宽由调用处传 type-code-main 即可。
+  // 原 containers/StandardTextLine 已并入本件：等宽由调用处传 mono-main 即可。
   const shape = variant === "minimal" ? "field field-under" : "field field-box";
 
   return (

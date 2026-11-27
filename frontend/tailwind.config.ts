@@ -1,9 +1,9 @@
 /**
  * tailwind.config.ts — 全局唯一底层事实
  *
- * 注册范围：仅「颜色 / 字体 / 圆角」三类令牌，映射到 main/index.css 的 CSS 变量块
+ * 注册范围：仅「颜色 / 字体 / 圆角 / 间距」四类令牌，映射到 main/index.css 的 CSS 变量块
  * 颜色真值：唯一真相 = main/index.css 的 :root 变量，禁止在此硬编码色值
- * 禁止：注册 fontSize 等三类之外的定制（字号规格由 index.css 的 CSS 变量控制）
+ * 禁止：注册 fontSize 等四类之外的定制（字号规格由 index.css 的 CSS 变量控制）
  * 增改删：须人工确认
  */
 import type { Config } from "tailwindcss";
@@ -39,17 +39,17 @@ export default {
           strong: "hsl(var(--primary-strong) / <alpha-value>)",
           muted: "hsl(var(--primary-muted) / <alpha-value>)",
         },
+        
         // 语义色：红 danger / 绿 success / 橙 warning / 蓝 info / waiting 复用 primary-strong（挂起·等待·冒烟）
+        danger: {
+          DEFAULT: "hsl(var(--danger) / <alpha-value>)",
+          foreground: "hsl(var(--danger-foreground) / <alpha-value>)",
+        },
         success: "hsl(var(--success) / <alpha-value>)",
-        danger: "hsl(var(--danger) / <alpha-value>)",
         warning: "hsl(var(--warning) / <alpha-value>)",
         info: "hsl(var(--info) / <alpha-value>)",
         waiting: "hsl(var(--waiting) / <alpha-value>)",
-        // 兼容旧名 destructive
-        destructive: {
-          DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
-          foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
-        },
+
         // 图表令牌
         chart: {
           grid: "hsl(var(--chart-grid) / <alpha-value>)",
@@ -58,6 +58,11 @@ export default {
           compareA: "hsl(var(--chart-compare-a) / <alpha-value>)",
           compareB: "hsl(var(--chart-compare-b) / <alpha-value>)",
         },
+      },
+      // ===== 间距令牌（真值见 index.css :root 的 --gap-*）=====
+      spacing: {
+        text: "var(--gap-text)",
+        block: "var(--gap-block)",
       },
       // ===== 字体令牌 =====
       fontFamily: {

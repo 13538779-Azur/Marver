@@ -1,6 +1,6 @@
 /**
  * typography.css — 排版语义层
- * 职责: 11 个 .type-* 语义字体类的唯一定义处
+ * 职责: 11 个语义字体类的唯一定义处
  * 真值依赖: main/index.css :root 的字号/行高/字重/颜色令牌
  * 边界: 只管字体规格；交互态颜色由 interactive.css 独占
  * 说明: Markdown prose 覆写见 prose.css
@@ -9,70 +9,64 @@
 /* ========== 语义字体规格（11 级）========== */
 @layer components {
   /* 1 页面标题 18/24 bold 主色 */
-  .type-page-title {
+  .page-title {
     font-size: var(--text-lg); line-height: var(--lh-lg);
     font-weight: var(--fw-bold); color: hsl(var(--fg-1));
   }
   /* 2 区块标题 16/20 bold 主色 */
-  .type-subtitle {
+  .subtitle {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-bold); color: hsl(var(--fg-1));
   }
   /* 3 对象标题 14/20 bold 辅色 */
-  .type-item-title {
+  .item-title {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-bold); color: hsl(var(--fg-2));
   }
   /* 4 菜单一级 18/24 bold 辅色（颜色由卡座给） */
-  .type-nav-primary {
+  .nav-primary {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-bold);
   }
   /* 5 菜单二级 16/20 light 辅色（颜色由卡座给） */
-  .type-nav-secondary {
+  .nav-secondary {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-light);
   }
   /* 6 页签 16/20 bold（颜色由卡座/选中态给） */
-  .type-tab {
+  .page-tab {
     font-size: var(--text-base); line-height: var(--lh-base);
     font-weight: var(--fw-bold);
   }
   /* 7 等宽正文 14/20 normal 主色 */
-  .type-code-main {
+  .mono-main {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
     color: hsl(var(--fg-1));
   }
-  /* 8 等宽辅文 14/20 normal 辅色 */
-  .type-code-muted {
+  /* 8 等宽次辅文 14/20 normal 次辅色(辅 80%) */
+  .mono-muted {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-2));
+    color: hsl(var(--fg-2) / 0.8);
   }
   /* 9 等宽弱文 12/16 normal 弱色(辅 50%) */
-  .type-code-faint {
+  .mono-faint {
     font-size: var(--text-xs); line-height: var(--lh-xs);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
     color: hsl(var(--fg-3) / 0.5);
   }
   /* 10 标签 12/16 normal 辅色 + card 底 + 最小圆角 */
-  .type-code-label {
+  .sans-label {
     display: inline-flex; align-items: center;
     font-size: var(--text-xs); line-height: var(--lh-xs);
     font-weight: var(--fw-normal); color: hsl(var(--fg-2));
     background: hsl(var(--card));
     border-radius: var(--radius-sm);
   }
-  /* 11 等宽备注 14/20 normal 次辅色(辅 80%) */
-  .type-code-note {
-    font-size: var(--text-sm); line-height: var(--lh-sm);
-    font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-2) / 0.8);
-  }
-  .type-meta {
-    font-size: var(--text-xs);
-    line-height: var(--lh-xs);
+  /* 11 弱文 12/16 normal 无色（颜色由调用方给） */
+  .sans-note {
+    font-size: var(--text-xs); line-height: var(--lh-xs);
     font-weight: var(--fw-normal);
   }
 }

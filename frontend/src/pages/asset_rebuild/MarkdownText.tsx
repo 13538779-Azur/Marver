@@ -50,11 +50,11 @@ export function MarkdownText({
     const textContent = (
       <div className="flex items-center px-2 pr-8 cursor-text w-full h-full md-row" onClick={onEnterEditMode}>
         {node.level === 0 ? (
-           <span className="type-subtitle truncate">{node.text}</span>
+           <span className="subtitle truncate">{node.text}</span>
         ) : (
           <>
-            {node.prefix && <span className="type-code-faint mr-2 shrink-0">{node.prefix}</span>}
-            <span className="type-code-muted truncate">{node.text}</span>
+            {node.prefix && <span className="mono-faint mr-2 shrink-0">{node.prefix}</span>}
+            <span className="sans-note truncate">{node.text}</span>
           </>
         )}
       </div>
@@ -127,7 +127,7 @@ export function MarkdownText({
           onChange={(e) => onDraftTextChange(e.target.value)}
           onBlur={onBlur}
           spellCheck={false}
-          className="md-area field field-area field-box type-code-main w-full p-4"
+          className="md-area field field-area field-box mono-main w-full p-4"
           style={{ minHeight: `${9 * 28 + 32}px` }}
         />
       </div>

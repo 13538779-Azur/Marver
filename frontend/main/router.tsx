@@ -15,7 +15,7 @@ function RouteError() {
   }
   return (
     <div className="page">
-      <div className="type-meta text-muted-foreground">页面出错：{msg}（已记入运行台账）</div>
+      <div className="sans-note text-muted-foreground">页面出错：{msg}（已记入运行台账）</div>
     </div>
   );
 }
