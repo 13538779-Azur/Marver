@@ -237,16 +237,17 @@ export function marverTrack(): any {
       logger.error = (msg: string, options?: any) => {
         orig(msg, options);
         const text = String(msg).replace(ANSI, "");
-        if (!/Failed to resolve import|\[plugin:|error TS|Internal server error/i.test(text)) return;
+        if (!/Failed to resolve import|Plugin:|error TS|Internal server error/i.test(text)) return;
         if (text === last) return;
         last = text;
-        const fileRaw = /File:\s*([^\s]+)/.exec(text)?.[1];
-        const lnRaw = /第\s*(\d+)\s*行/.exec(text)?.[1] || /:(\d+):\d+/.exec(text)?.[1];
-        const line = lnRaw ? Number(lnRaw) : 0;
-        const code = /\[plugin:([^\]]+)\]/.exec(text)?.[1] || "Vite:oxc";
+        const pluginRaw = /Plugin:\s*(\S+)/.exec(text)?.[1] || "";
+        const code = pluginRaw ? `Vite:${pluginRaw.replace(/^vite:/, "")}` : "Vite:oxc";
+        const loc = /\u256d\u2500\[\s*([^:\]]+):(\d+):(\d+)\s*\]/.exec(text);
+        const fileRaw = /File:\s*([^\s]+)/.exec(text)?.[1] || loc?.[1];
+        const line = loc ? Number(loc[2]) : 0;
         const zh = ERR_ZH[code] || UNKNOWN;
         const frame = fileRaw ? `${rel(fileRaw)}:${line}` : "vite.config";
-        append([rec(code, text.slice(0, 300), frame, sigOf(code, fileRaw || "vite.config"), {
+        append([rec(code, text.split("\n")[0].slice(0, 200), frame, sigOf(code, fileRaw || "vite.config"), {
           zh: zh.zh, layer: zh.layer, level: zh.level, line,
         })]);
       };
