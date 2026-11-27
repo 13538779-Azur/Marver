@@ -1,6 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { uiGuard } from "./main/uiGuard.ts";
 import { marverTrack } from "./main/viteCheck.ts";
 import path from "path";
 
@@ -36,7 +35,7 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [marverTrack(), uiGuard(), react()],
+    plugins: [marverTrack(), react()],
     resolve: {
       alias: { "@": path.resolve(import.meta.dirname, "./src") },
     },

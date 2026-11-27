@@ -51,6 +51,7 @@ const ERR_ZH: Record<string, { zh: string; layer: Layer; level: Level }> = {
   "ImportError": { zh: "导入失败", layer: "L2", level: "error" },
   "ui-specter:primitive": { zh: "手写原生控件", layer: "L3", level: "error" },
   "ui-specter:color": { zh: "硬编码色值", layer: "L3", level: "error" },
+  "ui-specter:palette": { zh: "Tailwind 色板类", layer: "L3", level: "error" },
   "ui-specter:deep-path": { zh: "深路径引用", layer: "L3", level: "error" },
   "ui-specter:font-combo": { zh: "手拼字号＋颜色", layer: "L3", level: "error" },
 };
@@ -151,6 +152,53 @@ function append(recs: Rec[]): void {
 // uiSpector 的插入点：编译通过之后、落盘之前，由调用方接一层。
 const NOT_INSERTED = "uiSpector@after-compile";
 
+
+// ── uiSpecter：标准检察官（L3，只记录，不阻断编译、不影响退出码）──────
+interface SpectorHit { id: string; file: string; line: number; hint: string; snippet: string }
+
+const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
+  { id: "ui-specter:primitive", re: /<table\b/g, hint: "禁止手写 <table>：用 containers/DataTable" },
+  { id: "ui-specter:primitive", re: /<input\b/g, hint: "禁止手写 <input>：用 @/widgets 的输入件" },
+  { id: "ui-specter:primitive", re: /<button\b/g, hint: "禁止手写 <button>：用 @/widgets/buttons" },
+  { id: "ui-specter:color", re: /#[0-9a-fA-F]{3,8}\b/g, hint: "禁止硬编码色值：用令牌或语义类" },
+  { id: "ui-specter:palette", re: /\b(?:text|bg|border|ring|fill|stroke)-(?:red|blue|green|amber|purple|teal|slate|zinc|gray|orange|cyan|pink)-\d{2,3}\b/g, hint: "禁止 Tailwind 色板类：改用语义类（type-*）或令牌" },
+  { id: "ui-specter:deep-path", re: /from\s+["']@\/widgets\//g, hint: "禁止深路径：从 @/widgets 出口引入" },
+  { id: "ui-specter:font-combo", re: /className="[^"]*\btype-meta\b[^"]*\btext-(?:foreground|muted-foreground)\b[^"]*"/g, hint: "禁止手拼字号+颜色：用 typography 语义组件" },
+];
+
+const PAGES_DIR = path.join(FRONTEND, "src", "pages");
+
+function walkPages(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walkPages(full, out);
+    else if (e.name.endsWith(".tsx")) out.push(full);
+  }
+  return out;
+}
+
+function runUiSpecter(pageArg: string): SpectorHit[] {
+  const hits: SpectorHit[] = [];
+  for (const abs of walkPages(PAGES_DIR)) {
+    const relPath = rel(abs);
+    if (pageArg && !relPath.toLowerCase().includes(pageArg.toLowerCase())) continue;
+    const code = fs.readFileSync(abs, "utf8");
+    const lines = code.split("\n");
+    for (const rule of SPECTOR_RULES) {
+      rule.re.lastIndex = 0;
+      const m = rule.re.exec(code);
+      if (!m) continue; // 每规则每文件只取首个命中，避免刷屏
+      const line = code.slice(0, m.index).split("\n").length;
+      hits.push({
+        id: rule.id, file: relPath, line: line, hint: rule.hint,
+        snippet: (lines[line - 1] || "").trim().slice(0, 80),
+      });
+    }
+  }
+  return hits;
+}
+
 function main(argv: string[]): number {
   const pageArg = argv.includes("--page") ? argv[argv.indexOf("--page") + 1] || "" : "";
   const fromArg = argv.includes("--from") ? argv[argv.indexOf("--from") + 1] || "" : "";
@@ -181,6 +229,9 @@ function main(argv: string[]): number {
   if (fs.existsSync(ERR_FILE)) {
     hasBaseline = fs.readFileSync(ERR_FILE, "utf8").includes('"sig":"BASELINE"');
   }
+  // uiSpecter 在编译通过之后执行（L3，不影响退出码）
+  const spector = runUiSpecter(pageArg);
+
   const recs: Rec[] = [];
   if (!hasBaseline) {
     recs.push(rec("BASELINE", "first run", "viteCheck", "BASELINE", {
@@ -189,6 +240,7 @@ function main(argv: string[]): number {
     }));
   }
 
+  // 编译面（L2）：有则逐条记问题，无则记一条 PASS
   if (problems.length) {
     for (const p of problems) {
       const zh = ERR_ZH[p.code] || UNKNOWN;
@@ -199,13 +251,24 @@ function main(argv: string[]): number {
         line: p.line,
       }));
     }
-    append(recs);
   } else {
     recs.push(rec("PASS", "no problems", "viteCheck", "PASS", { scope: pageArg || "all" }));
-    append(recs);
   }
 
-  // 终端汇总：三栏，未分类不为零必须显示
+  // 标准面（L3）：只记录
+  for (const v of spector) {
+    const zh = ERR_ZH[v.id] || UNKNOWN;
+    recs.push(rec(v.id, `${v.hint}｜${v.snippet}`, `${v.file}:${v.line}`, sigOf(v.id, v.file), {
+      zh: zh.zh,
+      layer: zh.layer,
+      level: zh.level,
+      line: v.line,
+    }));
+  }
+
+  append(recs);
+
+  // 终端汇总：四栏，未分类不为零必须显示
   const errs = problems.filter((p) => (ERR_ZH[p.code] || UNKNOWN).level === "error").length;
   const warns = problems.length - errs;
   const unknown = problems.filter((p) => !ERR_ZH[p.code]).length;
@@ -213,7 +276,7 @@ function main(argv: string[]): number {
 
   console.log("");
   console.log(`  viteCheck  ${src}  scope=${pageArg || "all"}`);
-  console.log(`  崩溃 ${errs}   不规范 ${warns}   未分类 ${unknown}`);
+  console.log(`  崩溃 ${errs}   不规范 ${warns}   标准 ${spector.length}   未分类 ${unknown}`);
   console.log(`  → ${path.relative(REPO, ERR_FILE)}`);
   return problems.length === 0 ? 0 : 1;
 }
