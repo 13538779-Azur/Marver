@@ -34,7 +34,7 @@ export function ResultPanel({
   onSave,
 }: ResultPanelProps) {
   return (
-    <aside className="w-80 shrink-0 flex flex-col min-h-0 rounded-lg border border-border bg-card/40 overflow-hidden">
+    <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-card/40 overflow-hidden">
       <div className="h-10 shrink-0 flex items-center gap-2 px-3 border-b border-border/50">
         <Target className="icon" />
         <span className="type-item-title">{grade ? `果 · L${grade}` : "果"}</span>

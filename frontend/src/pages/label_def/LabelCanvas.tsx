@@ -22,11 +22,13 @@ function pointColor(slot: number | null): string {
   return tierColor(slot);
 }
 
+/** 圆点相对列左边缘的固定缩进（px） */
+const DOT_INSET = 36;
 const DOT_R = 6;
 /** 固定三格：前两格常驻，第三格可增删。列的 x = 0/1/2 落在各自格左边界 */
 export const SLOTS = 3;
 /** 图表左右边距，工具栏要用同一套数值才能对齐 */
-export const CANVAS_PAD = { left: 6, right: 6 };
+export const CANVAS_PAD = { left: 0, right: 0 };
 
 export type RailOption = { name: string; kind: string; rows: number; display: string };
 
@@ -92,9 +94,11 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
     const renderItem = (_params: echarts.CustomSeriesRenderItemParams, api: echarts.CustomSeriesRenderItemAPI) => {
       const item = data[_params.dataIndex];
       const c = api.coord([item.value[0], item.value[1]]);
+      c[0] += DOT_INSET;
 
       if (item.kind === "line" && item.to) {
         const e = api.coord([item.to[0], item.to[1]]);
+        e[0] += DOT_INSET;
         return {
           type: "line",
           shape: { x1: c[0], y1: c[1], x2: e[0], y2: e[1] },
