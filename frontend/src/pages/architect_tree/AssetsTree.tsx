@@ -14,7 +14,7 @@ import { useActiveTask } from "@/hooks/useActiveTask";
 
 export function AssetsTree() {
   const { treeData, loadingTreeData, rebuildTree } = useArchitectTree();
-  const { loading: loadingProblem, fetchProblem } = useFrontendProblem();
+  const { problem, loading: loadingProblem, fetchProblem } = useFrontendProblem();
   const taskBoard = useTaskBoard();
   const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
 
@@ -39,6 +39,7 @@ export function AssetsTree() {
         taskData={activeTaskComputed.viewTaskData}
         onAction={(path, action) => { taskBoard.updateActiveTaskState(action, path); }}
         getMenuOptions={taskBoard.getArchitectMenuOptions}
+        problem={problem}
       />
     </Page>
   );

@@ -9,18 +9,26 @@ import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
+import type { FrontendProblemData, FileProblem } from "@/pages/architect_tree/useFrontendProblem";
 
 // 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
 const ROOT_LABEL = "Marver";
 
 const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
   Boolean((node as any).contract ?? (node as any).slot);
-const isProblemRoot = (node: AssetRebuildTreeNodeData) => (node as any).type === "registry_problem";
-const isProblemItem = (node: AssetRebuildTreeNodeData) => (node as any).type === "registry_problem_item";
+const isProblemRoot = (node: AssetRebuildTreeNodeData) => ["registry_problem", "frontend_problem"].includes((node as any).type);
+const isProblemItem = (node: AssetRebuildTreeNodeData) => ["registry_problem_item", "frontend_problem_item"].includes((node as any).type);
 
 const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
   const p = (node as any).problems;
   return Array.isArray(p) ? p : [];
+};
+
+// 前端问题按 path 落到文件节点：明细行形如 ":131 ui-specter:color"
+const frontLines = (node: AssetRebuildTreeNodeData, front?: Map<string, FileProblem>): string[] => {
+  if (!front || node.type !== "file" || !node.path) return [];
+  const f = front.get(node.path);
+  return f ? f.lines.map((l) => `:${l.line} ${l.rule}`) : [];
 };
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
@@ -30,18 +38,19 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   return files;
 }
 
-function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
+function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, front }: {
   node: AssetRebuildTreeNodeData;
   level?: number;
   taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
+  front?: Map<string, FileProblem>;
 }) {
   const problemRoot = isProblemRoot(node);
   const problemItem = isProblemItem(node);
-  const problems = nodeProblems(node);
+  const problems = [...nodeProblems(node), ...frontLines(node, front)];
   const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
-  const [expanded, setExpanded] = useState(!problemRoot && (level < 2 || fnChildren.length > 0));
+  const [expanded, setExpanded] = useState((node as any).type === "frontend_problem" || (!problemRoot && (level < 2 || fnChildren.length > 0)));
   const currentState = node.path ? taskData[node.path] : undefined;
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
@@ -158,7 +167,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
       {(node.type === "directory" || problemRoot || fnChildren.length > 0) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {(node.children as any[]).map((child, idx) => (
-            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
+            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} front={front} />
           ))}
         </div>
       )}
@@ -167,21 +176,41 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
 }
 
 export function ArchitectTree({
-  treeData, taskData, onAction, getMenuOptions,
+  treeData, taskData, onAction, getMenuOptions, problem,
 }: {
   treeData: AssetRebuildTreeNodeData | null;
   taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
+  problem?: FrontendProblemData | null;
 }) {
+  const front = problem?.byFile;
+
+  // 树头合成节点：前端问题 → vite / rules / 未挂载（渲染层生成，不进 architect.json）
+  const frontRoot = problem
+    ? ({
+        name: `前端问题 ${problem.total}`,
+        type: "frontend_problem",
+        children: [
+          { name: `vite ${problem.vite}`, type: "frontend_problem_item" },
+          { name: `rules ${problem.rules}`, type: "frontend_problem_item" },
+          ...(problem.unmounted ? [{ name: `未挂载 ${problem.unmounted}`, type: "frontend_problem_item" }] : []),
+        ],
+      } as any)
+    : null;
+
+  const merged = frontRoot && treeData
+    ? ({ ...treeData, children: [frontRoot, ...((treeData as any).children ?? [])] } as AssetRebuildTreeNodeData)
+    : treeData;
+
   return (
     <div className="space-y-4">
-      {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
-      {treeData && (
+      {!merged && <div className="text-sm text-fg-3">暂无架构树</div>}
+      {merged && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto relative">
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border z-0 pointer-events-none" />
           <div className="relative z-10">
-            <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
+            <TreeNode node={merged} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} front={front} />
           </div>
         </div>
       )}
