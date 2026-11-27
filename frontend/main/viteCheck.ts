@@ -64,6 +64,7 @@ interface Problem {
   line: number;
   code: string;
   msg: string;
+  source?: "tsc" | "inbox";
 }
 
 const TSC_LOC = /^(.+?)\((\d+),(\d+)\):\s+error\s+(TS\d+):\s+(.*)$/;
@@ -226,20 +227,54 @@ function scanInbox(pageArg: string): { hits: Problem[]; next: number } {
   if (size < cursor) cursor = 0; // 文件被重建/替换：游标归零，靠 sig 去重兜底
 
   const text = fs.readFileSync(INBOX_FILE).subarray(cursor).toString("utf8");
-  const hits = parseTsc(text); // 带位置的诊断走同一套解析
+  const hits = parseTsc(text).map((h) => ({ ...h, source: "inbox" as const })); // 带位置的诊断走同一套解析
 
   // 无位置的裸行：不静默丢弃，进“未分类”
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(ANSI, "").trim();
     if (!line) continue;
     if (TSC_LOC.test(line) || TSC_NOLOC.test(line)) continue;
-    hits.push({ file: "(inbox)", line: 0, code: "INBOX", msg: line.slice(0, 200) });
+    hits.push({ file: "(inbox)", line: 0, code: "INBOX", msg: line.slice(0, 200), source: "inbox" as const });
   }
 
   const filtered = pageArg
     ? hits.filter((h) => h.file === "(inbox)" || h.file.toLowerCase().includes(pageArg.toLowerCase()))
     : hits;
   return { hits: filtered, next: size };
+}
+
+
+// ── 关闭旧记录：只在全量模式追加 FIXED，绝不原地改 state ─────────
+function closeStale(thisRound: { sigs: string[]; ids: string[]; tscOk: boolean }): number {
+  if (!fs.existsSync(ERR_FILE)) return 0;
+  const all: any[] = [];
+  for (const ln of fs.readFileSync(ERR_FILE, "utf8").split("\n")) {
+    if (!ln.trim()) continue;
+    try { all.push(JSON.parse(ln)); } catch { /* skip */ }
+  }
+  const closed = new Set<string>();
+  for (const r of all) {
+    const iid = r.context?.detail?.incident_id ?? r.context?.incident_id;
+    if (r.error_type === "FIXED" && iid) closed.add(String(iid));
+  }
+
+  const out: Rec[] = [];
+  for (const r of all) {
+    if (!r.id || r.state !== "open" || closed.has(r.id)) continue;
+    if (r.error_type === "PASS" || r.error_type === "BASELINE" || r.error_type === "FIXED") continue;
+    if (thisRound.ids.includes(r.id)) continue; // 本轮刚写入的不参与
+    const src = r.context?.detail?.source;
+    if ((src === "tsc" || src === "inbox") && !thisRound.tscOk) continue;
+    if (src === "spector" && thisRound.sigs.includes(r.sig)) continue;
+    if (src !== "tsc" && src !== "inbox" && src !== "spector") continue; // probe 与无 source 的存量：不自动关
+    out.push(rec("FIXED", "已修｜本轮全量未复现", r.frame || "", "FIXED", {
+      incident_id: r.id,
+      source: src,
+      note: "full scan",
+    }));
+  }
+  if (out.length) append(out);
+  return out.length;
 }
 
 function main(argv: string[]): number {
@@ -272,6 +307,8 @@ function main(argv: string[]): number {
   if (fs.existsSync(ERR_FILE)) {
     hasBaseline = fs.readFileSync(ERR_FILE, "utf8").includes('"sig":"BASELINE"');
   }
+  const tscClean = problems.length === 0; // 仅编译面，不含 inbox
+
   // inbox 兜底流：只读增量（--from 模式跳过，避免双读）
   let inboxCursor = readInboxCursor();
   if (!fromArg) {
@@ -300,6 +337,7 @@ function main(argv: string[]): number {
         layer: zh.layer,
         level: zh.level,
         line: p.line,
+        source: p.source ?? (fromArg ? "inbox" : "tsc"),
       }));
     }
   } else {
@@ -314,6 +352,7 @@ function main(argv: string[]): number {
       layer: zh.layer,
       level: zh.level,
       line: v.line,
+      source: "spector",
     }));
   }
 
@@ -321,6 +360,12 @@ function main(argv: string[]): number {
   if (recs.length) (recs[0].context as any).inbox_cursor = inboxCursor;
 
   append(recs);
+
+  // 全量模式才判“是否已消失”；过滤跑不算证据
+  let closed = 0;
+  if (!pageArg && !fromArg) {
+    closed = closeStale({ sigs: spector.map((v) => sigOf(v.id, v.file)), ids: recs.map((r) => r.id), tscOk: tscClean });
+  }
 
   // 终端汇总：四栏，未分类不为零必须显示
   const errs = problems.filter((p) => (ERR_ZH[p.code] || UNKNOWN).level === "error").length;
@@ -331,6 +376,7 @@ function main(argv: string[]): number {
   console.log("");
   console.log(`  viteCheck  ${src}  scope=${pageArg || "all"}`);
   console.log(`  崩溃 ${errs}   不规范 ${warns}   标准 ${spector.length}   未分类 ${unknown}`);
+  if (closed) console.log(`  关闭 ${closed}`);
   console.log(`  → ${path.relative(REPO, ERR_FILE)}`);
   return problems.length === 0 ? 0 : 1;
 }
@@ -365,7 +411,7 @@ export function marverTrack(): any {
         const zh = ERR_ZH[code] || UNKNOWN;
         const frame = fileRaw ? `${rel(fileRaw)}:${line}` : "vite.config";
         append([rec(code, text.split("\n")[0].slice(0, 200), frame, sigOf(code, fileRaw || "vite.config"), {
-          zh: zh.zh, layer: zh.layer, level: zh.level, line,
+          zh: zh.zh, layer: zh.layer, level: zh.level, line, source: "probe",
         })]);
       };
     },
