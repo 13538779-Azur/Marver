@@ -8,7 +8,7 @@ import { PageHeader } from "../../containers/PageHeader";
 import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
-import { Button, SaveButton, NumberInput, Checkbox, useToast, TabBar } from "@/widgets";
+import { Button, SaveButton, NumberInput, useToast, TabBar } from "@/widgets";
 import { ItemTitle } from "../../../main/config/typography";
 import {
   convertTurnover,
@@ -40,13 +40,11 @@ const COLS_FULL: DataCol[] = [
   { key: "name", label: "中文名", width: "1fr" },
   { key: "key", label: "Key", width: "200px", token: true },
   { key: "value", label: "阈值", width: "120px" },
-  { key: "enabled", label: "启用", width: "72px" },
 ];
 
 const COLS_NARROW: DataCol[] = [
   { key: "name", label: "中文名", width: "1fr" },
   { key: "value", label: "阈值", width: "84px" },
-  { key: "enabled", label: "启用", width: "52px" },
 ];
 
 export function LabelDefine() {
@@ -176,19 +174,6 @@ export function LabelDefine() {
     }, 200);
   };
 
-  const handleEnabledChange = (groupName: string, key: string, checked: boolean) => {
-    setIsDirty(true);
-    setGroups(prev =>
-      prev.map(g => {
-        if (g.name !== groupName) return g;
-        return {
-          ...g,
-          rows: g.rows.map(r => (r.key === key ? { ...r, enabled: checked ? 1 : 0 } : r)),
-        };
-      })
-    );
-  };
-
   const handleSave = async () => {
     setSaving(true);
     const formattedGroups = groups.map(g => ({
@@ -227,14 +212,6 @@ export function LabelDefine() {
             onChange={(val: number | null) => handleNumChange(group.name, row.key, val)}
           />
         ) : null,
-        enabled: (
-          <div className="w-full flex justify-center">
-            <Checkbox
-              checked={row.enabled === 1}
-              onChange={checked => handleEnabledChange(group.name, row.key, checked)}
-            />
-          </div>
-        ),
       },
     }));
 
