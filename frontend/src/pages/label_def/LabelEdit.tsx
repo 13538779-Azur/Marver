@@ -14,8 +14,8 @@
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
-import { Button, Dropdown, useToast } from "@/widgets";
-import { CodeNote } from "../../../main/config/typography";
+import { Dropdown, MinusButton, PlusButton, useToast } from "@/widgets";
+import { CodeNote, ItemTitle } from "../../../main/config/typography";
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
@@ -182,7 +182,7 @@ export function LabelEdit() {
       <PageHeader page="LabelEdit" />
 
       <div className="flex items-center gap-3 px-4 py-2">
-        <span className="font-bold text-xs text-teal-400">画布</span>
+        <ItemTitle>画布</ItemTitle>
         <CodeNote>
           {graphLoading
             ? "读取中…"
@@ -192,27 +192,22 @@ export function LabelEdit() {
         </CodeNote>
       </div>
 
-      {/* 工具条：列选择与增删，全部在画布之外 */}
-      <div className="flex flex-wrap items-center gap-3 px-4 py-2 border-b border-border/50">
+      {/* 工具条：占满整行，+ 右对齐 */}
+      <div className="flex flex-wrap items-center gap-3 px-4 pt-1">
         {cols.map((c, i) => (
           <div key={`col-${i}`} className="flex items-center gap-1">
-            <span className="text-xs text-muted-foreground">因{i + 1}</span>
             <Dropdown
               className="w-44"
               value={c.rail}
               onChange={v => switchRail(i, v)}
               options={railsOpt.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
             />
-            {cols.length > 2 && (
-              <Button variant="secondary" onClick={() => remove(i)} title="移除这一因">
-                ×
-              </Button>
-            )}
+            {cols.length > 2 && <MinusButton onClick={() => remove(i)} title="移除这一因" />}
           </div>
         ))}
-        <Button variant="secondary" onClick={add} disabled={cols.length >= MAX_COLS}>
-          + 新增一因
-        </Button>
+        <div className="ml-auto">
+          <PlusButton onClick={add} disabled={cols.length >= MAX_COLS} />
+        </div>
       </div>
 
       {/* 两栏：画布（因）+ 结果面板（果） */}
