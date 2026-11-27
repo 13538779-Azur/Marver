@@ -28,7 +28,7 @@ SPEC = {
     "open_pct":         ("price",   "both",    True,  True),
     "high_pct":         ("price",   "both",    True,  True),
     "low_pct":          ("price",   "both",    True,  True),
-    "amplitude":        ("price",   "up_only", True,  True),
+    "amplitude":        ("kline",   "up_only", True,  True),
     "body":             ("kline",   "both",    True,  True),
     "upper_shadow":     ("kline",   "up_only", True,  True),
     "lower_shadow":     ("kline",   "up_only", True,  True),
