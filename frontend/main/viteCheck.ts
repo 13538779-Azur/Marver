@@ -218,4 +218,38 @@ function main(argv: string[]): number {
   return problems.length === 0 ? 0 : 1;
 }
 
-process.exit(main(process.argv.slice(2)));
+const IS_CLI = process.argv[1]
+  ? path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false;
+
+if (IS_CLI) process.exit(main(process.argv.slice(2)));
+
+
+// ── dev 探针：由 vite.config 注册，落到同一条 error.jsonl ──────
+export function marverTrack(): any {
+  let last = "";
+  return {
+    name: "marver-track",
+    apply: "serve" as const,
+    configureServer(server: any) {
+      const logger = server.config.logger;
+      const orig = logger.error.bind(logger);
+      logger.error = (msg: string, options?: any) => {
+        orig(msg, options);
+        const text = String(msg).replace(ANSI, "");
+        if (!/Failed to resolve import|\[plugin:|error TS|Internal server error/i.test(text)) return;
+        if (text === last) return;
+        last = text;
+        const fileRaw = /File:\s*([^\s]+)/.exec(text)?.[1];
+        const lnRaw = /第\s*(\d+)\s*行/.exec(text)?.[1] || /:(\d+):\d+/.exec(text)?.[1];
+        const line = lnRaw ? Number(lnRaw) : 0;
+        const code = /\[plugin:([^\]]+)\]/.exec(text)?.[1] || "Vite:oxc";
+        const zh = ERR_ZH[code] || UNKNOWN;
+        const frame = fileRaw ? `${rel(fileRaw)}:${line}` : "vite.config";
+        append([rec(code, text.slice(0, 300), frame, sigOf(code, fileRaw || "vite.config"), {
+          zh: zh.zh, layer: zh.layer, level: zh.level, line,
+        })]);
+      };
+    },
+  };
+}

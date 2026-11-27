@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { uiGuard } from "./main/uiGuard.ts";
-import { marverErrTrack } from "./main/errTrack.ts";
+import { marverTrack } from "./main/viteCheck.ts";
 import path from "path";
 
 const PROXY_PATHS = [
@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [marverErrTrack(), uiGuard(), react()],
+    plugins: [marverTrack(), uiGuard(), react()],
     resolve: {
       alias: { "@": path.resolve(import.meta.dirname, "./src") },
     },
