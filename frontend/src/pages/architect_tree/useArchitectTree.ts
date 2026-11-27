@@ -3,7 +3,7 @@
  * 唯一职责：拉取遍历结果并做前端展示过滤
  */
 import { useState, useCallback } from "react";
-import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
+import { serviceArchitectTree } from "@/services/serviceArchitectTree";
 import { useToast } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 
@@ -38,7 +38,7 @@ export function useArchitectTree() {
   const fetchTree = useCallback(async () => {
     setLoadingTreeData(true);
     try {
-      const d = await serviceAssetRebuild.fetchArchitectTree();
+      const d = await serviceArchitectTree.fetchTree();
       if (d.status === "success") {
         setTreeData(filterTree(d.tree));
       } else {
@@ -51,5 +51,21 @@ export function useArchitectTree() {
     }
   }, [showToast]);
 
-  return { treeData, loadingTreeData, fetchTree };
+  const rebuildTree = useCallback(async () => {
+    setLoadingTreeData(true);
+    try {
+      const d = await serviceArchitectTree.rebuild();
+      if (d?.status && d.status !== "success") {
+        showToast({ type: "error", title: "刷新失败", message: d.msg });
+        return;
+      }
+      await fetchTree();
+    } catch (e: any) {
+      showToast({ type: "error", title: "刷新失败", message: e.message });
+    } finally {
+      setLoadingTreeData(false);
+    }
+  }, [fetchTree, showToast]);
+
+  return { treeData, loadingTreeData, fetchTree, rebuildTree };
 }

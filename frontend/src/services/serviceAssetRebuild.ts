@@ -4,17 +4,6 @@ const BASE_URL = "/api";
 
 export const serviceAssetRebuild = {
   // ===== 1. 标的物 =====
-  fetchArchitectTree: async () => {
-    const res = await fetch(`${BASE_URL}/assets/architect`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  },
-  scanAssets: async () => {
-    const res = await fetch(`${BASE_URL}/assets/scan`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  },
-
   // ===== 2. 状态 =====
   fetchActiveTaskState: async () => {
     // 加上时间戳，防止浏览器 304 缓存
