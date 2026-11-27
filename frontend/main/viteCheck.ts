@@ -199,6 +199,49 @@ function runUiSpecter(pageArg: string): SpectorHit[] {
   return hits;
 }
 
+
+// ── inbox：兜底数据流（只追加，永不 truncate）──────────────────
+// 游标不另存状态文件，落在台账本轮第一条记录的 context.inbox_cursor 上。
+const INBOX_FILE = path.join(TRACK_DIR, "inbox.txt");
+
+function readInboxCursor(): number {
+  if (!fs.existsSync(ERR_FILE)) return 0;
+  let cur = 0;
+  for (const ln of fs.readFileSync(ERR_FILE, "utf8").split("\n")) {
+    if (!ln.trim()) continue;
+    try {
+      const c = JSON.parse(ln)?.context?.inbox_cursor;
+      if (typeof c === "number") cur = c;
+    } catch {
+      /* 坏行跳过 */
+    }
+  }
+  return cur;
+}
+
+function scanInbox(pageArg: string): { hits: Problem[]; next: number } {
+  if (!fs.existsSync(INBOX_FILE)) return { hits: [], next: readInboxCursor() };
+  const size = fs.statSync(INBOX_FILE).size;
+  let cursor = readInboxCursor();
+  if (size < cursor) cursor = 0; // 文件被重建/替换：游标归零，靠 sig 去重兜底
+
+  const text = fs.readFileSync(INBOX_FILE).subarray(cursor).toString("utf8");
+  const hits = parseTsc(text); // 带位置的诊断走同一套解析
+
+  // 无位置的裸行：不静默丢弃，进“未分类”
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(ANSI, "").trim();
+    if (!line) continue;
+    if (TSC_LOC.test(line) || TSC_NOLOC.test(line)) continue;
+    hits.push({ file: "(inbox)", line: 0, code: "INBOX", msg: line.slice(0, 200) });
+  }
+
+  const filtered = pageArg
+    ? hits.filter((h) => h.file === "(inbox)" || h.file.toLowerCase().includes(pageArg.toLowerCase()))
+    : hits;
+  return { hits: filtered, next: size };
+}
+
 function main(argv: string[]): number {
   const pageArg = argv.includes("--page") ? argv[argv.indexOf("--page") + 1] || "" : "";
   const fromArg = argv.includes("--from") ? argv[argv.indexOf("--from") + 1] || "" : "";
@@ -229,6 +272,14 @@ function main(argv: string[]): number {
   if (fs.existsSync(ERR_FILE)) {
     hasBaseline = fs.readFileSync(ERR_FILE, "utf8").includes('"sig":"BASELINE"');
   }
+  // inbox 兜底流：只读增量（--from 模式跳过，避免双读）
+  let inboxCursor = readInboxCursor();
+  if (!fromArg) {
+    const ib = scanInbox(pageArg);
+    problems = problems.concat(ib.hits);
+    inboxCursor = ib.next;
+  }
+
   // uiSpecter 在编译通过之后执行（L3，不影响退出码）
   const spector = runUiSpecter(pageArg);
 
@@ -265,6 +316,9 @@ function main(argv: string[]): number {
       line: v.line,
     }));
   }
+
+  // 游标落在本轮第一条记录里（不新增状态文件）
+  if (recs.length) (recs[0].context as any).inbox_cursor = inboxCursor;
 
   append(recs);
 
