@@ -13,11 +13,11 @@ export function StatusBadge({
 }) {
   // ===== 历史规则（已废弃，仅注释保留）=====
   // let Icon = Circle;
-  // let color = "text-[#94a3b8]";
+  // let color = "text-fg-2";
   // let label = "等待";
-  // if (status === "passed") { Icon = CheckCircle2; color = "text-green-500"; label = "通过"; }
-  // else if (status === "failed") { Icon = AlertCircle; color = "text-red-500"; label = "失败"; }
-  // else if (status === "skipped") { Icon = Circle; color = "text-[#94a3b8] opacity-50"; label = "跳过"; }
+  // if (status === "passed") { Icon = CheckCircle2; color = "text-success"; label = "通过"; }
+  // else if (status === "failed") { Icon = AlertCircle; color = "text-danger"; label = "失败"; }
+  // else if (status === "skipped") { Icon = Circle; color = "text-fg-2 opacity-50"; label = "跳过"; }
 
   return (
     <div className="flex flex-col gap-1 w-full">

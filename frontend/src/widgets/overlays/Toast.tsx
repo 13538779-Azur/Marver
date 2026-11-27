@@ -26,7 +26,7 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] animate-in zoom-in-95 fade-in duration-200">
       {/* 浮层背景走表面令牌 */}
-      <div className="flex items-start gap-3 w-[320px] p-4 bg-card border border-border rounded-lg shadow-2xl relative">
+      <div className="flex items-start gap-3 w-80 p-4 bg-card border border-border rounded-lg shadow-2xl relative">
         
         {/* 图标 */}
         <div className={`mt-0.5 shrink-0 ${tone}`}>

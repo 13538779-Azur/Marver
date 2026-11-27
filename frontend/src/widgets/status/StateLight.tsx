@@ -4,7 +4,7 @@ export type StateLightShape = "circle" | "triangle" | "pause" | "square";
 export type StateLightSize = "xs" | "sm" | "md" | "lg";
 
 export interface StateLightProps {
-  color: string;      // 直接传 Tailwind 颜色类，如 "text-red-500"
+  color: string;      // 直接传 Tailwind 颜色类，如 "text-danger"
   shape: StateLightShape;
   size?: StateLightSize;
 }

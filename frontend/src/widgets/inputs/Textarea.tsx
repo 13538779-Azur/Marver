@@ -13,8 +13,8 @@ export function Textarea({
 }: TextareaProps) {
   const shape =
     variant === "minimal"
-      ? "field field-area field-under min-h-[40px]"
-      : "field field-area field-box min-h-[80px]";
+      ? "field field-area field-under min-h-10"
+      : "field field-area field-box min-h-20";
 
   return (
     <textarea

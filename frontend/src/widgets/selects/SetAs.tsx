@@ -56,7 +56,7 @@ export function SetAs({
       {pos && (
         <div
           ref={menuRef}
-          className="panel fixed z-50 min-w-[160px] shadow-lg py-1"
+          className="panel fixed z-50 min-w-40 shadow-lg py-1"
           style={{ left: pos.x, top: pos.y }}
           onClick={(e) => e.stopPropagation()}
         >
