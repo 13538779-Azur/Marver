@@ -3,14 +3,13 @@
  * 容器只做布局与组装；选图纸、跑、中止都在 use 里。
  * 不编辑图纸：图纸由 WorkFlow 产出，落在 runs/workflow/<plan_name>.json。
  */
+import { CodeFaint } from "../../../main/config/typography";
 import { useState } from "react";
-import { useToast } from "@/widgets";
+import { useToast, RunButton, Dropdown } from "@/widgets";
 
 import { PageHeader } from "@/containers/PageHeader";
 import { RunningOutput } from "@/containers/RunningOutput";
 import { StockInput } from "@/components/StockInput";
-import { RunButton } from "@/widgets/buttons/RunButton";
-import { Dropdown } from "@/widgets/selects/Dropdown";
 
 import { formatOutput } from "./format";
 import { useRun } from "./useRun";
@@ -63,9 +62,9 @@ export function Processing() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0 pb-1">
-          <span className="type-meta text-muted-foreground whitespace-nowrap">
+          <CodeFaint className="whitespace-nowrap">
             {universe === "singel" ? `单票 ${codes[0] || "-"}` : `清单 ${codes.length} 只`}
-          </span>
+          </CodeFaint>
           <RunButton
             status={running ? "running" : "idle"}
             label="运行"

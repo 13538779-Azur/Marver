@@ -4,8 +4,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { Button } from "@/widgets";
-import { TextInput } from "@/widgets/inputs/TextInput";
+import { Button, TextInput } from "@/widgets";
 
 export function SavePlanDialog({
   open,

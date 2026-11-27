@@ -5,8 +5,7 @@
  */
 import { Save } from "lucide-react";
 
-import { RunButton } from "@/widgets/buttons/RunButton";
-import { Dropdown } from "@/widgets/selects/Dropdown";
+import { RunButton, Dropdown } from "@/widgets";
 
 export function PlanBar({
   plans,
