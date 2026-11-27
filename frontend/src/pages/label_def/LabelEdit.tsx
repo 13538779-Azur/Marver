@@ -14,13 +14,13 @@
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
-import { Dropdown, MinusButton, PlusButton, useToast } from "@/widgets";
-import { CodeNote, ItemTitle } from "../../../main/config/typography";
+import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widgets";
+import { CodeNote, ItemTitle, SubTitle } from "../../../main/config/typography";
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
-import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
+import { hubToNode, combine, gradeOf, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
 
 const MAX_COLS = 3;
@@ -34,6 +34,7 @@ export function LabelEdit() {
   const [graph, setGraph] = useState<DomainView | null>(null);
   const [graphLoading, setGraphLoading] = useState(false);
 
+  const [saving, setSaving] = useState(false);
   const [cols, setCols] = useState<ColSel[]>([]);
   const [name, setName] = useState("");
   const [labelKey, setLabelKey] = useState("");
@@ -95,10 +96,22 @@ export function LabelEdit() {
     [cols],
   );
   const grade = gradeOf(rule, labelDefs);
-  const treeLines = treeText(rule, labelDefs);
   const view = graph ? graphToLadder(graph, cols, name.trim() || "果", grade) : null;
 
-  const toggle = useCallback((x: number, tier: string) => {
+  /** 每选一组因子出一行：<因子中文名> · <已选档中文名…> */
+  const pickLines = useMemo(() => {
+    if (!view) return [];
+    return view.cols
+      .map(c => {
+        const picks = view.marks.filter(m => m.x === c.x).map(m => m.display ?? m.tier ?? "");
+        if (!picks.length) return null;
+        const disp = railsOpt.find(r => r.name === c.rail)?.display ?? c.rail ?? "?";
+        return `${disp} · ${picks.join(" / ")}`;
+      })
+      .filter((x): x is string => !!x);
+  }, [view, railsOpt]);
+
+ const toggle = useCallback((x: number, tier: string) => {
     setCols(prev =>
       prev.map((c, i) =>
         i !== x
@@ -162,6 +175,7 @@ export function LabelEdit() {
       rule,
     };
 
+    setSaving(true);
     try {
       await saveLabelParams({ groups, labels: [...labels, newLabel] });
       showToast({ type: "success", title: "已保存", message: `${newLabel.display_name}（L${grade}）` });
@@ -172,6 +186,8 @@ export function LabelEdit() {
       void loadGraph();
     } catch (e) {
       showToast({ type: "error", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -228,18 +244,18 @@ export function LabelEdit() {
         </div>
 
         <div className="flex w-80 shrink-0 flex-col gap-2">
-          <div className="h-10 shrink-0" />
+          <div className="h-10 shrink-0 flex items-center justify-between gap-2">
+            <SubTitle>标签编辑结果</SubTitle>
+            <SaveButton isDirty={canSave} saving={saving} onClick={handleSave} text="生成并保存" />
+          </div>
           <ResultPanel
-            grade={grade}
             name={name}
             onName={setName}
             labelKey={labelKey}
             onKey={setLabelKey}
             group={groupName}
             onGroup={setGroupName}
-            treeLines={treeLines}
-            canSave={canSave}
-            onSave={handleSave}
+            pickLines={pickLines}
           />
         </div>
       </div>

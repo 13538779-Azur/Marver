@@ -1,75 +1,60 @@
 /**
  * pages/label_def/ResultPanel.tsx —— 果的定义面板：右侧独立一栏（非浮层）。
  *
- * 只做：收集人输入（中文名 / key / 组）、显示分级与结构树、触发保存。
- * 不做：拼树、算分级、取数、画布。
+ * 布局：三个输入在上；选因子后逐行出只读文字（左侧引导线 + 标准标签文字），默认无内容。
+ * 只做：收集人输入（Key / 中文名 / 组）、显示已选因子。
+ * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
-import { Target } from "lucide-react";
-import { Button, TextInput } from "@/widgets";
-import { CodeNote } from "../../../main/config/typography";
+import { TextInput } from "@/widgets";
+import { CodeLabel, ItemTitle } from "../../../main/config/typography";
 
 interface ResultPanelProps {
-  grade: number;
-  name: string;
-  onName: (v: string) => void;
   labelKey: string;
   onKey: (v: string) => void;
+  name: string;
+  onName: (v: string) => void;
   group: string;
   onGroup: (v: string) => void;
-  treeLines: string[];
-  canSave: boolean;
-  onSave: () => void;
+  /** 每选一组因子出一行；空数组时整块不渲染 */
+  pickLines: string[];
 }
 
 export function ResultPanel({
-  grade,
-  name,
-  onName,
   labelKey,
   onKey,
+  name,
+  onName,
   group,
   onGroup,
-  treeLines,
-  canSave,
-  onSave,
+  pickLines,
 }: ResultPanelProps) {
   return (
     <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-card/40 overflow-hidden">
-      <div className="h-10 shrink-0 flex items-center gap-2 px-3 border-b border-border/50">
-        <Target className="icon" />
-        <span className="type-item-title">{grade ? `果 · L${grade}` : "果"}</span>
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-auto p-3 flex flex-col gap-4">
+      <div className="flex-1 min-h-0 flex flex-col gap-4 p-4 overflow-auto">
         <label className="flex flex-col gap-1">
-          <span className="type-meta text-foreground">中文名</span>
-          <TextInput value={name} onChange={onName} placeholder="例：涨停且放量" />
-        </label>
-
-        <label className="flex flex-col gap-1">
-          <span className="type-meta text-foreground">英文 Key</span>
+          <ItemTitle>英文 Key</ItemTitle>
           <TextInput value={labelKey} onChange={onKey} placeholder="留空自动生成" />
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="type-meta text-foreground">分组</span>
+          <ItemTitle>中文名</ItemTitle>
+          <TextInput value={name} onChange={onName} placeholder="例：涨停且放量" />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <ItemTitle>分组</ItemTitle>
           <TextInput value={group} onChange={onGroup} placeholder="默认组" />
         </label>
 
-        <div className="pt-3 border-t border-border/50">
-          <div className="type-meta text-muted-foreground mb-1">结构树</div>
-          {treeLines.length ? (
-            <pre className="type-meta whitespace-pre-wrap font-mono leading-5 max-h-48 overflow-auto">
-              {treeLines.join("\n")}
-            </pre>
-          ) : (
-            <CodeNote>至少两列各点一个档，结构树才会出现。</CodeNote>
-          )}
-        </div>
-
-        <Button onClick={onSave} variant="primary" disabled={!canSave}>
-          生成并保存
-        </Button>
+        {pickLines.length > 0 && (
+          <div className="border-l border-border/60 pl-3 flex flex-col gap-2">
+            {pickLines.map((line, i) => (
+              <CodeLabel key={i} className="px-2 py-0.5 self-start">
+                {line}
+              </CodeLabel>
+            ))}
+          </div>
+        )}
       </div>
     </aside>
   );
