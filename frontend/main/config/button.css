@@ -38,7 +38,7 @@
   /* 图标按钮：方形，去最小宽 */
   .btn-icon {
     min-width: 0;
-    width: 28px;
+    width: var(--row);
     height: var(--row);
     padding: 0;
     justify-content: center;

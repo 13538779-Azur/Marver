@@ -19,7 +19,7 @@ export function MinusButton({
       icon={<Minus />}
       title={title}
       aria-label={title}
-      className="!p-0 w-8 h-8 inline-flex items-center justify-center"
+      className="btn-icon"
     />
   );
 }

@@ -26,7 +26,7 @@ const DOT_R = 6;
 /** 固定三格：前两格常驻，第三格可增删。列的 x = 0/1/2 落在各自格左边界 */
 export const SLOTS = 3;
 /** 图表左右边距，工具栏要用同一套数值才能对齐 */
-export const CANVAS_PAD = { left: 28, right: 24 };
+export const CANVAS_PAD = { left: 6, right: 6 };
 
 export type RailOption = { name: string; kind: string; rows: number; display: string };
 

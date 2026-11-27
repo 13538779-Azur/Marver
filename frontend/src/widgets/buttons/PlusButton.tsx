@@ -21,7 +21,7 @@ export function PlusButton({
       icon={<Plus />}
       title={text ? undefined : title}
       aria-label={title}
-      className={text ? "" : "!p-0 w-8 h-8 inline-flex items-center justify-center"}
+      className={text ? "" : "btn-icon"}
     >
       {text}
     </Button>

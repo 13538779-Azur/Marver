@@ -18,7 +18,7 @@ import { Dropdown, MinusButton, PlusButton, useToast } from "@/widgets";
 import { CodeNote, ItemTitle } from "../../../main/config/typography";
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
-import { CANVAS_PAD, LabelCanvas, type RailOption } from "./LabelCanvas";
+import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
@@ -196,13 +196,16 @@ export function LabelEdit() {
       <div className="flex flex-1 min-h-[360px] gap-3 px-4 pb-4">
         <div className="flex flex-1 min-w-0 flex-col gap-2">
           <div
-            className="grid grid-cols-3 h-10 items-center"
-            style={{ marginLeft: CANVAS_PAD.left, marginRight: CANVAS_PAD.right }}
+            className="grid items-center h-10"
+            style={{
+              gridTemplateColumns: "repeat(3, calc(33.3333% - 12px))",
+              columnGap: 12,
+            }}
           >
             {[0, 1, 2].map(slot => {
               const c = cols[slot];
               return (
-                <div key={slot} className={"min-w-0 " + (slot < 2 ? "pr-3" : "")}>
+                <div key={slot} className="min-w-0">
                   {c ? (
                     <div className="flex items-center gap-1 min-w-0">
                       <Dropdown
@@ -214,7 +217,9 @@ export function LabelEdit() {
                       {slot === 2 && <MinusButton onClick={() => remove(slot)} title="移除这一因" />}
                     </div>
                   ) : (
-                    <PlusButton onClick={add} disabled={cols.length >= MAX_COLS} />
+                    <div className="flex justify-end">
+                      <PlusButton onClick={add} disabled={cols.length >= MAX_COLS} />
+                    </div>
                   )}
                 </div>
               );
