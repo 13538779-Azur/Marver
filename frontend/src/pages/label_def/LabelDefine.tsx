@@ -8,7 +8,7 @@ import { PageHeader } from "../../containers/PageHeader";
 import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
-import { SaveButton, NumberInput, Checkbox, useToast, TabBar } from "@/widgets";
+import { Button, SaveButton, NumberInput, Checkbox, useToast, TabBar } from "@/widgets";
 import { ItemTitle } from "../../../main/config/typography";
 import {
   convertTurnover,
@@ -56,6 +56,7 @@ export function LabelDefine() {
   const [defVersion, setDefVersion] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [activeFam, setActiveFam] = useState<string>("");
+  const [activeSubKey, setActiveSubKey] = useState<string>("");
   const [groups, setGroups] = useState<EditGroup[]>([]);
   const [families, setFamilies] = useState<Families>({});
   const [subgroups, setSubgroups] = useState<Subgroup[]>([]);
@@ -119,6 +120,15 @@ export function LabelDefine() {
 
     return [...sections, ...orphans];
   }, [subgroups, activeGroups, activeFam]);
+
+  /** 子 tab：切族后自动对齐到该族第一个子组 */
+  useEffect(() => {
+    if (!activeSections.some(sec => sec.key === activeSubKey)) {
+      setActiveSubKey(activeSections[0]?.key ?? "");
+    }
+  }, [activeSections, activeSubKey]);
+
+  const curSection = activeSections.find(sec => sec.key === activeSubKey) ?? activeSections[0];
 
   const turnoverTimer = useRef<number | null>(null);
 
@@ -246,39 +256,53 @@ export function LabelDefine() {
       </div>
 
 
-      {activeSections.length > 0 ? (
-        <div className="space-y-6">
-          {activeSections.map(sec => (
-            <section key={sec.key} className="space-y-2">
-              <div className="text-xs font-bold text-muted-foreground px-1">{sec.title}</div>
-
-              {sec.rails.length > 1 ? (
-                <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${sec.rails.length}, minmax(0, 1fr))` }}>
-                  {sec.rails.map(rail => {
-                    const g = sec.groups.find(x => x.name === rail);
-                    return (
-                      <div key={rail} className="min-w-0">
-                        {g ? (
-                          <DataTable cols={COLS_NARROW} rows={toRows(g)} />
-                        ) : (
-                          <DataTable cols={COLS_NARROW} rows={[]} empty={`${rail} 暂无档位`} />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <DataTable
-                  cols={COLS_FULL}
-                  rows={sec.groups[0] ? toRows(sec.groups[0]) : []}
-                  empty="该组暂无档位"
-                />
-              )}
-            </section>
-          ))}
-        </div>
-      ) : (
+      {!curSection ? (
         <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
+      ) : (
+        <div className="space-y-4">
+          {activeSections.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {activeSections.map(sec => (
+                <Button
+                  key={sec.key}
+                  variant={curSection.key === sec.key ? "primary" : "secondary"}
+                  onClick={() => setActiveSubKey(sec.key)}
+                >
+                  {sec.title}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <section>
+            {curSection.rails.length > 1 ? (
+              <div
+                className="grid gap-3"
+                style={{ gridTemplateColumns: `repeat(${curSection.rails.length}, minmax(0, 1fr))` }}
+              >
+                {curSection.rails.map(rail => {
+                  const g = curSection.groups.find(x => x.name === rail);
+                  return (
+                    <div key={rail} className="min-w-0 space-y-1">
+                      <div className="text-[11px] text-muted-foreground px-1">{g?.display_name ?? rail}</div>
+                      {g ? (
+                        <DataTable cols={COLS_NARROW} rows={toRows(g)} />
+                      ) : (
+                        <DataTable cols={COLS_NARROW} rows={[]} empty={`${rail} 暂无档位`} />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <DataTable
+                cols={COLS_FULL}
+                rows={curSection.groups[0] ? toRows(curSection.groups[0]) : []}
+                empty="该组暂无档位"
+              />
+            )}
+          </section>
+        </div>
       )}
     </div>
   );
