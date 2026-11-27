@@ -8,7 +8,7 @@ import { PageHeader } from "../../containers/PageHeader";
 import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
-import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
+import { SaveButton, NumberInput, Checkbox, useToast, TabBar } from "@/widgets";
 import { ItemTitle } from "../../../main/config/typography";
 import {
   convertTurnover,
@@ -241,19 +241,11 @@ export function LabelDefine() {
       <PageHeader page="LabelDefine" describe={`当前版本：${defVersion || "无数据"}`} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {famTabs.map(f => (
-            <Button
-              key={f.key}
-              variant={activeFam === f.key ? "primary" : "secondary"}
-              onClick={() => setActiveFam(f.key)}
-            >
-              {f.label}
-            </Button>
-          ))}
-        </div>
+        <TabBar items={famTabs} value={activeFam} onChange={setActiveFam} />
         <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       </div>
+
+      <div className="border-b border-border/50" />
 
       {activeSections.length > 0 ? (
         <div className="space-y-6">
