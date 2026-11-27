@@ -13,25 +13,29 @@
   }
 
   /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
-  .hover:hover {
+  .hover:hover,
+.btn:not(:disabled):hover {
     background-color: var(--hover-bg, hsl(var(--border) / 0.5));
     color: var(--hover-fg, inherit);
   }
 
 
   /* 按下：与配色无关，统一压暗 */
-  .active:active {
+  .active:active,
+.btn:not(:disabled):active {
     filter: brightness(0.92);
   }
 
   /* 键盘焦点：双环，不依赖各组件自带 outline */
-  .focus:focus-visible {
+  .focus:focus-visible,
+.btn:focus-visible {
     outline: 2px solid hsl(var(--primary) / 0.6);
     outline-offset: 2px;
   }
 
   /* 禁用 */
   .disabled:disabled,
+.btn:disabled,
   .disabled[aria-disabled="true"] {
     opacity: 0.4;
     cursor: not-allowed;
