@@ -245,7 +245,6 @@ export function LabelDefine() {
         <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       </div>
 
-      <div className="border-b border-border/50" />
 
       {activeSections.length > 0 ? (
         <div className="space-y-6">
