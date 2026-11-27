@@ -50,10 +50,10 @@ export const PAGES = {
     nav: "标签编辑", title: "标签编辑", describe: "复合标签组装",
     component: lazy(() => import("@/pages/label_def/LabelEdit").then(m => ({ default: m.LabelEdit }))),
   },
-  ArchitectTreePage: {
+  AssetsTree: {
     route: "/architect-tree", group: "asset",
     nav: "现状盘点", title: "现状盘点", describe: "磁盘事实的唯一视图",
-    component: lazy(() => import("@/pages/architect_tree/ArchitectTreePage").then(m => ({ default: m.ArchitectTreePage }))),
+    component: lazy(() => import("@/pages/architect_tree/AssetsTree").then(m => ({ default: m.AssetsTree }))),
   },
   AssetRebuild: {
     route: "/settings/asset-rebuild", group: "asset",

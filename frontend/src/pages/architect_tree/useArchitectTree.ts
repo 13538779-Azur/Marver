@@ -2,7 +2,7 @@
  * 架构树数据（architect_tree 页私有）
  * 唯一职责：拉取遍历结果并做前端展示过滤
  */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { serviceArchitectTree } from "@/services/serviceArchitectTree";
 import { useToast } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
@@ -66,6 +66,8 @@ export function useArchitectTree() {
       setLoadingTreeData(false);
     }
   }, [fetchTree, showToast]);
+
+  useEffect(() => { void fetchTree(); }, [fetchTree]);
 
   return { treeData, loadingTreeData, fetchTree, rebuildTree };
 }

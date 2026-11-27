@@ -1,43 +1,45 @@
 /**
- * 基础事实 / 架构树 —— 独立页面
- * 只做：遍历结果的可视化（架构树的唯一落点）
- * 数据：useArchitectTree 提供树，useTaskBoard 提供节点状态（只读）
+ * 基础事实 / 资产树 —— 页面容器
+ * 只做：布局与组装。取数下沉到 use，树由 ArchitectTree 纯渲染。
  */
 import { useEffect } from "react";
-import { PageHeader } from "@/containers/PageHeader";
 import { RefreshButton } from "@/widgets";
 import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
+import { useFrontendProblem } from "@/pages/architect_tree/useFrontendProblem";
 import { useTaskBoard } from "@/pages/asset_rebuild/useTaskBoard";
 import { useActiveTask } from "@/hooks/useActiveTask";
 
-export function ArchitectTreePage() {
-  const { treeData, loadingTreeData, fetchTree } = useArchitectTree();
+export function AssetsTree() {
+  const { treeData, loadingTreeData, rebuildTree } = useArchitectTree();
+  const { loading: loadingProblem, fetchProblem } = useFrontendProblem();
   const taskBoard = useTaskBoard();
   const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
 
   useEffect(() => {
-    fetchTree();
     taskBoard.fetchBoardData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="page">
-      <PageHeader page="ArchitectTreePage" />
+      <div className="page-head">
+        <h2 className="text-fg-1 font-medium">资产树</h2>
+      </div>
 
       <div className="page-bar">
         <div className="pb-1 flex items-center min-h-[36px]">
-          <RefreshButton loading={loadingTreeData} onClick={fetchTree} />
+          <RefreshButton loading={loadingTreeData} onClick={rebuildTree} />
+        </div>
+        <div className="pb-1 flex items-center min-h-[36px] gap-2">
+          <RefreshButton loading={loadingProblem} onClick={fetchProblem} />
         </div>
       </div>
 
       <ArchitectTree
         treeData={treeData}
         taskData={activeTaskComputed.viewTaskData}
-        onAction={(path, action) => {
-          taskBoard.updateActiveTaskState(action, path);
-        }}
+        onAction={(path, action) => { taskBoard.updateActiveTaskState(action, path); }}
         getMenuOptions={taskBoard.getArchitectMenuOptions}
       />
     </div>
