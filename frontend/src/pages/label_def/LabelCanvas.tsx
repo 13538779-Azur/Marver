@@ -4,47 +4,32 @@
  * 只做
  *   把 graphToLadder 的 LadderView 画出来；把"点了一下某个档"上抛给调用方。
  * 不做
- *   不持有列状态、不拼规则树、不保存、不取数。
+ *   不持有列状态、不拼规则树、不保存、不取数、不放任何控件（列选择与增删在页面工具条）。
  *
  * 几何
- *   横向：一因一列（≤4）+ 果 = 最多 5 列。左右边缘固定，列位按列数等分，
- *         档位线（yAxis splitLine）左端对齐第一列、右端对齐果列，不越界。
+ *   横向：一因一列（≤3）+ 果 = 最多 5 列。左右边缘固定，列位按列数等分，
+ *         档位线左端对齐第一列、右端对齐果列，不越界。
  *   纵向：13 行封顶，所有列同一行距、顶部对齐。
- *   线：逐列推进，最后一列才收果（由 graphToLadder 给出）。
- *
- * 颜色暂用占位常量，令牌化留到最后统一处理（TODO: token）。
  */
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
-import { Dropdown } from "@/widgets";
 import type { LadderView } from "./graphToLadder";
 import { chartToken, tierColor } from "./chartTokens";
 
-/**
- * 档位取色统一走令牌
- */
+/** 档位取色统一走令牌 */
 function pointColor(slot: number | null): string {
   if (slot === null) return chartToken.muted();
   return tierColor(slot);
 }
 
-/** 列头与 ECharts grid 共用：左端=第一列，右端=果列；右侧留出抽屉宽度 w-64 + 果文字 */
-/** 所有圆点统一半径 */
 const DOT_R = 6;
 const PAD_L = 28;
-const PAD_R = 330;
-const COL_W = 150;
 
-export type RailOption = { name: string; kind: string; rows: number; /** 中文名，列头显示 */ display: string };
+export type RailOption = { name: string; kind: string; rows: number; display: string };
 
 interface LabelCanvasProps {
   view: LadderView | null;
-  rails: RailOption[];
-  canAdd: boolean;
   onToggle?: (x: number, tier: string) => void;
-  onAdd?: () => void;
-  onRemove?: (x: number) => void;
-  onSwitch?: (x: number, rail: string) => void;
 }
 
 type Item = {
@@ -58,18 +43,11 @@ type Item = {
   to?: [number, number];
 };
 
-export function LabelCanvas({
-  view,
-  rails,
-  canAdd,
-  onToggle,
-  onAdd,
-  onRemove,
-  onSwitch,
-}: LabelCanvasProps) {
+export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const dataRef = useRef<Item[]>([]);
+  const padR = useRef(24);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -85,7 +63,6 @@ export function LabelCanvas({
 
     const data: Item[] = [];
 
-    // 线先入，点后入，保证点压在线之上
     for (const l of view.lines) {
       data.push({ value: [l.from.x, l.from.y], kind: "line", to: [l.to.x, l.to.y] });
     }
@@ -102,17 +79,11 @@ export function LabelCanvas({
       });
     }
 
-    // 因是已有标签：该列只放一个节点
     for (const m of view.marks) {
       if (m.tier) continue;
       data.push({ value: [m.x, m.y], kind: "ref", text: m.display ?? "" });
     }
 
-    data.push({
-      value: [view.result.x, view.result.y],
-      kind: "result",
-      text: `${view.result.display || "果"} ${view.result.grade ? "L" + view.result.grade : "L-"}`,
-    });
     dataRef.current = data;
 
     const renderItem = (_params: echarts.CustomSeriesRenderItemParams, api: echarts.CustomSeriesRenderItemAPI) => {
@@ -177,15 +148,11 @@ export function LabelCanvas({
       };
     };
 
-    // 轴只给实际列（因 + 果），boundaryGap:false → 首列贴左边界、果列贴右边界，列间等分
-    const axisData = [
-      ...view.cols.map(col => (col.ref ? col.display || "标签" : col.rail || "?")),
-      "果",
-    ];
+    const axisData = view.cols.map(col => (col.ref ? col.display || "标签" : col.rail || "?"));
 
     const option = {
       animation: false,
-      grid: { left: PAD_L, right: PAD_R, top: 16, bottom: 16 },
+      grid: { left: PAD_L, right: padR.current, top: 16, bottom: 16 },
       xAxis: {
         type: "category" as const,
         data: axisData,
@@ -206,12 +173,7 @@ export function LabelCanvas({
         splitLine: { show: true, lineStyle: { color: chartToken.grid(), type: "dashed" as const, opacity: 0.6 } },
       },
       series: [
-        {
-          type: "custom" as const,
-          renderItem,
-          data,
-          encode: { x: 0, y: 1 },
-        },
+        { type: "custom" as const, renderItem, data, encode: { x: 0, y: 1 } },
       ],
     };
 
@@ -235,67 +197,8 @@ export function LabelCanvas({
     };
   }, []);
 
-  // 列头与图内列位同一套百分比：首列贴左、其余居中于列位
-  const cols = view?.cols ?? [];
-  const n = cols.length + 1;
-  const pct = (i: number) => (n > 1 ? (i * 100) / (n - 1) : 50);
-
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card/40">
-      {/* ── 列头：组选择 / 增删，落在与图内相同的列位上 ── */}
-      <div className="relative h-9 shrink-0 mt-2" style={{ marginLeft: PAD_L, marginRight: PAD_R }}>
-        {cols.map((col, i) => (
-          <div
-            key={`col-${col.x}`}
-            className="absolute top-0"
-            style={{ left: `${pct(i)}%`, transform: i === 0 ? "none" : "translateX(-50%)" }}
-          >
-            {col.ref ? (
-              <div className="text-xs text-[#94a3b8] truncate" style={{ width: COL_W }}>
-                {col.display || col.rail}
-              </div>
-            ) : (
-              <div className="flex items-center gap-1" style={{ width: COL_W }}>
-                <Dropdown
-                  className="w-full"
-                  value={col.rail || ""}
-                  onChange={v => onSwitch?.(col.x, v)}
-                  options={rails.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
-                />
-                {onRemove && cols.length > 2 && (
-                  <button
-                    type="button"
-                    onClick={() => onRemove(col.x)}
-                    className="text-xs text-[#64748b] hover:text-[#94a3b8] px-1"
-                    title="移除这一因"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
-
-        {onAdd && cols.length < 4 && (
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={!canAdd}
-            className="absolute top-0 h-8 rounded border border-border/50 text-xs text-[#94a3b8] disabled:opacity-40"
-            style={{
-              left: `${pct(cols.length)}%`,
-              width: COL_W,
-              transform: cols.length === 0 ? "none" : "translateX(-50%)",
-            }}
-            title="新增一因"
-          >
-            + 新增
-          </button>
-        )}
-      </div>
-
-      {/* ── 画布：高度由父容器决定 ── */}
       <div ref={boxRef} className="min-h-0 w-full flex-1" />
     </div>
   );

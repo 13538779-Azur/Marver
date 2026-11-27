@@ -14,7 +14,7 @@
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader } from "@/containers/PageHeader";
-import { useToast } from "@/widgets";
+import { Button, Dropdown, useToast } from "@/widgets";
 import { CodeNote } from "../../../main/config/typography";
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
@@ -23,7 +23,7 @@ import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLa
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
 
-const MAX_COLS = 4;
+const MAX_COLS = 3;
 
 export function LabelEdit() {
   const { showToast } = useToast();
@@ -192,17 +192,32 @@ export function LabelEdit() {
         </CodeNote>
       </div>
 
-      {/* 画布区：与 WorkFlow 同构——铺满 flex-1，右侧抽屉浮在其上 */}
-      <div className="relative flex flex-1 min-h-[360px]">
-        <LabelCanvas
-          view={view}
-          rails={railsOpt}
-          canAdd={cols.length < MAX_COLS}
-          onToggle={toggle}
-          onAdd={add}
-          onRemove={remove}
-          onSwitch={switchRail}
-        />
+      {/* 工具条：列选择与增删，全部在画布之外 */}
+      <div className="flex flex-wrap items-center gap-3 px-4 py-2 border-b border-border/50">
+        {cols.map((c, i) => (
+          <div key={`col-${i}`} className="flex items-center gap-1">
+            <span className="text-xs text-muted-foreground">因{i + 1}</span>
+            <Dropdown
+              className="w-44"
+              value={c.rail}
+              onChange={v => switchRail(i, v)}
+              options={railsOpt.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
+            />
+            {cols.length > 2 && (
+              <Button variant="secondary" onClick={() => remove(i)} title="移除这一因">
+                ×
+              </Button>
+            )}
+          </div>
+        ))}
+        <Button variant="secondary" onClick={add} disabled={cols.length >= MAX_COLS}>
+          + 新增一因
+        </Button>
+      </div>
+
+      {/* 两栏：画布（因）+ 结果面板（果） */}
+      <div className="flex flex-1 min-h-[360px] gap-3 px-4 pb-4">
+        <LabelCanvas view={view} onToggle={toggle} />
         <ResultPanel
           grade={grade}
           name={name}

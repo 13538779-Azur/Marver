@@ -133,8 +133,14 @@ export function LabelDefine() {
   const syncSiblings = (prev: EditGroup[], groupName: string, rowIndex: number, val: number | null): EditGroup[] => {
     const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
     const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
-    if (PRICE_GROUPS.includes(groupName) || SHADOW_GROUPS.includes(groupName)) {
-      const peers = PRICE_GROUPS.includes(groupName) ? PRICE_GROUPS : SHADOW_GROUPS;
+    /** 三条 ratio：同一档位阈值联动（行序对齐，不走后端换算） */
+    const RATIO_GROUPS = ["kline_body_ratio", "upper_shadow_ratio", "lower_shadow_ratio"];
+    if (PRICE_GROUPS.includes(groupName) || SHADOW_GROUPS.includes(groupName) || RATIO_GROUPS.includes(groupName)) {
+      const peers = PRICE_GROUPS.includes(groupName)
+        ? PRICE_GROUPS
+        : SHADOW_GROUPS.includes(groupName)
+          ? SHADOW_GROUPS
+          : RATIO_GROUPS;
       return prev.map(g => peers.includes(g.name)
         ? { ...g, rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: val } : r)) }
         : g);
