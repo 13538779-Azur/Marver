@@ -196,34 +196,32 @@ export function LabelEdit() {
       <div className="flex flex-1 min-h-[360px] gap-3 px-4 pb-4">
         <div className="flex flex-1 min-w-0 flex-col gap-2">
           <div
-            className="grid items-center h-10"
-            style={{
-              gridTemplateColumns: "repeat(3, calc(33.3333% - 12px))",
-              columnGap: 12,
-            }}
+            className="relative grid grid-cols-3 h-10 items-center"
           >
             {[0, 1, 2].map(slot => {
               const c = cols[slot];
               return (
-                <div key={slot} className="min-w-0">
-                  {c ? (
-                    <div className="flex items-center gap-1 min-w-0">
-                      <Dropdown
-                        className="w-full min-w-0"
-                        value={c.rail}
-                        onChange={v => switchRail(slot, v)}
-                        options={railsOpt.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
-                      />
-                      {slot === 2 && <MinusButton onClick={() => remove(slot)} title="移除这一因" />}
-                    </div>
-                  ) : (
-                    <div className="flex justify-end">
-                      <PlusButton onClick={add} disabled={cols.length >= MAX_COLS} />
-                    </div>
+                <div key={slot} className="min-w-0 pr-9">
+                  {c && (
+                    <Dropdown
+                      className="w-full min-w-0"
+                      value={c.rail}
+                      onChange={v => switchRail(slot, v)}
+                      options={railsOpt.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
+                    />
                   )}
                 </div>
               );
             })}
+
+            {/* 右边缘：满三列给 -，否则给 +（互斥） */}
+            <div className="absolute right-0 top-1/2 -translate-y-1/2">
+              {cols.length >= MAX_COLS ? (
+                <MinusButton onClick={() => remove(2)} title="移除这一因" />
+              ) : (
+                <PlusButton onClick={add} />
+              )}
+            </div>
           </div>
 
           <LabelCanvas view={view} onToggle={toggle} />
