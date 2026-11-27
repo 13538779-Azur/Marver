@@ -1,16 +1,15 @@
 /**
- * pages/label_def/LabelDefine.tsx —— 标签定义页：按族分 tab，族内按 order 排组。
+ * pages/label_def/LabelDefine.tsx —— 标签定义页：族 tab → 子组标题 → 标准表格。
  *
- * 依赖方向
- *   services/serviceLabels ← 唯一网络出口（params / save）
- * 本页只做：装载、就地编辑（价格组与影线组联动、换手率两式互算）、保存
- * 本页不写：fetch、URL、返回壳解包、族名、组名、顺序（全部来自定义文件）
+ *   services/serviceLabels ← 唯一网络出口（params / save / convert）
+ *   containers/DataTable   ← 唯一表格实现（本页不再手写 table）
  */
 import { PageHeader } from "../../containers/PageHeader";
+import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, SaveButton, NumberInput, Checkbox, useToast } from "@/widgets";
-import { CodeLabel, CodeMain, ItemTitle } from "../../../main/config/typography";
+import { ItemTitle } from "../../../main/config/typography";
 import {
   convertTurnover,
   getLabelParams,
@@ -19,13 +18,11 @@ import {
   type LabelParamRow,
 } from "@/services/serviceLabels";
 
-/** 本页可编辑形状：每档必有 param_num / enabled，组必有中文名与顺序 */
 type EditRow = LabelParamRow;
 type EditGroup = LabelParamGroup & { name: string; display_name: string; order: number; rows: EditRow[] };
-
 type Families = Record<string, { display_name?: string; order?: number }>;
+type Subgroup = { key: string; family: string; display_name?: string; order?: number; rails: string[] };
 
-/** 传输形状 → 可编辑形状，只在这一处转换 */
 const toEditGroups = (gs: LabelParamGroup[]): EditGroup[] =>
   gs.map(g => ({
     ...g,
@@ -39,6 +36,19 @@ const toEditGroups = (gs: LabelParamGroup[]): EditGroup[] =>
     })),
   }));
 
+const COLS_FULL: DataCol[] = [
+  { key: "name", label: "中文名", width: "1fr" },
+  { key: "key", label: "Key", width: "200px", token: true },
+  { key: "value", label: "阈值", width: "120px" },
+  { key: "enabled", label: "启用", width: "72px" },
+];
+
+const COLS_NARROW: DataCol[] = [
+  { key: "name", label: "中文名", width: "1fr" },
+  { key: "value", label: "阈值", width: "84px" },
+  { key: "enabled", label: "启用", width: "52px" },
+];
+
 export function LabelDefine() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,14 +58,19 @@ export function LabelDefine() {
   const [activeFam, setActiveFam] = useState<string>("");
   const [groups, setGroups] = useState<EditGroup[]>([]);
   const [families, setFamilies] = useState<Families>({});
+  const [subgroups, setSubgroups] = useState<Subgroup[]>([]);
+
+  const applyData = (d: Awaited<ReturnType<typeof getLabelParams>>) => {
+    setGroups(toEditGroups(d.groups || []));
+    setFamilies(d.families || {});
+    setSubgroups((d as { subgroups?: Subgroup[] }).subgroups ?? []);
+    setDefVersion(d.defVersion ?? "");
+  };
 
   useEffect(() => {
     (async () => {
       try {
-        const d = await getLabelParams();
-        setGroups(toEditGroups(d.groups || []));
-        setFamilies(d.families || {});
-        setDefVersion(d.defVersion ?? "");
+        applyData(await getLabelParams());
       } catch (e) {
         showToast({ type: "error", title: "加载失败", message: e instanceof Error ? e.message : "未知错误" });
       } finally {
@@ -64,7 +79,6 @@ export function LabelDefine() {
     })();
   }, [showToast]);
 
-  /** tab = 族，只出数据里真实存在的族，按 families.order 排 */
   const famTabs = useMemo(() => {
     const present = new Set(groups.map(g => g.kind ?? ""));
     return Object.entries(families)
@@ -77,7 +91,6 @@ export function LabelDefine() {
     if (!activeFam && famTabs.length) setActiveFam(famTabs[0].key);
   }, [famTabs, activeFam]);
 
-  /** 族内按 order 排；顺序来自数据，不写死 */
   const activeGroups = useMemo(
     () => groups
       .filter(g => (g.kind ?? "") === activeFam)
@@ -86,9 +99,29 @@ export function LabelDefine() {
     [groups, activeFam],
   );
 
+  const activeSections = useMemo(() => {
+    const sgs = subgroups
+      .filter(s => s.family === activeFam)
+      .slice()
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+
+    const sections = sgs.map(s => ({
+      key: s.key,
+      title: s.display_name ?? s.key,
+      rails: s.rails ?? [],
+      groups: activeGroups.filter(g => (g.subgroup ?? g.name) === s.key),
+    }));
+
+    const covered = new Set(sections.flatMap(s => s.groups.map(g => g.name)));
+    const orphans = activeGroups
+      .filter(g => !covered.has(g.name))
+      .map(g => ({ key: g.name, title: g.display_name, rails: [g.name], groups: [g] }));
+
+    return [...sections, ...orphans];
+  }, [subgroups, activeGroups, activeFam]);
+
   const turnoverTimer = useRef<number | null>(null);
 
-  /** 同索引改值：价格四组 / 影线两组仍就地同步（业务约定，非通用联动） */
   const syncSiblings = (prev: EditGroup[], groupName: string, rowIndex: number, val: number | null): EditGroup[] => {
     const PRICE_GROUPS = ["close_pct", "open_pct", "high_pct", "low_pct"];
     const SHADOW_GROUPS = ["upper_shadow", "lower_shadow"];
@@ -103,7 +136,6 @@ export function LabelDefine() {
       : g);
   };
 
-  /** 换手率两组档名不同名（daily / ma5 后缀不同），只能按行序写对侧 */
   const writePeerByIndex = (prev: EditGroup[], groupName: string, rowIndex: number, val: number | null): EditGroup[] =>
     prev.map(g => g.name === groupName
       ? { ...g, rows: g.rows.map((r, i) => (i === rowIndex ? { ...r, param_num: val } : r)) }
@@ -162,8 +194,7 @@ export function LabelDefine() {
     try {
       const { defVersion: v } = await saveLabelParams({ groups: formattedGroups });
       const d = await getLabelParams();
-      setGroups(toEditGroups(d.groups || []));
-      setFamilies(d.families || {});
+      applyData(d);
       setDefVersion(v ?? d.defVersion ?? "");
       setIsDirty(false);
       showToast({ type: "success", title: "保存成功", message: `生成版本: ${v ?? "未知"}` });
@@ -173,6 +204,29 @@ export function LabelDefine() {
       setSaving(false);
     }
   };
+
+  const toRows = (group: EditGroup): DataRow[] =>
+    group.rows.map(row => ({
+      id: row.key,
+      cells: {
+        name: <ItemTitle>{row.display_name || row.key}</ItemTitle>,
+        key: row.key,
+        value: group.side !== "fact" ? (
+          <NumberInput
+            value={row.param_num ?? null}
+            onChange={(val: number | null) => handleNumChange(group.name, row.key, val)}
+          />
+        ) : null,
+        enabled: (
+          <div className="w-full flex justify-center">
+            <Checkbox
+              checked={row.enabled === 1}
+              onChange={checked => handleEnabledChange(group.name, row.key, checked)}
+            />
+          </div>
+        ),
+      },
+    }));
 
   if (loading) {
     return (
@@ -184,12 +238,9 @@ export function LabelDefine() {
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
-      <PageHeader
-        page="LabelDefine"
-        describe={`当前版本：${defVersion || "无数据"}`}
-      />
+      <PageHeader page="LabelDefine" describe={`当前版本：${defVersion || "无数据"}`} />
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {famTabs.map(f => (
             <Button
@@ -204,52 +255,39 @@ export function LabelDefine() {
         <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       </div>
 
-      {activeGroups.length > 0 ? (
+      {activeSections.length > 0 ? (
         <div className="space-y-6">
-          {activeGroups.map(group => (
-            <div key={group.name} className="border border-border/50 rounded-lg overflow-hidden bg-card">
-              <div className="bg-muted/10 px-4 py-2 font-bold text-xs text-[#94a3b8] border-b border-border/50">
-                {group.display_name}
-              </div>
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-muted/20 border-b border-border/50 text-xs">
-                  <tr>
-                    <th className="py-3 px-4 w-[180px] font-normal text-[#94a3b8]"><CodeLabel>中文名</CodeLabel></th>
-                    <th className="py-3 px-4 w-[200px] font-normal text-[#94a3b8]"><CodeLabel>Key</CodeLabel></th>
-                    <th className="py-3 px-4 w-[150px] font-normal text-[#94a3b8]"><CodeLabel>阈值 (Value)</CodeLabel></th>
-                    <th className="py-3 px-4 w-[80px] text-center"><CodeLabel>启用</CodeLabel></th>
-                  </tr>
-                </thead>
-                <tbody className="text-xs">
-                  {group.rows.map(row => (
-                    <tr key={row.key} className="border-b border-border/20 hover:bg-muted/10 transition-colors">
-                      <td className="py-2 px-4"><ItemTitle>{row.display_name || row.key}</ItemTitle></td>
-                      <td className="py-2 px-4"><CodeMain>{row.key}</CodeMain></td>
-                      <td className="py-2 px-4">
-                        {group.side !== "fact" && (
-                          <NumberInput
-                            value={row.param_num ?? null}
-                            onChange={(val: number | null) => handleNumChange(group.name, row.key, val)}
-                          />
+          {activeSections.map(sec => (
+            <section key={sec.key} className="space-y-2">
+              <div className="text-xs font-bold text-muted-foreground px-1">{sec.title}</div>
+
+              {sec.rails.length > 1 ? (
+                <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${sec.rails.length}, minmax(0, 1fr))` }}>
+                  {sec.rails.map(rail => {
+                    const g = sec.groups.find(x => x.name === rail);
+                    return (
+                      <div key={rail} className="min-w-0">
+                        {g ? (
+                          <DataTable cols={COLS_NARROW} rows={toRows(g)} />
+                        ) : (
+                          <DataTable cols={COLS_NARROW} rows={[]} empty={`${rail} 暂无档位`} />
                         )}
-                      </td>
-                      <td className="py-2 px-4 text-center">
-                        <Checkbox
-                          checked={row.enabled === 1}
-                          onChange={checked => handleEnabledChange(group.name, row.key, checked)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <DataTable
+                  cols={COLS_FULL}
+                  rows={sec.groups[0] ? toRows(sec.groups[0]) : []}
+                  empty="该组暂无档位"
+                />
+              )}
+            </section>
           ))}
         </div>
       ) : (
-        <div className="p-10 text-center text-[#94a3b8] bg-muted/5 border border-dashed rounded-lg">
-          该族下暂无可编辑的组。
-        </div>
+        <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
       )}
     </div>
   );

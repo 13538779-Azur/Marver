@@ -1,19 +1,21 @@
 /**
  * pages/label_def/useLabelParams.ts —— 定义域读模型：只读，不写不存。
  *
- * 只做：装载 groups / labels / def_version，暴露 loading / error / reload。
- * 不做：保存（那是 serviceLabels.saveLabelParams）、就地编辑（那是 LabelDefine 的可变 state）。
- * 消费者：LabelEdit（算分级、存后回读）。
+ * 只做：装载 groups / subgroups / families / labels / def_version，暴露 loading / error / reload。
+ * 不做：保存（serviceLabels.saveLabelParams）、就地编辑（LabelDefine 的可变 state）。
  */
 import { useCallback, useEffect, useState } from "react";
 import {
   getLabelParams,
   type LabelParamGroup,
   type LabelParamItem,
+  type SubgroupEntry,
 } from "@/services/serviceLabels";
 
 export type LabelParamsView = {
   groups: LabelParamGroup[];
+  subgroups: SubgroupEntry[];
+  families: Record<string, { display_name?: string; order?: number }>;
   labels: LabelParamItem[];
   defVersion: string | null;
   loading: boolean;
@@ -23,6 +25,8 @@ export type LabelParamsView = {
 
 export function useLabelParams(): LabelParamsView {
   const [groups, setGroups] = useState<LabelParamGroup[]>([]);
+  const [subgroups, setSubgroups] = useState<SubgroupEntry[]>([]);
+  const [families, setFamilies] = useState<Record<string, { display_name?: string; order?: number }>>({});
   const [labels, setLabels] = useState<LabelParamItem[]>([]);
   const [defVersion, setDefVersion] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,6 +37,8 @@ export function useLabelParams(): LabelParamsView {
     try {
       const d = await getLabelParams();
       setGroups(d.groups || []);
+      setSubgroups(d.subgroups || []);
+      setFamilies(d.families || {});
       setLabels(d.labels || []);
       setDefVersion(d.defVersion ?? null);
       setError(null);
@@ -47,5 +53,5 @@ export function useLabelParams(): LabelParamsView {
     void load();
   }, [load]);
 
-  return { groups, labels, defVersion, loading, error, reload: load };
+  return { groups, subgroups, families, labels, defVersion, loading, error, reload: load };
 }

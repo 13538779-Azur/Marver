@@ -1,18 +1,40 @@
 /**
  * pages/label_def/LabelResult.tsx —— 标签结果页（过渡页，只读）。
  *
- * 只做：展示已保存的标签清单（Key / 中文名）。
- * 不做：跑数据、编辑、保存、删除。分组与分级等“编辑一批”时才需要的信息，后续再加。
+ * 只做：按 族 → 子组 → rail 三层展示已保存的定义；多 rail 子组（kline_ratio）并排。
+ * 不做：跑数据、编辑、保存、删除。
  */
 import { PageHeader } from "@/containers/PageHeader";
 import { CodeNote } from "../../../main/config/typography";
 import { useLabelParams } from "./useLabelParams";
+import type { LabelParamGroup } from "@/services/serviceLabels";
 
-const ROW = "grid grid-cols-[1fr_2fr] gap-3 px-3 py-2";
+const CARD = "inline-flex items-center gap-2 rounded border border-border/50 bg-card px-2 py-1";
+
+function RailCard({ group, name }: { group?: LabelParamGroup; name: string }) {
+  if (!group) {
+    return (
+      <span className={`${CARD} opacity-60`} title="该 rail 尚未定义">
+        <span className="font-mono text-xs">{name}</span>
+        <span className="type-meta text-muted-foreground">未定义</span>
+      </span>
+    );
+  }
+  return (
+    <span className={`${CARD} border-border/70`}>
+      <span className="type-meta">{group.display_name || group.name}</span>
+      <span className="font-mono text-xs text-muted-foreground">{(group.rows || []).length} 档</span>
+    </span>
+  );
+}
 
 export function LabelResult() {
-  const { labels, defVersion, loading, error, reload } = useLabelParams();
-  const rows = labels || [];
+  const { groups, subgroups, families, defVersion, loading, error, reload } = useLabelParams();
+
+  const famKeys = Object.keys(families).sort(
+    (a, b) => (families[a]?.order ?? 99) - (families[b]?.order ?? 99),
+  );
+  const groupOf = (name: string) => groups.find(g => g.name === name);
 
   return (
     <div className="p-6 max-w-[1100px] mx-auto space-y-6">
@@ -25,22 +47,41 @@ export function LabelResult() {
         </div>
       )}
 
-      {!loading && !rows.length && <CodeNote>尚未在标签编辑页生成标签。</CodeNote>}
+      {!loading && !famKeys.length && <CodeNote>尚无定义数据。</CodeNote>}
 
-      {!!rows.length && (
-        <div className="bg-card border border-border/50 rounded-lg overflow-hidden">
-          <div className={`${ROW} type-meta text-muted-foreground border-b border-border/50`}>
-            <span>Key</span>
-            <span>中文名</span>
-          </div>
-          {rows.map(item => (
-            <div key={item.key} className={`${ROW} type-meta border-b border-border/40 last:border-0`}>
-              <span className="font-mono text-xs truncate">{item.key}</span>
-              <span className="truncate">{item.display_name || "—"}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {famKeys.map(fam => {
+        const subs = subgroups
+          .filter(s => s.family === fam)
+          .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+        const loose = groups.filter(g => g.kind === fam && !g.subgroup);
+
+        return (
+          <section key={fam} className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
+            <div className="type-item-title">{families[fam]?.display_name || fam}</div>
+
+            {subs.map(sub => (
+              <div key={sub.key} className="space-y-1.5">
+                <div className="type-meta text-muted-foreground">{sub.display_name || sub.key}</div>
+                <div className="flex flex-wrap gap-2">
+                  {sub.rails.map(rail => (
+                    <RailCard key={rail} name={rail} group={groupOf(rail)} />
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {!!loose.length && (
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap gap-2">
+                  {loose.map(g => (
+                    <RailCard key={g.name} name={g.name || ""} group={g} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

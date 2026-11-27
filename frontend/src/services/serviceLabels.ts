@@ -93,6 +93,8 @@ export interface LabelParamRow {
 
 export interface LabelParamGroup {
   name?: string;
+  /** 子组 key（subgroups[].key）；无则直挂在族下 */
+  subgroup?: string;
   /** 业务族 */
   kind?: string;
   /** 档位形状：both / up_only / fact */
@@ -104,6 +106,16 @@ export interface LabelParamGroup {
   key?: string;
   display_name?: string;
   rows?: LabelParamRow[];
+}
+
+export interface SubgroupEntry {
+  key: string;
+  /** 所属业务族：price / kline / volume / boolean */
+  family: string;
+  display_name?: string;
+  order?: number;
+  /** 子组内的 rail 名；多于一个即并排展示（如 kline_ratio） */
+  rails: string[];
 }
 
 export interface LabelParamItem {
@@ -118,6 +130,8 @@ export interface LabelParamItem {
 export interface LabelParamsData {
   groups: LabelParamGroup[];
   labels: LabelParamItem[];
+  /** 子组清单：族 → 子组 → rail 列表（含尚无成员的子组） */
+  subgroups: SubgroupEntry[];
   /** 族的口径：中文名 + 顺序（定义文件 payload.families） */
   families: Record<string, { display_name?: string; order?: number }>;
 }
