@@ -18,7 +18,7 @@ import { Dropdown, MinusButton, PlusButton, useToast } from "@/widgets";
 import { CodeNote, ItemTitle } from "../../../main/config/typography";
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
-import { LabelCanvas, type RailOption } from "./LabelCanvas";
+import { CANVAS_PAD, LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
 import { hubToNode, combine, gradeOf, treeText, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
@@ -192,39 +192,53 @@ export function LabelEdit() {
         </CodeNote>
       </div>
 
-      {/* 工具条：占满整行，+ 右对齐 */}
-      <div className="flex flex-wrap items-center gap-3 px-4 pt-1">
-        {cols.map((c, i) => (
-          <div key={`col-${i}`} className="flex items-center gap-1">
-            <Dropdown
-              className="w-44"
-              value={c.rail}
-              onChange={v => switchRail(i, v)}
-              options={railsOpt.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
-            />
-            {cols.length > 2 && <MinusButton onClick={() => remove(i)} title="移除这一因" />}
-          </div>
-        ))}
-        <div className="ml-auto">
-          <PlusButton onClick={add} disabled={cols.length >= MAX_COLS} />
-        </div>
-      </div>
-
-      {/* 两栏：画布（因）+ 结果面板（果） */}
+      {/* 左栏=工具条+画布，右栏=面板（顶部同高占位，保持与画布对齐） */}
       <div className="flex flex-1 min-h-[360px] gap-3 px-4 pb-4">
-        <LabelCanvas view={view} onToggle={toggle} />
-        <ResultPanel
-          grade={grade}
-          name={name}
-          onName={setName}
-          labelKey={labelKey}
-          onKey={setLabelKey}
-          group={groupName}
-          onGroup={setGroupName}
-          treeLines={treeLines}
-          canSave={canSave}
-          onSave={handleSave}
-        />
+        <div className="flex flex-1 min-w-0 flex-col gap-2">
+          <div
+            className="grid grid-cols-3 h-10 items-center"
+            style={{ marginLeft: CANVAS_PAD.left, marginRight: CANVAS_PAD.right }}
+          >
+            {[0, 1, 2].map(slot => {
+              const c = cols[slot];
+              return (
+                <div key={slot} className={"min-w-0 " + (slot < 2 ? "pr-3" : "")}>
+                  {c ? (
+                    <div className="flex items-center gap-1 min-w-0">
+                      <Dropdown
+                        className="w-full min-w-0"
+                        value={c.rail}
+                        onChange={v => switchRail(slot, v)}
+                        options={railsOpt.map(r => ({ value: r.name, label: `${r.display} · ${r.rows}` }))}
+                      />
+                      {slot === 2 && <MinusButton onClick={() => remove(slot)} title="移除这一因" />}
+                    </div>
+                  ) : (
+                    <PlusButton onClick={add} disabled={cols.length >= MAX_COLS} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <LabelCanvas view={view} onToggle={toggle} />
+        </div>
+
+        <div className="flex w-80 shrink-0 flex-col gap-2">
+          <div className="h-10 shrink-0" />
+          <ResultPanel
+            grade={grade}
+            name={name}
+            onName={setName}
+            labelKey={labelKey}
+            onKey={setLabelKey}
+            group={groupName}
+            onGroup={setGroupName}
+            treeLines={treeLines}
+            canSave={canSave}
+            onSave={handleSave}
+          />
+        </div>
       </div>
     </div>
   );

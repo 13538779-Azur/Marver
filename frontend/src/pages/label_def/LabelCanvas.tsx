@@ -23,7 +23,10 @@ function pointColor(slot: number | null): string {
 }
 
 const DOT_R = 6;
-const PAD_L = 28;
+/** 固定三格：前两格常驻，第三格可增删。列的 x = 0/1/2 落在各自格左边界 */
+export const SLOTS = 3;
+/** 图表左右边距，工具栏要用同一套数值才能对齐 */
+export const CANVAS_PAD = { left: 28, right: 24 };
 
 export type RailOption = { name: string; kind: string; rows: number; display: string };
 
@@ -47,7 +50,6 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const dataRef = useRef<Item[]>([]);
-  const padR = useRef(24);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -64,6 +66,7 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
     const data: Item[] = [];
 
     for (const l of view.lines) {
+      if (l.to.x >= view.cols.length) continue;   // 收果的线不在画布上画
       data.push({ value: [l.from.x, l.from.y], kind: "line", to: [l.to.x, l.to.y] });
     }
 
@@ -148,18 +151,17 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
       };
     };
 
-    const axisData = view.cols.map(col => (col.ref ? col.display || "标签" : col.rail || "?"));
-
     const option = {
       animation: false,
-      grid: { left: PAD_L, right: padR.current, top: 16, bottom: 16 },
+      grid: { left: CANVAS_PAD.left, right: CANVAS_PAD.right, top: 16, bottom: 16 },
       xAxis: {
-        type: "category" as const,
-        data: axisData,
-        boundaryGap: false,
+        type: "value" as const,
+        min: 0,
+        max: SLOTS,
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: { show: false },
+        splitLine: { show: false },
       },
       yAxis: {
         type: "value" as const,
