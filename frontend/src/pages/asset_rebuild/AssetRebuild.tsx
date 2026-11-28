@@ -26,22 +26,26 @@ export function AssetRebuild() {
   }, []);
 
   return (
-    <Page page="AssetRebuild">
+    <Page
+      page="AssetRebuild"
+      bar={{
+        start: (
+          <div className="pb-1 flex items-center min-h-[36px]">
+            {isBoardEditing && (
+              <Button
+                type="button"
+                variant="primary"
+                disabled={taskBoard.savingBoardData}
+                onClick={() => taskBoard.saveTaskRequirement(taskBoard.taskRequirementData, true)}
+              >
+                {taskBoard.savingBoardData ? "保存中..." : "存储任务"}
+              </Button>
+            )}
+          </div>
+        ),
+      }}
+    >
 
-      <div className="page-bar">
-        <div className="pb-1 flex items-center min-h-[36px]">
-          {isBoardEditing && (
-            <Button
-              type="button"
-              variant="primary"
-              disabled={taskBoard.savingBoardData}
-              onClick={() => taskBoard.saveTaskRequirement(taskBoard.taskRequirementData, true)}
-            >
-              {taskBoard.savingBoardData ? "保存中..." : "存储任务"}
-            </Button>
-          )}
-        </div>
-      </div>
 
       <RebuildTask
         markdown={taskBoard.markdown}
