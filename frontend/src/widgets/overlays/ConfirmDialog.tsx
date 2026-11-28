@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../buttons/Button";
+import { Panel } from "@/containers/Panel";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -75,15 +76,17 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return createPortal(
-    <div className="overlay p-4" onClick={onCancel}>
-      <div
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        className="panel w-full max-w-sm p-5 shadow-lg"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Panel
+      ref={dialogRef}
+      placement="center"
+      size="sm"
+      scrim
+      onScrimClick={onCancel}
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+      onClick={(e) => e.stopPropagation()}
+    >
         <h2 id="confirm-dialog-title" className="subtitle">
           {title}
         </h2>
@@ -102,8 +105,7 @@ export function ConfirmDialog({
             {confirmLabel}
           </Button>
         </div>
-      </div>
-    </div>,
+    </Panel>,
     document.body,
   );
 }
