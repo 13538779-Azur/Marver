@@ -27,8 +27,15 @@ export function AssetsTree() {
     <Page
       page="AssetsTree"
       bar={{
-        start: <RefreshButton loading={loadingTreeData} onClick={rebuildTree} />,
-        end: <RefreshButton loading={loadingProblem} onClick={() => fetchProblem(true)} />,
+        end: (
+          <RefreshButton
+            loading={loadingTreeData || loadingProblem}
+            onClick={async () => {
+              await rebuildTree();      // 后端 scan_local：遍历 + 契约 + 重落 architect.json
+              await fetchProblem(true); // 前端 npx tsc + uiSpector，唯一事实
+            }}
+          />
+        ),
       }}
     >
 
