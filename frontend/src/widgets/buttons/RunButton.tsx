@@ -1,6 +1,7 @@
 import { Button } from "./Button";
 import { Play, Square, PlayCircle } from "lucide-react";
 import { ReactNode } from "react";
+import type { DoState } from "@/types/typesStateLight";
 
 // 归一自 typesStateLight（原 running→doing、success→done、error→failed）
 export type RunStatus = DoState;

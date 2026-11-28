@@ -7,6 +7,7 @@
  * 文字：默认用 mono-muted 渲染。
  */
 import { useEffect, useRef } from "react";
+import type { DoState } from "@/types/typesStateLight";
 
 
 type Props = {
