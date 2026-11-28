@@ -7,6 +7,14 @@
  */
 import { CodeTag, TextInput } from "@/widgets";
 
+/** 一列因子的展示块：上行轨名 + 区间数字边界，下行档名串 */
+export interface PickBlock {
+  rail: string;
+  /** 区间数字边界；暂为占位，等边界接入后填 "1.0 ~ 5.0" */
+  bound: string;
+  picks: string;
+}
+
 
 interface ResultPanelProps {
   labelKey: string;
@@ -15,8 +23,8 @@ interface ResultPanelProps {
   onName: (v: string) => void;
   group: string;
   onGroup: (v: string) => void;
-  /** 每选一组因子出一行；空数组时整块不渲染 */
-  pickLines: string[];
+  /** 每选一列因子出一块（两行）；空数组时整块不渲染 */
+  pickBlocks: PickBlock[];
 }
 
 export function ResultPanel({
@@ -26,7 +34,7 @@ export function ResultPanel({
   onName,
   group,
   onGroup,
-  pickLines,
+  pickBlocks,
 }: ResultPanelProps) {
   return (
     <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-card/40 overflow-hidden">
@@ -46,12 +54,16 @@ export function ResultPanel({
           <TextInput value={group} onChange={onGroup} placeholder="默认组" />
         </label>
 
-        {pickLines.length > 0 && (
-          <div className="border-l border-border/60 pl-3 flex flex-col gap-2">
-            {pickLines.map((line, i) => (
-              <CodeTag key={i} className="self-start">
-                {line}
-              </CodeTag>
+        {pickBlocks.length > 0 && (
+          <div className="border-l border-border/60 pl-3 flex flex-col gap-3">
+            {pickBlocks.map((b, i) => (
+              <div key={i} className="flex flex-col gap-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="item-title">{b.rail}</span>
+                  {b.bound && <span className="mono-muted">{b.bound}</span>}
+                </div>
+                <CodeTag className="self-start">{b.picks}</CodeTag>
+              </div>
             ))}
           </div>
         )}

@@ -96,17 +96,17 @@ export function LabelEdit() {
   const grade = gradeOf(rule, labelDefs);
   const view = graph ? graphToLadder(graph, cols, name.trim() || "果", grade) : null;
 
-  /** 每选一组因子出一行：<因子中文名> · <已选档中文名…> */
-  const pickLines = useMemo(() => {
+  /** 每选一列因子出一块：上行轨名 + 区间数字边界（暂空），下行档名串 */
+  const pickBlocks = useMemo(() => {
     if (!view) return [];
     return view.cols
       .map(c => {
         const picks = view.marks.filter(m => m.x === c.x).map(m => m.display ?? m.tier ?? "");
         if (!picks.length) return null;
         const disp = railsOpt.find(r => r.name === c.rail)?.display ?? c.rail ?? "?";
-        return `${disp} · ${picks.join(" / ")}`;
+        return { rail: disp, bound: "", picks: picks.join(" / ") };
       })
-      .filter((x): x is string => !!x);
+      .filter((x): x is { rail: string; bound: string; picks: string } => !!x);
   }, [view, railsOpt]);
 
  /** 点选即区间：该列首个点单点选中，之后点第二个点则两点之间自动补齐 */
@@ -241,7 +241,7 @@ export function LabelEdit() {
             onKey={setLabelKey}
             group={groupName}
             onGroup={setGroupName}
-            pickLines={pickLines}
+            pickBlocks={pickBlocks}
           />
         </div>
       </div>
