@@ -119,3 +119,23 @@ input[type="number"] { -moz-appearance: textfield; }
   transform: translateX(var(--switch-shift));
   transition: transform .2s;
 }
+
+/* ===== 输入与触发器 ===== */
+/* 裸层:优先于 @layer components;同一元素禁止同时挂 .area-* 与状态族(.checked/.disabled) */
+.area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: var(--row);
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  transition: border-color .15s, background-color .15s;
+}
+.area-box { border: var(--border-w) solid hsl(var(--border)); }
+.area-under { border-bottom: var(--border-w) solid hsl(var(--border)); border-radius: 0; }
+.area-region { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; resize: vertical; }
+.area-click { cursor: pointer; }
+.area::placeholder { color: hsl(var(--fg-2)); }
