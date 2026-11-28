@@ -13,7 +13,6 @@
 @import "./config/interactive.css";
 @import "./config/area.css";
 @import "./config/item.css";
-@import "./config/control.css";
 @import "./config/page.css";
 
 @tailwind base;

@@ -6,7 +6,7 @@
  * 豁免: 单次裸值(6px/3px/300ms/rgba 等)就地保留,不为单文件单次建令牌;
  * 豁免: 第三方/全局基底状态(::-webkit-scrollbar-thumb:hover)不迁 interactive.css。
  * 定位: 杂货铺 —— 无组件承载的全局杂项一律在此按「段」承载,不拆文件、不新建文件。
- * 段规范: 每段以 `/* ===== 段名 ===== */` 起头,一段一件事;新增杂项只加段。
+ * 段规范: 每段以「===== 段名 =====」样式起头,一段一件事;新增杂项只加段。
  */
 
 /* ===== 滚动条(webkit)===== */
@@ -89,3 +89,33 @@ input[type="number"] { -moz-appearance: textfield; }
   background-origin: content-box;
 }
 .md-row { min-height: var(--row); }
+
+/* ===== 勾选与开关控件 ===== */
+/* 只管形与固有值；勾选态视觉归 interactive.css 的 .checked 一族，由 widget 挂类 */
+.control {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--icon); height: var(--icon); flex-shrink: 0;
+  border: var(--border-w) solid hsl(var(--border));
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: hsl(var(--fg-1));
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.control svg { width: 12px; height: 12px; }
+.control-round { border-radius: 50%; }
+.control-dot { width: 8px; height: 8px; border-radius: 50%; background-color: currentColor; }
+
+.switch {
+  position: relative; display: inline-flex; align-items: center;
+  width: 36px; height: 20px; flex-shrink: 0; padding: 0;
+  border: var(--border-w) solid hsl(var(--border));
+  border-radius: 9999px;
+  background-color: hsl(var(--card));
+  transition: background-color .2s, border-color .2s;
+}
+.switch-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background-color: hsl(var(--fg-1));
+  transform: translateX(var(--switch-shift));
+  transition: transform .2s;
+}
