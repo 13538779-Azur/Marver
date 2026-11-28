@@ -54,6 +54,10 @@ const ERR_ZH: Record<string, { zh: string; layer: Layer; level: Level }> = {
   "ui-specter:palette": { zh: "Tailwind 色板类", layer: "L3", level: "error" },
   "ui-specter:deep-path": { zh: "深路径引用", layer: "L3", level: "error" },
   "ui-specter:font-combo": { zh: "手拼字号＋颜色", layer: "L3", level: "error" },
+    "ui-specter:raw-native": { zh: "手写原生件", layer: "L3", level: "error" },
+    "ui-specter:arbitrary": { zh: "arbitrary 尺寸", layer: "L3", level: "error" },
+    "ui-specter:inline-color": { zh: "行内字面量颜色", layer: "L3", level: "error" },
+    "ui-specter:private-class": { zh: "组件私有类越界", layer: "L3", level: "error" },
 };
 
 const UNKNOWN = { zh: "未分类", layer: "L2" as Layer, level: "error" as Level };
@@ -165,6 +169,10 @@ const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:palette", re: /\b(?:text|bg|border|ring|fill|stroke)-(?:red|blue|green|amber|purple|teal|slate|zinc|gray|orange|cyan|pink)-\d{2,3}\b/g, hint: "禁止 Tailwind 色板类：改用语义类（type-*）或令牌" },
   { id: "ui-specter:deep-path", re: /from\s+["']@\/widgets\//g, hint: "禁止深路径：从 @/widgets 出口引入" },
   { id: "ui-specter:font-combo", re: /className="[^"]*\btype-meta\b[^"]*\btext-(?:foreground|muted-foreground)\b[^"]*"/g, hint: "禁止手拼字号+颜色：用 typography 语义组件" },
+  { id: "ui-specter:raw-native", re: /<(?:select|textarea|hr)\b/g, hint: "手写原生件：用 @/widgets" },
+  { id: "ui-specter:arbitrary", re: /[-:](?:w|h|min-h|max-w|gap|p[xytrbl]?|m[xytrbl]?|text|leading|tracking|rounded)-\[[^\]]+\]/g, hint: "禁止 arbitrary 尺寸：用令牌或标准档" },
+  { id: "ui-specter:inline-color", re: /(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*["\x27\x60]?\s*(?:#|rgb|hsl)/g, hint: "禁止行内字面量颜色：用令牌" },
+  { id: "ui-specter:private-class", re: /className=(?:"|\{`)[^"`]*(?:item-cell|area-box|area-region|control-dot|switch-thumb|page-bar|page-head|page-tail|card-slot)/g, hint: "禁止直接用组件私有类" },
 ];
 
 const PAGES_DIR = path.join(FRONTEND, "src", "pages");
@@ -179,9 +187,40 @@ function walkPages(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** 白名单：按路径前缀或规则 id 豁免，写了就跳过 */
+const SPECTOR_ALLOW: { path?: string; rule?: string; note: string }[] = [
+  { path: "frontend/main/", note: "CSS 定义与检查器自身" },
+  { path: "frontend/src/types/", note: "纯类型声明" },
+  { path: "frontend/src/widgets/status/", rule: "ui-specter:hex", note: "状态灯色相（role 轴）" },
+  { path: "frontend/src/containers/Page.tsx", rule: "ui-specter:private-class", note: "页壳/页条所有者" },
+  { path: "frontend/src/pages/asset_rebuild/MarkdownText.tsx", rule: "ui-specter:private-class", note: "md-area 所有者" },
+  { path: "frontend/src/layouts/Layout.tsx", rule: "ui-specter:private-class", note: "布局壳所有者" },
+  { path: "frontend/src/components/DateGridPicker.tsx", rule: "ui-specter:private-class", note: "日期格所有者" },
+  { path: "frontend/src/widgets/selects/", rule: "ui-specter:private-class", note: "选择件自身消费 switch/control" },
+];
+
+const spectorAllowed = (rule: string, file: string) =>
+  SPECTOR_ALLOW.some((a) => (!a.path || file.startsWith(a.path)) && (!a.rule || a.rule === rule));
+
+/** 扫描范围：整个 frontend，排除依赖目录与不可扫类型 */
+const SCAN_SKIP_DIR = new Set(["node_modules", "dist", "data", ".git", "public", ".cache"]);
+const SCAN_SKIP_EXT = /\.(json|lock|bak|map|png|jpe?g|gif|svg|ico|woff2?|ttf|mp4|webm|zip)$/i;
+const SCAN_EXT = /\.(tsx?|css)$/i;
+
+function walkSource(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SCAN_SKIP_DIR.has(e.name)) continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walkSource(full, out);
+    else if (SCAN_EXT.test(e.name) && !SCAN_SKIP_EXT.test(e.name)) out.push(full);
+  }
+  return out;
+}
+
 function runUiSpecter(pageArg: string): SpectorHit[] {
   const hits: SpectorHit[] = [];
-  for (const abs of walkPages(PAGES_DIR)) {
+  for (const abs of walkSource(FRONTEND)) {
     const relPath = rel(abs);
     if (pageArg && !relPath.toLowerCase().includes(pageArg.toLowerCase())) continue;
     const code = fs.readFileSync(abs, "utf8");
@@ -191,6 +230,7 @@ function runUiSpecter(pageArg: string): SpectorHit[] {
       const m = rule.re.exec(code);
       if (!m) continue; // 每规则每文件只取首个命中，避免刷屏
       const line = code.slice(0, m.index).split("\n").length;
+      if (spectorAllowed(rule.id, relPath)) continue;
       hits.push({
         id: rule.id, file: relPath, line: line, hint: rule.hint,
         snippet: (lines[line - 1] || "").trim().slice(0, 80),
@@ -391,7 +431,8 @@ if (IS_CLI) process.exit(main(process.argv.slice(2)));
 // ── dev 探针：由 vite.config 注册，落到同一条 error.jsonl ──────
 export function marverTrack(): any {
   let last = "";
-  let snap = "";   // /__frontend_problem：GET 只读它，?refresh=1 才现算
+  let snap = "";
+  const PROBLEM_SNAPSHOT = path.join(TRACK_DIR, "frontend_problem.json");   // /__frontend_problem：GET 只读它，?refresh=1 才现算
   return {
     name: "marver-track",
     apply: "serve" as const,
@@ -448,6 +489,11 @@ export function marverTrack(): any {
 
         res.setHeader("content-type", "application/json; charset=utf-8");
         snap = JSON.stringify({ vite, rules, generated_at: now() });
+        try {
+          fs.writeFileSync(PROBLEM_SNAPSHOT, snap);
+        } catch {
+          /* 落盘失败不影响返回 */
+        }
         res.end(snap);
       });
 
