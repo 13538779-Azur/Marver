@@ -1,4 +1,5 @@
 import { ChecklistItem, useCheckList } from "./useCheckList";
+import { Panel } from "@/containers/Panel";
 import { Checkbox } from "@/widgets";
 
 interface ChecklistPanelProps {
@@ -34,7 +35,7 @@ export function ChecklistPanel() {
   const { root, checkedMap, toggle, loading } = useCheckList();
   if (loading) return <div className="faint">加载清单...</div>;
   return (
-    <div className="panel p-3 flex flex-col gap-2">
+    <Panel className="flex flex-col gap-2">
       {root.map((item) => (
         <ChecklistRow key={item.id} item={item} checkedMap={checkedMap} toggle={toggle} />
       ))}
@@ -45,6 +46,6 @@ export function ChecklistPanel() {
         <div>3. patch 永不开放前端接口</div>
         <div>4. 资产判定：被引用=资产；仅消费展示=产出物</div>
       </div>
-    </div>
+    </Panel>
   );
 }

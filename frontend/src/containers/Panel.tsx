@@ -11,13 +11,13 @@ export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   placement?: PanelPlacement;
   side?: "left" | "right";
   size?: "sm" | "md" | "lg";
-  pad?: "normal" | "tight";
+  pad?: "normal" | "tight" | "none";
   collapsed?: boolean;
   scrim?: boolean;
   open?: boolean;
   onScrimClick?: () => void;
   /** anchor 用：宽度跟触发点等宽（下拉默认） */
-  width?: "auto" | "trigger";
+  width?: "auto" | "trigger" | "full";
   style?: CSSProperties;
   children: ReactNode;
 }
@@ -42,8 +42,12 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
 ) {
   const shell = [
     "panel-shell",
-    collapsed ? "panel-shell--rail" : width === "trigger" ? "w-full" : `panel-shell--${size}`,
-    collapsed ? "" : pad === "tight" ? "panel-shell--tight" : "panel-shell--pad",
+    collapsed
+      ? "panel-shell--rail"
+      : placement === "inline" || width === "trigger" || width === "full"
+        ? "w-full"
+        : `panel-shell--${size}`,
+    collapsed ? "" : pad === "none" ? "" : pad === "tight" ? "panel-shell--tight" : "panel-shell--pad",
     className,
   ].filter(Boolean).join(" ");
 

@@ -46,3 +46,11 @@
 .panel-shell--side {
   transition: width 200ms ease-out;
 }
+
+/* 纵向滚动块固定高度（运行输出这类） */
+:root {
+  --panel-h-scroll: 450px;
+}
+.panel-h-scroll {
+  height: var(--panel-h-scroll);
+}

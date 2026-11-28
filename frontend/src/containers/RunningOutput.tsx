@@ -7,6 +7,7 @@
  * 文字：默认用 mono-muted 渲染。
  */
 import { useEffect, useRef } from "react";
+import { Panel } from "@/containers/Panel";
 import type { DoState } from "@/types/typesStateLight";
 
 
@@ -30,9 +31,7 @@ export function RunningOutput({
   }, [logs]);
 
   return (
-    <div
-      className={`panel overflow-hidden flex flex-col h-[450px] ${className}`}
-    >
+    <Panel pad="none" className={`overflow-hidden flex flex-col panel-h-scroll ${className}`}>
       <div className="px-4 py-2 flex items-center border-b border-border">
         <code className="mono-muted">{title}</code>
       </div>
@@ -47,6 +46,6 @@ export function RunningOutput({
         )}
         <div ref={endRef} />
       </div>
-    </div>
+    </Panel>
   );
 }

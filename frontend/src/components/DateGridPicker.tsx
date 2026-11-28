@@ -5,6 +5,7 @@
  */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { Panel } from "@/containers/Panel";
 
 export function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,7 +48,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
         <CalendarIcon className="icon" />
       </div>
       {isOpen && (
-        <div className="panel absolute top-full left-0 mt-2 z-50 p-3 w-[220px] shadow-xl">
+        <Panel placement="anchor" size="sm">
           <div className="flex items-center justify-between mb-2">
             <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="item item-cell hover"><ChevronLeft className="icon" /></button>
             <span className="sans-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
@@ -64,7 +65,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
               );
             })}
           </div>
-        </div>
+        </Panel>
       )}
     </div>
   );
