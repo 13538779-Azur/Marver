@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Panel } from "@/containers/Panel";
 
 export type SetAsOption = {
   value: string;
@@ -54,9 +55,11 @@ export function SetAs({
     <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? pickedClassName : ""}`}>
       {children}
       {pos && (
-        <div
+        <Panel
           ref={menuRef}
-          className="panel fixed z-50 min-w-40 shadow-lg py-1"
+          placement="floating"
+          size="sm"
+          pad="tight"
           style={{ left: pos.x, top: pos.y }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -76,7 +79,7 @@ export function SetAs({
               <span className="truncate">{opt.label}</span>
             </button>
           ))}
-        </div>
+        </Panel>
       )}
     </div>
   );

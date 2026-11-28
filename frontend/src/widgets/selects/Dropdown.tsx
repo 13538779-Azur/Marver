@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
+import { Panel } from "@/containers/Panel";
 
 export interface DropdownOption {
   value: string | number;
@@ -44,7 +45,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
       </div>
 
       {isOpen && (
-        <div className="panel absolute z-50 top-[calc(100%+4px)] left-0 w-full shadow-xl p-1">
+        <Panel placement="anchor" width="trigger" size="sm" pad="tight">
           {options.length === 0 ? (
             <div className="item text-muted-foreground">无选项</div>
           ) : (
@@ -62,7 +63,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
               </div>
             ))
           )}
-        </div>
+        </Panel>
       )}
     </div>
   );
