@@ -10,9 +10,9 @@
   --switch-shift: 3px;
   --switch-shift-on: 18px;
   --hover-bg: hsl(var(--border) / .5);   /* 悬停默认提底，变体可覆盖 */
-  --done-bg: transparent;
   --focus-w: 2px;
   --focus-offset: 2px;
+  --hover-fg: hsl(var(--fg-1));
 }
 /* 常驻：圆角 + 基线文字色 */
 .card-slot {
@@ -49,9 +49,11 @@
 
 
 /* 仅文字悬停：不改底色 */
-.hover-text:hover { color: var(--hover-fg); }
 
 /* 勾选：一族；底/字档由修饰选择（浅底默认，-solid 为实心） */
 .picked       { border-color: hsl(var(--primary)); background-color: hsl(var(--primary) / .12); color: hsl(var(--primary)); }
 .picked-solid { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .picked .switch-thumb { transform: translateX(var(--switch-shift-on)); }
+
+/* 悬停·只提字（可点击的文本行/详情标题） */
+.hover-text:hover { color: var(--hover-fg); }
