@@ -5,7 +5,8 @@
  * 只做：收集人输入（Key / 中文名 / 组）、显示已选因子。
  * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
-import { CodeTag, TextInput } from "@/widgets";
+import { useState } from "react";
+import { CodeTag, ConfirmDialog, Dropdown, TextInput } from "@/widgets";
 
 /** 一列因子的展示块：上行轨名 + 区间数字边界，下行档名串 */
 export interface PickBlock {
@@ -21,8 +22,13 @@ interface ResultPanelProps {
   onKey: (v: string) => void;
   name: string;
   onName: (v: string) => void;
-  group: string;
-  onGroup: (v: string) => void;
+  /** 用户自定义组；空串表示“新建中”，未填名 */
+  userGroup: string;
+  onUserGroup: (v: string) => void;
+  /** 已存在的用户组（来自已存标签的 user_group） */
+  userGroups: string[];
+  /** 新建分组：交给页面立即落盘（分组层自己的保存） */
+  onCreateGroup: (name: string) => void;
   /** 每选一列因子出一块（两行）；空数组时整块不渲染 */
   pickBlocks: PickBlock[];
 }
@@ -32,10 +38,16 @@ export function ResultPanel({
   onKey,
   name,
   onName,
-  group,
-  onGroup,
+  userGroup,
+  onUserGroup,
+  userGroups,
+  onCreateGroup,
   pickBlocks,
 }: ResultPanelProps) {
+  /** 新建分组：弹窗输入，确认才生效；与 userGroup 的实际值解耦 */
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState("");
+
   return (
     <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-card/40 overflow-hidden">
       <div className="flex-1 min-h-0 flex flex-col gap-4 p-4 overflow-auto">
@@ -49,10 +61,44 @@ export function ResultPanel({
           <TextInput value={name} onChange={onName} placeholder="例：涨停且放量" />
         </label>
 
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="item-title">分组</span>
-          <TextInput value={group} onChange={onGroup} placeholder="默认组" />
-        </label>
+          <Dropdown
+            value={userGroup}
+            onChange={(v: string) => {
+              if (v === "") {
+                setDraft("");
+                setCreating(true);
+              } else {
+                onUserGroup(v);
+              }
+            }}
+            placeholder="选择或新建"
+            options={[{ value: "", label: "新建…" }, ...userGroups.map(g => ({ value: g, label: g }))]}
+          />
+
+          <ConfirmDialog
+            open={creating}
+            title="新建分组"
+            description="分组只影响展示归类，不改变规则"
+            confirmLabel="创建"
+            cancelLabel="取消"
+            confirmDisabled={!draft.trim()}
+            onConfirm={() => {
+              const name = draft.trim();
+              if (!name) return;
+              onCreateGroup(name);
+              setCreating(false);
+              setDraft("");
+            }}
+            onCancel={() => {
+              setCreating(false);
+              setDraft("");
+            }}
+          >
+            <TextInput value={draft} onChange={setDraft} placeholder="分组名，如 Kline结构" />
+          </ConfirmDialog>
+        </div>
 
         {pickBlocks.length > 0 && (
           <div className="border-l border-border/60 pl-3 flex flex-col gap-3">

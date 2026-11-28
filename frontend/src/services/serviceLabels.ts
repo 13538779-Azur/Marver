@@ -123,12 +123,16 @@ export interface LabelParamItem {
   display_name?: string;
   /** 标签分组：语义待定，先按现状保留字段名 */
   group?: string;
+  /** 用户自定义组（人名/业务上的组）；与定义域的 group / subgroup / family 无关 */
+  user_group?: string;
   /** 规则树：形状由后端定，这里不承诺 */
   rule?: unknown;
 }
 
 export interface LabelParamsData {
   groups: LabelParamGroup[];
+  /** 用户组注册表（与定义域的 groups 无关） */
+  user_groups?: string[];
   labels: LabelParamItem[];
   /** 子组清单：族 → 子组 → rail 列表（含尚无成员的子组） */
   subgroups: SubgroupEntry[];
@@ -176,7 +180,15 @@ export async function convertTurnover(
 export async function saveLabelParams(data: {
   groups: LabelParamGroup[];
   labels?: LabelParamItem[];
+  /** 分组注册表：随标签一起提交，保证 json 与下拉一致 */
+  user_groups?: string[];
 }): Promise<{ defVersion: string | null }> {
   const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, data));
+  return { defVersion };
+}
+
+/** 只保存用户组注册表（分组层自己的保存，与标签保存无关） */
+export async function saveUserGroups(names: string[]): Promise<{ defVersion: string | null }> {
+  const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, { user_groups: names }));
   return { defVersion };
 }

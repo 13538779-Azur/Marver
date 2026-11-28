@@ -16,7 +16,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { Page } from "@/containers/Page";
 import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widgets";
 
-import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
+import { getLabelGraph, getLabelParams, saveLabelParams, saveUserGroups, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
@@ -32,13 +32,17 @@ export function LabelEdit() {
   /** 定义域读模型：labels 用于分级，groups 保存时原样回写 */
   const { groups, labels, loading, error, reload } = useLabelParams();
 
+  /** 用户组注册表（分组层自己的状态，独立于标签） */
+  const [savedGroups, setSavedGroups] = useState<string[]>([]);
+
+
   const [graph, setGraph] = useState<DomainView | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [cols, setCols] = useState<ColSel[]>([]);
   const [name, setName] = useState("");
   const [labelKey, setLabelKey] = useState("");
-  const [groupName, setGroupName] = useState("默认组");
+  const [userGroup, setUserGroup] = useState("");
 
   /** 定义域视图：传输形状 → 视图形状，只在这一处转换（槽位由画布自己算） */
   const loadGraph = useCallback(async () => {
@@ -63,6 +67,19 @@ export function LabelEdit() {
   useEffect(() => {
     if (error) showToast({ type: "failed", title: "定义域读取失败", message: error });
   }, [error, showToast]);
+
+  /** 历史用户组：取自已存标签的 user_group，不另存 */
+  /** 候选用户组：文件里的 user_groups + 标签的 user_group + 当前新建 */
+  const userGroups = useMemo(() => {
+    const out: string[] = [...savedGroups];
+    for (const l of labels) {
+      const g = l.user_group?.trim();
+      if (g && !out.includes(g)) out.push(g);
+    }
+    const now = userGroup.trim();
+    if (now && !out.includes(now)) out.push(now);
+    return out;
+  }, [savedGroups, labels, userGroup]);
 
   /** 规则树只认 key + rule，别的字段留在 service 形状里 */
   const labelDefs = useMemo(
@@ -149,15 +166,40 @@ export function LabelEdit() {
     });
   }, []);
 
-  const canSave = grade >= 2 && !!name.trim();
+  /** 用户组注册表（分组层自己的状态，独立于标签） */
+  const loadUserGroups = useCallback(async () => {
+    try {
+      const d = await getLabelParams();
+      setSavedGroups(d.user_groups ?? []);
+    } catch {
+      /* 分组读取失败不阻断主流程 */
+    }
+  }, []);
+  useEffect(() => { void loadUserGroups(); }, [loadUserGroups]);
+
+  /** 新建分组即落盘：不等标签保存 */
+  const createGroup = useCallback(
+    async (name: string) => {
+      const n = name.trim();
+      if (!n) return;
+      setUserGroup(n);
+      try {
+        const next = [...new Set([...savedGroups, n])];
+        await saveUserGroups(next);
+        setSavedGroups(next);
+        showToast({ type: "done", title: "已新建分组", message: n });
+      } catch (err) {
+        showToast({ type: "failed", title: "分组保存失败", message: err instanceof Error ? err.message : "未知错误" });
+      }
+    },
+    [savedGroups, showToast],
+  );
+
+  const canSave = !!name.trim() && cols.some(c => c.tiers.length > 0);
 
   const handleSave = async () => {
     if (!rule) {
       showToast({ type: "failed", title: "条件不完整", message: "至少两列各点一个档" });
-      return;
-    }
-    if (grade < 2) {
-      showToast({ type: "failed", title: "分级不足", message: `当前 L${grade}，至少要 L2` });
       return;
     }
     if (!name.trim()) {
@@ -168,13 +210,16 @@ export function LabelEdit() {
     const newLabel: LabelParamItem = {
       key: labelKey.trim() || `label_${Date.now()}`,
       display_name: name.trim(),
-      group: groupName.trim() || "默认组",
+      user_group: userGroup.trim() || undefined,
       rule,
     };
 
     setSaving(true);
     try {
-      await saveLabelParams({ groups, labels: [...labels, newLabel] });
+      const ugNow = userGroup.trim();
+      const nextGroups = ugNow && !savedGroups.includes(ugNow) ? [...savedGroups, ugNow] : savedGroups;
+      await saveLabelParams({ groups, labels: [...labels, newLabel], user_groups: nextGroups });
+      setSavedGroups(nextGroups);
       showToast({ type: "done", title: "已保存", message: `${newLabel.display_name}（L${grade}）` });
       setName("");
       setLabelKey("");
@@ -232,15 +277,22 @@ export function LabelEdit() {
         <div className="flex w-80 shrink-0 flex-col gap-2">
           <div className="h-10 shrink-0 flex items-center justify-between gap-2">
             <h2 className="subtitle">标签编辑结果</h2>
-            <SaveButton isDirty={canSave} saving={saving} onClick={handleSave} text="生成并保存" />
+            <SaveButton
+              isDirty={canSave}
+              saving={saving}
+              onClick={handleSave}
+              text="生成并保存"
+            />
           </div>
           <ResultPanel
             name={name}
             onName={setName}
             labelKey={labelKey}
             onKey={setLabelKey}
-            group={groupName}
-            onGroup={setGroupName}
+            userGroup={userGroup}
+            onUserGroup={setUserGroup}
+            onCreateGroup={createGroup}
+            userGroups={userGroups}
             pickBlocks={pickBlocks}
           />
         </div>

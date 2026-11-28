@@ -22,7 +22,7 @@ export function TextInput({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       disabled={disabled}
-      className={`${shape} ${disabled ? "disabled" : "focus"} ${className}`}
+      className={`${shape} w-full min-w-0 ${disabled ? "disabled" : "focus"} ${className}`}
       {...props}
     />
   );

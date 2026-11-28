@@ -57,8 +57,20 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
   if (placement === "center") {
     return (
       <div className="fixed inset-0 grid place-items-center" style={{ zIndex: "var(--panel-z)" }}>
-        {scrim && <div className="panel-scrim absolute inset-0" onClick={onScrimClick} aria-hidden />}
-        <div ref={ref} className={`relative ${shell}`} style={style} {...rest}>
+        {scrim && (
+          <div
+            className="panel-scrim absolute inset-0"
+            style={{ zIndex: "calc(var(--panel-z) - 10)" }}
+            onClick={onScrimClick}
+            aria-hidden
+          />
+        )}
+        <div
+          ref={ref}
+          className={`relative ${shell}`}
+          style={{ zIndex: "var(--panel-z)", ...style }}
+          {...rest}
+        >
           {children}
         </div>
       </div>

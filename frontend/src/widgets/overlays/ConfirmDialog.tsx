@@ -79,7 +79,7 @@ export function ConfirmDialog({
     <Panel
       ref={dialogRef}
       placement="center"
-      size="sm"
+      size="md"
       scrim
       onScrimClick={onCancel}
       role="alertdialog"
