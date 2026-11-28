@@ -170,3 +170,17 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .card-slot--pad { padding: var(--card-slot-pad); }
 .card-slot--tight { padding: var(--card-slot-pad-tight) var(--card-slot-pad); }
+
+/* 细行档与结构性偏移 */
+:root {
+  --h-2xs: 28px;
+  --off-tree: 9px;
+  --h-md-editor: 284px;
+}
+.minh-2xs { min-height: var(--h-2xs); }
+.tree-line-offset { left: calc(var(--off-tree) * -1); }
+.minh-md-editor { min-height: var(--h-md-editor); }
+
+/* 悬停明细浮层宽度 */
+:root { --w-tooltip: 720px; }
+.maxw-tooltip { max-width: var(--w-tooltip); }

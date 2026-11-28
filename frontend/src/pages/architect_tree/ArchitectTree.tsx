@@ -1,3 +1,4 @@
+import { Panel } from "@/containers/Panel";
 // 架构树容器（纯显示层）
 // 结构：directory → file → function / registry_problem（契约问题）
 // 缩进原则：左边缘 = level*20；目录图标 = 缩进 + 4 + 槽20 + 间距8；文件不占槽、左内距 12，
@@ -166,14 +167,14 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
 
       {/* 悬停浮层：该文件自己的问题明细 */}
       {hasProblems && (
-        <div className="hidden group-hover:block absolute left-0 top-full mt-1 z-50 max-w-[720px] rounded border border-border bg-card p-2 shadow-lg space-y-0.5">
+        <Panel placement="anchor" pad="tight" className="hidden group-hover:block maxw-tooltip space-y-0.5">
           {backendProblems.map((p, i) => (
             <div key={`c${i}`} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
           ))}
           {frontHits.map((p, i) => (
             <div key={`f${i}`} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
           ))}
-        </div>
+        </Panel>
       )}
     </div>
   );

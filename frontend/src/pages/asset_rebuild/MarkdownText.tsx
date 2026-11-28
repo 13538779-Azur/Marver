@@ -127,8 +127,7 @@ export function MarkdownText({
           onChange={(e) => onDraftTextChange(e.target.value)}
           onBlur={onBlur}
           spellCheck={false}
-          className="md-area area area-region area-box mono-main w-full p-4"
-          style={{ minHeight: `${9 * 28 + 32}px` }}
+          className="md-area area area-region area-box mono-main w-full p-4 minh-md-editor"
         />
       </div>
     );
