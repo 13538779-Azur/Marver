@@ -23,7 +23,6 @@
 /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
 .hover:hover {
   background-color: var(--hover-bg);
-  color: var(--hover-fg);
 }
 
 
@@ -46,21 +45,8 @@
   pointer-events: none;
 }
 
-/* 加载中：可与 disabled 叠加 */
-.loading {
-  opacity: 0.7;
-  cursor: progress;
-  pointer-events: none;
-}
 
 
-/* done / unable：动作已完成，当前无可执行 —— 不可交互 */
-.done {
-  color: var(--done-fg);
-  background-color: var(--done-bg);
-  cursor: default;
-  pointer-events: none;
-}
 
 /* 仅文字悬停：不改底色 */
 .hover-text:hover { color: var(--hover-fg); }
