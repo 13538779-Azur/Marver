@@ -32,7 +32,6 @@ export function LabelEdit() {
   const { groups, labels, loading, error, reload } = useLabelParams();
 
   const [graph, setGraph] = useState<DomainView | null>(null);
-  const [graphLoading, setGraphLoading] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [cols, setCols] = useState<ColSel[]>([]);
@@ -42,7 +41,6 @@ export function LabelEdit() {
 
   /** 定义域视图：传输形状 → 视图形状，只在这一处转换（槽位由画布自己算） */
   const loadGraph = useCallback(async () => {
-    setGraphLoading(true);
     try {
       const d = await getLabelGraph();
       setGraph({ rails: d.rails, graph_excluded: d.graph_excluded });
@@ -54,7 +52,6 @@ export function LabelEdit() {
       setGraph(null);
       showToast({ type: "failed", title: "画布未加载", message: e instanceof Error ? e.message : "未知错误" });
     } finally {
-      setGraphLoading(false);
     }
   }, [showToast]);
 
