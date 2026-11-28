@@ -110,7 +110,7 @@ export function SyncData() {
             <Button variant="secondary" onClick={handleStop} icon={<Square className="fill-current" />}>
               中止
             </Button>
-            <Feedback status="computing" message="数据同步中..." />
+            <Feedback status="doing" message="数据同步中..." />
           </>
         ) : (
           <>
@@ -138,7 +138,7 @@ export function SyncData() {
               仅 Sync
             </Button>
 
-            {status === "success" && <Feedback status="success" message="同步完成" />}
+            {status === "success" && <Feedback status="done" message="同步完成" />}
             {status === "error" && <Feedback status="failed" message="同步失败" />}
           </>
         )}

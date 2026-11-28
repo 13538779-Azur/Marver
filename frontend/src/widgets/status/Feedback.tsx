@@ -1,6 +1,8 @@
 import { Loader2, CheckCircle2, XCircle, CircleSlash } from "lucide-react";
+import type { DoState } from "@/types/typesStateLight";
 
-export type FeedbackStatus = "submitting" | "computing" | "success" | "failed" | "stopped";
+// 归一自 typesStateLight 的 DoState（原 computing→doing、success→done、stopped→paused）
+export type FeedbackStatus = DoState;
 
 export function Feedback({ 
   status, 
@@ -16,34 +18,36 @@ export function Feedback({
   let defaultText = "";
 
   switch (status) {
+    case "idle":
+      break;
     case "submitting":
       Icon = Loader2;
       color = "text-muted-foreground";
       defaultText = "提交中...";
       break;
-    case "computing":
+    case "doing":
       Icon = Loader2;
       color = "text-muted-foreground";
-      defaultText = "计算中...";
+      defaultText = "执行中...";
       break;
-    case "success":
+    case "done":
       Icon = CheckCircle2;
-      color = "text-success"; // 🌟 改用全局色
-      defaultText = "运行成功";
+      color = "text-success";
+      defaultText = "已完成";
       break;
     case "failed":
       Icon = XCircle;
-      color = "text-danger"; // 🌟 改用全局色
-      defaultText = "运行报错";
+      color = "text-danger";
+      defaultText = "执行报错";
       break;
-    case "stopped":
+    case "paused":
       Icon = CircleSlash;
       color = "text-muted-foreground";
       defaultText = "已中止";
       break;
   }
 
-  const isSpinning = status === "submitting" || status === "computing";
+  const isSpinning = status === "submitting" || status === "doing";
 
   return (
     <div className={`${baseStyle} ${color}`}>
