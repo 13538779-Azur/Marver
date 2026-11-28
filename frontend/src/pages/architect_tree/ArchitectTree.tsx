@@ -88,7 +88,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
           options={menuOptions}
           onSelect={(action) => { if (node.path) onAction(node.path, action, node); }}
           disabled={!node.path || menuOptions.length === 0}
-          activeClassName="bg-card"
+          pickedClassName="bg-card"
         >
           {isFunctionNode(node) ? (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-[32px]">

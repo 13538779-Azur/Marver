@@ -10,14 +10,14 @@ export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "picked",
+  pickedClassName = "picked",
   isActive = false,
   children,
 }: {
   options: SetAsOption[];
   onSelect: (value: string) => void;
   disabled?: boolean;
-  activeClassName?: string;
+  pickedClassName?: string;
   isActive?: boolean;
   children: React.ReactNode;
 }) {
@@ -51,7 +51,7 @@ export function SetAs({
   };
 
   return (
-    <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? activeClassName : ""}`}>
+    <div onContextMenu={handleContextMenu} className={`relative w-full ${(pos || isActive) ? pickedClassName : ""}`}>
       {children}
       {pos && (
         <div

@@ -86,7 +86,7 @@ export function MarkdownText({
                 options={contextMenuOptions(node)}
                 onSelect={(action) => onContextMenuSelect(action, node)}
                 isActive={isActive}
-                activeClassName="picked"
+                pickedClassName="picked"
               >
                 {textContent}
               </SetAs>
