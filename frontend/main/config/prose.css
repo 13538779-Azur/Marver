@@ -5,4 +5,3 @@
  */
 .prose table { border-collapse: collapse; width: 100%; }
 .prose th, .prose td { border: var(--border-w) solid hsl(var(--border)); }
-.prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }
