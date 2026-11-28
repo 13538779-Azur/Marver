@@ -45,10 +45,6 @@
   --destructive: var(--danger);                  /* 兼容旧名（注册层已归一，仅语义备份） */
   --destructive-foreground: var(--danger-foreground);
   --warning: 30 100% 50%;
-  --hover-bg: hsl(var(--border) / .5);   /* 悬停默认提底，变体可覆盖 */
-  --done-bg: transparent;
-  --focus-w: 2px;
-  --focus-offset: 2px;
   /* ===== 字号 / 行高（唯一真值）===== */
   --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
   --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */

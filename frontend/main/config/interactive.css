@@ -6,7 +6,14 @@
  * 用法: 组件自行装配状态类，如 className={cn("btn hover active focus", disabled && "disabled")}
  */
 /* 勾选态位移令牌（实测：thumb 14px 在 36px 轨内的起止偏移） */
-:root { --switch-shift: 3px; --switch-shift-on: 18px; }
+:root {
+  --switch-shift: 3px;
+  --switch-shift-on: 18px;
+  --hover-bg: hsl(var(--border) / .5);   /* 悬停默认提底，变体可覆盖 */
+  --done-bg: transparent;
+  --focus-w: 2px;
+  --focus-offset: 2px;
+}
 /* 常驻：圆角 + 基线文字色 */
 .card-slot {
   border-radius: var(--radius);
