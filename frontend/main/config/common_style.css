@@ -46,14 +46,14 @@ input[type="number"] { -moz-appearance: textfield; }
 /* 注:!important 用于压过 React Flow 内联默认样式;rgba 阴影待令牌化任务统一处理 */
 .react-flow__controls {
   background-color: hsl(var(--card)) !important;
-  border: 1px solid hsl(var(--border)) !important;
+  border: var(--border-w) solid hsl(var(--border)) !important;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3) !important;
   border-radius: calc(var(--radius) - 2px) !important;
   overflow: hidden;
 }
 .react-flow__controls-button {
   background-color: hsl(var(--card)) !important;
-  border-bottom: 1px solid hsl(var(--border)) !important;
+  border-bottom: var(--border-w) solid hsl(var(--border)) !important;
   fill: hsl(var(--muted-foreground)) !important;
 }
 .react-flow__controls-button:hover {

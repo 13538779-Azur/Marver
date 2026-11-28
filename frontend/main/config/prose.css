@@ -4,5 +4,5 @@
  * 真值依赖: main/index.css :root 的 --border / --card
  */
 .prose table { border-collapse: collapse; width: 100%; }
-.prose th, .prose td { border: 1px solid hsl(var(--border)); }
+.prose th, .prose td { border: var(--border-w) solid hsl(var(--border)); }
 .prose tbody tr:nth-child(even) { background: hsl(var(--card) / 0.3); }

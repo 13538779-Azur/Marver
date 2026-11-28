@@ -15,7 +15,7 @@
   /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
   .hover:hover,
 .btn:not(:disabled):hover {
-    background-color: var(--hover-bg, hsl(var(--border) / 0.5));
+    background-color: var(--hover-bg, hsl(var(--border) / var(--border-alpha)));
     color: var(--hover-fg, inherit);
   }
 

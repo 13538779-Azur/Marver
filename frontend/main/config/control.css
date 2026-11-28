@@ -7,7 +7,7 @@
     width: var(--icon);
     height: var(--icon);
     flex-shrink: 0;
-    border: 1px solid hsl(var(--border));
+    border: var(--border-w) solid hsl(var(--border));
     border-radius: var(--radius-sm);
     background-color: transparent;
     color: hsl(var(--fg-1));
@@ -35,7 +35,7 @@
     height: 20px;
     flex-shrink: 0;
     padding: 0;
-    border: 1px solid hsl(var(--border));
+    border: var(--border-w) solid hsl(var(--border));
     border-radius: 9999px;
     background-color: hsl(var(--card));
     transition: background-color .2s, border-color .2s;

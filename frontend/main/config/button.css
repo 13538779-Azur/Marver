@@ -18,10 +18,10 @@
   .btn-auto { min-width: 0; }
 
   /* 配色基线（状态由状态层叠） */
-  .btn-primary   { --hover-bg: hsl(var(--primary-strong)); --hover-fg: hsl(var(--primary-foreground)); background: hsl(var(--primary-strong) / .15); border: 1px solid hsl(var(--primary-strong)); color: hsl(var(--primary-muted)); }
-  .btn-secondary { --hover-fg: hsl(var(--fg-1)); background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--fg-2)); }
+  .btn-primary   { --hover-bg: hsl(var(--primary-strong)); --hover-fg: hsl(var(--primary-foreground)); background: hsl(var(--primary-strong) / .15); border: var(--border-w) solid hsl(var(--primary-strong)); color: hsl(var(--primary-muted)); }
+  .btn-secondary { --hover-fg: hsl(var(--fg-1)); background: transparent; border: var(--border-w) solid hsl(var(--border)); color: hsl(var(--fg-2)); }
   .btn-ghost     { --hover-fg: hsl(var(--fg-1)); background: transparent; color: hsl(var(--fg-2)); }
-  .btn-danger    { --hover-fg: hsl(var(--destructive)); background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--destructive)); }
+  .btn-danger    { --hover-fg: hsl(var(--destructive)); background: transparent; border: var(--border-w) solid hsl(var(--border)); color: hsl(var(--destructive)); }
 
   /* 无按钮的按钮：去壳，仅保留文字与占位 */
   .btn-bare {

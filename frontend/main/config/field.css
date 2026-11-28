@@ -13,8 +13,8 @@
     line-height: var(--lh-sm);
     transition: border-color .15s, background-color .15s;
   }
-  .field-box { border: 1px solid hsl(var(--border)); }
-  .field-under { border-bottom: 1px solid hsl(var(--border) / .5); border-radius: 0; }
+  .field-box { border: var(--border-w) solid hsl(var(--border)); }
+  .field-under { border-bottom: var(--border-w) solid hsl(var(--border) / var(--border-alpha)); border-radius: 0; }
   .field-area { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; }
   .field-click { cursor: pointer; }
 
