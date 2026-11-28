@@ -230,12 +230,14 @@ export function LabelDefine() {
   }
 
   return (
-    <div className="p-6 max-w-[1200px] mx-auto space-y-6">
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />
-        <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
-      </div>
+    <Page
+      page="LabelDefine"
+      describe={`当前版本：${defVersion || "无数据"}`}
+      bar={{
+        start: <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />,
+        end: <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />,
+      }}
+    >
 
 
       {!curSection ? (
@@ -265,7 +267,6 @@ export function LabelDefine() {
                 {curSection.rails.map(rail => {
                   const g = curSection.groups.find(x => x.name === rail);
                   return (
-      <Page page="LabelDefine" describe={`当前版本：${defVersion || "无数据"}`}>
                     <div key={rail} className="min-w-0 space-y-1">
                       <div className="text-[11px] text-muted-foreground px-1">{g?.display_name ?? rail}</div>
                       {g ? (
@@ -274,7 +275,6 @@ export function LabelDefine() {
                         <DataTable cols={COLS_NARROW} rows={[]} empty={`${rail} 暂无档位`} />
                       )}
                     </div>
-                        </Page>
     );
                 })}
               </div>
@@ -288,6 +288,6 @@ export function LabelDefine() {
           </section>
         </div>
       )}
-    </div>
+    </Page>
   );
 }
