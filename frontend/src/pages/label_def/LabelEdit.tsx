@@ -20,6 +20,7 @@ import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
+import { mergePick } from "./useRangeSelect";
 import { hubToNode, combine, gradeOf, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
 
@@ -108,18 +109,17 @@ export function LabelEdit() {
       .filter((x): x is string => !!x);
   }, [view, railsOpt]);
 
- const toggle = useCallback((x: number, tier: string) => {
+ /** 点选即区间：该列首个点单点选中，之后点第二个点则两点之间自动补齐 */
+  const toggle = useCallback((x: number, tier: string) => {
+    const rows = (view?.ladders ?? [])
+      .filter(l => l.x === x && l.tier)
+      .sort((a, b) => a.y - b.y)
+      .map(l => l.tier as string);
+
     setCols(prev =>
-      prev.map((c, i) =>
-        i !== x
-          ? c
-          : {
-              ...c,
-              tiers: c.tiers.includes(tier) ? c.tiers.filter(t => t !== tier) : [...c.tiers, tier],
-            },
-      ),
+      prev.map((c, i) => (i === x ? { ...c, tiers: mergePick(c.tiers, rows, tier) } : c)),
     );
-  }, []);
+  }, [view]);
 
   const add = useCallback(() => {
     setCols(prev => {
