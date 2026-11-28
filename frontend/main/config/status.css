@@ -10,6 +10,6 @@
   }
   .skeleton {
     border-radius: var(--radius);
-    background-color: hsl(var(--border) / var(--border-alpha));
+    background-color: hsl(var(--border) / .5);
   }
 }

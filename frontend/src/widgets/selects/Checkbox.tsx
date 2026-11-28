@@ -10,7 +10,7 @@ interface CheckboxProps {
 
 export function Checkbox({ checked, onChange, label, disabled, className = "" }: CheckboxProps) {
   return (
-    <label className={`inline-flex items-center gap-2 select-none ${disabled ? "disabled" : "field-click"} ${className}`}>
+    <label className={`inline-flex items-center gap-2 select-none ${disabled ? "disabled" : "area-click"} ${className}`}>
       <input
         type="checkbox"
         className="sr-only"

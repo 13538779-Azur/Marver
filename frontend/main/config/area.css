@@ -1,6 +1,6 @@
 /* 输入与触发器：只管形，状态一律由 interactive.css 叠 */
 @layer components {
-  .field {
+  .area {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -13,11 +13,11 @@
     line-height: var(--lh-sm);
     transition: border-color .15s, background-color .15s;
   }
-  .field-box { border: var(--border-w) solid hsl(var(--border)); }
-  .field-under { border-bottom: var(--border-w) solid hsl(var(--border)); border-radius: 0; }
-  .field-area { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; }
-  .field-click { cursor: pointer; }
+  .area-box { border: var(--border-w) solid hsl(var(--border)); }
+  .area-under { border-bottom: var(--border-w) solid hsl(var(--border)); border-radius: 0; }
+  .area-region { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; }
+  .area-click { cursor: pointer; }
 
-  .field::placeholder { color: hsl(var(--fg-2)); }
-  .field-area { resize: vertical; }
+  .area::placeholder { color: hsl(var(--fg-2)); }
+  .area-region { resize: vertical; }
 }

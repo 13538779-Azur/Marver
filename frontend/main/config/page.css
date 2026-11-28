@@ -23,7 +23,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--page-bar-gap);
-    border-bottom: var(--border-w) solid hsl(var(--border) / var(--border-alpha));
+    border-bottom: var(--border-w) solid hsl(var(--border));
   }
   .page-bar--plain { border-bottom: none; }
 

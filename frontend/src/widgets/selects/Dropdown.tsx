@@ -35,7 +35,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
     <div ref={containerRef} className={`relative ${className}`}>
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`field field-box field-click ${disabled ? "disabled" : ""} ${isOpen ? "selected" : ""}`}
+        className={`area area-box area-click ${disabled ? "disabled" : ""} ${isOpen ? "selected" : ""}`}
       >
         <span className={`truncate ${!selectedOption ? "text-muted-foreground" : ""}`}>
           {selectedOption ? selectedOption.label : placeholder}

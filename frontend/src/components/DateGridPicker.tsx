@@ -41,7 +41,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
     <div className="relative" ref={containerRef}>
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`field field-under field-click mono-main w-full ${disabled ? "disabled" : ""}`}
+        className={`area area-under area-click mono-main w-full ${disabled ? "disabled" : ""}`}
       >
         <span>{value}</span>
         <CalendarIcon className="icon" />

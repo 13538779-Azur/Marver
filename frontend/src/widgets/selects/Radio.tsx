@@ -7,7 +7,7 @@ interface RadioProps {
 
 export function Radio({ checked, onChange, label, disabled }: RadioProps) {
   return (
-    <label className={`inline-flex items-center gap-2 ${disabled ? "disabled" : "field-click"}`}>
+    <label className={`inline-flex items-center gap-2 ${disabled ? "disabled" : "area-click"}`}>
       <div
         onClick={() => !disabled && onChange(true)}
         className="control control-round"

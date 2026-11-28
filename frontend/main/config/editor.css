@@ -8,8 +8,8 @@
     background-image: repeating-linear-gradient(
       transparent,
       transparent calc(var(--md-lh) - 1px),
-      hsl(var(--border) / var(--border-alpha)) calc(var(--md-lh) - 1px),
-      hsl(var(--border) / var(--border-alpha)) var(--md-lh)
+      hsl(var(--border) / .5) calc(var(--md-lh) - 1px),
+      hsl(var(--border) / .5) var(--md-lh)
     );
     background-attachment: local;
     background-origin: content-box;

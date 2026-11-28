@@ -17,7 +17,7 @@ export function NumberInput({
       onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
       placeholder={placeholder}
       disabled={disabled}
-      className={`field field-box field-number ${disabled ? "disabled" : "focus"} ${className}`}
+      className={`area area-box area-number ${disabled ? "disabled" : "focus"} ${className}`}
       {...props}
     />
   );

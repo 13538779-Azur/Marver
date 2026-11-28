@@ -11,9 +11,9 @@ interface TextInputProps {
 export function TextInput({
   value, onChange, placeholder, className = "", disabled, variant = "default", ...props
 }: TextInputProps) {
-  // default=全框（.field-box）；minimal=单线（.field-under）。
+  // default=全框（.area-box）；minimal=单线（.area-under）。
   // 原 containers/StandardTextLine 已并入本件：等宽由调用处传 mono-main 即可。
-  const shape = variant === "minimal" ? "field field-under" : "field field-box";
+  const shape = variant === "minimal" ? "area area-under" : "area area-box";
 
   return (
     <input
