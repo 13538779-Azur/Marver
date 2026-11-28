@@ -1,3 +1,4 @@
+import { Button } from "@/widgets";
 import { Link, Outlet, useLocation } from "react-router-dom";
 
 import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
@@ -69,13 +70,21 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 
         <div className="p-3 border-t border-border/50 flex items-center justify-between">
           {!collapsed && (
-            <button onClick={() => setIsDark(!isDark)} className="text-muted-foreground card-slot card-slot--pad hover transition-colors">
-              {isDark ? <Sun className="icon" /> : <Moon className="icon" />}
-            </button>
+            <Button
+              variant="ghost"
+              className="card-slot card-slot--pad hover transition-colors"
+              onClick={() => setIsDark(!isDark)}
+              icon={isDark ? <Sun className="icon" /> : <Moon className="icon" />}
+              aria-label="切换明暗"
+            />
           )}
-          <button onClick={() => setCollapsed(!collapsed)} className="text-muted-foreground card-slot card-slot--pad hover transition-colors mx-auto">
-            {collapsed ? <ChevronRight className="icon" /> : <ChevronLeft className="icon" />}
-          </button>
+          <Button
+            variant="ghost"
+            className="card-slot card-slot--pad hover transition-colors mx-auto"
+            onClick={() => setCollapsed(!collapsed)}
+            icon={collapsed ? <ChevronRight className="icon" /> : <ChevronLeft className="icon" />}
+            aria-label="折叠或展开侧栏"
+          />
         </div>
       </div>
 

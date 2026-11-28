@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
-import { getChartTheme } from "@/widgets/charts/chart-theme";
+import { getChartTheme } from "./chart-theme";
 
 // 定义数据契约：每个实体在各个时间点的排名或数值
 export type BumpChartSeries = {

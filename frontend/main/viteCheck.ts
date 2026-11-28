@@ -431,6 +431,14 @@ export function marverTrack(): any {
           return;
         }
         if (!String(req.url || "").includes("refresh=1")) {
+          // 内存易失：没有当次结果就读账本，账本才是持久事实
+          if (!snap && fs.existsSync(PROBLEM_SNAPSHOT)) {
+            try {
+              snap = fs.readFileSync(PROBLEM_SNAPSHOT, "utf8");
+            } catch {
+              /* 读不动就当没有 */
+            }
+          }
           res.setHeader("content-type", "application/json; charset=utf-8");
           res.end(snap || JSON.stringify({ vite: [], rules: [], generated_at: null }));
           return;
