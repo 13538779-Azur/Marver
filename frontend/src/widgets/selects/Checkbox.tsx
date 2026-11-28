@@ -18,7 +18,7 @@ export function Checkbox({ checked, onChange, label, disabled, className = "" }:
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
       />
-      <div className="control" aria-checked={checked}>
+      <div className={`control ${checked ? "checked" : ""}`} aria-checked={checked}>
         {checked && <Check className="icon" strokeWidth={3} />}
       </div>
       {label && <span>{label}</span>}

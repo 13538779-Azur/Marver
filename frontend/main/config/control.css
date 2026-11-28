@@ -13,11 +13,6 @@
     color: hsl(var(--fg-1));
     transition: border-color .15s, background-color .15s, color .15s;
   }
-  .control[aria-checked="true"] {
-    border-color: hsl(var(--primary));
-    background-color: hsl(var(--primary) / .12);
-    color: hsl(var(--primary));
-  }
   .control svg { width: 12px; height: 12px; }
   .control-round { border-radius: 50%; }
   .control-dot {
@@ -40,17 +35,12 @@
     background-color: hsl(var(--card));
     transition: background-color .2s, border-color .2s;
   }
-  .switch[aria-checked="true"] {
-    background-color: hsl(var(--primary));
-    border-color: hsl(var(--primary));
-  }
   .switch-thumb {
     width: 14px;
     height: 14px;
     border-radius: 50%;
     background-color: hsl(var(--fg-1));
-    transform: translateX(3px);
+    transform: translateX(var(--switch-shift));
     transition: transform .2s;
   }
-  .switch[aria-checked="true"] .switch-thumb { transform: translateX(18px); }
 }

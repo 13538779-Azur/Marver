@@ -12,7 +12,7 @@ export function Switch({ checked, onChange, disabled }: SwitchProps) {
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`switch focus ${disabled ? "disabled" : ""}`}
+      className={`switch focus ${checked ? "checked checked-solid" : ""} ${disabled ? "disabled" : ""}`}
     >
       <span className="switch-thumb" />
     </button>
