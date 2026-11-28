@@ -173,7 +173,7 @@ def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
 
 
 # ═══ 键值配置（label_params 这类非图纸配置） ═══
-CONFIG_DIR = os.path.join(RUNS_DIR, "config")
+CONFIG_DIR = RUNS_DIR
 
 
 def _stamp_now() -> str:

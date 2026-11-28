@@ -280,4 +280,33 @@ def merge(current: dict, patch: dict) -> dict:
                 cr["param_num"] = pr["param_num"]
             if "enabled" in pr:
                 cr["enabled"] = pr["enabled"]
+
+    # 标签：按 key 合并，新 key 追加；user_group / display_name / rule 随标签透传
+    if isinstance((patch or {}).get("labels"), list):
+        out_labels = out.get("labels")
+        if not isinstance(out_labels, list):
+            out_labels = list(out_labels or [])
+        idx = {x.get("key"): i for i, x in enumerate(out_labels) if isinstance(x, dict)}
+        for pl in patch["labels"] or []:
+            if not isinstance(pl, dict):
+                continue
+            k = pl.get("key")
+            if not k:
+                continue
+            if k in idx:
+                out_labels[idx[k]] = {**out_labels[idx[k]], **copy.deepcopy(pl)}
+            else:
+                out_labels.append(copy.deepcopy(pl))
+                idx[k] = len(out_labels) - 1
+        out["labels"] = out_labels
+
+    # 用户组注册表：独立于定义域的 groups，按并集去重追加
+    ug_patch = (patch or {}).get("user_groups")
+    if isinstance(ug_patch, list):
+        out_ug = list(out.get("user_groups") or [])
+        for g in ug_patch:
+            if isinstance(g, str) and g.strip() and g.strip() not in out_ug:
+                out_ug.append(g.strip())
+        out["user_groups"] = out_ug
+
     return out
