@@ -209,6 +209,8 @@ function runUiSpecter(pageArg: string): SpectorHit[] {
   for (const abs of walkSource(FRONTEND)) {
     const relPath = rel(abs);
     if (pageArg && !relPath.toLowerCase().includes(pageArg.toLowerCase())) continue;
+    // main/ 是规则与令牌定义处，自检必然命中自己，不在扫描范围
+    if (relPath.replace(/^frontend\//, "").startsWith("main/")) continue;
     const code = fs.readFileSync(abs, "utf8");
     const lines = code.split("\n");
     for (const rule of SPECTOR_RULES) {
