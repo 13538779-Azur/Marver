@@ -6,7 +6,7 @@
  *   ② 清单 listOf(data, group)
  *   ③ 文件 byFile（按规则聚合、带行号）+ countUnder（目录只报数）
  */
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type ProblemGroup = "vite" | "rules" | "other";
 
@@ -141,13 +141,18 @@ export function useFrontendProblem() {
       ];
       setProblem(build(entries));
     } catch (e: any) {
+      // 失败不清零：保留上次事实，只记错误
       setError(e?.message || "检查失败");
-      setProblem(null);
     } finally {
       setLoading(false);
     }
   }, []);
 
+
+  // 挂载读一次上次结果（不带 refresh ⇒ 不重算、不编译）
+  useEffect(() => {
+    void fetchProblem(false);
+  }, [fetchProblem]);
 
   return { problem, loading, error, fetchProblem };
 }
