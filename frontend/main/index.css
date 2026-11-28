@@ -28,6 +28,8 @@
     --background: 220 20% 5%;
     --card: 220 18% 10%;
     --border: 220 14% 24%;
+    --border-w: 1px;
+    --border-alpha: .5;
   --foreground: 220 10% 90%;
   --card-foreground: 220 10% 90%;
     /* ===== 文字色 3 档（别名，真值同上）===== */
