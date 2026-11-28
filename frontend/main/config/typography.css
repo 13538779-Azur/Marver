@@ -1,6 +1,6 @@
 /**
  * typography.css — 排版语义层
- * 职责: 10 个语义字体类的唯一定义处
+ * 职责: 11 个语义字体类的唯一定义处
  * 真值依赖: main/index.css :root 的字号/行高/字重/颜色令牌
  * 边界: 只管字体规格；交互态颜色由 interactive.css 独占
  * 说明: Markdown prose 覆写见 prose.css
@@ -59,4 +59,9 @@
 .sans-note {
   font-size: var(--text-xs); line-height: var(--lh-xs);
   font-weight: var(--fw-normal);
+}
+/* 11 页头说明 14/20 normal 辅色（页头标题下一行） */
+.page-desc {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--fw-normal); color: hsl(var(--fg-2));
 }

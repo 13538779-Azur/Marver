@@ -23,7 +23,7 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
       <div className="page-head">
         <h1 className="page-title">{head}</h1>
-        {note && <span className="sans-note text-fg-2">{note}</span>}
+        {note && <span className="page-desc">{note}</span>}
       </div>
 
       {bar && (
