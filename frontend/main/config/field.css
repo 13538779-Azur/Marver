@@ -14,15 +14,10 @@
     transition: border-color .15s, background-color .15s;
   }
   .field-box { border: var(--border-w) solid hsl(var(--border)); }
-  .field-under { border-bottom: var(--border-w) solid hsl(var(--border) / var(--border-alpha)); border-radius: 0; }
+  .field-under { border-bottom: var(--border-w) solid hsl(var(--border)); border-radius: 0; }
   .field-area { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; }
   .field-click { cursor: pointer; }
 
   .field::placeholder { color: hsl(var(--fg-2)); }
   .field-area { resize: vertical; }
-  .field-number, .field-number::-webkit-outer-spin-button, .field-number::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    appearance: textfield;
-    margin: 0;
-  }
 }

@@ -2,6 +2,9 @@
  * common_style.css — 全局基础样式(滚动条/动画/RTL/数字框/ReactFlow/KaTeX)
  * 职责:与令牌链正交的全站通用基础规则;一律裸规则(不裹 @layer,dev/build 行为一致)
  * 真值依赖:main/index.css :root 颜色变量
+ * 豁免: !important 仅用于压第三方(ReactFlow)内联默认样式,不得他用;
+ * 豁免: 单次裸值(6px/3px/300ms/rgba 等)就地保留,不为单文件单次建令牌;
+ * 豁免: 第三方/全局基底状态(::-webkit-scrollbar-thumb:hover)不迁 interactive.css。
  */
 
 /* ===== 滚动条(webkit)===== */
