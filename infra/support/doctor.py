@@ -112,7 +112,8 @@ def doctor(save: bool = False) -> dict[str, Any]:
     whost = _port_open_any(WEB_PORT)
     add("web.port", bool(whost), "%s:%d" % (whost or "127.0.0.1", WEB_PORT))
 
-    page = _http_text("http://%s:%d/" % (whost or "localhost", WEB_PORT)) if whost else "ERR:web down"
+    h = whost if ":" not in (whost or "") else "[%s]" % whost
+    page = _http_text("http://%s:%d/" % (h or "localhost", WEB_PORT)) if whost else "ERR:web down"
     ok_page = ("<div" in page or "<script" in page) and not page.startswith("ERR:")
     add("web.page", ok_page, "index html" if ok_page else page[:60])
 

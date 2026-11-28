@@ -38,7 +38,10 @@ export function LabelResult() {
   const groupOf = (name: string) => groups.find(g => g.name === name);
 
   return (
-    <div className="p-6 max-w-[1100px] mx-auto space-y-6">
+    <Page
+      page="LabelResult"
+      describe={`当前版本：${defVersion || "—"}`}
+    >
 
       {error && (
         <div className="sans-note text-muted-foreground">
@@ -56,7 +59,6 @@ export function LabelResult() {
         const loose = groups.filter(g => g.kind === fam && !g.subgroup);
 
         return (
-      <Page page="LabelResult" describe={`当前版本：${defVersion || "—"}`}>
           <section key={fam} className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
             <div className="item-title">{families[fam]?.display_name || fam}</div>
 
@@ -81,9 +83,8 @@ export function LabelResult() {
               </div>
             )}
           </section>
-              </Page>
     );
       })}
-    </div>
+    </Page>
   );
 }

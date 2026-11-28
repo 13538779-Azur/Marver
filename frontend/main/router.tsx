@@ -2,7 +2,7 @@ import type { ComponentType, LazyExoticComponent } from "react";
 import { createBrowserRouter, Navigate, useRouteError } from "react-router-dom";
 import { reportRuntime } from "@/services/serviceTrack";
 import { Layout } from "@/layouts/Layout";
-import { PAGES } from "@/pages/pageRegistry";
+import { PAGES } from "@/registry/pageRegistry";
 
 const routeReported = new Set<string>();
 
