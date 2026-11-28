@@ -25,6 +25,8 @@
     border-bottom: var(--border-w) solid hsl(var(--border) / var(--border-alpha));
   }
   .page-bar-slot {
-    @apply flex items-center gap-3 pb-1;
+    display: flex;
+    align-items: center;
+    gap: var(--page-bar-gap);
   }
 }
