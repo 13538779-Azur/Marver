@@ -194,7 +194,7 @@ export function LabelEdit() {
   if (loading) return <div className="p-10">加载中...</div>;
 
   return (
-    <div className="page h-screen flex flex-col">
+    <Page page="LabelEdit" className="h-screen flex flex-col">
 
       <div className="flex items-center gap-3 px-4 py-2">
         <span className="item-title">画布</span>
@@ -216,7 +216,6 @@ export function LabelEdit() {
             {[0, 1, 2].map(slot => {
               const c = cols[slot];
               return (
-      <Page page="LabelEdit">
                 <div key={slot} className="min-w-0 pr-9">
                   {c && (
                     <Dropdown
@@ -227,8 +226,7 @@ export function LabelEdit() {
                     />
                   )}
                 </div>
-                    </Page>
-    );
+              );
             })}
 
             {/* 右边缘：满三列给 -，否则给 +（互斥） */}
@@ -260,6 +258,6 @@ export function LabelEdit() {
           />
         </div>
       </div>
-    </div>
+    </Page>
   );
 }
