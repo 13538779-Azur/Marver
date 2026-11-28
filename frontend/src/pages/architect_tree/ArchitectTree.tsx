@@ -9,6 +9,7 @@ import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
+import { listOf } from "@/pages/architect_tree/useFrontendProblem";
 import type { FrontendProblemData, FileProblem } from "@/pages/architect_tree/useFrontendProblem";
 
 // 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
@@ -18,17 +19,22 @@ const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
   Boolean((node as any).contract ?? (node as any).slot);
 const isProblemRoot = (node: AssetRebuildTreeNodeData) => ["registry_problem", "frontend_problem"].includes((node as any).type);
 const isProblemItem = (node: AssetRebuildTreeNodeData) => ["registry_problem_item", "frontend_problem_item"].includes((node as any).type);
+const isProblemGroup = (node: AssetRebuildTreeNodeData) => (node as any).type === "frontend_problem_group";
+// 契约问题的后端名带计数括号（契约问题（21）），渲染层统一成 契约问题 21
+const displayName = (node: AssetRebuildTreeNodeData): string =>
+  (node as any).type === "registry_problem"
+    ? node.name.replace(/（\s*(\d+)\s*）/g, " $1").trim()
+    : node.name;
 
 const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
   const p = (node as any).problems;
   return Array.isArray(p) ? p : [];
 };
 
-// 前端问题按 path 落到文件节点：明细行形如 ":131 ui-specter:color"
-const frontLines = (node: AssetRebuildTreeNodeData, front?: Map<string, FileProblem>): string[] => {
-  if (!front || node.type !== "file" || !node.path) return [];
-  const f = front.get(node.path);
-  return f ? f.lines.map((l) => `:${l.line} ${l.rule}`) : [];
+// 前端问题按 path 落到文件节点：文件上只显示 问题 + 出现的行数
+const frontOf = (node: AssetRebuildTreeNodeData, front?: Map<string, FileProblem>): FileProblem | null => {
+  if (!front || node.type !== "file" || !node.path) return null;
+  return front.get(node.path) ?? null;
 };
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
@@ -47,16 +53,21 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, front }
   front?: Map<string, FileProblem>;
 }) {
   const problemRoot = isProblemRoot(node);
+  const problemGroup = isProblemGroup(node);
   const problemItem = isProblemItem(node);
-  const problems = [...nodeProblems(node), ...frontLines(node, front)];
+  const backendProblems = nodeProblems(node);
+  const fp = frontOf(node, front);
+  const frontHits = fp ? fp.hits.map((h) => `${h.rule} · ${h.lines.join(", ")}`) : [];
+  const problems = [...backendProblems, ...frontHits];
+  const problemCount = backendProblems.length + (fp?.count ?? 0);
   const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
-  const [expanded, setExpanded] = useState((node as any).type === "frontend_problem" || (!problemRoot && (level < 2 || fnChildren.length > 0)));
+  const [expanded, setExpanded] = useState(!problemRoot && !problemGroup && (level < 2 || fnChildren.length > 0));
   const currentState = node.path ? taskData[node.path] : undefined;
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
   const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
   const isExpanded = forceExpand ? true : expanded;
-  const toggleable = (node.type === "directory" || node.type === "file" || problemRoot) && !forceExpand;
+  const toggleable = (node.type === "directory" || node.type === "file" || problemRoot || problemGroup) && !forceExpand;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
   const lightConfig = problemRoot || problemItem ? undefined : currentState?.lightConfig;
@@ -95,7 +106,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, front }
                   <StatusBadge
                     icon={<AlertTriangle className="w-3 h-3" />}
                     color="text-warning"
-                    label={`${problems.length}`}
+                    label={`${problemCount}`}
                   />
                 </span>
               )}
@@ -106,7 +117,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, front }
                 {problemItem ? null : isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-fg-3" /> : <ChevronRight className="w-3.5 h-3.5 text-fg-3" />}
               </div>
 
-              {problemRoot ? (
+              {problemRoot || problemGroup ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0" />
               ) : problemItem ? (
                 <span className="w-1 h-1 rounded-full bg-warning shrink-0" />
@@ -118,8 +129,8 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, front }
                 <Folder className="icon shrink-0 text-fg-1" />
               )}
 
-              <span className={`text-sm truncate ${problemRoot ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
-                {level === 0 ? ROOT_LABEL : node.name}
+              <span className={`text-sm truncate ${problemRoot || problemGroup ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
+                {level === 0 ? ROOT_LABEL : displayName(node)}
               </span>
 
               {isModuleTarget && (
@@ -164,7 +175,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, front }
       </div>
 
       {/* 子节点递归 */}
-      {(node.type === "directory" || problemRoot || fnChildren.length > 0) && isExpanded && node.children && (
+      {(node.type === "directory" || problemRoot || problemGroup || fnChildren.length > 0) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {(node.children as any[]).map((child, idx) => (
             <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} front={front} />
@@ -186,15 +197,24 @@ export function ArchitectTree({
 }) {
   const front = problem?.byFile;
 
-  // 树头合成节点：前端问题 → vite / rules / 未挂载（渲染层生成，不进 architect.json）
+  // 树头合成节点：前端问题 → vite / rules / other，每组挂清单（渲染层生成，不进 architect.json）
+  const groupNode = (key: "vite" | "rules" | "other", label: string, n: number) => ({
+    name: `${label} ${n}`,
+    type: "frontend_problem_group",
+    children: listOf(problem, key).map((e) => ({
+      name: e.path != null && e.line != null ? `${e.path}: ${e.line}: ${e.rule}` : `${e.frame}｜${e.rule}`,
+      type: "frontend_problem_item",
+    })),
+  });
+
   const frontRoot = problem
     ? ({
         name: `前端问题 ${problem.total}`,
         type: "frontend_problem",
         children: [
-          { name: `vite ${problem.vite}`, type: "frontend_problem_item" },
-          { name: `rules ${problem.rules}`, type: "frontend_problem_item" },
-          ...(problem.unmounted ? [{ name: `未挂载 ${problem.unmounted}`, type: "frontend_problem_item" }] : []),
+          groupNode("vite", "vite", problem.vite),
+          groupNode("rules", "rules", problem.rules),
+          groupNode("other", "other", problem.other),
         ],
       } as any)
     : null;
