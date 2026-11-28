@@ -48,13 +48,13 @@
   .mono-muted {
     font-size: var(--text-sm); line-height: var(--lh-sm);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-2) / 0.8);
+    color: hsl(var(--fg-soft));
   }
   /* 9 等宽弱文 12/16 normal 弱色(辅 50%) */
   .mono-faint {
     font-size: var(--text-xs); line-height: var(--lh-xs);
     font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-3) / 0.5);
+    color: hsl(var(--fg-weak));
   }
   /* 10 弱文 12/16 normal 无色（颜色由调用方给） */
   .sans-note {
