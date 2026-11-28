@@ -16,7 +16,7 @@ export function AssetsTree() {
   const { treeData, loadingTreeData, rebuildTree } = useArchitectTree();
   const { problem, loading: loadingProblem, fetchProblem } = useFrontendProblem();
   const taskBoard = useTaskBoard();
-  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
+  const currentTaskComputed = useActiveTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
 
   useEffect(() => {
     taskBoard.fetchBoardData();
@@ -36,7 +36,7 @@ export function AssetsTree() {
 
       <ArchitectTree
         treeData={treeData}
-        taskData={activeTaskComputed.viewTaskData}
+        taskData={currentTaskComputed.viewTaskData}
         onAction={(path, action) => { taskBoard.updateActiveTaskState(action, path); }}
         getMenuOptions={taskBoard.getArchitectMenuOptions}
         problem={problem}

@@ -53,8 +53,8 @@ export function LabelDefine() {
   const { showToast } = useToast();
   const [defVersion, setDefVersion] = useState("");
   const [isDirty, setIsDirty] = useState(false);
-  const [activeFam, setActiveFam] = useState<string>("");
-  const [activeSubKey, setActiveSubKey] = useState<string>("");
+  const [currentFam, setCurrentFam] = useState<string>("");
+  const [currentSubKey, setCurrentSubKey] = useState<string>("");
   const [groups, setGroups] = useState<EditGroup[]>([]);
   const [families, setFamilies] = useState<Families>({});
   const [subgroups, setSubgroups] = useState<Subgroup[]>([]);
@@ -87,20 +87,20 @@ export function LabelDefine() {
   }, [groups, families]);
 
   useEffect(() => {
-    if (!activeFam && famTabs.length) setActiveFam(famTabs[0].key);
-  }, [famTabs, activeFam]);
+    if (!currentFam && famTabs.length) setCurrentFam(famTabs[0].key);
+  }, [famTabs, currentFam]);
 
-  const activeGroups = useMemo(
+  const currentGroups = useMemo(
     () => groups
-      .filter(g => (g.kind ?? "") === activeFam)
+      .filter(g => (g.kind ?? "") === currentFam)
       .slice()
       .sort((a, b) => a.order - b.order),
-    [groups, activeFam],
+    [groups, currentFam],
   );
 
-  const activeSections = useMemo(() => {
+  const currentSections = useMemo(() => {
     const sgs = subgroups
-      .filter(s => s.family === activeFam)
+      .filter(s => s.family === currentFam)
       .slice()
       .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 
@@ -108,25 +108,25 @@ export function LabelDefine() {
       key: s.key,
       title: s.display_name ?? s.key,
       rails: s.rails ?? [],
-      groups: activeGroups.filter(g => (g.subgroup ?? g.name) === s.key),
+      groups: currentGroups.filter(g => (g.subgroup ?? g.name) === s.key),
     }));
 
     const covered = new Set(sections.flatMap(s => s.groups.map(g => g.name)));
-    const orphans = activeGroups
+    const orphans = currentGroups
       .filter(g => !covered.has(g.name))
       .map(g => ({ key: g.name, title: g.display_name, rails: [g.name], groups: [g] }));
 
     return [...sections, ...orphans];
-  }, [subgroups, activeGroups, activeFam]);
+  }, [subgroups, currentGroups, currentFam]);
 
   /** 子 tab：切族后自动对齐到该族第一个子组 */
   useEffect(() => {
-    if (!activeSections.some(sec => sec.key === activeSubKey)) {
-      setActiveSubKey(activeSections[0]?.key ?? "");
+    if (!currentSections.some(sec => sec.key === currentSubKey)) {
+      setCurrentSubKey(currentSections[0]?.key ?? "");
     }
-  }, [activeSections, activeSubKey]);
+  }, [currentSections, currentSubKey]);
 
-  const curSection = activeSections.find(sec => sec.key === activeSubKey) ?? activeSections[0];
+  const curSection = currentSections.find(sec => sec.key === currentSubKey) ?? currentSections[0];
 
   const turnoverTimer = useRef<number | null>(null);
 
@@ -233,7 +233,7 @@ export function LabelDefine() {
     <div className="p-6 max-w-[1200px] mx-auto space-y-6">
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabBar items={famTabs} value={activeFam} onChange={setActiveFam} />
+        <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />
         <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       </div>
 
@@ -242,13 +242,13 @@ export function LabelDefine() {
         <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
       ) : (
         <div className="space-y-4">
-          {activeSections.length > 1 && (
+          {currentSections.length > 1 && (
             <div className="flex flex-wrap gap-2">
-              {activeSections.map(sec => (
+              {currentSections.map(sec => (
                 <Button
                   key={sec.key}
                   variant={curSection.key === sec.key ? "primary" : "secondary"}
-                  onClick={() => setActiveSubKey(sec.key)}
+                  onClick={() => setCurrentSubKey(sec.key)}
                 >
                   {sec.title}
                 </Button>

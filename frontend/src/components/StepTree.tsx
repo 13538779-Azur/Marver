@@ -1,6 +1,6 @@
 import { Layers, Circle } from "lucide-react";
 
-export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentSteps: any[], activeNode: string, setActiveNode: (id: string) => void }) {
+export function StepTree({ currentSteps, currentNode, setCurrentNode }: { currentSteps: any[], currentNode: string, setCurrentNode: (id: string) => void }) {
   return (
     <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
       <div className="h-[44px] flex items-center mb-6 border-b border-border/50">
@@ -21,13 +21,13 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
               {group.steps.map((sub: any, idx: number) => (
                 <div key={idx} className="flex flex-col relative">
                   <div 
-                    onClick={() => setActiveNode(sub.id)}
-                    className={`flex items-center relative min-h-[40px] cursor-pointer group rounded-r-md transition-colors ${activeNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
+                    onClick={() => setCurrentNode(sub.id)}
+                    className={`flex items-center relative min-h-[40px] cursor-pointer group rounded-r-md transition-colors ${currentNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                   >
                     <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                     <div className="flex items-center gap-2 pl-3 w-full overflow-hidden pr-2">
-                      <Circle className={`w-2.5 h-2.5 shrink-0 ${activeNode === sub.id ? "text-primary fill-primary" : "text-[#94a3b8]/40"}`} />
-                      <span className={`text-xs truncate ${activeNode === sub.id ? "text-primary font-semibold" : "text-white/80 group-hover:text-white"}`}>{sub.label}</span>
+                      <Circle className={`w-2.5 h-2.5 shrink-0 ${currentNode === sub.id ? "text-primary fill-primary" : "text-[#94a3b8]/40"}`} />
+                      <span className={`text-xs truncate ${currentNode === sub.id ? "text-primary font-semibold" : "text-white/80 group-hover:text-white"}`}>{sub.label}</span>
                     </div>
                   </div>
                   {sub.children && sub.children.length > 0 && (
@@ -35,12 +35,12 @@ export function StepTree({ currentSteps, activeNode, setActiveNode }: { currentS
                       {sub.children.map((child: any, cIdx: number) => (
                         <div 
                           key={cIdx} 
-                          onClick={() => setActiveNode(child.id)}
-                          className={`flex items-center gap-2 relative min-h-[28px] cursor-pointer group rounded-r-md transition-colors ${activeNode === child.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
+                          onClick={() => setCurrentNode(child.id)}
+                          className={`flex items-center gap-2 relative min-h-[28px] cursor-pointer group rounded-r-md transition-colors ${currentNode === child.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                         >
                           <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
-                          <div className={`w-1 h-1 rounded-full shrink-0 ${activeNode === child.id ? "bg-primary" : "bg-muted-foreground/20"}`}></div>
-                          <span className={`text-xs ${activeNode === child.id ? "text-primary font-semibold" : "text-[#94a3b8]/80 group-hover:text-white"}`}>{child.label}</span>
+                          <div className={`w-1 h-1 rounded-full shrink-0 ${currentNode === child.id ? "bg-primary" : "bg-muted-foreground/20"}`}></div>
+                          <span className={`text-xs ${currentNode === child.id ? "text-primary font-semibold" : "text-[#94a3b8]/80 group-hover:text-white"}`}>{child.label}</span>
                         </div>
                       ))}
                     </div>

@@ -15,7 +15,7 @@ export function AssetRebuild() {
   const [isBoardEditing, setIsBoardEditing] = useState(false);
 
   const taskBoard = useTaskBoard();
-  const activeTaskComputed = useActiveTask(taskBoard.activeTaskState, taskBoard.activeTaskLine);
+  const currentTaskComputed = useActiveTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
   const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
 
   // 仅挂载时拉一次：fetcher 由各自 hook 提供，引用不稳定会变成循环源
@@ -46,20 +46,20 @@ export function AssetRebuild() {
       <RebuildTask
         markdown={taskBoard.markdown}
         taskRequirementData={taskBoard.taskRequirementData}
-        activeTaskLine={taskBoard.activeTaskLine}
-        mainTaskLight={activeTaskComputed.mainTaskLight}
-        getMarkdownNodeLight={activeTaskComputed.getMarkdownNodeLight}
-        nextMainTaskStatus={activeTaskComputed.nextMainTaskStatus}
+        currentTaskLine={taskBoard.currentTaskLine}
+        mainTaskLight={currentTaskComputed.mainTaskLight}
+        getMarkdownNodeLight={currentTaskComputed.getMarkdownNodeLight}
+        nextMainTaskStatus={currentTaskComputed.nextMainTaskStatus}
         onUpdateMainTaskStatus={taskBoard.updateMainTaskStatus}
         loading={taskBoard.loadingBoardData}
         onAutoSaveRequirement={taskBoard.autoSaveTaskRequirement}
         onSetCurrentTask={taskBoard.setCurrentTask}
         onLoadPrev={taskBoard.loadPrevTask}
         onLoadNext={taskBoard.loadNextTask}
-        getContextMenuOptions={activeTaskComputed.getContextMenuOptions}
+        getContextMenuOptions={currentTaskComputed.getContextMenuOptions}
         handleTaskMenuAction={taskBoard.handleTaskMenuAction}
-        relatedFiles={activeTaskComputed.relatedFiles}
-        memoFiles={activeTaskComputed.memoFiles}
+        relatedFiles={currentTaskComputed.relatedFiles}
+        memoFiles={currentTaskComputed.memoFiles}
         onRemoveRelated={taskBoard.removeRelated}
         onRemoveMemo={taskBoard.removeMemo}
         onMemoDone={taskBoard.markMemoDone}

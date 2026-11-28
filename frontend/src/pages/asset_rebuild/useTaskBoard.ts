@@ -9,8 +9,8 @@ export function useTaskBoard() {
 
   // ===== 1. 原始数据底座 =====
   const [taskRequirementData, setTaskRequirementData] = useState({ plan_spec: "", intent: "" });
-  const [activeTaskState, setActiveTaskState] = useState<AssetRebuildTaskData>({});
-  const [activeTaskLine, setActiveTaskLine] = useState(""); 
+  const [currentTaskState, setCurrentTaskState] = useState<AssetRebuildTaskData>({});
+  const [currentTaskLine, setCurrentTaskLine] = useState(""); 
   const [mainTaskStatus, setMainTaskStatus] = useState("modifying"); // 👈 统一枚举
   
   const [loadingBoardData, setLoadingBoardData] = useState(false);
@@ -38,7 +38,7 @@ export function useTaskBoard() {
           intent: boardRes.data.current_task?.intent || ""
         });
         if (boardRes.data.current_task?.title) {
-          setActiveTaskLine(boardRes.data.current_task.title); 
+          setCurrentTaskLine(boardRes.data.current_task.title); 
         }
         if (boardRes.data.current_task?.status) {
           setMainTaskStatus(boardRes.data.current_task.status);
@@ -46,7 +46,7 @@ export function useTaskBoard() {
       }
       
       if (stateRes.status === "success") {
-        setActiveTaskState(stateRes.data || {});
+        setCurrentTaskState(stateRes.data || {});
       }
     } catch (e: any) {
       showToast({ type: "error", title: "加载任务数据失败", message: e.message });
@@ -59,7 +59,7 @@ export function useTaskBoard() {
       const payload = {
         plan_spec: newReqData.plan_spec,
         current_task: { 
-          title: activeTaskLine, 
+          title: currentTaskLine, 
           intent: newReqData.intent, 
           start_git: "",
           status: mainTaskStatus 
@@ -76,7 +76,7 @@ export function useTaskBoard() {
     } finally {
       setSavingBoardData(false);
     }
-  }, [activeTaskLine, mainTaskStatus, showToast]);
+  }, [currentTaskLine, mainTaskStatus, showToast]);
 
   const autoSaveTaskRequirement = useCallback((newReqData: { plan_spec: string, intent: string }) => {
     setTaskRequirementData(newReqData);
@@ -93,14 +93,14 @@ export function useTaskBoard() {
     try {
       const d = await serviceAssetRebuild.setCurrentTask(lineContent);
       if (d.status === "success" && d.data) {
-        setActiveTaskLine(lineContent);
+        setCurrentTaskLine(lineContent);
         setMainTaskStatus("modifying"); 
         setTaskRequirementData({
           plan_spec: d.data.plan_spec || "",
           intent: d.data.current_task?.intent || ""
         });
         const stateRes = await serviceAssetRebuild.fetchActiveTaskState();
-        if (stateRes.status === "success") setActiveTaskState(stateRes.data || {});
+        if (stateRes.status === "success") setCurrentTaskState(stateRes.data || {});
         showToast({ type: "success", title: "已设为当前任务", message: "状态标记成功" });
       }
     } catch (e: any) {
@@ -113,9 +113,9 @@ export function useTaskBoard() {
     try {
       const d = await serviceAssetRebuild.updateActiveTaskState(action, path);
       if (d.status === "success") {
-        setActiveTaskState(d.data);
+        setCurrentTaskState(d.data);
         // 如果更新的是主任务，同步一下本地的 mainTaskStatus
-        if (path === activeTaskLine) {
+        if (path === currentTaskLine) {
           const cleanAction = action.replace("status_", "");
           if (cleanAction === "smoke") setMainTaskStatus("smoking");
           else if (cleanAction === "done") setMainTaskStatus("done");
@@ -127,26 +127,26 @@ export function useTaskBoard() {
     } catch (e: any) {
       showToast({ type: "error", title: "状态更新失败", message: e.message });
     }
-  }, [activeTaskLine, showToast]);
+  }, [currentTaskLine, showToast]);
 
   // 更新主任务状态（点击灯流转）
   const updateMainTaskStatus = useCallback(async (newStatus: string) => {
-    if (!activeTaskLine) return;
-    await updateActiveTaskState(`status_${newStatus}`, activeTaskLine);
-  }, [activeTaskLine, updateActiveTaskState]);
+    if (!currentTaskLine) return;
+    await updateActiveTaskState(`status_${newStatus}`, currentTaskLine);
+  }, [currentTaskLine, updateActiveTaskState]);
 
   // 上下条导航
   const loadPrevTask = useCallback(() => {
     const lines = taskRequirementData.plan_spec.split("\n").filter(l => l.trim());
-    const idx = lines.indexOf(activeTaskLine);
+    const idx = lines.indexOf(currentTaskLine);
     if (idx > 0) setCurrentTask(lines[idx - 1]);
-  }, [activeTaskLine, taskRequirementData.plan_spec, setCurrentTask]);
+  }, [currentTaskLine, taskRequirementData.plan_spec, setCurrentTask]);
 
   const loadNextTask = useCallback(() => {
     const lines = taskRequirementData.plan_spec.split("\n").filter(l => l.trim());
-    const idx = lines.indexOf(activeTaskLine);
+    const idx = lines.indexOf(currentTaskLine);
     if (idx !== -1 && idx < lines.length - 1) setCurrentTask(lines[idx + 1]);
-  }, [activeTaskLine, taskRequirementData.plan_spec, setCurrentTask]);
+  }, [currentTaskLine, taskRequirementData.plan_spec, setCurrentTask]);
 
   // 具名封装（方便 TaskBoard 面板使用）
   const addRelated = useCallback((path: string) => updateActiveTaskState("related_file", path), [updateActiveTaskState]);
@@ -163,7 +163,7 @@ export function useTaskBoard() {
   
   // 架构树右键菜单选项
   const getArchitectMenuOptions = useCallback((path: string) => {
-    const state = activeTaskState[path];
+    const state = currentTaskState[path];
     const options = [];
 
     // 根据当前状态决定菜单
@@ -178,13 +178,13 @@ export function useTaskBoard() {
     }
 
     return options;
-  }, [activeTaskState]);
+  }, [currentTaskState]);
 
 
   return {
     taskRequirementData,
-    activeTaskLine,
-    activeTaskState,
+    currentTaskLine,
+    currentTaskState,
     mainTaskStatus,
     loadingBoardData,
     savingBoardData,

@@ -8,7 +8,7 @@ interface MarkdownTextProps {
   isEditing: boolean;
   draftText: string;
   expandedNodes: Record<string, boolean>;
-  activeTaskLine?: string;
+  currentTaskLine?: string;
 
   onEnterEditMode: () => void;
   onDraftTextChange: (val: string) => void;
@@ -26,7 +26,7 @@ export function MarkdownText({
   isEditing,
   draftText,
   expandedNodes,
-  activeTaskLine,
+  currentTaskLine,
   onEnterEditMode,
   onDraftTextChange,
   onBlur,
@@ -40,7 +40,7 @@ export function MarkdownText({
   const renderNodeItem = (node: MarkdownNode) => {
     const hasChildren = node.children.length > 0;
     const isExpanded = expandedNodes[node.id] !== false;
-    const isActive = activeTaskLine === node.rawLine;
+    const isActive = currentTaskLine === node.rawLine;
 
     const indentStep = 24;
     const paddingLeft = node.level > 0 ? node.level * indentStep : 0;

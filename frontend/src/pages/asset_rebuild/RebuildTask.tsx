@@ -16,7 +16,7 @@ const formatPath = (path: string) => {
 
 export function RebuildTask({
   markdown,
-  activeTaskLine,
+  currentTaskLine,
   mainTaskLight,
   loading,
   onSetCurrentTask,
@@ -46,9 +46,9 @@ export function RebuildTask({
         <div className="flex items-center justify-between">
           <h2 className="subtitle">{PAGES.AssetRebuild.words?.plan}</h2>
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={onLoadPrev} disabled={!activeTaskLine}>上一条</Button>
-            <Button variant="secondary" onClick={onLoadNext} disabled={!activeTaskLine}>下一条</Button>
-            <Button variant="primary" onClick={() => onSetCurrentTask(activeTaskLine)}>载入</Button>
+            <Button variant="secondary" onClick={onLoadPrev} disabled={!currentTaskLine}>上一条</Button>
+            <Button variant="secondary" onClick={onLoadNext} disabled={!currentTaskLine}>下一条</Button>
+            <Button variant="primary" onClick={() => onSetCurrentTask(currentTaskLine)}>载入</Button>
           </div>
         </div>
         
@@ -57,7 +57,7 @@ export function RebuildTask({
           isEditing={markdown.isEditing}
           draftText={markdown.draftText}
           expandedNodes={markdown.expandedNodes}
-          activeTaskLine={activeTaskLine}
+          currentTaskLine={currentTaskLine}
           onEnterEditMode={markdown.enterEditMode}
           onDraftTextChange={markdown.setDraftText}
           onBlur={markdown.handleBlur}
@@ -65,7 +65,7 @@ export function RebuildTask({
           contextMenuOptions={getContextMenuOptions}
           onContextMenuSelect={handleTaskMenuAction}
           renderRight={(node) => {
-            if (node.rawLine === activeTaskLine && mainTaskLight) {
+            if (node.rawLine === currentTaskLine && mainTaskLight) {
               return <StateLight color={mainTaskLight.color} shape={mainTaskLight.shape} size={mainTaskLight.size} />;
             }
             return null;
