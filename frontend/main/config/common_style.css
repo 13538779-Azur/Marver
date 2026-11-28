@@ -22,7 +22,6 @@
   100% { transform: translateX(-100%); }
 }
 
-.chat-scroll-container[data-streaming="true"] { overflow-anchor: none; }
 
 /* ===== KaTeX 展示公式 ===== */
 .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
@@ -62,7 +61,7 @@ input[type="number"] { -moz-appearance: textfield; }
   fill: hsl(var(--muted-foreground)) !important;
 }
 .react-flow__controls-button:hover {
-  background-color: hsl(var(--muted)) !important;
+  background-color: hsl(var(--card)) !important;
   fill: hsl(var(--foreground)) !important;
 }
 /* 隐藏右下角的 "React Flow" 水印 */

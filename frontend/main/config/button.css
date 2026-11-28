@@ -15,7 +15,6 @@
     transition: background-color .15s, color .15s, border-color .15s;
   }
   /* 多字兜底：宽度自适应 */
-  .btn-auto { min-width: 0; }
 
   /* 配色基线（状态由状态层叠） */
   .btn-primary   { --hover-bg: hsl(var(--primary-strong)); --hover-fg: hsl(var(--primary-foreground)); background: hsl(var(--primary-strong) / .15); border: var(--border-w) solid hsl(var(--primary-strong)); color: hsl(var(--primary-muted)); }
