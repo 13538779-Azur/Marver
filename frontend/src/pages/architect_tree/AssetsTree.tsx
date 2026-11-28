@@ -26,10 +26,10 @@ export function AssetsTree() {
   return (
     <Page page="AssetsTree">
       <div className="page-bar">
-        <div className="page-bar-slot">
+        <div className="page-bar-start">
           <RefreshButton loading={loadingTreeData} onClick={rebuildTree} />
         </div>
-        <div className="page-bar-slot">
+        <div className="page-bar-start">
           <RefreshButton loading={loadingProblem} onClick={fetchProblem} />
         </div>
       </div>

@@ -32,7 +32,3 @@
 
 /* 槽对齐修饰：仅左槽顶端对齐（多行输入等场景） */
 .page-bar-start--top { align-items: flex-start; }
-
-/* TODO(过渡别名)：.page-bar-slot 与 -start 同值，仅承载 AssetsTree 两处；
- * D 步迁移到 -start 后删除本段。禁止新代码使用。 */
-.page-bar-slot { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }
