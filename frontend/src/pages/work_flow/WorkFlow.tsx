@@ -97,7 +97,7 @@ function WorkflowEditor() {
       />
 
       {/* 画布区：侧栏的上下左右边界都取自这里 */}
-      <div className="flex flex-1 min-h-[360px] relative">
+      <div className="flex flex-1 minh-3xl relative">
         <DagCanvas
           nodes={graph.nodes}
           edges={graph.edges}

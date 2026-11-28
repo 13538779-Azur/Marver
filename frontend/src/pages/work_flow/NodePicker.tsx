@@ -52,7 +52,7 @@ export function NodePicker({
               key={n.key}
               onClick={() => { if (!used) onAdd(n.key); }}
               title={used ? "已在画布中，一个算子只放一次" : "加入画布"}
-              className={`card-slot flex flex-col gap-1 px-2 py-1.5 ${used ? "disabled" : "hover"}`}
+              className={`card-slot card-slot--tight flex flex-col gap-1 ${used ? "disabled" : "hover"}`}
             >
               <div className="flex items-center justify-between gap-2 w-full min-w-0">
                 <span className="text-xs font-bold text-foreground truncate">{n.display_name}</span>

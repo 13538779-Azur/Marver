@@ -52,7 +52,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       to={item.to}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "grid grid-cols-[18px_1fr] items-center gap-3 py-2 px-2 card-slot hover transition-colors",
+                        "grid grid-cols-[18px_1fr] items-center gap-3 card-slot card-slot--pad hover transition-colors",
                         active ? "picked" : ""
                       )}
                     >
@@ -69,11 +69,11 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 
         <div className="p-3 border-t border-border/50 flex items-center justify-between">
           {!collapsed && (
-            <button onClick={() => setIsDark(!isDark)} className="p-2 text-muted-foreground card-slot hover transition-colors">
+            <button onClick={() => setIsDark(!isDark)} className="text-muted-foreground card-slot card-slot--pad hover transition-colors">
               {isDark ? <Sun className="icon" /> : <Moon className="icon" />}
             </button>
           )}
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 text-muted-foreground card-slot hover transition-colors mx-auto">
+          <button onClick={() => setCollapsed(!collapsed)} className="text-muted-foreground card-slot card-slot--pad hover transition-colors mx-auto">
             {collapsed ? <ChevronRight className="icon" /> : <ChevronLeft className="icon" />}
           </button>
         </div>

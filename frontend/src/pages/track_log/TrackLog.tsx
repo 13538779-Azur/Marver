@@ -50,7 +50,7 @@ export function TrackLog() {
   return (
     <Page page="TrackLog">
 
-      <div className="page-bar items-start">
+      <div className="page-bar page-bar--top">
         <div className="flex items-start gap-2 min-w-0">
           <Textarea
             value={note}

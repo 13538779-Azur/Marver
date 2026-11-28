@@ -32,3 +32,6 @@
 
 /* 槽对齐修饰：仅左槽顶端对齐（多行输入等场景） */
 .page-bar-start--top { align-items: flex-start; }
+
+/* 条级顶端对齐（多行内容场景） */
+.page-bar--top { align-items: flex-start; }

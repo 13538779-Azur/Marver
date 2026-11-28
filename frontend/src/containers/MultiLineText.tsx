@@ -31,7 +31,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
 
       <div className="pl-4 relative z-10">
         {/* 第1行：主行 */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-2 py-1 hover rounded transition-colors min-h-[32px]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-2 py-1 hover rounded transition-colors minh-sm">
           {primary}
         </div>
 

@@ -142,3 +142,31 @@ input[type="number"] { -moz-appearance: textfield; }
 /* ===== 卡片槽位 ===== */
 /* 容器常驻形（圆角 + 基线文字色）；无 Card 组件承载，暂寄杂货铺 */
 .card-slot { border-radius: var(--radius); color: hsl(var(--fg-2)); }
+
+/* 高度档（调用点不许自填像素） */
+:root {
+  --h-xs: 24px;
+  --h-sm: 32px;
+  --h-md: 36px;
+  --h-lg: 40px;
+  --h-xl: 80px;
+  --h-2xl: 200px;
+  --h-3xl: 360px;
+  --w-axis: 340px;
+}
+.minh-xs  { min-height: var(--h-xs); }
+.minh-sm  { min-height: var(--h-sm); }
+.minh-md  { min-height: var(--h-md); }
+.minh-lg  { min-height: var(--h-lg); }
+.minh-xl  { min-height: var(--h-xl); }
+.minh-2xl { min-height: var(--h-2xl); }
+.minh-3xl { min-height: var(--h-3xl); }
+.maxw-axis { max-width: var(--w-axis); }
+
+/* 卡片槽位内距（调用点不许自补 px/py） */
+:root {
+  --card-slot-pad: 8px;
+  --card-slot-pad-tight: 6px;
+}
+.card-slot--pad { padding: var(--card-slot-pad); }
+.card-slot--tight { padding: var(--card-slot-pad-tight) var(--card-slot-pad); }

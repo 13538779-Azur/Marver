@@ -55,7 +55,7 @@ function EvalAxis({ data, evalKey, params }: { data: any, evalKey: string, param
   else if (isInBlue) { StatusIcon = CheckCircle2; iconColor = "text-blue-500"; }
 
   return (
-    <div className="flex items-center gap-3 w-full max-w-[340px]">
+    <div className="flex items-center gap-3 w-full maxw-axis">
       {/* 图标和文字都在中心线上 */}
       <StatusIcon className={`icon shrink-0 ${iconColor}`} />
       

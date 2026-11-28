@@ -139,7 +139,7 @@ export function MarkdownText({
       {isEditing ? (
         renderEditArea()
       ) : (
-        <div className="relative min-h-[200px] cursor-text" onClick={onEnterEditMode}>
+        <div className="relative minh-2xl cursor-text" onClick={onEnterEditMode}>
           {/* 最外层贯穿的大竖线，已经去掉了 top/bottom 限制，直接用 full 撑开 */}
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
           <div className="pl-4 relative z-10">
