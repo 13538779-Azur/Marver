@@ -66,7 +66,7 @@ export function Processing() {
             {universe === "singel" ? `单票 ${codes[0] || "-"}` : `清单 ${codes.length} 只`}
           </code>
           <RunButton
-            status={running ? "running" : "idle"}
+            status={running ? "doing" : "idle"}
             label="运行"
             onClick={handleRun}
           />
@@ -79,7 +79,7 @@ export function Processing() {
       <RunningOutput
         title={`逐步中间结果 · ${planName || "-"}`}
         logs={logs.length ? logs : ["尚未运行"]}
-        status={running ? "running" : trace.length && !msg ? "success" : trace.length ? "error" : "idle"}
+        status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       />
     </div>
         </Page>

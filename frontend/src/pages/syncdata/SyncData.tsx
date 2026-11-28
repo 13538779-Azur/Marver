@@ -1,3 +1,4 @@
+import type { DoState } from "@/types/typesStateLight";
 import { Page } from "@/containers/Page";
 import { RunningOutput } from "../../containers/RunningOutput";
 import { useState, useEffect } from "react";
@@ -23,12 +24,12 @@ function collapseProgress(logs: string[]): string[] {
 
 export function SyncData() {
   const [taskId, setTaskId] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "running" | "success" | "error">("idle");
+  const [status, setStatus] = useState<DoState>("idle");
   const [logs, setLogs] = useState<string[]>(["点击上方按钮开始数据流转..."]);
   
 
   useEffect(() => {
-    if (!taskId || status !== "running") return;
+    if (!taskId || status !== "doing") return;
 
     const timer = setInterval(async () => {
       try {
@@ -41,7 +42,7 @@ export function SyncData() {
         }
 
         if (data.status === "success") {
-          setStatus("success");
+          setStatus("done");
           setTaskId(null);
           setLogs(prev => {
             // 防止重复追加
@@ -49,7 +50,7 @@ export function SyncData() {
             return [...prev, "", "✅ 任务执行成功，数据流转结束。"];
           });
         } else if (data.status === "error") {
-          setStatus("error");
+          setStatus("failed");
           setTaskId(null);
           setLogs(prev => {
             if (prev[prev.length - 1]?.includes("❌ 任务执行异常")) return prev;
@@ -68,7 +69,7 @@ export function SyncData() {
     try {
       const res = await fetch("/api/sync/stop", { method: "POST" });
       if (res.ok) {
-        setStatus("error"); // 或者专门加一个 "stopped" 状态
+        setStatus("failed"); // 或者专门加一个 "stopped" 状态
         setLogs(prev => [...prev, "\n🛑 用户手动中止了任务。"]);
         setTaskId(null);
       }
@@ -78,7 +79,7 @@ export function SyncData() {
   };
 
   const handleRun = async (mode: "fetch" | "sync" | "all") => {
-    setStatus("running");
+    setStatus("doing");
     setLogs(["正在提交任务..."]);
     try {
       const res = await fetch(`/api/sync/run?mode=${mode}`, { method: "POST" });
@@ -88,11 +89,11 @@ export function SyncData() {
       if (data.status === "success") {
         setTaskId(data.task_id);
       } else {
-        setStatus("error");
+        setStatus("failed");
         setLogs(prev => [...prev, `❌ 提交失败: ${data.msg}`]);
       }
     } catch (err: any) {
-      setStatus("error");
+      setStatus("failed");
       setLogs(prev => [...prev, `❌ 网络异常: ${err.message}`]);
     }
   };
@@ -105,7 +106,7 @@ export function SyncData() {
       <div className="border-b border-border/50 pb-6">
       </div>
       <div className="flex items-center gap-3 flex-wrap h-8">
-        {status === "running" ? (
+        {status === "doing" ? (
           <>
             <Button variant="secondary" onClick={handleStop} icon={<Square className="fill-current" />}>
               中止
@@ -138,8 +139,8 @@ export function SyncData() {
               仅 Sync
             </Button>
 
-            {status === "success" && <Feedback status="done" message="同步完成" />}
-            {status === "error" && <Feedback status="failed" message="同步失败" />}
+            {status === "done" && <Feedback status="done" message="同步完成" />}
+            {status === "failed" && <Feedback status="failed" message="同步失败" />}
           </>
         )}
       </div>

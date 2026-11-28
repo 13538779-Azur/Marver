@@ -26,11 +26,11 @@ export function CheckReport({
   const errors = problems.filter(p => p.level === "error").length;
   const warns = problems.filter(p => p.level === "warn").length;
 
-  const status: "idle" | "success" | "error" = !report
+  const status: "idle" | "done" | "failed" = !report
     ? "idle"
     : report.ok
-      ? "success"
-      : "error";
+      ? "done"
+      : "failed";
 
   const title = !report
     ? "校验结果 · 尚未校验"

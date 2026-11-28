@@ -2,7 +2,8 @@ import { Button } from "./Button";
 import { Play, Square, PlayCircle } from "lucide-react";
 import { ReactNode } from "react";
 
-export type RunStatus = "idle" | "running" | "paused" | "success" | "error";
+// 归一自 typesStateLight（原 running→doing、success→done、error→failed）
+export type RunStatus = DoState;
 
 interface RunButtonProps {
   status: RunStatus;
@@ -20,7 +21,7 @@ export function RunButton({
   onClick,
 }: RunButtonProps) {
   // 运行中：直接变成中止按钮
-  if (status === "running") {
+  if (status === "doing") {
     return (
       <Button
         variant="danger" // 使用现有的 danger 变体，或者根据你的 UI 规范改

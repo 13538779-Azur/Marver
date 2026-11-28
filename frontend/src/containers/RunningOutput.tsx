@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
 type Props = {
   title?: string;
   logs: string[];
-  status?: "idle" | "running" | "success" | "error";
+  status?: DoState;
   className?: string;
 };
 
@@ -41,7 +41,7 @@ export function RunningOutput({
             <code className="mono-muted">{log}</code>
           </div>
         ))}
-        {status === "running" && (
+        {status === "doing" && (
           <span className="animate-pulse inline-block w-2 h-4 bg-success ml-1 align-middle" />
         )}
         <div ref={endRef} />
