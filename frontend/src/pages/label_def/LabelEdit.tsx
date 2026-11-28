@@ -196,16 +196,6 @@ export function LabelEdit() {
   return (
     <Page page="LabelEdit" className="h-screen flex flex-col">
 
-      <div className="flex items-center gap-3 px-4 py-2">
-        <span className="item-title">画布</span>
-        <code className="mono-muted">
-          {graphLoading
-            ? "读取中…"
-            : view
-              ? `${view.cols.length} 因 + 1 果 · 亮点 ${view.marks.length} · ${grade ? `L${grade}` : "未定级"}`
-              : "未成形"}
-        </code>
-      </div>
 
       {/* 左栏=工具条+画布，右栏=面板（顶部同高占位，保持与画布对齐） */}
       <div className="flex flex-1 min-h-[360px] gap-3 px-4 pb-4">
