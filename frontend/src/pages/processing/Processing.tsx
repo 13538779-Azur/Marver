@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { useToast, RunButton, Dropdown } from "@/widgets";
 
-import { PageHeader } from "@/containers/PageHeader";
+import { Page } from "@/containers/Page";
 import { RunningOutput } from "@/containers/RunningOutput";
 import { StockInput } from "@/components/StockInput";
 
@@ -45,8 +45,8 @@ export function Processing() {
     : [];
 
   return (
+      <Page page="Processing">
     <div className="page h-screen">
-      <PageHeader page="Processing" />
 
       <div className="page-bar">
         <div className="flex items-start gap-3 min-w-0">
@@ -82,5 +82,6 @@ export function Processing() {
         status={running ? "running" : trace.length && !msg ? "success" : trace.length ? "error" : "idle"}
       />
     </div>
-  );
+        </Page>
+    );
 }

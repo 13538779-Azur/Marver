@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useToast } from "@/widgets";
 
-import { PageHeader } from "@/containers/PageHeader";
+import { Page } from "@/containers/Page";
 import { DagCanvas } from "./DagCanvas";
 import { PlanBar } from "./PlanBar";
 import { SavePlanDialog } from "./SavePlanDialog";
@@ -82,7 +82,6 @@ function WorkflowEditor() {
 
   return (
     <div className="page h-screen">
-      <PageHeader page="WorkFlow" />
 
       <PlanBar
         plans={plans.plans}
@@ -145,8 +144,10 @@ function WorkflowEditor() {
 
 export function WorkFlow() {
   return (
+      <Page page="WorkFlow">
     <ReactFlowProvider>
       <WorkflowEditor />
     </ReactFlowProvider>
-  );
+        </Page>
+    );
 }

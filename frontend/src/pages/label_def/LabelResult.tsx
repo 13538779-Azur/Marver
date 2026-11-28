@@ -5,7 +5,7 @@ import { Button } from "@/widgets";
  * 只做：按 族 → 子组 → rail 三层展示已保存的定义；多 rail 子组（kline_ratio）并排。
  * 不做：跑数据、编辑、保存、删除。
  */
-import { PageHeader } from "@/containers/PageHeader";
+import { Page } from "@/containers/Page";
 
 import { useLabelParams } from "./useLabelParams";
 import type { LabelParamGroup } from "@/services/serviceLabels";
@@ -39,7 +39,6 @@ export function LabelResult() {
 
   return (
     <div className="p-6 max-w-[1100px] mx-auto space-y-6">
-      <PageHeader page="LabelResult" describe={`当前版本：${defVersion || "—"}`} />
 
       {error && (
         <div className="sans-note text-muted-foreground">
@@ -57,6 +56,7 @@ export function LabelResult() {
         const loose = groups.filter(g => g.kind === fam && !g.subgroup);
 
         return (
+      <Page page="LabelResult" describe={`当前版本：${defVersion || "—"}`}>
           <section key={fam} className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
             <div className="item-title">{families[fam]?.display_name || fam}</div>
 
@@ -81,7 +81,8 @@ export function LabelResult() {
               </div>
             )}
           </section>
-        );
+              </Page>
+    );
       })}
     </div>
   );

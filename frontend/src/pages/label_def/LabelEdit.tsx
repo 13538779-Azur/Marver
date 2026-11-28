@@ -13,7 +13,7 @@
  * 本页不写：fetch、URL、返回壳解包、颜色、令牌、槽位计算、参数装载。
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { PageHeader } from "@/containers/PageHeader";
+import { Page } from "@/containers/Page";
 import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widgets";
 
 import { getLabelGraph, saveLabelParams, type LabelParamItem } from "@/services/serviceLabels";
@@ -195,7 +195,6 @@ export function LabelEdit() {
 
   return (
     <div className="page h-screen flex flex-col">
-      <PageHeader page="LabelEdit" />
 
       <div className="flex items-center gap-3 px-4 py-2">
         <span className="item-title">画布</span>
@@ -217,6 +216,7 @@ export function LabelEdit() {
             {[0, 1, 2].map(slot => {
               const c = cols[slot];
               return (
+      <Page page="LabelEdit">
                 <div key={slot} className="min-w-0 pr-9">
                   {c && (
                     <Dropdown
@@ -227,7 +227,8 @@ export function LabelEdit() {
                     />
                   )}
                 </div>
-              );
+                    </Page>
+    );
             })}
 
             {/* 右边缘：满三列给 -，否则给 +（互斥） */}

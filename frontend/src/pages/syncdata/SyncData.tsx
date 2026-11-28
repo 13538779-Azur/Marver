@@ -1,4 +1,4 @@
-import { PageHeader } from "../../containers/PageHeader";
+import { Page } from "@/containers/Page";
 import { RunningOutput } from "../../containers/RunningOutput";
 import { useState, useEffect } from "react";
 import { RefreshCw, Layers } from "lucide-react";
@@ -100,9 +100,9 @@ export function SyncData() {
   const visibleLogs = collapseProgress(logs);
 
   return (
+      <Page page="SyncData">
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div className="border-b border-border/50 pb-6">
-        <PageHeader page="SyncData" />
       </div>
       <div className="flex items-center gap-3 flex-wrap h-8">
         {status === "running" ? (
@@ -146,5 +146,6 @@ export function SyncData() {
 
       <RunningOutput title="同步执行日志" logs={visibleLogs} status={status} />
     </div>
-  );
+        </Page>
+    );
 }
