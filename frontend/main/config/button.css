@@ -1,45 +1,43 @@
 /**
  * button.css — 按钮层
  * 职责: 尺寸 + 配色基线；状态一律由 interactive.css 提供，本文件不写任何状态
- * 层级: @layer components
+ * 层级: 裸规则（与 interactive 同层，@import 顺序在其之前）
  * 依赖: index.css :root 的字号/行高/字重/圆角/颜色令牌
  * 用法: className={cn("btn btn-secondary", "card-slot hover active focus", disabled && "disabled")}
  */
-@layer components {
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: var(--row); min-width: 80px; padding: 0 12px; gap: 6px;
-    font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--fw-normal);
-    border-radius: var(--radius);
-    white-space: nowrap; cursor: pointer;
-    transition: background-color .15s, color .15s, border-color .15s;
-  }
-  /* 多字兜底：宽度自适应 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: var(--row); min-width: 80px; padding: 0 12px; gap: 6px;
+  font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--fw-normal);
+  border-radius: var(--radius);
+  white-space: nowrap; cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+/* 多字兜底：宽度自适应 */
 
-  /* 配色基线（状态由状态层叠） */
-  .btn-primary   { --hover-bg: hsl(var(--primary-strong)); --hover-fg: hsl(var(--primary-foreground)); background: hsl(var(--primary-strong) / .15); border: var(--border-w) solid hsl(var(--primary-strong)); color: hsl(var(--primary-muted)); }
-  .btn-secondary { --hover-fg: hsl(var(--fg-1)); background: transparent; border: var(--border-w) solid hsl(var(--border)); color: hsl(var(--fg-2)); }
-  .btn-ghost     { --hover-fg: hsl(var(--fg-1)); background: transparent; color: hsl(var(--fg-2)); }
-  .btn-danger    { --hover-fg: hsl(var(--destructive)); background: transparent; border: var(--border-w) solid hsl(var(--border)); color: hsl(var(--destructive)); }
+/* 配色基线（状态由状态层叠） */
+.btn-primary   { --hover-bg: hsl(var(--primary-strong)); --hover-fg: hsl(var(--primary-foreground)); background: hsl(var(--primary-strong) / .15); border: var(--border-w) solid hsl(var(--primary-strong)); color: hsl(var(--primary-muted)); }
+.btn-secondary { --hover-fg: hsl(var(--fg-1)); background: transparent; border: var(--border-w) solid hsl(var(--border)); color: hsl(var(--fg-2)); }
+.btn-ghost     { --hover-fg: hsl(var(--fg-1)); background: transparent; color: hsl(var(--fg-2)); }
+.btn-danger    { --hover-fg: hsl(var(--destructive)); background: transparent; border: var(--border-w) solid hsl(var(--border)); color: hsl(var(--destructive)); }
 
-  /* 无按钮的按钮：去壳，仅保留文字与占位 */
-  .btn-bare {
-    min-width: 0;
-    height: auto;
-    padding: 0;
-    border: 0;
-    background-color: transparent;
-  }
+/* 无按钮的按钮：去壳，仅保留文字与占位 */
+.btn-bare {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
 
-  /* 按钮内图标跟字号等高，不依赖调用处写 className */
-  .btn svg { width: 1em; height: 1em; flex-shrink: 0; }
+/* 按钮内图标跟字号等高，不依赖调用处写 className */
+.btn svg { width: 1em; height: 1em; flex-shrink: 0; }
 
-  /* 图标按钮：方形，去最小宽 */
-  .btn-icon {
-    min-width: 0;
-    width: var(--row);
-    height: var(--row);
-    padding: 0;
-    justify-content: center;
-  }
+/* 图标按钮：方形，去最小宽 */
+.btn-icon {
+  min-width: 0;
+  width: var(--row);
+  height: var(--row);
+  padding: 0;
+  justify-content: center;
 }

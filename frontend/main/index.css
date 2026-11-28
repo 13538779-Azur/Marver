@@ -73,7 +73,7 @@
   --page-bar-gap: 0.75rem;
 
 /* ===== 图标边长 ===== */
-  --icon: 1rem;          /* 图标边长 16px；icon.css 的唯一出口 */
+  --icon: 1rem;          /* 图标边长 16px；.icon(common_style) 为唯一出口 */
   /* ===== Chart ===== */
   --chart-grid: 220 20% 14%;
   --chart-text: 220 10% 55%;

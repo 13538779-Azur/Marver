@@ -14,17 +14,10 @@
   --focus-offset: 2px;
   --hover-fg: hsl(var(--fg-1));
 }
-/* 常驻：圆角 + 基线文字色 */
-.card-slot {
-  border-radius: var(--radius);
-  color: hsl(var(--fg-2));
-}
-
 /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
 .hover:hover {
   background-color: var(--hover-bg);
 }
-
 
 /* 按下：与配色无关，统一压暗 */
 .active:active {
@@ -45,18 +38,13 @@
   pointer-events: none;
 }
 
-
-
-
-/* 仅文字悬停：不改底色 */
-
 /* 勾选：一族；底/字档由修饰选择（浅底默认，-solid 为实心） */
 .picked {
   border-color: var(--state-picked-bd);
   background-color: var(--state-picked-bg);
   color: var(--state-picked-fg);
 }
-.picked-solid { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.picked-solid { background-color: var(--state-picked-solid-bg); color: var(--state-picked-solid-fg); }
 .picked .switch-thumb { transform: translateX(var(--switch-shift-on)); }
 
 /* 悬停·只提字（可点击的文本行/详情标题） */
@@ -80,4 +68,6 @@
   --state-picked-bg:     hsl(var(--primary) / .12);
   --state-picked-bd:     hsl(var(--primary));
   --state-picked-fg:     hsl(var(--primary));
+  --state-picked-solid-bg: hsl(var(--primary));
+  --state-picked-solid-fg: hsl(var(--primary-foreground));
 }

@@ -6,7 +6,7 @@
  * 说明: Markdown prose 覆写见 prose.css
  */
 
-/* ========== 语义字体规格（11 级）========== */
+/* ========== 语义字体规格（10 级）========== */
 /* 1 页面标题 18/24 bold 主色 */
 .page-title {
   font-size: var(--text-lg); line-height: var(--lh-lg);
