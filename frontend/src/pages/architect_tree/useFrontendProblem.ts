@@ -6,7 +6,7 @@
  *   ② 清单 listOf(data, group)
  *   ③ 文件 byFile（按规则聚合、带行号）+ countUnder（目录只报数）
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 export type ProblemGroup = "vite" | "rules" | "other";
 
@@ -128,11 +128,11 @@ export function useFrontendProblem() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchProblem = useCallback(async () => {
+  const fetchProblem = useCallback(async (force = false) => {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/__frontend_problem");
+      const res = await fetch(`/__frontend_problem${force ? "?refresh=1" : ""}`);
       if (!res.ok) throw new Error(`检查接口 ${res.status}`);
       const data = (await res.json()) as { vite: ApiProblem[]; rules: ApiProblem[] };
       const entries = [
@@ -148,7 +148,6 @@ export function useFrontendProblem() {
     }
   }, []);
 
-  useEffect(() => { void fetchProblem(); }, [fetchProblem]);
 
   return { problem, loading, error, fetchProblem };
 }

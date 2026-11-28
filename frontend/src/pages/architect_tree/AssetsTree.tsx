@@ -28,7 +28,7 @@ export function AssetsTree() {
       page="AssetsTree"
       bar={{
         start: <RefreshButton loading={loadingTreeData} onClick={rebuildTree} />,
-        end: <RefreshButton loading={loadingProblem} onClick={fetchProblem} />,
+        end: <RefreshButton loading={loadingProblem} onClick={() => fetchProblem(true)} />,
       }}
     >
 

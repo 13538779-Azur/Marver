@@ -391,6 +391,7 @@ if (IS_CLI) process.exit(main(process.argv.slice(2)));
 // ── dev 探针：由 vite.config 注册，落到同一条 error.jsonl ──────
 export function marverTrack(): any {
   let last = "";
+  let snap = "";   // /__frontend_problem：GET 只读它，?refresh=1 才现算
   return {
     name: "marver-track",
     apply: "serve" as const,
@@ -400,6 +401,11 @@ export function marverTrack(): any {
         if (req.method !== "GET") {
           res.statusCode = 405;
           res.end();
+          return;
+        }
+        if (!String(req.url || "").includes("refresh=1")) {
+          res.setHeader("content-type", "application/json; charset=utf-8");
+          res.end(snap || JSON.stringify({ vite: [], rules: [], generated_at: null }));
           return;
         }
         const t = runTsc();
@@ -441,7 +447,8 @@ export function marverTrack(): any {
         append(rows);
 
         res.setHeader("content-type", "application/json; charset=utf-8");
-        res.end(JSON.stringify({ vite, rules, generated_at: now() }));
+        snap = JSON.stringify({ vite, rules, generated_at: now() });
+        res.end(snap);
       });
 
       const logger = server.config.logger;

@@ -86,15 +86,21 @@ def _attach_problems(tree: dict, problems: list) -> int:
     return len(problems)
 
 
-def get_architect_tree_data() -> dict:
-    """生成并读取架构树数据。唯一遍历器：infra.contracts.tools.scan_local"""
+def get_architect_tree_data(refresh: bool = False) -> dict:
+    """refresh=True 才扫描并重写 architect.json（唯一遍历器：scan_local）；默认纯读，缺失返回 {}"""
+    target = os.path.join(REBUILD_DIR, "architect.json")
+    if not refresh:
+        try:
+            with open(target, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return {}
     obj = scan_local()
     tree = obj["tree"]
     result = _attach_functions(tree)
     tree["function_count"] = result["attached"]
     tree["problem_count"] = _attach_problems(tree, result["problems"])
     tree["generated_at"] = obj["generated_at"]
-    target = os.path.join(REBUILD_DIR, "architect.json")
     with open(target, "w", encoding="utf-8") as f:
         json.dump(tree, f, ensure_ascii=False, indent=2)
     return tree

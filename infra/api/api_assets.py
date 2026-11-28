@@ -48,7 +48,7 @@ class ExportPlanRequest(BaseModel):
 @router.get("/api/assets/scan")
 async def scan_calculator_assets():
     try:
-        return {"status": "success", "assets": scan_assets()}
+        return {"status": "success", "tree": get_architect_tree_data(refresh=True)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
@@ -65,7 +65,8 @@ async def export_asset_plan(req: ExportPlanRequest):
 @router.get("/api/assets/architect")
 async def get_architect_tree():
     try:
-        return {"status": "success", "tree": get_architect_tree_data()}
+        tree = get_architect_tree_data()
+        return {"status": "success", "tree": tree} if tree else {"status": "empty", "msg": "尚未扫描，点右上刷新开始"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
