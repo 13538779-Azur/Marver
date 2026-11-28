@@ -63,7 +63,7 @@ export function SideDrawer({
             <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
               <span className="text-xs font-bold text-foreground truncate">{title}</span>
               {!hover && (
-                <button onClick={onClose} className="btn btn-ghost btn-icon" aria-label="收起">
+                <button onClick={onClose} className="btn btn-ghost btn-icon hover active focus" aria-label="收起">
                   <X className="icon" />
                 </button>
               )}

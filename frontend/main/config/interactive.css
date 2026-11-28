@@ -3,7 +3,7 @@
  * 职责: 所有「状态视觉」的唯一出口；组件层（button/nav/tab/card）只给尺寸与配色基线
  * 层级: @layer components（可被 utilities 覆盖）
  * 依赖: index.css :root 的 --border / --primary / --primary-strong / --primary-foreground / --radius
- * 用法: className={cn("card-slot hover active focus disabled", ...)}
+ * 用法: 组件自行装配状态类，如 className={cn("btn hover active focus", disabled && "disabled")}
  */
 @layer components {
   /* 常驻：圆角 + 基线文字色 */
@@ -13,29 +13,25 @@
   }
 
   /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
-  .hover:hover,
-.btn:not(:disabled):hover {
-    background-color: var(--hover-bg, hsl(var(--border) / .5));
-    color: var(--hover-fg, inherit);
+  .hover:hover {
+    background-color: var(--hover-bg);
+    color: var(--hover-fg);
   }
 
 
   /* 按下：与配色无关，统一压暗 */
-  .active:active,
-.btn:not(:disabled):active {
+  .active:active {
     filter: brightness(0.92);
   }
 
   /* 键盘焦点：双环，不依赖各组件自带 outline */
-  .focus:focus-visible,
-.btn:focus-visible {
-    outline: 2px solid hsl(var(--primary) / 0.6);
-    outline-offset: 2px;
+  .focus:focus-visible {
+    outline: var(--focus-w) solid hsl(var(--primary) / .6);
+    outline-offset: var(--focus-offset);
   }
 
   /* 禁用 */
   .disabled:disabled,
-.btn:disabled,
   .disabled[aria-disabled="true"] {
     opacity: 0.4;
     cursor: not-allowed;
@@ -57,12 +53,12 @@
 
   /* done / unable：动作已完成，当前无可执行 —— 不可交互 */
   .done {
-    color: var(--done-fg, hsl(var(--fg-3) / 0.5));
-    background-color: var(--done-bg, transparent);
+    color: var(--done-fg);
+    background-color: var(--done-bg);
     cursor: default;
     pointer-events: none;
   }
 
   /* 仅文字悬停：不改底色 */
-  .hover-text:hover { color: var(--hover-fg, hsl(var(--foreground))); }
+  .hover-text:hover { color: var(--hover-fg); }
 }

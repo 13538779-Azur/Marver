@@ -27,7 +27,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       disabled={disabled}
-      className={`${variantClasses[variant]} ${className}`}
+      className={`${variantClasses[variant]} hover active focus ${disabled ? "disabled" : ""} ${className}`}
       {...props}
     >
       {icon}
