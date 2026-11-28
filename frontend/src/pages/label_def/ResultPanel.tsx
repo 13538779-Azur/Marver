@@ -6,6 +6,7 @@
  * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
 import { TextInput } from "@/widgets";
+import { CodeTag } from "@/widgets/display/CodeTag";
 
 
 interface ResultPanelProps {
@@ -49,9 +50,9 @@ export function ResultPanel({
         {pickLines.length > 0 && (
           <div className="border-l border-border/60 pl-3 flex flex-col gap-2">
             {pickLines.map((line, i) => (
-              <span key={i} className="sans-label px-2 py-0.5 self-start">
+              <CodeTag key={i} className="self-start">
                 {line}
-              </span>
+              </CodeTag>
             ))}
           </div>
         )}
