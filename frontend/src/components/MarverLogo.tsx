@@ -13,7 +13,7 @@ export function MarverLogo({ size = 28, className = "" }: { size?: number; class
       <svg viewBox="0 0 24 24" width={inner} height={inner} fill="none">
         <path
           d="M2.5 13.5h4.2l2.4-7.2 3.9 12 2.3-4.8h4.2"
-          stroke="#fff"
+          stroke="currentColor"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"

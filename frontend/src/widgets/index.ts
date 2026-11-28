@@ -44,3 +44,4 @@ export * from "./display/ReadOnlyModule";
 export * from "./overlays/ConfirmDialog";
 export * from "./overlays/Toast";
 export * from "./overlays/ToastProvider";
+export * from "./display/AxisBar";
