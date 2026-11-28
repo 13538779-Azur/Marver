@@ -14,7 +14,7 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { LadderView } from "./graphToLadder";
-import { chartToken, tierColor } from "./chartTokens";
+import { chartToken, chartSize, tierColor } from "./chartTokens";
 
 /** 档位取色统一走令牌 */
 function pointColor(slot: number | null): string {
@@ -24,7 +24,7 @@ function pointColor(slot: number | null): string {
 
 /** 圆点相对列左边缘的固定缩进（px） */
 const DOT_INSET = 36;
-const DOT_R = 6;
+/* 点径 / 命中半径 / 描边 / 光晕 全部来自 chartSize 令牌 */
 /** 固定三格：前两格常驻，第三格可增删。列的 x = 0/1/2 落在各自格左边界 */
 export const SLOTS = 3;
 /** 图表左右边距，工具栏要用同一套数值才能对齐 */
@@ -107,10 +107,39 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
       }
 
       if (item.kind === "point") {
+        const tone = item.color || chartToken.muted();
+        const hit = {
+          type: "circle" as const,
+          shape: { cx: c[0], cy: c[1], r: chartSize.hit() },
+          style: { fill: "transparent" },
+        };
+
+        // 选中：实心 + 光晕（放大 1px，有明确印记）
+        if (item.strong) {
+          return {
+            type: "group",
+            children: [
+              hit,
+              {
+                type: "circle",
+                shape: { cx: c[0], cy: c[1], r: chartSize.dot() + 1 },
+                style: { fill: tone },
+              },
+            ],
+          };
+        }
+
+        // 未选中：空心 + 压暗（遮罩感），但仍可点
         return {
-          type: "circle",
-          shape: { cx: c[0], cy: c[1], r: DOT_R },
-          style: { fill: item.color || chartToken.muted() },
+          type: "group",
+          children: [
+            hit,
+            {
+              type: "circle",
+              shape: { cx: c[0], cy: c[1], r: chartSize.dot() },
+              style: { fill: "transparent", stroke: tone, lineWidth: chartSize.stroke(), opacity: 0.55 },
+            },
+          ],
         };
       }
 
@@ -118,7 +147,7 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
         return {
           type: "group",
           children: [
-            { type: "circle", shape: { cx: c[0], cy: c[1], r: DOT_R }, style: { fill: chartToken.primary() } },
+            { type: "circle", shape: { cx: c[0], cy: c[1], r: chartSize.dot() }, style: { fill: chartToken.primary() } },
             {
               type: "text",
               style: {
@@ -138,7 +167,7 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
       return {
         type: "group",
         children: [
-          { type: "circle", shape: { cx: c[0], cy: c[1], r: DOT_R }, style: { fill: chartToken.primary(), opacity: 0.9 } },
+          { type: "circle", shape: { cx: c[0], cy: c[1], r: chartSize.dot() }, style: { fill: chartToken.primary(), opacity: 0.9 } },
           {
             type: "text",
             style: {

@@ -40,3 +40,17 @@ export const chartToken = {
   text: () => token("--chart-text"),
   line: () => token("--info"),
 };
+
+/* 尺寸令牌：数值型，与颜色分开解析 */
+function readSize(name: string, fallback: number): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** 固定几何令牌（px） */
+export const chartSize = {
+  dot: () => readSize("--chart-dot-r", 7),
+  hit: () => readSize("--chart-hit-r", 13),
+  stroke: () => readSize("--chart-stroke-w", 2),
+};
