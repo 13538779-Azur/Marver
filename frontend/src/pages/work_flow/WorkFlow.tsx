@@ -81,7 +81,7 @@ function WorkflowEditor() {
     (lastMeta?.file ? String(lastMeta.file).replace(/\.py$/, "") : lastNode?.data?.type) || plans.planName;
 
   return (
-    <div className="page h-screen">
+    <>
 
       <PlanBar
         plans={plans.plans}
@@ -138,13 +138,13 @@ function WorkflowEditor() {
         onCancel={() => setSaveOpen(false)}
         onConfirm={handleSaveConfirm}
       />
-    </div>
+    </>
   );
 }
 
 export function WorkFlow() {
   return (
-      <Page page="WorkFlow">
+      <Page page="WorkFlow" className="h-screen">
     <ReactFlowProvider>
       <WorkflowEditor />
     </ReactFlowProvider>
