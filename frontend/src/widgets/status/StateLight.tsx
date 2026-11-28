@@ -4,7 +4,7 @@ export type StateLightShape = "circle" | "triangle" | "pause" | "square";
 export type StateLightSize = "xs" | "sm" | "md" | "lg";
 
 export interface StateLightProps {
-  color: string;      // 直接传 Tailwind 颜色类，如 "text-danger"
+  color: string;      // 传 CSS 颜色表达式（令牌引用），如 "hsl(var(--danger))"
   shape: StateLightShape;
   size?: StateLightSize;
 }
@@ -29,7 +29,8 @@ export function StateLight({ color, shape, size = "md" }: StateLightProps) {
 
   return (
     <Icon 
-      className={`shrink-0 ${color} ${shape === "triangle" ? "rotate-90" : ""}`} 
+      className={`shrink-0 ${shape === "triangle" ? "rotate-90" : ""}`}
+      style={{ color }} 
       size={px} 
       strokeWidth={0} 
       fill="currentColor" 
