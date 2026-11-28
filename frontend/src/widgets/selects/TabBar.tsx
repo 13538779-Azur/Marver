@@ -35,7 +35,7 @@ export function TabBar({
             aria-selected={on}
             onClick={() => onChange(t.key)}
             className={[
-              "px-8 py-2 -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px",
+              "px-8 pt-0 pb-2 -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px",
               on ? "border-primary" : "border-transparent",
             ].join(" ")}
           >
