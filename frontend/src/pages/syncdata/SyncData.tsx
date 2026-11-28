@@ -101,46 +101,52 @@ export function SyncData() {
   const visibleLogs = collapseProgress(logs);
 
   return (
-      <Page page="SyncData">
-      <div className="flex items-center gap-3 flex-wrap h-8">
-        {status === "doing" ? (
-          <>
-            <Button variant="secondary" onClick={handleStop} icon={<Square className="fill-current" />}>
-              中止
-            </Button>
-            <Feedback status="doing" message="数据同步中..." />
-          </>
-        ) : (
-          <>
-            <Button 
-              variant="primary" 
-              onClick={() => handleRun("all")} 
-              icon={<RefreshCw />}
-            >
-              一键 Fetch + Sync
-            </Button>
+      <Page
+      page="SyncData"
+      bar={{
+        start: (
+          <div className="flex items-center gap-3 flex-wrap">
+          {status === "doing" ? (
+            <>
+              <Button variant="secondary" onClick={handleStop} icon={<Square className="fill-current" />}>
+                中止
+              </Button>
+              <Feedback status="doing" message="数据同步中..." />
+            </>
+          ) : (
+            <>
+              <Button 
+                variant="primary" 
+                onClick={() => handleRun("all")} 
+                icon={<RefreshCw />}
+              >
+                一键 Fetch + Sync
+              </Button>
             
-            <Button 
-              variant="secondary" 
-              onClick={() => handleRun("fetch")} 
-              icon={<Play />}
-            >
-              仅 Fetch
-            </Button>
+              <Button 
+                variant="secondary" 
+                onClick={() => handleRun("fetch")} 
+                icon={<Play />}
+              >
+                仅 Fetch
+              </Button>
             
-            <Button 
-              variant="secondary" 
-              onClick={() => handleRun("sync")} 
-              icon={<Layers />}
-            >
-              仅 Sync
-            </Button>
+              <Button 
+                variant="secondary" 
+                onClick={() => handleRun("sync")} 
+                icon={<Layers />}
+              >
+                仅 Sync
+              </Button>
 
-            {status === "done" && <Feedback status="done" message="同步完成" />}
-            {status === "failed" && <Feedback status="failed" message="同步失败" />}
-          </>
-        )}
-      </div>
+              {status === "done" && <Feedback status="done" message="同步完成" />}
+              {status === "failed" && <Feedback status="failed" message="同步失败" />}
+            </>
+          )}
+          </div>
+        ),
+      }}
+    >
 
       <RunningOutput title="同步执行日志" logs={visibleLogs} status={status} />
     </Page>

@@ -52,7 +52,6 @@ export function LabelResult() {
       describe={`当前版本：${defVersion || "—"}`}
       bar={{
         start: <TabBar items={TABS} value={tab} onChange={setTab} />,
-        divider: false,
       }}
     >
 

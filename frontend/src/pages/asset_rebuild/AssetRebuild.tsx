@@ -28,22 +28,20 @@ export function AssetRebuild() {
   return (
     <Page
       page="AssetRebuild"
-      bar={{
+      bar={isBoardEditing ? {
         start: (
           <div className="pb-1 flex items-center min-h-[36px]">
-            {isBoardEditing && (
-              <Button
-                type="button"
-                variant="primary"
-                disabled={taskBoard.savingBoardData}
-                onClick={() => taskBoard.saveTaskRequirement(taskBoard.taskRequirementData, true)}
-              >
-                {taskBoard.savingBoardData ? "保存中..." : "存储任务"}
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="primary"
+              disabled={taskBoard.savingBoardData}
+              onClick={() => taskBoard.saveTaskRequirement(taskBoard.taskRequirementData, true)}
+            >
+              {taskBoard.savingBoardData ? "保存中..." : "存储任务"}
+            </Button>
           </div>
         ),
-      }}
+      } : undefined}
     >
 
 

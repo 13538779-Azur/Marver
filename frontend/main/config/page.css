@@ -21,10 +21,10 @@
 .page-bar {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  min-height: var(--row);
   gap: var(--page-bar-gap);
-  border-bottom: var(--border-w) solid hsl(var(--border));
 }
-.page-bar--plain { border-bottom: none; }
 
 /* 两槽 */
 .page-bar-start { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }

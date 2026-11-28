@@ -26,8 +26,8 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
         {note && <span className="page-desc">{note}</span>}
       </div>
 
-      {bar && (
-        <div className={["page-bar", bar.divider === false && "page-bar--plain"].filter(Boolean).join(" ")}>
+      {bar && (bar.start || bar.end) && (
+        <div className="page-bar">
           <div className={["page-bar-start", bar.startTop && "page-bar-start--top"].filter(Boolean).join(" ")}>{bar.start}</div>
           <div className="page-bar-end">{bar.end}</div>
         </div>

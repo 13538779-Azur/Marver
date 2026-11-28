@@ -236,7 +236,6 @@ export function LabelDefine() {
       bar={{
         start: <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />,
         end: <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />,
-        divider: false,
       }}
     >
 
