@@ -102,9 +102,6 @@ export function SyncData() {
 
   return (
       <Page page="SyncData">
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="border-b border-border/50 pb-6">
-      </div>
       <div className="flex items-center gap-3 flex-wrap h-8">
         {status === "doing" ? (
           <>
@@ -146,7 +143,6 @@ export function SyncData() {
       </div>
 
       <RunningOutput title="同步执行日志" logs={visibleLogs} status={status} />
-    </div>
-        </Page>
+    </Page>
     );
 }
