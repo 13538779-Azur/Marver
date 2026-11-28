@@ -1,0 +1,43 @@
+/* panel.css —— 容器（Panel）唯一令牌与壳类
+   原则：值只在这里；组件只做装配，调用点不写色/尺寸/内外距。 */
+
+:root {
+  --panel-bg: var(--card);
+  --panel-border: var(--border);
+  --panel-radius: var(--radius);
+  --panel-shadow: 0 10px 30px -12px hsl(var(--background) / .9);
+  --panel-pad: 12px;
+  --panel-pad-tight: 4px;
+  --panel-w-sm: 220px;
+  --panel-w-md: 320px;
+  --panel-w-lg: 420px;
+  --panel-w-rail: 48px;
+  --panel-scrim: hsl(var(--background) / .7);
+  --panel-z: 50;
+}
+
+/* 壳：底色 / 边框 / 圆角 / 阴影 —— 唯一一档 */
+.panel-shell {
+  background: hsl(var(--panel-bg));
+  border: var(--border-w) solid hsl(var(--panel-border));
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+}
+
+/* 内距：两档 */
+.panel-shell--pad { padding: var(--panel-pad); }
+.panel-shell--tight { padding: var(--panel-pad-tight); }
+
+/* 宽：四档 */
+.panel-shell--sm { width: var(--panel-w-sm); }
+.panel-shell--md { width: var(--panel-w-md); }
+.panel-shell--lg { width: var(--panel-w-lg); }
+.panel-shell--rail { width: var(--panel-w-rail); }
+
+/* 遮罩：唯一的遮罩形 */
+.panel-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--panel-scrim);
+  z-index: calc(var(--panel-z) - 1);
+}

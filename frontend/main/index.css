@@ -12,6 +12,7 @@
 @import "./config/prose.css";
 @import "./config/interactive.css";
 @import "./config/item.css";
+@import "./config/panel.css";
 @import "./config/page.css";
 
 @tailwind base;
