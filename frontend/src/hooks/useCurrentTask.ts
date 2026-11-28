@@ -8,7 +8,7 @@ export type AssetRebuildViewState = AssetRebuildTaskState & {
 };
 export type AssetRebuildViewData = Record<string, AssetRebuildViewState>;
 
-export function useActiveTask(
+export function useCurrentTask(
   currentTaskState: AssetRebuildTaskData,
   currentTaskLine: string
 ) {

@@ -8,14 +8,14 @@ import { Button } from "@/widgets";
 
 import { RebuildTask } from "./RebuildTask";
 import { useTaskBoard } from "./useTaskBoard";
-import { useActiveTask } from "@/hooks/useActiveTask";
+import { useCurrentTask } from "@/hooks/useCurrentTask";
 import { useGitLogs } from "./useGitLogs";
 
 export function AssetRebuild() {
   const [isBoardEditing, setIsBoardEditing] = useState(false);
 
   const taskBoard = useTaskBoard();
-  const currentTaskComputed = useActiveTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
+  const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
   const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
 
   // 仅挂载时拉一次：fetcher 由各自 hook 提供，引用不稳定会变成循环源

@@ -8,7 +8,7 @@ import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, Al
 import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
 import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
-import type { AssetRebuildViewData } from "@/hooks/useActiveTask";
+import type { AssetRebuildViewData } from "@/hooks/useCurrentTask";
 import { countUnder, listOf } from "@/pages/architect_tree/useFrontendProblem";
 import type { FrontendProblemData, FileProblem } from "@/pages/architect_tree/useFrontendProblem";
 

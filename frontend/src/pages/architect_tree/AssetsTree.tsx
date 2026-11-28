@@ -10,13 +10,13 @@ import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
 import { useFrontendProblem } from "@/pages/architect_tree/useFrontendProblem";
 import { useTaskBoard } from "@/pages/asset_rebuild/useTaskBoard";
-import { useActiveTask } from "@/hooks/useActiveTask";
+import { useCurrentTask } from "@/hooks/useCurrentTask";
 
 export function AssetsTree() {
   const { treeData, loadingTreeData, rebuildTree } = useArchitectTree();
   const { problem, loading: loadingProblem, fetchProblem } = useFrontendProblem();
   const taskBoard = useTaskBoard();
-  const currentTaskComputed = useActiveTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
+  const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
 
   useEffect(() => {
     taskBoard.fetchBoardData();
