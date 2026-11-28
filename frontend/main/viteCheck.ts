@@ -171,7 +171,7 @@ const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:font-combo", re: /className="[^"]*\btype-meta\b[^"]*\btext-(?:foreground|muted-foreground)\b[^"]*"/g, hint: "禁止手拼字号+颜色：用 typography 语义组件" },
   { id: "ui-specter:raw-native", re: /<(?:select|textarea|hr)\b/g, hint: "手写原生件：用 @/widgets" },
   { id: "ui-specter:arbitrary", re: /[-:](?:w|h|min-h|max-w|gap|p[xytrbl]?|m[xytrbl]?|text|leading|tracking|rounded)-\[[^\]]+\]/g, hint: "禁止 arbitrary 尺寸：用令牌或标准档" },
-  { id: "ui-specter:inline-color", re: /(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*["\x27\x60]?\s*(?:#|rgb|hsl)/g, hint: "禁止行内字面量颜色：用令牌" },
+  { id: "ui-specter:inline-color", re: /(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*["\x27\x60]?\s*(?:#|rgba?\(?:|hsla?\(\s*[\d.])/g, hint: "禁止行内字面量颜色：用令牌" },
   { id: "ui-specter:private-class", re: /className=(?:"|\{`)[^"`]*(?:item-cell|area-box|area-region|control-dot|switch-thumb|page-bar|page-head|page-tail|card-slot)/g, hint: "禁止直接用组件私有类" },
 ];
 
@@ -187,20 +187,6 @@ function walkPages(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** 白名单：按路径前缀或规则 id 豁免，写了就跳过 */
-const SPECTOR_ALLOW: { path?: string; rule?: string; note: string }[] = [
-  { path: "frontend/main/", note: "CSS 定义与检查器自身" },
-  { path: "frontend/src/types/", note: "纯类型声明" },
-  { path: "frontend/src/widgets/status/", rule: "ui-specter:hex", note: "状态灯色相（role 轴）" },
-  { path: "frontend/src/containers/Page.tsx", rule: "ui-specter:private-class", note: "页壳/页条所有者" },
-  { path: "frontend/src/pages/asset_rebuild/MarkdownText.tsx", rule: "ui-specter:private-class", note: "md-area 所有者" },
-  { path: "frontend/src/layouts/Layout.tsx", rule: "ui-specter:private-class", note: "布局壳所有者" },
-  { path: "frontend/src/components/DateGridPicker.tsx", rule: "ui-specter:private-class", note: "日期格所有者" },
-  { path: "frontend/src/widgets/selects/", rule: "ui-specter:private-class", note: "选择件自身消费 switch/control" },
-];
-
-const spectorAllowed = (rule: string, file: string) =>
-  SPECTOR_ALLOW.some((a) => (!a.path || file.startsWith(a.path)) && (!a.rule || a.rule === rule));
 
 /** 扫描范围：整个 frontend，排除依赖目录与不可扫类型 */
 const SCAN_SKIP_DIR = new Set(["node_modules", "dist", "data", ".git", "public", ".cache"]);
@@ -229,8 +215,8 @@ function runUiSpecter(pageArg: string): SpectorHit[] {
       rule.re.lastIndex = 0;
       const m = rule.re.exec(code);
       if (!m) continue; // 每规则每文件只取首个命中，避免刷屏
+      if (rule.id === "ui-specter:inline-color" && relPath.endsWith("tailwind.config.ts")) continue;
       const line = code.slice(0, m.index).split("\n").length;
-      if (spectorAllowed(rule.id, relPath)) continue;
       hits.push({
         id: rule.id, file: relPath, line: line, hint: rule.hint,
         snippet: (lines[line - 1] || "").trim().slice(0, 80),
