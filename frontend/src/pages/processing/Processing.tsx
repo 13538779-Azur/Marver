@@ -28,7 +28,7 @@ export function Processing() {
   const handleRun = async () => {
     if (running) { stop(); return; }
     if (!planName) {
-      showToast({ type: "error", title: "未选工单", message: "请先选择要跑的图纸" });
+      showToast({ type: "failed", title: "未选工单", message: "请先选择要跑的图纸" });
       return;
     }
     await run({ planName, codes, universe });

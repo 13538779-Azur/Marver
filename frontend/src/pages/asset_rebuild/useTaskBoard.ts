@@ -49,7 +49,7 @@ export function useTaskBoard() {
         setCurrentTaskState(stateRes.data || {});
       }
     } catch (e: any) {
-      showToast({ type: "error", title: "加载任务数据失败", message: e.message });
+      showToast({ type: "failed", title: "加载任务数据失败", message: e.message });
     } finally { setLoadingBoardData(false); }
   }, [showToast]);
 
@@ -68,10 +68,10 @@ export function useTaskBoard() {
       };
       await serviceAssetRebuild.saveTaskBoard(payload);
       setTaskRequirementData(newReqData);
-      if (showMessage) showToast({ type: "success", title: "保存成功", message: "任务已保存" });
+      if (showMessage) showToast({ type: "done", title: "保存成功", message: "任务已保存" });
       return true;
     } catch (e: any) {
-      showToast({ type: "error", title: "保存失败", message: e.message });
+      showToast({ type: "failed", title: "保存失败", message: e.message });
       return false;
     } finally {
       setSavingBoardData(false);
@@ -101,10 +101,10 @@ export function useTaskBoard() {
         });
         const stateRes = await serviceAssetRebuild.fetchActiveTaskState();
         if (stateRes.status === "success") setCurrentTaskState(stateRes.data || {});
-        showToast({ type: "success", title: "已设为当前任务", message: "状态标记成功" });
+        showToast({ type: "done", title: "已设为当前任务", message: "状态标记成功" });
       }
     } catch (e: any) {
-      showToast({ type: "error", title: "网络错误", message: e.message });
+      showToast({ type: "failed", title: "网络错误", message: e.message });
     }
   }, [showToast]);
 
@@ -122,10 +122,10 @@ export function useTaskBoard() {
           else if (cleanAction === "hung") setMainTaskStatus("hung");
         }
       } else {
-        showToast({ type: "error", title: "状态更新失败", message: d.msg });
+        showToast({ type: "failed", title: "状态更新失败", message: d.msg });
       }
     } catch (e: any) {
-      showToast({ type: "error", title: "状态更新失败", message: e.message });
+      showToast({ type: "failed", title: "状态更新失败", message: e.message });
     }
   }, [currentTaskLine, showToast]);
 

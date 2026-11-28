@@ -16,7 +16,7 @@ export function useGitLogs() {
       const d = await serviceAssetRebuild.fetchGitLogs();
       if (d.status === "success") setGitLogsData(d.data || []);
     } catch (e: any) {
-      showToast({ type: "error", title: "获取 Git 记录失败", message: e.message });
+      showToast({ type: "failed", title: "获取 Git 记录失败", message: e.message });
     } finally {
       setLoadingGitLogs(false);
     }
@@ -30,12 +30,12 @@ export function useGitLogs() {
       if (d.status === "success") {
         const newLogs = d.data.logs || [];
         setGitLogsData(prev => [...newLogs, ...prev]);
-        showToast({ type: "success", title: "Git 执行成功", message: `新增 ${newLogs.length} 条记录` });
+        showToast({ type: "done", title: "Git 执行成功", message: `新增 ${newLogs.length} 条记录` });
       } else {
-        showToast({ type: "error", title: "Git 执行失败", message: d.msg });
+        showToast({ type: "failed", title: "Git 执行失败", message: d.msg });
       }
     } catch (e: any) {
-      showToast({ type: "error", title: "网络错误", message: e.message });
+      showToast({ type: "failed", title: "网络错误", message: e.message });
     } finally {
       setExecutingGit(false);
     }

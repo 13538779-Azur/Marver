@@ -52,7 +52,7 @@ export function LabelEdit() {
       }
     } catch (e) {
       setGraph(null);
-      showToast({ type: "error", title: "画布未加载", message: e instanceof Error ? e.message : "未知错误" });
+      showToast({ type: "failed", title: "画布未加载", message: e instanceof Error ? e.message : "未知错误" });
     } finally {
       setGraphLoading(false);
     }
@@ -63,7 +63,7 @@ export function LabelEdit() {
   }, [loadGraph]);
 
   useEffect(() => {
-    if (error) showToast({ type: "error", title: "定义域读取失败", message: error });
+    if (error) showToast({ type: "failed", title: "定义域读取失败", message: error });
   }, [error, showToast]);
 
   /** 规则树只认 key + rule，别的字段留在 service 形状里 */
@@ -156,15 +156,15 @@ export function LabelEdit() {
 
   const handleSave = async () => {
     if (!rule) {
-      showToast({ type: "error", title: "条件不完整", message: "至少两列各点一个档" });
+      showToast({ type: "failed", title: "条件不完整", message: "至少两列各点一个档" });
       return;
     }
     if (grade < 2) {
-      showToast({ type: "error", title: "分级不足", message: `当前 L${grade}，至少要 L2` });
+      showToast({ type: "failed", title: "分级不足", message: `当前 L${grade}，至少要 L2` });
       return;
     }
     if (!name.trim()) {
-      showToast({ type: "error", title: "缺少名称", message: "请填写结果标签的中文名" });
+      showToast({ type: "failed", title: "缺少名称", message: "请填写结果标签的中文名" });
       return;
     }
 
@@ -178,14 +178,14 @@ export function LabelEdit() {
     setSaving(true);
     try {
       await saveLabelParams({ groups, labels: [...labels, newLabel] });
-      showToast({ type: "success", title: "已保存", message: `${newLabel.display_name}（L${grade}）` });
+      showToast({ type: "done", title: "已保存", message: `${newLabel.display_name}（L${grade}）` });
       setName("");
       setLabelKey("");
       setCols(prev => prev.map(c => ({ ...c, tiers: [] })));
       await reload();   // 以服务端为准回读，不在本地拼
       void loadGraph();
     } catch (e) {
-      showToast({ type: "error", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
+      showToast({ type: "failed", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
     } finally {
       setSaving(false);
     }

@@ -71,7 +71,7 @@ export function LabelDefine() {
       try {
         applyData(await getLabelParams());
       } catch (e) {
-        showToast({ type: "error", title: "加载失败", message: e instanceof Error ? e.message : "未知错误" });
+        showToast({ type: "failed", title: "加载失败", message: e instanceof Error ? e.message : "未知错误" });
       } finally {
         setLoading(false);
       }
@@ -198,9 +198,9 @@ export function LabelDefine() {
       applyData(d);
       setDefVersion(v ?? d.defVersion ?? "");
       setIsDirty(false);
-      showToast({ type: "success", title: "保存成功", message: `生成版本: ${v ?? "未知"}` });
+      showToast({ type: "done", title: "保存成功", message: `生成版本: ${v ?? "未知"}` });
     } catch (e) {
-      showToast({ type: "error", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
+      showToast({ type: "failed", title: "保存失败", message: e instanceof Error ? e.message : "未知错误" });
     } finally {
       setSaving(false);
     }

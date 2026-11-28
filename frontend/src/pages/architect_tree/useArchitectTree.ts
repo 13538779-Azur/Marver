@@ -42,10 +42,10 @@ export function useArchitectTree() {
       if (d.status === "success") {
         setTreeData(filterTree(d.tree));
       } else {
-        showToast({ type: "error", title: "获取架构树失败", message: d.msg });
+        showToast({ type: "failed", title: "获取架构树失败", message: d.msg });
       }
     } catch (e: any) {
-      showToast({ type: "error", title: "网络错误", message: e.message });
+      showToast({ type: "failed", title: "网络错误", message: e.message });
     } finally {
       setLoadingTreeData(false);
     }
@@ -56,12 +56,12 @@ export function useArchitectTree() {
     try {
       const d = await serviceArchitectTree.rebuild();
       if (d?.status && d.status !== "success") {
-        showToast({ type: "error", title: "刷新失败", message: d.msg });
+        showToast({ type: "failed", title: "刷新失败", message: d.msg });
         return;
       }
       await fetchTree();
     } catch (e: any) {
-      showToast({ type: "error", title: "刷新失败", message: e.message });
+      showToast({ type: "failed", title: "刷新失败", message: e.message });
     } finally {
       setLoadingTreeData(false);
     }

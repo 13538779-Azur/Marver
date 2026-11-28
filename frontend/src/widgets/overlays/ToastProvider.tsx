@@ -2,7 +2,7 @@ import { createContext, useContext, useState, ReactNode } from "react";
 import { Toast } from "./Toast";
 
 type ToastOptions = {
-  type: "success" | "error" | "info";
+  type: "done" | "failed" | "info";
   title: string;
   message?: string;
 };

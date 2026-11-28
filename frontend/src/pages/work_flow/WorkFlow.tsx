@@ -50,7 +50,7 @@ function WorkflowEditor() {
     const meta = lib.byKey(key);
     if (!meta) return;
     if (!graph.addNode(key, meta.display_name)) {
-      showToast({ type: "error", title: "已存在", message: `${meta.display_name} 已在图中，一个算子只放一次` });
+      showToast({ type: "failed", title: "已存在", message: `${meta.display_name} 已在图中，一个算子只放一次` });
       return;
     }
     setPickerOpen(false);
@@ -60,17 +60,17 @@ function WorkflowEditor() {
     const r = await plans.save({ name, nodes: graph.nodes, edges: graph.edges });
     if (r.ok) {
       setSaveOpen(false);
-      showToast({ type: "success", title: "保存成功", message: `已存入工单：${r.name}` });
+      showToast({ type: "done", title: "保存成功", message: `已存入工单：${r.name}` });
     } else {
-      showToast({ type: "error", title: "保存失败", message: r.msg || "未知错误" });
+      showToast({ type: "failed", title: "保存失败", message: r.msg || "未知错误" });
     }
   };
 
   const handleCheck = async () => {    const d = await check(graph.nodes, graph.edges);
-    if (d.ok) showToast({ type: "success", title: "校验通过", message: "结构、注册、依赖字段均通顺" });
+    if (d.ok) showToast({ type: "done", title: "校验通过", message: "结构、注册、依赖字段均通顺" });
     else {
       const errs = (d.problems || []).filter(p => p.level === "error").length;
-      showToast({ type: "error", title: "校验未通过", message: `${errs} 个错误` });
+      showToast({ type: "failed", title: "校验未通过", message: `${errs} 个错误` });
     }
   };
 

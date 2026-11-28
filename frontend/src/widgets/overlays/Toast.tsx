@@ -5,7 +5,7 @@ import { Button } from "../buttons/Button";
 export interface ToastProps {
   isOpen: boolean;
   onClose: () => void;
-  type: "success" | "error" | "info";
+  type: "done" | "failed" | "info";
   title: string;
   message?: string;
 }
@@ -20,8 +20,8 @@ export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
 
   if (!isOpen) return null;
 
-  const tone = type === "success" ? "text-success" : type === "error" ? "text-danger" : "text-primary";
-  const Icon = type === "success" ? CheckCircle2 : type === "error" ? XCircle : Info;
+  const tone = type === "done" ? "text-success" : type === "failed" ? "text-danger" : "text-primary";
+  const Icon = type === "done" ? CheckCircle2 : type === "failed" ? XCircle : Info;
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] animate-in zoom-in-95 fade-in duration-200">
