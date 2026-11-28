@@ -41,3 +41,8 @@
   background: var(--panel-scrim);
   z-index: calc(var(--panel-z) - 1);
 }
+
+/* side 形态：展开/收起只动宽度，不重设色值 */
+.panel-shell--side {
+  transition: width 200ms ease-out;
+}

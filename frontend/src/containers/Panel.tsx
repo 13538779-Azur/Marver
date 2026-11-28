@@ -5,7 +5,7 @@
  */
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 
-export type PanelPlacement = "anchor" | "center" | "side" | "inline";
+export type PanelPlacement = "anchor" | "center" | "side" | "inline" | "floating";
 
 export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   placement?: PanelPlacement;
@@ -16,6 +16,8 @@ export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   scrim?: boolean;
   open?: boolean;
   onScrimClick?: () => void;
+  /** anchor 用：宽度跟触发点等宽（下拉默认） */
+  width?: "auto" | "trigger";
   style?: CSSProperties;
   children: ReactNode;
 }
@@ -30,6 +32,7 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
     scrim = false,
     open = true,
     onScrimClick,
+    width = "auto",
     className = "",
     style,
     children,
@@ -39,7 +42,7 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
 ) {
   const shell = [
     "panel-shell",
-    collapsed ? "panel-shell--rail" : `panel-shell--${size}`,
+    collapsed ? "panel-shell--rail" : width === "trigger" ? "w-full" : `panel-shell--${size}`,
     collapsed ? "" : pad === "tight" ? "panel-shell--tight" : "panel-shell--pad",
     className,
   ].filter(Boolean).join(" ");
@@ -58,11 +61,35 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
     );
   }
 
+  // side: 边界=父容器，可带同层遮罩
+  if (placement === "side") {
+    return (
+      <>
+        {open && scrim && (
+          <div
+            className="panel-scrim absolute inset-0"
+            style={{ zIndex: "calc(var(--panel-z) - 10)" }}
+            onClick={onScrimClick}
+            aria-hidden
+          />
+        )}
+        <div
+          ref={ref}
+          className={[shell, "panel-shell--side", "absolute inset-y-0", side === "left" ? "left-0" : "right-0"].join(" ")}
+          style={{ zIndex: "var(--panel-z)", ...style }}
+          {...rest}
+        >
+          {children}
+        </div>
+      </>
+    );
+  }
+
   const place =
     placement === "anchor"
-      ? "absolute"
-      : placement === "side"
-        ? `absolute inset-y-0 ${side === "left" ? "left-0" : "right-0"}`
+      ? "absolute left-0 top-[calc(100%+4px)]"
+      : placement === "floating"
+        ? "fixed"
         : "";
 
   return (

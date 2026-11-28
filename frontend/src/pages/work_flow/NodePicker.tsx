@@ -35,7 +35,7 @@ export function NodePicker({
       onClose={onClose}
       title="可选节点"
       icon={<Blocks className="icon" />}
-      width="w-56"
+      size="sm"
     >
       {loading && <div className="sans-note text-muted-foreground">加载中…</div>}
       {error && <div className="sans-note text-destructive">{error}</div>}

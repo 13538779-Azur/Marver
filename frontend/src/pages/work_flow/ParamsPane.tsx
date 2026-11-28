@@ -35,7 +35,7 @@ export function ParamsPane({
       onOpen={() => setRailOpen(true)}
       onClose={close}
       side="right"
-      width="w-72"
+      size="md"
       title={node ? `参数 · ${node.data?.label || node.id}` : "参数"}
       icon={<SlidersHorizontal className="icon" />}
     >
