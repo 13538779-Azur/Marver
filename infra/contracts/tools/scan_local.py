@@ -40,7 +40,7 @@ def _walk(path: Path, rel: str, files: list, ignore: set) -> dict:
     return {
         "name": path.name if rel else ".",
         "type": "directory",
-        "path": rel or ".",
+        "path": rel,
         "children": children,
     }
 
