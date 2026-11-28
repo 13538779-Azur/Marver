@@ -37,3 +37,8 @@
   border-radius: var(--toast-radius);
   box-shadow: var(--toast-shadow);
 }
+
+/* 三档语义色（脱离行内 style） */
+.toast-icon--done { color: hsl(var(--success)); }
+.toast-icon--failed { color: hsl(var(--danger)); }
+.toast-icon--info { color: hsl(var(--primary)); }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button } from "../buttons/Button";
 import { Panel } from "@/containers/Panel";
 
 export type SetAsOption = {
@@ -67,17 +68,18 @@ export function SetAs({
             <div className="item text-muted-foreground">无可执行动作</div>
           )}
           {options.map((opt) => (
-            <button
+            <Button
               key={opt.value}
+              variant="ghost"
               className="item item-block hover"
+              icon={opt.icon}
               onClick={() => {
                 onSelect(opt.value);
                 setPos(null);
               }}
             >
-              {opt.icon && <div className="shrink-0">{opt.icon}</div>}
               <span className="truncate">{opt.label}</span>
-            </button>
+            </Button>
           ))}
         </Panel>
       )}

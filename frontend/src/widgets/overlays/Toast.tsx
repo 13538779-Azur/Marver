@@ -22,12 +22,12 @@ const TONE: Record<ToastType, { icon: typeof Info; varc: string }> = {
 };
 
 export function Toast({ type, title, message, onClose }: ToastProps) {
-  const { icon: Icon, varc } = TONE[type];
+  const { icon: Icon } = TONE[type];
 
   return (
     <div className="toast-anchor">
       <div className="toast-shell">
-        <div className="mt-0.5 shrink-0" style={{ color: `hsl(var(${varc}))` }}>
+        <div className={`mt-0.5 shrink-0 toast-icon--${type}`}>
           <Icon className="icon" />
         </div>
 
