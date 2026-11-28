@@ -224,19 +224,18 @@ export function ArchitectTree({
     })),
   });
 
-  const frontRoot = problem
-    ? ({
-        name: `前端问题 ${problem.total}`,
-        type: "frontend_problem",
-        children: [
-          groupNode("vite", "vite", problem.vite),
-          groupNode("rules", "rules", problem.rules),
-          groupNode("other", "other", problem.other),
-        ],
-      } as any)
-    : null;
+  // 结构恒定：这条分支永远在，数字由检查结果填，查不到就写 0
+  const frontRoot = {
+    name: `前端问题 ${problem?.total ?? 0}`,
+    type: "frontend_problem",
+    children: [
+      groupNode("vite", "vite", problem?.vite ?? 0),
+      groupNode("rules", "rules", problem?.rules ?? 0),
+      groupNode("other", "other", problem?.other ?? 0),
+    ],
+  } as any;
 
-  const merged = frontRoot && treeData
+  const merged = treeData
     ? ({ ...treeData, children: [frontRoot, ...((treeData as any).children ?? [])] } as AssetRebuildTreeNodeData)
     : treeData;
 
