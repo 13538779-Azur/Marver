@@ -1,4 +1,4 @@
-import { Button } from "@/widgets";
+import { Button, TabBar } from "@/widgets";
 /**
  * pages/label_def/LabelResult.tsx —— 标签结果页（过渡页，只读）。
  *
@@ -6,6 +6,7 @@ import { Button } from "@/widgets";
  * 不做：跑数据、编辑、保存、删除。
  */
 import { Page } from "@/containers/Page";
+import { useState } from "react";
 
 import { useLabelParams } from "./useLabelParams";
 import type { LabelParamGroup } from "@/services/serviceLabels";
@@ -29,6 +30,13 @@ function RailCard({ group, name }: { group?: LabelParamGroup; name: string }) {
   );
 }
 
+const TABS = [
+  { key: "p1", label: "占位1" },
+  { key: "p2", label: "占位2" },
+  { key: "p3", label: "占位3" },
+  { key: "p4", label: "占位4" },
+];
+
 export function LabelResult() {
   const { groups, subgroups, families, defVersion, loading, error, reload } = useLabelParams();
 
@@ -36,11 +44,16 @@ export function LabelResult() {
     (a, b) => (families[a]?.order ?? 99) - (families[b]?.order ?? 99),
   );
   const groupOf = (name: string) => groups.find(g => g.name === name);
+  const [tab, setTab] = useState(TABS[0].key);
 
   return (
     <Page
       page="LabelResult"
       describe={`当前版本：${defVersion || "—"}`}
+      bar={{
+        start: <TabBar items={TABS} value={tab} onChange={setTab} />,
+        divider: false,
+      }}
     >
 
       {error && (

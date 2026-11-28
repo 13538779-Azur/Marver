@@ -54,7 +54,7 @@ export function MarkdownText({
         ) : (
           <>
             {node.prefix && <span className="mono-faint mr-2 shrink-0">{node.prefix}</span>}
-            <span className="sans-note truncate">{node.text}</span>
+            <span className="mono-main truncate">{node.text}</span>
           </>
         )}
       </div>
