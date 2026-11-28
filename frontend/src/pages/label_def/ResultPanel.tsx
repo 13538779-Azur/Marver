@@ -5,8 +5,7 @@
  * 只做：收集人输入（Key / 中文名 / 组）、显示已选因子。
  * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
-import { TextInput } from "@/widgets";
-import { CodeTag } from "@/widgets/display/CodeTag";
+import { CodeTag, TextInput } from "@/widgets";
 
 
 interface ResultPanelProps {
