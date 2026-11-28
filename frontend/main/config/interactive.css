@@ -57,3 +57,23 @@
 
 /* 悬停·只提字（可点击的文本行/详情标题） */
 .hover-text:hover { color: var(--hover-fg); }
+
+/* ===== 状态令牌（状态 → 令牌的唯一映射处） ===== */
+/* TODO: 灰在本文件里同时承担"次要文字(paused/dirty)"与"不可用(disabled)"，出现混淆时再拆 */
+:root {
+  --state-idle-fg:       hsl(var(--fg-2));
+  --state-idle-bd:       hsl(var(--border));
+
+  --state-submitting-fg: hsl(var(--fg-2));   /* 配 spin */
+  --state-doing-fg:      hsl(var(--info));
+  --state-paused-fg:     hsl(var(--fg-2));
+
+  --state-done-fg:       hsl(var(--success));
+  --state-failed-fg:     hsl(var(--danger));
+
+  --state-dirty-fg:      hsl(var(--fg-2));
+
+  --state-picked-bg:     hsl(var(--primary) / .12);
+  --state-picked-bd:     hsl(var(--primary));
+  --state-picked-fg:     hsl(var(--primary));
+}
