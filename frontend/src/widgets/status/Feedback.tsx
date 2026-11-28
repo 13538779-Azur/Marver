@@ -9,7 +9,7 @@ export function Feedback({
   status: FeedbackStatus, 
   message?: string 
 }) {
-  const baseStyle = "chip";
+  const baseStyle = "inline-flex items-center gap-1.5 h-7 px-2 rounded";
   
   let Icon = Loader2;
   let color = "text-muted-foreground";
