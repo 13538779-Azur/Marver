@@ -1,0 +1,39 @@
+/* toast.css —— 角标提示（Toast）唯一令牌与壳类
+   与 panel.css 不共享令牌：改提示不影响面板。 */
+:root {
+  --toast-bg: var(--card);
+  --toast-border: var(--border);
+  --toast-radius: var(--radius);
+  --toast-shadow: 0 20px 45px -20px hsl(var(--background) / .95);
+  --toast-pad: 16px;
+  --toast-gap: 12px;
+  --toast-min-w: 320px;
+  --toast-max-w: 420px;
+  --toast-z: 9999;
+  /* JS 侧毫秒数与此保持一致：ToastProvider 的 TOAST_DURATION */
+  --toast-duration: 3000ms;
+}
+
+/* 落位：顶中，唯一一处 */
+.toast-anchor {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--toast-z);
+}
+
+/* 壳：一档，调用点不写任何样式 */
+.toast-shell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--toast-gap);
+  position: relative;
+  width: var(--toast-min-w);
+  max-width: var(--toast-max-w);
+  padding: var(--toast-pad);
+  background: hsl(var(--toast-bg));
+  border: var(--border-w) solid hsl(var(--toast-border));
+  border-radius: var(--toast-radius);
+  box-shadow: var(--toast-shadow);
+}

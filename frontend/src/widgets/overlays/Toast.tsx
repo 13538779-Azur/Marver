@@ -1,50 +1,46 @@
+/**
+ * overlays/Toast.tsx —— 角标提示（纯呈现）
+ * 只做：tone → 图标/色 + 文字；生命周期与计时归 ToastProvider
+ * 样式全部来自 main/config/toast.css（--toast-*），调用点不写样式
+ */
 import { CheckCircle2, XCircle, Info, X } from "lucide-react";
-import { useEffect } from "react";
 import { Button } from "../buttons/Button";
 
+export type ToastType = "done" | "failed" | "info";
+
 export interface ToastProps {
-  isOpen: boolean;
-  onClose: () => void;
-  type: "done" | "failed" | "info";
+  type: ToastType;
   title: string;
   message?: string;
+  onClose: () => void;
 }
 
-export function Toast({ isOpen, onClose, type, title, message }: ToastProps) {
-  useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => onClose(), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, onClose]);
+const TONE: Record<ToastType, { icon: typeof Info; varc: string }> = {
+  done: { icon: CheckCircle2, varc: "--success" },
+  failed: { icon: XCircle, varc: "--danger" },
+  info: { icon: Info, varc: "--primary" },
+};
 
-  if (!isOpen) return null;
-
-  const tone = type === "done" ? "text-success" : type === "failed" ? "text-danger" : "text-primary";
-  const Icon = type === "done" ? CheckCircle2 : type === "failed" ? XCircle : Info;
+export function Toast({ type, title, message, onClose }: ToastProps) {
+  const { icon: Icon, varc } = TONE[type];
 
   return (
-    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] animate-in zoom-in-95 fade-in duration-200">
-      {/* 浮层背景走表面令牌 */}
-      <div className="flex items-start gap-3 w-80 p-4 bg-card border border-border rounded-lg shadow-2xl relative">
-        
-        {/* 图标 */}
-        <div className={`mt-0.5 shrink-0 ${tone}`}>
+    <div className="toast-anchor">
+      <div className="toast-shell">
+        <div className="mt-0.5 shrink-0" style={{ color: `hsl(var(${varc}))` }}>
           <Icon className="icon" />
         </div>
-        
-        {/* 文字区 */}
+
         <div className="flex flex-col gap-1 pr-6">
           <span className="item-title">{title}</span>
           {message && <span className="sans-note break-words">{message}</span>}
         </div>
 
-        {/* 关闭按钮 */}
-        <Button 
-          variant="ghost" 
-          onClick={onClose} 
-          className="btn-icon absolute top-2 right-2" 
-          icon={<X className="icon" />} 
+        <Button
+          variant="ghost"
+          onClick={onClose}
+          className="btn-icon absolute top-2 right-2"
+          icon={<X className="icon" />}
         />
       </div>
     </div>
