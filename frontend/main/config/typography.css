@@ -7,58 +7,56 @@
  */
 
 /* ========== 语义字体规格（11 级）========== */
-@layer components {
-  /* 1 页面标题 18/24 bold 主色 */
-  .page-title {
-    font-size: var(--text-lg); line-height: var(--lh-lg);
-    font-weight: var(--fw-bold); color: hsl(var(--fg-1));
-  }
-  /* 2 区块标题 16/20 bold 主色 */
-  .subtitle {
-    font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-bold); color: hsl(var(--fg-1));
-  }
-  /* 3 对象标题 14/20 bold 辅色 */
-  .item-title {
-    font-size: var(--text-sm); line-height: var(--lh-sm);
-    font-weight: var(--fw-bold); color: hsl(var(--fg-2));
-  }
-  /* 4 菜单一级 18/24 bold 辅色（颜色由卡座给） */
-  .nav-primary {
-    font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-bold);
-  }
-  /* 5 菜单二级 16/20 light 辅色（颜色由卡座给） */
-  .nav-secondary {
-    font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-light);
-  }
-  /* 6 页签 16/20 bold（颜色由卡座/选中态给） */
-  .page-tab {
-    font-size: var(--text-base); line-height: var(--lh-base);
-    font-weight: var(--fw-bold);
-  }
-  /* 7 等宽正文 14/20 normal 主色 */
-  .mono-main {
-    font-size: var(--text-sm); line-height: var(--lh-sm);
-    font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-1));
-  }
-  /* 8 等宽次辅文 14/20 normal 次辅色(辅 80%) */
-  .mono-muted {
-    font-size: var(--text-sm); line-height: var(--lh-sm);
-    font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-soft));
-  }
-  /* 9 等宽弱文 12/16 normal 弱色(辅 50%) */
-  .mono-faint {
-    font-size: var(--text-xs); line-height: var(--lh-xs);
-    font-weight: var(--fw-normal); font-family: var(--font-mono);
-    color: hsl(var(--fg-weak));
-  }
-  /* 10 弱文 12/16 normal 无色（颜色由调用方给） */
-  .sans-note {
-    font-size: var(--text-xs); line-height: var(--lh-xs);
-    font-weight: var(--fw-normal);
-  }
+/* 1 页面标题 18/24 bold 主色 */
+.page-title {
+  font-size: var(--text-lg); line-height: var(--lh-lg);
+  font-weight: var(--fw-bold); color: hsl(var(--fg-1));
+}
+/* 2 区块标题 16/20 bold 主色 */
+.subtitle {
+  font-size: var(--text-base); line-height: var(--lh-base);
+  font-weight: var(--fw-bold); color: hsl(var(--fg-1));
+}
+/* 3 对象标题 14/20 bold 辅色 */
+.item-title {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--fw-bold); color: hsl(var(--fg-2));
+}
+/* 4 菜单一级 18/24 bold 辅色（颜色由卡座给） */
+.nav-primary {
+  font-size: var(--text-base); line-height: var(--lh-base);
+  font-weight: var(--fw-bold);
+}
+/* 5 菜单二级 16/20 light 辅色（颜色由卡座给） */
+.nav-secondary {
+  font-size: var(--text-base); line-height: var(--lh-base);
+  font-weight: var(--fw-light);
+}
+/* 6 页签 16/20 bold（颜色由卡座/选中态给） */
+.page-tab {
+  font-size: var(--text-base); line-height: var(--lh-base);
+  font-weight: var(--fw-bold);
+}
+/* 7 等宽正文 14/20 normal 主色 */
+.mono-main {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--fw-normal); font-family: var(--font-mono);
+  color: hsl(var(--fg-1));
+}
+/* 8 等宽次辅文 14/20 normal 次辅色(辅 80%) */
+.mono-muted {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--fw-normal); font-family: var(--font-mono);
+  color: hsl(var(--fg-soft));
+}
+/* 9 等宽弱文 12/16 normal 弱色(辅 50%) */
+.mono-faint {
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  font-weight: var(--fw-normal); font-family: var(--font-mono);
+  color: hsl(var(--fg-weak));
+}
+/* 10 弱文 12/16 normal 无色（颜色由调用方给） */
+.sans-note {
+  font-size: var(--text-xs); line-height: var(--lh-xs);
+  font-weight: var(--fw-normal);
 }

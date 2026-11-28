@@ -1,7 +1,7 @@
 /**
  * index.css — 全局样式入口 + 令牌真值库
  * 层级分工: 数值唯一真值 = 本文件 :root; 注册映射唯一入口 = tailwind.config.ts
- * 结构: @import → @tailwind 指令 → :root 令牌 → base 挂载
+ * 结构: @import → @tailwind 指令 → :root 令牌（裸规则,无 @layer）
  * 语义类归属: 排版 → typography.css;  状态 → interactive.css
  * 禁止: 在此硬编码十六进制色值
  */
@@ -17,75 +17,73 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@layer base {
-  :root {
-    /* ===== 表面 3 色: background → card → border ===== */
-    --background: 220 20% 5%;
-    --card: 220 18% 10%;
-    --border: 220 14% 24%;
-    --border-w: 1px;
-    --foreground: 220 10% 90%;
-    --card-foreground: 220 10% 90%;
-    /* ===== 文字色 3 档（别名，真值同上）===== */
-    --fg-1: 220 10% 90%;
-    --fg-2: 220 10% 66%;
-    --fg-3: 220 10% 52%;
-    --muted-foreground: 220 10% 66%;  /* 别名 = fg-2，供旧 muted 类 */
-    --fg-soft: 220 10% 66% / .8;   /* fg-2 的 80%（第二档弱文） */
-    --fg-weak: 220 10% 52% / .5;   /* fg-3 的 50%（最弱文） */
-    /* ===== 强调 / 状态 ===== */
-    --primary: 212 83% 66%;
-    --primary-foreground: 0 0% 100%;
-    --primary-strong: 211 57% 33%;
-    --primary-muted: 214 51% 65%;   /* 按钮文字色，勿删 */
-    --info: var(--primary);              /* 语义别名：同 primary，只引用不复制 */
-    --waiting: var(--primary-strong);    /* 甲案: 复用 primary-strong，修断链 */
-    --success: 142 71% 45%;
-    --danger: 0 62% 50%;
-    --danger-foreground: 0 0% 100%;
-    --destructive: var(--danger);                  /* 兼容旧名（注册层已归一，仅语义备份） */
-    --destructive-foreground: var(--danger-foreground);
-    --warning: 30 100% 50%;
-    --hover-bg: hsl(var(--border) / .5);   /* 悬停默认提底，变体可覆盖 */
-    --done-bg: transparent;
-    --focus-w: 2px;
-    --focus-offset: 2px;
-    /* ===== 字号 / 行高（唯一真值）===== */
-    --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
-    --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
-    --text-sm: 0.875rem;    --lh-sm: 1.25rem;    /* 14 / 20 */
-    --text-xs: 0.75rem;     --lh-xs: 1rem;       /* 12 / 16 */
-    /* ===== 字重 ===== */
-    --fw-bold: 700;
-    --fw-light: 300;
-    --fw-medium: 500;
-    --fw-normal: 400;
-    /* ===== 字体族 ===== */
-    --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-    /* ===== 圆角 ===== */
-    --radius: 0.5rem;
-    --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
-    /* ===== 尺寸 ===== */
-    --row: 1.75rem;   /* 行/控件统一高度 28px（依赖根字号 16） */
-    /* 文字间距（块与块之间） */
-    --gap-text: 0.5rem;
-    --gap-block: 1rem;
-    /* ===== 页面骨架（page.css 唯一取用）===== */
-    --page-max: 72rem;
-    --page-pad: 1.5rem;
-    --page-gap: 1.5rem;
-    --page-bar-gap: 0.75rem;
+:root {
+  /* ===== 表面 3 色: background → card → border ===== */
+  --background: 220 20% 5%;
+  --card: 220 18% 10%;
+  --border: 220 14% 24%;
+  --border-w: 1px;
+  --foreground: 220 10% 90%;
+  --card-foreground: 220 10% 90%;
+  /* ===== 文字色 3 档（别名，真值同上）===== */
+  --fg-1: 220 10% 90%;
+  --fg-2: 220 10% 66%;
+  --fg-3: 220 10% 52%;
+  --muted-foreground: 220 10% 66%;  /* 别名 = fg-2，供旧 muted 类 */
+  --fg-soft: 220 10% 66% / .8;   /* fg-2 的 80%（第二档弱文） */
+  --fg-weak: 220 10% 52% / .5;   /* fg-3 的 50%（最弱文） */
+  /* ===== 强调 / 状态 ===== */
+  --primary: 212 83% 66%;
+  --primary-foreground: 0 0% 100%;
+  --primary-strong: 211 57% 33%;
+  --primary-muted: 214 51% 65%;   /* 按钮文字色，勿删 */
+  --info: var(--primary);              /* 语义别名：同 primary，只引用不复制 */
+  --waiting: var(--primary-strong);    /* 甲案: 复用 primary-strong，修断链 */
+  --success: 142 71% 45%;
+  --danger: 0 62% 50%;
+  --danger-foreground: 0 0% 100%;
+  --destructive: var(--danger);                  /* 兼容旧名（注册层已归一，仅语义备份） */
+  --destructive-foreground: var(--danger-foreground);
+  --warning: 30 100% 50%;
+  --hover-bg: hsl(var(--border) / .5);   /* 悬停默认提底，变体可覆盖 */
+  --done-bg: transparent;
+  --focus-w: 2px;
+  --focus-offset: 2px;
+  /* ===== 字号 / 行高（唯一真值）===== */
+  --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
+  --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
+  --text-sm: 0.875rem;    --lh-sm: 1.25rem;    /* 14 / 20 */
+  --text-xs: 0.75rem;     --lh-xs: 1rem;       /* 12 / 16 */
+  /* ===== 字重 ===== */
+  --fw-bold: 700;
+  --fw-light: 300;
+  --fw-medium: 500;
+  --fw-normal: 400;
+  /* ===== 字体族 ===== */
+  --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* ===== 圆角 ===== */
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
+  /* ===== 尺寸 ===== */
+  --row: 1.75rem;   /* 行/控件统一高度 28px（依赖根字号 16） */
+  /* 文字间距（块与块之间） */
+  --gap-text: 0.5rem;
+  --gap-block: 1rem;
+  /* ===== 页面骨架（page.css 唯一取用）===== */
+  --page-max: 72rem;
+  --page-pad: 1.5rem;
+  --page-gap: 1.5rem;
+  --page-bar-gap: 0.75rem;
 
-  /* ===== 图标边长 ===== */
-    --icon: 1rem;          /* 图标边长 16px；icon.css 的唯一出口 */
-    /* ===== Chart ===== */
-    --chart-grid: 220 20% 14%;
-    --chart-text: 220 10% 55%;
-    --chart-axis: 220 20% 26%;
-    --chart-compare-a: 212 83% 66%;
-    --chart-compare-b: 43 96% 58%;
-  }
-  * { @apply border-border; }
-  body { @apply bg-background text-foreground; }
+/* ===== 图标边长 ===== */
+  --icon: 1rem;          /* 图标边长 16px；icon.css 的唯一出口 */
+  /* ===== Chart ===== */
+  --chart-grid: 220 20% 14%;
+  --chart-text: 220 10% 55%;
+  --chart-axis: 220 20% 26%;
+  --chart-compare-a: 212 83% 66%;
+  --chart-compare-b: 43 96% 58%;
 }
+* { @apply border-border; }
+body { @apply bg-background text-foreground; }

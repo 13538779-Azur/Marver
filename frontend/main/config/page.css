@@ -2,39 +2,37 @@
  * 顺序与有无不由本文件决定，渲染归 containers/Page.tsx。
  * 文字规格（标题/说明字号颜色）归 config/typography.css。
  */
-@layer components {
-  /* 页壳：纵向栈 + 页内留白 + 限宽（.page--fluid 解除限宽） */
-  .page {
-    width: 100%;
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding: var(--page-pad);
-    display: flex;
-    flex-direction: column;
-    gap: var(--page-gap);
-  }
-  .page--fluid { max-width: none; }
-
-  /* 页头：标题与说明之间距 */
-  .page-head { display: flex; flex-direction: column; gap: var(--gap-text); }
-
-  /* 页条：两端分布 + 可选下边框；不表态 align-items，对齐权归槽 */
-  .page-bar {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--page-bar-gap);
-    border-bottom: var(--border-w) solid hsl(var(--border));
-  }
-  .page-bar--plain { border-bottom: none; }
-
-  /* 两槽 */
-  .page-bar-start { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }
-  .page-bar-end   { display: flex; align-items: center; gap: var(--page-bar-gap); flex-shrink: 0; }
-
-  /* 槽对齐修饰：仅左槽顶端对齐（多行输入等场景） */
-  .page-bar-start--top { align-items: flex-start; }
-
-  /* TODO(过渡别名)：.page-bar-slot 与 -start 同值，仅承载 AssetsTree 两处；
-   * D 步迁移到 -start 后删除本段。禁止新代码使用。 */
-  .page-bar-slot { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }
+/* 页壳：纵向栈 + 页内留白 + 限宽（.page--fluid 解除限宽） */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--page-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
 }
+.page--fluid { max-width: none; }
+
+/* 页头：标题与说明之间距 */
+.page-head { display: flex; flex-direction: column; gap: var(--gap-text); }
+
+/* 页条：两端分布 + 可选下边框；不表态 align-items，对齐权归槽 */
+.page-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--page-bar-gap);
+  border-bottom: var(--border-w) solid hsl(var(--border));
+}
+.page-bar--plain { border-bottom: none; }
+
+/* 两槽 */
+.page-bar-start { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }
+.page-bar-end   { display: flex; align-items: center; gap: var(--page-bar-gap); flex-shrink: 0; }
+
+/* 槽对齐修饰：仅左槽顶端对齐（多行输入等场景） */
+.page-bar-start--top { align-items: flex-start; }
+
+/* TODO(过渡别名)：.page-bar-slot 与 -start 同值，仅承载 AssetsTree 两处；
+ * D 步迁移到 -start 后删除本段。禁止新代码使用。 */
+.page-bar-slot { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }
