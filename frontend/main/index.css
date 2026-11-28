@@ -10,12 +10,10 @@
 @import "./config/typography.css";
 @import "./config/chart-colors.css";
 @import "./config/prose.css";
-@import "./config/icon.css";
 @import "./config/interactive.css";
 @import "./config/area.css";
 @import "./config/item.css";
 @import "./config/control.css";
-@import "./config/editor.css";
 @import "./config/page.css";
 
 @tailwind base;
