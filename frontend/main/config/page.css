@@ -1,28 +1,30 @@
-/* 页面骨架：页容器 + 页头槽；文字规格归 typography，数值归 index.css :root */
+/* 页面骨架：页容器 + 页头槽 + 页条。
+ * 数值一律取 main/index.css :root 的 page 令牌，本文件不出现 px/rem 裸值。
+ * 文字规格不在此处：标题/说明的字体与颜色归 config/typography.css。
+ */
 @layer components {
   .page {
     width: 100%;
-    max-width: 72rem;
+    max-width: var(--page-max);
     margin: 0 auto;
-    padding: 24px;
+    padding: var(--page-pad);
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--page-gap);
   }
   .page-head {
     display: flex;
     flex-direction: column;
     gap: var(--gap-text);
   }
-  .page-bar-slot {
-    @apply flex items-center gap-3 pb-1;
-  }
   .page-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--page-bar-gap);
     border-bottom: 1px solid hsl(var(--border) / .5);
   }
-
+  .page-bar-slot {
+    @apply flex items-center gap-3 pb-1;
+  }
 }
