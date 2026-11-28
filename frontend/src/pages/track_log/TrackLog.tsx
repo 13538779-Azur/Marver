@@ -9,7 +9,7 @@
  */
 
 import { useState } from "react";
-import { PageHeader } from "@/containers/PageHeader";
+import { Page } from "@/containers/Page";
 import { Button, Textarea, Checkbox, TextInput } from "@/widgets";
 
 import { useNotes } from "./useNotes";
@@ -48,8 +48,7 @@ export function TrackLog() {
   const openCount = items.filter(it => it.state !== "fixed").length;
 
   return (
-    <div className="page">
-      <PageHeader page="TrackLog" />
+    <Page page="TrackLog">
 
       <div className="page-bar items-start">
         <div className="flex items-start gap-2 min-w-0">
@@ -124,6 +123,6 @@ export function TrackLog() {
           </div>
         </div>
       ))}
-    </div>
+    </Page>
   );
 }
