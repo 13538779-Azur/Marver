@@ -24,15 +24,14 @@ export function AssetsTree() {
   }, []);
 
   return (
-    <Page page="AssetsTree">
-      <div className="page-bar">
-        <div className="page-bar-start">
-          <RefreshButton loading={loadingTreeData} onClick={rebuildTree} />
-        </div>
-        <div className="page-bar-start">
-          <RefreshButton loading={loadingProblem} onClick={fetchProblem} />
-        </div>
-      </div>
+    <Page
+      page="AssetsTree"
+      bar={{
+        start: <RefreshButton loading={loadingTreeData} onClick={rebuildTree} />,
+        end: <RefreshButton loading={loadingProblem} onClick={fetchProblem} />,
+      }}
+    >
+
 
       <ArchitectTree
         treeData={treeData}
