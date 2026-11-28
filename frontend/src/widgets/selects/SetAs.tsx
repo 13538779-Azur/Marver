@@ -10,7 +10,7 @@ export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "selected",
+  activeClassName = "picked",
   isActive = false,
   children,
 }: {

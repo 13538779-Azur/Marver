@@ -58,7 +58,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
               return (
-                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`item item-cell ${dateStr === value ? "selected" : "hover"}`}>
+                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`item item-cell ${dateStr === value ? "picked" : "hover"}`}>
                   {d.getDate()}
                 </button>
               );

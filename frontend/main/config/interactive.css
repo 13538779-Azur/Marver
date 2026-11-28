@@ -46,11 +46,6 @@
   pointer-events: none;
 }
 
-/* 选中：底 primary/10 + 字 primary */
-.selected {
-  background-color: hsl(var(--primary) / 0.1);
-  color: hsl(var(--primary));
-}
 
 /* done / unable：动作已完成，当前无可执行 —— 不可交互 */
 .done {

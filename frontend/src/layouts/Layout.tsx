@@ -53,7 +53,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       title={collapsed ? item.label : undefined}
                       className={cn(
                         "grid grid-cols-[18px_1fr] items-center gap-3 py-2 px-2 card-slot hover transition-colors",
-                        active ? "selected" : ""
+                        active ? "picked" : ""
                       )}
                     >
                       {!collapsed && (

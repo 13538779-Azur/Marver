@@ -35,7 +35,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
     <div ref={containerRef} className={`relative ${className}`}>
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`area area-box area-click ${disabled ? "disabled" : ""} ${isOpen ? "selected" : ""}`}
+        className={`area area-box area-click ${disabled ? "disabled" : ""}`}
       >
         <span className={`truncate ${!selectedOption ? "text-muted-foreground" : ""}`}>
           {selectedOption ? selectedOption.label : placeholder}
@@ -55,7 +55,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
                   onChange(opt.value);
                   setIsOpen(false);
                 }}
-                className={`item item-block ${opt.value === value ? "selected" : "hover"}`}
+                className={`item item-block ${opt.value === value ? "picked" : "hover"}`}
               >
                 <span className="truncate">{opt.label}</span>
                 {opt.value === value && <Check className="icon shrink-0" />}
