@@ -1,10 +1,10 @@
 /**
  * 页面骨架标准件 —— .page / .page-head / .page-bar 的唯一渲染入口。
  * 本组件只管四段的顺序与有无；几何与样式归 main/config/page.css。
- * 文案唯一来源是 pages/pageRegistry.ts；page 不存在时显示 ⟨page⟩，不白屏。
+ * 文案唯一来源是 registry/pageRegistry.ts；page 不存在时显示 ⟨page⟩，不白屏。
  * 页内不手写骨架标记：一律通过本组件；外壳差异走 className / fluid。
  */
-import { PAGES, type PageKey } from "@/pages/pageRegistry";
+import { PAGES, type PageKey } from "@/registry/pageRegistry";
 
 export function Page({ page, describe, className, fluid, bar, tail, children }: {
   page: PageKey;

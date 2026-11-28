@@ -1,4 +1,4 @@
-import { PAGES, type PageKey } from "@/pages/pageRegistry";
+import { PAGES, type PageKey } from "@/registry/pageRegistry";
 
 
 /**
@@ -6,7 +6,7 @@ import { PAGES, type PageKey } from "@/pages/pageRegistry";
  *
  * 用法：<PageHeader page="LabelDefine" />
  * 覆盖：<PageHeader page="LabelDefine" describe={`当前版本：${ver}`} />
- * 文案唯一来源是 pages/pageRegistry.ts；page 不存在时显示 ⟨page⟩，不白屏。
+ * 文案唯一来源是 registry/pageRegistry.ts；page 不存在时显示 ⟨page⟩，不白屏。
  */
 type Props = {
   page?: PageKey;

@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/utils/utils";
-import { GROUPS, PAGES } from "@/pages/pageRegistry";
+import { GROUPS, PAGES } from "@/registry/pageRegistry";
 import { MarverLogo } from "@/components/MarverLogo";
 
 export function Layout({ children }: { children?: React.ReactNode }) {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { GitCommit } from "lucide-react";
 
-import { PAGES } from "@/pages/pageRegistry";
+import { PAGES } from "@/registry/pageRegistry";
 import { TabBar, Button, RefreshButton, ReadOnlyModule, LightSlot, StateLight  } from "@/widgets";
 import { MarkdownText } from "./MarkdownText";
 import { useGitHistory } from "./useGitHistory";
