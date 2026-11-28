@@ -74,7 +74,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
   const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
-  const isExpanded = forceExpand ? true : expanded;
+  const isExpanded = (node as any).type === "registry_problem" ? expanded : forceExpand ? true : expanded;
   const toggleable = (node.type === "directory" || node.type === "file" || problemRoot || problemGroup) && !forceExpand;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
@@ -197,7 +197,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
       {(node.type === "directory" || problemRoot || problemGroup || fnChildren.length > 0) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {(node.children as any[]).map((child, idx) => (
-            <TreeNode key={idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} problem={problem} />
+            <TreeNode key={(child as any).path ?? (child as any).name ?? idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} problem={problem} />
           ))}
         </div>
       )}

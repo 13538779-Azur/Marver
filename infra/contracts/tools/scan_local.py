@@ -17,7 +17,6 @@ from pathlib import Path
 from infra.contracts.tools.time_utils import make_timestamp
 
 ROOT = Path(__file__).resolve().parents[3]
-SUFFIXES = {".py", ".tsx", ".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt", ".rst"}
 IGNORE = {
     "data", ".git", "__pycache__",".DS_Store", "__init__.py", 
     "node_modules", ".venv", "venv", "dist", "build",
@@ -34,7 +33,7 @@ def _walk(path: Path, rel: str, files: list, ignore: set) -> dict:
         child_rel = f"{rel}/{entry.name}" if rel else entry.name
         if entry.is_dir():
             children.append(_walk(entry, child_rel, files, ignore))
-        elif entry.is_file() and entry.suffix.lower() in SUFFIXES:
+        elif entry.is_file():
             st = entry.stat()
             files.append({"path": child_rel, "size": st.st_size, "mtime": int(st.st_mtime)})
             children.append({"name": entry.name, "type": "file", "path": child_rel})
