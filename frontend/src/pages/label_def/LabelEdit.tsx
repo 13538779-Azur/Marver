@@ -198,7 +198,7 @@ export function LabelEdit() {
 
 
       {/* 左栏=工具条+画布，右栏=面板（顶部同高占位，保持与画布对齐） */}
-      <div className="flex flex-1 min-h-[360px] gap-3 px-4 pb-4">
+      <div className="flex flex-1 min-h-0 gap-3">
         <div className="flex flex-1 min-w-0 flex-col gap-2">
           <div
             className="relative grid grid-cols-3 h-10 items-center"
