@@ -64,6 +64,6 @@
 .hover-text:hover { color: var(--hover-fg); }
 
 /* 勾选：一族；底/字档由修饰选择（浅底默认，-solid 为实心） */
-.checked       { border-color: hsl(var(--primary)); background-color: hsl(var(--primary) / .12); color: hsl(var(--primary)); }
-.checked-solid { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-.checked .switch-thumb { transform: translateX(var(--switch-shift-on)); }
+.picked       { border-color: hsl(var(--primary)); background-color: hsl(var(--primary) / .12); color: hsl(var(--primary)); }
+.picked-solid { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.picked .switch-thumb { transform: translateX(var(--switch-shift-on)); }

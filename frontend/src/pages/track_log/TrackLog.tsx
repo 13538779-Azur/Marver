@@ -65,7 +65,7 @@ export function TrackLog() {
         </div>
         <div className="flex items-center gap-2 min-w-0">
           <Checkbox
-            checked={openOnly}
+            picked={openOnly}
             label={TL.openOnly}
             className="sans-note text-muted-foreground whitespace-nowrap"
             onChange={(v: boolean) => { setOpenOnly(v); void reload({ open: v, q }); }}

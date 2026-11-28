@@ -1,18 +1,18 @@
 interface SwitchProps {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
+  picked: boolean;
+  onChange: (picked: boolean) => void;
   disabled?: boolean;
 }
 
-export function Switch({ checked, onChange, disabled }: SwitchProps) {
+export function Switch({ picked, onChange, disabled }: SwitchProps) {
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={checked}
+      aria-checked={picked}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`switch focus ${checked ? "checked checked-solid" : ""} ${disabled ? "disabled" : ""}`}
+      onClick={() => onChange(!picked)}
+      className={`switch focus ${picked ? "picked picked-solid" : ""} ${disabled ? "disabled" : ""}`}
     >
       <span className="switch-thumb" />
     </button>

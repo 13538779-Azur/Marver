@@ -91,7 +91,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .md-row { min-height: var(--row); }
 
 /* ===== 勾选与开关控件 ===== */
-/* 只管形与固有值；勾选态视觉归 interactive.css 的 .checked 一族，由 widget 挂类 */
+/* 只管形与固有值；勾选态视觉归 interactive.css 的 .picked 一族，由 widget 挂类 */
 .control {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--icon); height: var(--icon); flex-shrink: 0;
@@ -121,7 +121,7 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 
 /* ===== 输入与触发器 ===== */
-/* 裸层:优先于 @layer components;同一元素禁止同时挂 .area-* 与状态族(.checked/.disabled) */
+/* 裸层:优先于 @layer components;同一元素禁止同时挂 .area-* 与状态族(.picked/.disabled) */
 .area {
   display: flex;
   align-items: center;
