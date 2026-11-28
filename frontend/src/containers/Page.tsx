@@ -11,7 +11,7 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   describe?: string;
   className?: string;
   fluid?: boolean;
-  bar?: { start?: React.ReactNode; end?: React.ReactNode; divider?: boolean };
+  bar?: { start?: React.ReactNode; end?: React.ReactNode; divider?: boolean; startTop?: boolean };
   tail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -28,7 +28,7 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
 
       {bar && (
         <div className={["page-bar", bar.divider === false && "page-bar--plain"].filter(Boolean).join(" ")}>
-          <div className="page-bar-start">{bar.start}</div>
+          <div className={["page-bar-start", bar.startTop && "page-bar-start--top"].filter(Boolean).join(" ")}>{bar.start}</div>
           <div className="page-bar-end">{bar.end}</div>
         </div>
       )}
