@@ -395,6 +395,55 @@ export function marverTrack(): any {
     name: "marver-track",
     apply: "serve" as const,
     configureServer(server: any) {
+      // 第二层只读出口：刷新即查一次，返回当次结果（按 path 对齐）
+      server.middlewares.use("/__frontend_problem", (req: any, res: any) => {
+        if (req.method !== "GET") {
+          res.statusCode = 405;
+          res.end();
+          return;
+        }
+        const t = runTsc();
+        const vite = t.missing
+          ? []
+          : parseTsc(t.out).map((x) => ({
+              path: x.file,
+              line: x.line,
+              rule: x.code,
+              zh: (ERR_ZH[x.code] || UNKNOWN).zh,
+            }));
+        const rules = runUiSpecter("").map((h) => ({
+          path: h.file,
+          line: h.line,
+          rule: h.id,
+          zh: (ERR_ZH[h.id] || UNKNOWN).zh,
+        }));
+        // 本轮结果先落盘（只追加），再把同一份给树，界面永远读当次结果
+        const rows: Rec[] = [];
+        const seen = new Set<string>();
+        for (const x of parseTsc(t.missing ? "" : t.out)) {
+          const zh = ERR_ZH[x.code] || UNKNOWN;
+          const sig = sigOf(x.code, x.file);
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          rows.push(rec(x.code, x.msg, `${x.file}:${x.line}`, sig, {
+            zh: zh.zh, layer: zh.layer, level: zh.level, line: x.line, source: "tsc",
+          }));
+        }
+        for (const h of runUiSpecter("")) {
+          const zh = ERR_ZH[h.id] || UNKNOWN;
+          const sig = sigOf(h.id, h.file);
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          rows.push(rec(h.id, h.hint, `${h.file}:${h.line}`, sig, {
+            zh: zh.zh, layer: zh.layer, level: zh.level, line: h.line, source: "spector",
+          }));
+        }
+        append(rows);
+
+        res.setHeader("content-type", "application/json; charset=utf-8");
+        res.end(JSON.stringify({ vite, rules, generated_at: now() }));
+      });
+
       const logger = server.config.logger;
       const orig = logger.error.bind(logger);
       logger.error = (msg: string, options?: any) => {
