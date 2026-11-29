@@ -8,8 +8,8 @@ import type { ReactNode } from "react";
 export type CodeTagTone = "main" | "sub";
 
 const TONE: Record<CodeTagTone, string> = {
-  main: "text-sm mono-muted",    // 14号 辅色
-  sub: "text-xs mono-faint",     // 12号 弱色
+  main: "bg-muted/60 text-fg-2 border-border/50",
+  sub: "bg-muted/20 text-fg-3 border-border/20",
 };
 
 export function CodeTag({
@@ -22,7 +22,7 @@ export function CodeTag({
   className?: string;
 }) {
   return (
-    <code className={`inline-flex items-center bg-muted/80 rounded px-2 py-0.5 border border-border/40 ${TONE[tone]} ${className}`}>
+    <code className={`inline-flex items-center text-xs rounded px-2 py-0.5 border ${TONE[tone]} ${className}`}>
       {children}
     </code>
   );
