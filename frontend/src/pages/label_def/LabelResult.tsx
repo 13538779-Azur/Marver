@@ -6,7 +6,7 @@
  *       正文按叶子数（L2/L3/L4）分段，每片叶子三行（rail+区间 / 档位中文名 / 英文 key）。
  * 不做：跑数据、改档位定义、改标签规则。
  */
-import { Button, SetAs, TabBar } from "@/widgets";
+import { Button, ConfirmDialog, SetAs, TabBar } from "@/widgets";
 import { Panel } from "@/containers/Panel";
 import { Page } from "@/containers/Page";
 import { useEffect, useRef, useState } from "react";
@@ -229,19 +229,22 @@ export function LabelResult() {
         </div>
       )}
 
-      {warn && (
-        <div className="flex items-center gap-3 flex-wrap">
-          <span className="sans-body text-destructive">
-            {"⚠️ 删除「" + warn.key + "」后，组内 " + warn.count + " 个标签将移入「未定义」"}
-          </span>
-          <Button variant="ghost" className="btn-bare" disabled={busy} onClick={() => void doDelete(warn.key)}>
-            确认删除
-          </Button>
-          <Button variant="ghost" className="btn-bare" onClick={() => setWarn(null)}>
-            取消
-          </Button>
-        </div>
-      )}
+      <ConfirmDialog
+        open={!!warn}
+        title={warn ? "⚠️ 删除分组「" + warn.key + "」" : ""}
+        description={
+          warn
+            ? "组内 " + warn.count + " 个标签将移入「未定义」，此操作不可撤销。"
+            : undefined
+        }
+        confirmLabel="删除分组"
+        cancelLabel="取消"
+        confirmDisabled={busy}
+        onConfirm={() => {
+          if (warn) void doDelete(warn.key);
+        }}
+        onCancel={() => setWarn(null)}
+      />
 
       {!loading && !userGroups.length && !labels.length && (
         <div className="sans-note text-muted-foreground">尚无用户组，先在标签编辑页建立分组。</div>

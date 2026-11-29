@@ -9,7 +9,7 @@ interface ConfirmDialogProps {
   description?: string;
   confirmLabel: string;
   cancelLabel: string;
-  tone?: "primary" | "destructive";
+  tone?: "primary" | "danger";
   onConfirm: () => void;
   onCancel: () => void;
   confirmDisabled?: boolean;
@@ -98,7 +98,7 @@ export function ConfirmDialog({
           </Button>
           <Button 
             ref={confirmRef as any}
-            variant={tone === "destructive" ? "danger" : "primary"} 
+            variant={tone === "danger" ? "danger" : "primary"} 
             onClick={onConfirm}
             disabled={confirmDisabled}
           >
