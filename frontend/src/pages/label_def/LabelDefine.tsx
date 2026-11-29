@@ -180,9 +180,33 @@ export function LabelDefine() {
     }, 200);
   };
 
+  /** 价格四组共用一套阈值：以 close_pct 为基准，保存前强制对齐其余三组 */
+  const alignPriceGroups = (gs: EditGroup[]): { groups: EditGroup[]; changed: boolean } => {
+    const PRICE = ["close_pct", "open_pct", "high_pct", "low_pct"];
+    const base = gs.find(g => g.name === "close_pct")?.rows.map(r => r.param_num);
+    if (!base) return { groups: gs, changed: false };
+    let changed = false;
+    const out = gs.map(g => {
+      if (!PRICE.includes(g.name) || g.name === "close_pct") return g;
+      const rows = g.rows.map((r, i) => {
+        const v = base[i];
+        if (v === undefined || r.param_num === v) return r;
+        changed = true;
+        return { ...r, param_num: v ?? null };
+      });
+      return { ...g, rows };
+    });
+    return { groups: out, changed };
+  };
+
   const handleSave = async () => {
     setSaving(true);
-    const formattedGroups = groups.map(g => ({
+    const { groups: alignedGroups, changed } = alignPriceGroups(groups);
+    if (changed) {
+      setGroups(alignedGroups);
+      showToast({ type: "info", title: "阈值已对齐", message: "价格四组统一为 close_pct 的数值" });
+    }
+    const formattedGroups = alignedGroups.map(g => ({
       ...g,
       rows: g.rows.map(r => {
         let val = r.param_num;
