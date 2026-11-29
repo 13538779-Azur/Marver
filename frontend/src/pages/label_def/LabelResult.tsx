@@ -6,10 +6,9 @@
  *       正文按叶子数（L2/L3/L4）分段，每片叶子三行（rail+区间 / 档位中文名 / 英文 key）。
  * 不做：跑数据、改档位定义、改标签规则。
  */
-import { Button, ConfirmDialog, SetAs, TabBar } from "@/widgets";
-import { Panel } from "@/containers/Panel";
+import { Button, ConfirmDialog, InlineEdit, MenuPanel, SetAs, TabBar } from "@/widgets";
 import { Page } from "@/containers/Page";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { boundTexts } from "./graphToLadder";
 import { gradeOf, type RuleNode } from "./buildRuleJson";
@@ -51,54 +50,6 @@ function toLeaves(node: RuleNode | null, labels: { key: string; rule?: RuleNode 
     return [];
   };
   return walk(node, new Set());
-}
-
-/** 改名编辑区：纯文字 + 光标，无框；Enter 提交，Esc/失焦取消 */
-function NameEditor({
-  value,
-  onCommit,
-  onCancel,
-}: {
-  value: string;
-  onCommit: (v: string) => void;
-  onCancel: () => void;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.textContent = value;
-    el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const sel = window.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-  }, [value]);
-
-  return (
-    <span
-      ref={ref}
-      contentEditable
-      suppressContentEditableWarning
-      className="outline-none"
-      onClick={e => e.stopPropagation()}
-      onDoubleClick={e => e.stopPropagation()}
-      onKeyDown={e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onCommit((e.currentTarget.textContent || "").trim());
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          onCancel();
-        }
-      }}
-      onBlur={e => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onCancel();
-      }}
-    />
-  );
 }
 
 /** 一片叶子：rail 中文名 + 继承后的区间；档位中文名；英文 key */
@@ -203,11 +154,12 @@ export function LabelResult() {
             onItemContextMenu={(k, e) => {
               if (k === ORPHAN) return;
               e.preventDefault();
+              e.stopPropagation();
               setMenu({ key: k, x: e.clientX, y: e.clientY });
             }}
             renderLabel={t =>
               renaming === t.key ? (
-                <NameEditor
+                <InlineEdit
                   value={t.label}
                   onCommit={v => void commitRename(t.key, v)}
                   onCancel={() => setRenaming(null)}
@@ -295,35 +247,21 @@ export function LabelResult() {
       ))}
 
       {menu && (
-        <Panel
-          placement="floating"
-          size="sm"
-          pad="tight"
-          style={{ left: menu.x, top: menu.y }}
-          onClick={(e: React.MouseEvent) => e.stopPropagation()}
-        >
-          <Button
-            variant="ghost"
-            className="item item-block hover"
-            onClick={() => {
-              setRenaming(menu.key);
-              setMenu(null);
-            }}
-          >
-            <span className="truncate">重命名分组</span>
-          </Button>
-          <Button
-            variant="ghost"
-            className="item item-block hover"
-            onClick={() => {
-              const k = menu.key;
-              setWarn({ key: k, count: labels.filter(x => x.user_group === k).length });
-              setMenu(null);
-            }}
-          >
-            <span className="truncate">删除分组</span>
-          </Button>
-        </Panel>
+        <MenuPanel
+          x={menu.x}
+          y={menu.y}
+          items={[
+            { value: "rename", label: "重命名分组" },
+            { value: "delete", label: "删除分组" },
+          ]}
+          onSelect={v => {
+            if (!menu) return;
+            if (v === "rename") setRenaming(menu.key);
+            else setWarn({ key: menu.key, count: labels.filter(x => x.user_group === menu.key).length });
+            setMenu(null);
+          }}
+          onClose={() => setMenu(null)}
+        />
       )}
     </Page>
   );

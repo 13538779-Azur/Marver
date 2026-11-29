@@ -26,6 +26,7 @@ export * from "./selects/Radio";
 export * from "./selects/Switch";
 export * from "./selects/SetAs";
 export * from "./selects/TabBar";
+export * from "./inputs/InlineEdit";
 
 // ==================== 5. 状态反馈类 (Status) ====================
 export * from "./status/Feedback";
@@ -44,4 +45,5 @@ export * from "./display/ReadOnlyModule";
 export * from "./overlays/ConfirmDialog";
 export * from "./overlays/Toast";
 export * from "./overlays/ToastProvider";
+export * from "./overlays/MenuPanel";
 export * from "./display/AxisBar";
