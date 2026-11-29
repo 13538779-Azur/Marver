@@ -34,7 +34,11 @@ export function slotOf(side: string, tier: string, seq: number): number | null {
   const head = tier.split("_")[0];
   if (head === "flat") return FLAT_SLOT;
   if (DOWN_SUFFIX.some(s => tier.endsWith(s))) return LEVEL_DOWN[head] ?? null;
-  return LEVEL_UP[head] ?? null;
+  const up = LEVEL_UP[head];
+  if (up !== undefined) return up;
+  // 单向档位（占比这类没有 up/down/flat 方向词的序列）按序号落槽
+  if (side === "up_only") return seq;
+  return null;
 }
 
 /** 档名首段即 level 名（extreme / flat / …）；事实区没有 level。 */
