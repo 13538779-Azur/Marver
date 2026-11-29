@@ -268,7 +268,7 @@ export function LabelDefine() {
                   const g = curSection.groups.find(x => x.name === rail);
                   return (
                     <div key={rail} className="min-w-0 space-y-1">
-                      <div className="text-[11px] text-muted-foreground px-1">{g?.display_name ?? rail}</div>
+                      <div className="sans-note px-1">{g?.display_name ?? rail}</div>
                       {g ? (
                         <DataTable cols={COLS_NARROW} rows={toRows(g)} />
                       ) : (
