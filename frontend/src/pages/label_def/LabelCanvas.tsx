@@ -35,6 +35,8 @@ export type RailOption = { name: string; kind: string; rows: number; display: st
 interface LabelCanvasProps {
   view: LadderView | null;
   onToggle?: (x: number, tier: string) => void;
+  /** 不可点的档位集合，键为 `${x}:${tier}`（占比合计超 100 时由页面给出） */
+  blocked?: Set<string>;
 }
 
 type Item = {
@@ -43,12 +45,13 @@ type Item = {
   x?: number;
   tier?: string;
   strong?: boolean;
+  blocked?: boolean;
   text?: string;
   color?: string;
   to?: [number, number];
 };
 
-export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
+export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const dataRef = useRef<Item[]>([]);
@@ -80,7 +83,8 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
         x: p.x,
         tier: p.tier ?? "",
         strong: strongSet.has(`${p.x}:${p.tier}`),
-        color: pointColor(p.slot),
+        blocked: !!blocked?.has(`${p.x}:${p.tier ?? ""}`),
+        color: blocked?.has(`${p.x}:${p.tier ?? ""}`) ? chartToken.muted() : pointColor(p.slot),
       });
     }
 
@@ -113,6 +117,15 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
           shape: { cx: c[0], cy: c[1], r: chartSize.hit() },
           style: { fill: "transparent" },
         };
+
+        // 超限：只画灰点、不画命中区（点击也被 toggle 拦截）
+        if (item.blocked) {
+          return {
+            type: "circle",
+            shape: { cx: c[0], cy: c[1], r: chartSize.dot() },
+            style: { fill: "transparent", stroke: chartToken.muted(), lineWidth: chartSize.stroke(), opacity: 0.25 },
+          };
+        }
 
         // 选中：实心 + 光晕（放大 1px，有明确印记）
         if (item.strong) {
@@ -216,14 +229,14 @@ export function LabelCanvas({ view, onToggle }: LabelCanvasProps) {
     inst.off("click");
     inst.on("click", (p: { dataIndex?: number }) => {
       const item = dataRef.current[p?.dataIndex ?? -1];
-      if (!item || item.kind !== "point" || item.x === undefined || !item.tier) return;
+      if (!item || item.kind !== "point" || item.x === undefined || !item.tier || item.blocked) return;
       onToggle?.(item.x, item.tier);
     });
 
     const ro = new ResizeObserver(() => inst.resize());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [view, onToggle]);
+  }, [view, onToggle, blocked]);
 
   useEffect(() => {
     return () => {

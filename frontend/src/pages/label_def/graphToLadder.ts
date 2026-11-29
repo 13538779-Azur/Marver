@@ -119,7 +119,7 @@ export function graphToLadder(
       .slice(0, ROW_CAP);
 
     const rows = mapped.length;
-    rowMax = Math.max(rowMax, rows);
+    // 画布纵向恒为 13 格：档数少的组顶部对齐，不压缩网格
     cols.push({ x, rail: rail.name, kind: rail.kind, rows, ref: false, display: null, tiers: c.tiers });
 
     mapped.forEach(({ t, slot }, row) => {
@@ -141,6 +141,7 @@ export function graphToLadder(
     });
   });
 
+  rowMax = ROW_CAP;   // 13 格固定，不随所选组档数变化
   const resultX = cols.length;
   const resultY = rowMax / 2;
 
