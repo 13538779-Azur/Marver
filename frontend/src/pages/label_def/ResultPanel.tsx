@@ -111,9 +111,9 @@ export function ResultPanel({
                 </div>
                 {b.lines.map((l, j) =>
                   j === 1 ? (
-                    <CodeTag key={j} tone="sub">{l}</CodeTag>
+                    <CodeTag key={j} tone="sub" className="whitespace-nowrap">{l}</CodeTag>
                   ) : (
-                    <span key={j} className="sans-body self-start">{l}</span>
+                    <span key={j} className="sans-body self-start whitespace-nowrap">{l}</span>
                   ),
                 )}
               </div>

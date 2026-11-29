@@ -16,13 +16,15 @@ const TONE: Record<CodeTagTone, string> = {
 export function CodeTag({
   children,
   tone = "main",
+  className = "",
 }: {
   children: ReactNode;
   tone?: CodeTagTone;
+  className?: string;
 }) {
   // 👈 去掉了 className 参数，防止外部再乱加样式破坏统一
   return (
-    <code className={`inline-flex items-center rounded px-2 py-0.5 ${TONE[tone]}`}>
+    <code className={`inline-flex items-center rounded px-2 py-0.5 ${TONE[tone]} ${className}`}>
       {children}
     </code>
   );

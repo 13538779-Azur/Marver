@@ -1,3 +1,4 @@
+import { CodeTag } from "@/widgets";
 /**
  * containers/DataTable.tsx —— 标准表格（唯一实现）。
  *
@@ -67,7 +68,7 @@ export function DataTable({
             return (
               <div key={c.key} className={CELL}>
                 {c.token && (typeof v === "string" || typeof v === "number") ? (
-                  <Token>{v}</Token>
+                  <CodeTag tone="main">{v}</CodeTag>
                 ) : (
                   <span className="truncate w-full">{v}</span>
                 )}
