@@ -16,10 +16,10 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { Page } from "@/containers/Page";
 import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widgets";
 
-import { getLabelGraph, getLabelParams, saveLabelParams, saveUserGroups, type LabelParamItem } from "@/services/serviceLabels";
+import { getLabelGraph, getLabelParams, getRatioBlocked, saveLabelParams, saveUserGroups, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
-import { graphToLadder, slotOf, tierCaps, type ColSel, type DomainView } from "./graphToLadder";
+import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
 import { mergePick, spanOf, spanText, type TierNum } from "./useRangeSelect";
 import { hubToNode, combine, gradeOf, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
@@ -124,43 +124,34 @@ export function LabelEdit() {
    * 其余列的剩余额度 = 100 - 已占之和；候选档能否放下，看它的取值上界是否超过剩余额度。
    * 理论边界比较，不做四舍五入容差。
    */
-  const blocked = useMemo(() => {
+  /** 占比三组：放不下的档由后端算（口径唯一），前端只接结果置灰 */
+  const [blocked, setBlocked] = useState<Set<string>>(new Set());
+  useEffect(() => {
     const RATIO = ["kline_body_ratio", "upper_shadow_ratio", "lower_shadow_ratio"];
-    const round2 = (v: number) => Math.round(v * 100) / 100;
-    const tiersOf = (rail: string) =>
-      ((graph?.rails ?? []).find(r => r.name === rail)?.tiers ?? []) as TierNum[];
-
-    /** 选中最低档的显示上界 */
-    const usedOf = (rail: string, sel: string[]) => {
-      const ts = tiersOf(rail);
-      const sp = spanOf(sel, ts);
-      if (sp.empty) return 0;
-      const k = sp.hiIdx <= 0 ? 0 : sp.hiIdx - 1;
-      const v = ts[k]?.boundary;
-      return typeof v === "number" ? v : 0;
-    };
-
-    const joined = cols.map((c, x) => ({ ...c, x })).filter(c => RATIO.includes(c.rail));
-    const out = new Set<string>();
-    if (joined.length < 2) return out;
-
-    for (const c of joined) {
-      const spent = joined
-        .filter(o => o.x !== c.x)
-        .reduce((sum, o) => sum + usedOf(o.rail, o.tiers), 0);
-      const rest = round2(100 - spent);
-      const ts = tiersOf(c.rail);
-      const caps = tierCaps(ts);
-      for (let k = 0; k < ts.length; k += 1) {
-        const t = ts[k];
-        if (c.tiers.includes(t.tier)) continue;
-        const cap = caps[k];
-        if (cap === null) continue;
-        if (cap > rest) out.add(`${c.x}:${t.tier}`);
-      }
+    const picked = cols.map((c, x) => ({ ...c, x })).filter(c => RATIO.includes(c.rail) && c.tiers.length > 0);
+    if (picked.length < 2) {
+      setBlocked(new Set());
+      return;
     }
-    return out;
-  }, [cols, graph]);
+    const selections: Record<string, string[]> = {};
+    for (const c of picked) selections[c.rail] = c.tiers;
+    let alive = true;
+    getRatioBlocked(selections)
+      .then(r => {
+        if (!alive) return;
+        const s = new Set<string>();
+        for (const c of picked) {
+          for (const t of r.blocked?.[c.rail] ?? []) s.add(`${c.x}:${t}`);
+        }
+        setBlocked(s);
+      })
+      .catch(() => {
+        if (alive) setBlocked(new Set());
+      });
+    return () => {
+      alive = false;
+    };
+  }, [cols]);
 
   /** 每选一列因子出一块：上行轨名 + 合并后的阈值区间，下行选中的档名（>2 档只显示首尾） */
   /** 每选一列因子出一块：上行轨名 + 合并后的阈值区间，下行档名（>2 档只显示首尾） */

@@ -81,31 +81,6 @@ export function boundTexts(
   });
 }
 
-/**
- * 每档实际覆盖的取值上界（用于占比合计约束）：
- *   首档（> 刻度）       → 100，表示上不封顶（100 分制下按满额计）
- *   pivot 档（= 0）      → 0，它本身的取值就是 0
- *   其余档               → 上一档刻度（该档的取值不会超过它）
- * 无阈值的档给 null。上界与显示值不同（显示用档自身刻度），这里专供额度计算。
- */
-export function tierCaps(
-  tiers: { tier: string; boundary?: number | null }[],
-): (number | null)[] {
-  const n = tiers.length;
-  if (!n) return [];
-  const nums = tiers.map(t => (typeof t.boundary === "number" ? t.boundary : null));
-
-  let pivot = tiers.findIndex(t => t.tier.includes("flat"));
-  if (pivot < 0 && nums[n - 1] === 0) pivot = n - 1;
-
-  return tiers.map((_, k) => {
-    if (nums[k] === null) return null;
-    if (k === 0) return 100;
-    if (k === pivot) return nums[k];
-    return nums[k - 1];
-  });
-}
-
 /** 档名首段即 level 名（extreme / flat / …）；事实区没有 level。 */
 function levelOf(tier: string, slot: number | null): string | null {
   return slot !== null && slot <= 12 ? tier.split("_")[0] : null;

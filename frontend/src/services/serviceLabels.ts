@@ -151,6 +151,16 @@ export async function getLabelParams(): Promise<
 }
 
 /** 定义域视图（rails / graph_excluded + nodes / edges），槽位不在这里 */
+/** 占比三组的合计约束：后端算「每列放不下的档」，前端只负责置灰 */
+export async function getRatioBlocked(
+  selections: Record<string, string[]>,
+): Promise<{ rest: Record<string, number>; blocked: Record<string, string[]> }> {
+  const { payload } = unwrap<{ rest: Record<string, number>; blocked: Record<string, string[]> }>(
+    await post("/api/labels/convert/ratio_blocked", { selections }),
+  );
+  return payload;
+}
+
 export async function getLabelGraph(): Promise<LabelGraphData> {
   const { payload } = unwrap<LabelGraphData>(await get(`${PATH_GRAPH}?t=${Date.now()}`));
   return payload;

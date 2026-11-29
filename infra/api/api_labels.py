@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from algorithm.labels import label_defs
 from algorithm.labels.utils.volume_convert import turnover_convert
-from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_convert
+from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_convert, shadow_ratio_blocked
 from processing.store_local import latest_config, save_config
 
 router = APIRouter()
@@ -97,3 +97,26 @@ def labels_convert_shadow_ratio(
     except ValueError as e:
         return {"status": "error", "msg": str(e)}
     return {"status": "success", "msg": "", "payload": r}
+
+
+class RatioBlockedRequest(BaseModel):
+    payload: Dict[str, Any] = {}
+
+
+@router.post("/api/labels/convert/ratio_blocked")
+def labels_ratio_blocked(req: RatioBlockedRequest):
+    """三组占比的合计约束：按定义域里的档位表算出每列放不下的档（理论边界，不做容差）。"""
+    raw = latest_config(CONFIG_NAME) or {}
+    groups = (raw.get("payload") or {}).get("groups") or []
+    tiers = {
+        g.get("name"): [
+            {"tier": r.get("key"), "boundary": r.get("param_num")}
+            for r in (g.get("rows") or [])
+        ]
+        for g in groups
+    }
+    try:
+        payload = shadow_ratio_blocked((req.payload or {}).get("selections") or {}, tiers)
+    except ValueError as e:
+        return {"status": "error", "msg": str(e)}
+    return {"status": "success", "msg": "", "payload": payload}
