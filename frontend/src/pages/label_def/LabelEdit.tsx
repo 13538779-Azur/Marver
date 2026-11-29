@@ -26,6 +26,9 @@ import { ResultPanel } from "./ResultPanel";
 
 const MAX_COLS = 3;
 
+/** 记住上次选择的三列 */
+const COLS_KEY = "label_edit_cols";
+
 export function LabelEdit() {
   const { showToast } = useToast();
 
@@ -101,10 +104,35 @@ export function LabelEdit() {
       }));
   }, [graph]);
 
+  /** 上次选的三列（rail 名）存在本地，刷新后优先恢复；不存在或已失效再退回默认两列 */
   useEffect(() => {
     if (!railsOpt.length) return;
-    setCols(prev => (prev.length ? prev : railsOpt.slice(0, 2).map(r => ({ rail: r.name, tiers: [] }))));
+    setCols(prev => {
+      if (prev.length) return prev;
+      try {
+        const saved = JSON.parse(localStorage.getItem(COLS_KEY) || "[]");
+        if (Array.isArray(saved) && saved.length) {
+          const valid = saved.filter((n: unknown): n is string =>
+            typeof n === "string" && railsOpt.some(r => r.name === n),
+          );
+          if (valid.length) return valid.map(rail => ({ rail, tiers: [] }));
+        }
+      } catch {
+        /* 本地数据坏了就走默认 */
+      }
+      return railsOpt.slice(0, 2).map(r => ({ rail: r.name, tiers: [] }));
+    });
   }, [railsOpt]);
+
+  /** 每次列变化写回本地（只存 rail 名，不存已选档） */
+  useEffect(() => {
+    if (!cols.length) return;
+    try {
+      localStorage.setItem(COLS_KEY, JSON.stringify(cols.map(c => c.rail)));
+    } catch {
+      /* 隐私模式下写不进去就放弃 */
+    }
+  }, [cols]);
 
   const rule = useMemo(
     () => combine(cols.map(c => hubToNode({ group: c.rail, keys: c.tiers, isRef: false }))),
@@ -128,8 +156,9 @@ export function LabelEdit() {
   const [blocked, setBlocked] = useState<Set<string>>(new Set());
   useEffect(() => {
     const RATIO = ["kline_body_ratio", "upper_shadow_ratio", "lower_shadow_ratio"];
-    const picked = cols.map((c, x) => ({ ...c, x })).filter(c => RATIO.includes(c.rail) && c.tiers.length > 0);
-    if (picked.length < 2) {
+    const cols3 = cols.map((c, x) => ({ ...c, x })).filter(c => RATIO.includes(c.rail));
+    const picked = cols3.filter(c => c.tiers.length > 0);
+    if (!picked.length) {
       setBlocked(new Set());
       return;
     }
@@ -140,7 +169,7 @@ export function LabelEdit() {
       .then(r => {
         if (!alive) return;
         const s = new Set<string>();
-        for (const c of picked) {
+        for (const c of cols3) {
           for (const t of r.blocked?.[c.rail] ?? []) s.add(`${c.x}:${t}`);
         }
         setBlocked(s);

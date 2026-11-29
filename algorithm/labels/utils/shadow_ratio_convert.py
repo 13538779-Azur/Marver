@@ -19,6 +19,7 @@ from algorithm.labels.utils.threshold_span import merge_span
 RATIO_KEYS = ("body", "upper", "lower")
 TOL = 0.02
 CAP = 100.0
+RATIO_RAILS = ("kline_body_ratio", "upper_shadow_ratio", "lower_shadow_ratio")
 
 
 def upper_of_span(span: dict | None, cap: float = CAP) -> float:
@@ -136,25 +137,31 @@ def display_upper(tiers: list, selected: list) -> float:
 def shadow_ratio_blocked(selections: dict, tiers: dict, cap: float = CAP) -> dict:
     """三组占比 → 每列哪些档放不下（理论边界，不做容差）。
 
-    selections: {rail: [tier, ...]}；tiers: {rail: [{"tier","boundary"}, ...]}
+    只要有一列有选就启动约束；没选的列按「该列已占 0」参与计算，也会返回 blocked。
     已占 = 该列 display_upper；剩余 = cap - 其它列已占之和；
     候选档的取值上界超过剩余即不可选。
     """
     joined = {r: s for r, s in (selections or {}).items() if s}
-    if len(joined) < 2:
+    if not joined:
         return {"used": {}, "rest": {}, "blocked": {}}
 
-    used = {r: display_upper(tiers.get(r) or [], s) for r, s in joined.items()}
+    rails = [r for r in RATIO_RAILS if r in (tiers or {})] or list(joined)
+    for r in joined:
+        if r not in rails:
+            rails.append(r)
+
+    used = {r: display_upper(tiers.get(r) or [], sel) for r, sel in joined.items()}
     rest = {}
     blocked = {}
-    for r, s in joined.items():
+    for r in rails:
+        sel = joined.get(r) or []
         spent = sum(v for k, v in used.items() if k != r)
         rest[r] = round(cap - spent, 4)
         caps = tier_caps(tiers.get(r) or [])
         bad = []
         for k, t in enumerate(tiers.get(r) or []):
             tier = str(t.get("tier"))
-            if tier in s:
+            if tier in sel:
                 continue
             c = caps[k]
             if c is None:
