@@ -110,7 +110,7 @@ export function ResultPanel({
                   {b.bound && <span className="mono-muted">{b.bound}</span>}
                 </div>
                 {b.lines.map((l, j) => (
-                  <span key={j} className="sans-note text-muted-foreground self-start">{l}</span>
+                  <span key={j} className="sans-note self-start">{l}</span>
                 ))}
               </div>
             ))}

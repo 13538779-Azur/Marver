@@ -40,7 +40,7 @@ export function PlanBar({
           placeholder="选择工单"
           className="w-80 shrink-0"
         />
-        <span className="sans-note text-muted-foreground whitespace-nowrap shrink-0">
+        <span className="sans-note whitespace-nowrap shrink-0">
           {nodeCount} 节点 · {edgeCount} 连线{dirty ? " · 有改动" : ""}
         </span>
       </div>

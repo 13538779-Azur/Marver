@@ -6,7 +6,7 @@
  *       正文按叶子数（L2/L3/L4）分段，每片叶子三行（rail+区间 / 档位中文名 / 英文 key）。
  * 不做：跑数据、改档位定义、改标签规则。
  */
-import { Button, ConfirmDialog, InlineEdit, MenuPanel, SetAs, TabBar } from "@/widgets";
+import { Button, CodeTag, ConfirmDialog, InlineEdit, MenuPanel, SetAs, TabBar } from "@/widgets";
 import { Page } from "@/containers/Page";
 import { useState } from "react";
 
@@ -64,11 +64,11 @@ function LeafBlock({ leaf, groups }: { leaf: Leaf; groups: LabelParamGroup[] }) 
   return (
     <div className="border-l border-border/60 pl-3 py-0.5 flex flex-col gap-1">
       <div className="flex items-baseline gap-2">
-        <span className="sans-body">{g?.display_name || leaf.rail}</span>
-        {bound && <span className="sans-body text-muted-foreground">{bound}</span>}
+        <span className="sans-main">{g?.display_name || leaf.rail}</span>
+        {bound && <span className="mono-muted">{bound}</span>}
       </div>
-      <span className="sans-body text-muted-foreground">{tierName}</span>
-      <span className="sans-body text-muted-foreground">{leaf.rail + " / " + leaf.tier}</span>
+      <span className="sans-body">{tierName}</span>
+      <span className="sans-faint">{leaf.rail + " / " + leaf.tier}</span>
     </div>
   );
 }
@@ -173,7 +173,7 @@ export function LabelResult() {
       }}
     >
       {error && (
-        <div className="sans-note text-muted-foreground">
+        <div className="sans-note">
           读取失败：{error}
           <Button variant="ghost" className="btn-bare underline" onClick={() => void reload()}>
             重试
@@ -199,33 +199,33 @@ export function LabelResult() {
       />
 
       {!loading && !userGroups.length && !labels.length && (
-        <div className="sans-note text-muted-foreground">尚无用户组，先在标签编辑页建立分组。</div>
+        <div className="sans-note">尚无用户组，先在标签编辑页建立分组。</div>
       )}
 
       {inOrphan && (
-        <div className="sans-note text-muted-foreground">这里是未归组的标签；右键标签可移到其他组。</div>
+        <div className="sans-note">这里是未归组的标签；右键标签可移到其他组。</div>
       )}
 
       {!graded.length && !inOrphan && (
-        <div className="sans-note text-muted-foreground">该组下还没有标签。</div>
+        <div className="sans-note">该组下还没有标签。</div>
       )}
 
       {grades.map(g => (
-        <section key={g} className="space-y-5">
-          <div className="sans-note text-muted-foreground">{"L" + g + " · " + g + " 片叶子"}</div>
+        <section key={g} className="divide-y divide-border/40">
+          <div className="sans-body py-2">{"L" + g + " · " + g + " 片叶子"}</div>
 
           {graded
             .filter(x => x.g === g)
             .map(({ l }) => {
               const head = (
                 <div className="flex items-baseline gap-2">
-                  <span className="item-title">{l.display_name || l.key}</span>
-                  <span className="sans-body text-muted-foreground">{l.key}</span>
+                  <span className="sans-main">{l.display_name || l.key}</span>
+                  <CodeTag>{l.key}</CodeTag>
                 </div>
               );
 
               return (
-                <div key={l.key} className="space-y-2">
+                <div key={l.key} className="space-y-2 py-4">
                   {inOrphan ? (
                     <SetAs
                       options={userGroups.map(gr => ({ value: gr, label: gr }))}
@@ -237,9 +237,11 @@ export function LabelResult() {
                     head
                   )}
 
-                  {toLeaves(toNode(l.rule), refs).map((leaf, i) => (
-                    <LeafBlock key={i} leaf={leaf} groups={groups} />
-                  ))}
+                  <div className="flex flex-wrap gap-6">
+                    {toLeaves(toNode(l.rule), refs).map((leaf, i) => (
+                      <LeafBlock key={i} leaf={leaf} groups={groups} />
+                    ))}
+                  </div>
                 </div>
               );
             })}

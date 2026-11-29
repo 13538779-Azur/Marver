@@ -90,7 +90,7 @@ export function ConfirmDialog({
         <h2 id="confirm-dialog-title" className="subtitle">
           {title}
         </h2>
-        {description && <p className="sans-body mt-2 text-muted-foreground">{description}</p>}
+        {description && <p className="sans-body mt-2">{description}</p>}
         {children && <div className="mt-3">{children}</div>}
         <div className="mt-5 flex justify-end gap-3">
           <Button variant="secondary" onClick={onCancel}>

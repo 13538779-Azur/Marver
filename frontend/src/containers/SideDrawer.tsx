@@ -56,7 +56,7 @@ export function SideDrawer({
       >
         <div className="flex-1 flex flex-col items-center justify-center gap-2 hover:bg-border/20 transition-colors">
           <span className="text-muted-foreground">{icon}</span>
-          <span className="sans-note text-muted-foreground tracking-widest" style={{ writingMode: "vertical-rl" }}>
+          <span className="sans-note tracking-widest" style={{ writingMode: "vertical-rl" }}>
             {title}
           </span>
         </div>

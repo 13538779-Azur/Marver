@@ -67,7 +67,7 @@ export function TrackLog() {
           <Checkbox
             picked={openOnly}
             label={TL.openOnly}
-            className="sans-note text-muted-foreground whitespace-nowrap"
+            className="sans-note whitespace-nowrap"
             onChange={(v: boolean) => { setOpenOnly(v); void reload({ open: v, q }); }}
           />
           <TextInput
@@ -79,7 +79,7 @@ export function TrackLog() {
             variant="minimal"
           />
           <Button variant="secondary" onClick={query} disabled={loading}>{TL.query}</Button>
-          <span className="sans-note text-muted-foreground whitespace-nowrap">
+          <span className="sans-note whitespace-nowrap">
             {msg || (openOnly
               ? `${items.length} ${TL.countSuffix}`
               : `${items.length} ${TL.countSuffix} · 未修 ${openCount}`)}
@@ -87,7 +87,7 @@ export function TrackLog() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 px-1 py-1 border-b border-border/50 sans-note text-muted-foreground">
+      <div className="flex items-center gap-3 px-1 py-1 border-b border-border/50 sans-note">
         <span className={COL.ts}>时间</span>
         <span className={COL.sig}>指纹</span>
         <span className={COL.state}>状态</span>
@@ -96,12 +96,12 @@ export function TrackLog() {
       </div>
 
       {!items.length && !loading && (
-        <div className="py-3 sans-note text-muted-foreground">{TL.empty}</div>
+        <div className="py-3 sans-note">{TL.empty}</div>
       )}
 
       {items.map(it => (
         <div key={it.id} className="flex items-start gap-3 px-1 py-2 border-b border-border/25">
-          <span className={`${COL.ts} sans-note text-muted-foreground`}>{it.ts.slice(5)}</span>
+          <span className={`${COL.ts} sans-note`}>{it.ts.slice(5)}</span>
           <span className={`${COL.sig} sans-note font-mono`}>
             {it.sig}
             {(it.count ?? 1) > 1 && <span className="text-muted-foreground"> ×{it.count}</span>}
@@ -111,13 +111,13 @@ export function TrackLog() {
               {it.state === "fixed" ? "已修" : "未修"}
             </span>
           </span>
-          <span className={`${COL.src} sans-note text-muted-foreground truncate`}>
+          <span className={`${COL.src} sans-note truncate`}>
             {it.channel}/{it.action}
           </span>
           <div className="min-w-0 flex-1">
             <div className="item-title break-words">{it.msg}</div>
             {it.frame && (
-              <div className="sans-note text-muted-foreground truncate">{it.frame}</div>
+              <div className="sans-note truncate">{it.frame}</div>
             )}
             {it.fix && <div className="sans-note truncate">处理：{it.fix}</div>}
           </div>
