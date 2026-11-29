@@ -206,10 +206,11 @@ export function LabelDefine() {
     setSaving(true);
     const price = alignCluster(groups, "close_pct", ["open_pct", "high_pct", "low_pct"]);
     const shadow = alignCluster(price.groups, "upper_shadow", ["lower_shadow"]);
-    const alignedGroups = shadow.groups;
-    if (price.changed || shadow.changed) {
+    const ratio = alignCluster(shadow.groups, "kline_body_ratio", ["upper_shadow_ratio", "lower_shadow_ratio"]);
+    const alignedGroups = ratio.groups;
+    if (price.changed || shadow.changed || ratio.changed) {
       setGroups(alignedGroups);
-      showToast({ type: "info", title: "阈值已对齐", message: "价格四组 / 上下影线两组已统一" });
+      showToast({ type: "info", title: "阈值已对齐", message: "价格四组 / 上下影线两组 / 占比三组已统一" });
     }
     const formattedGroups = alignedGroups.map(g => ({
       ...g,
@@ -237,20 +238,29 @@ export function LabelDefine() {
 
   /** 边界归属：上侧各档显示上一档边界值，下侧各档显示自身值，两端继承只读 */
   /** 比较符：上侧中间 >=，顶端 >；平盘 =；下侧中间 >=，底端 <（只对含 flat 的涨跌类组） */
+  /** 零档位置：优先含 flat 的行，其次末行且阈值为 0（占比类单向下行） */
+  const pivotOf = (rs: EditGroup["rows"]): number => {
+    const flatIdx = rs.findIndex(r => (r.key || "").includes("flat"));
+    if (flatIdx >= 0) return flatIdx;
+    const last = rs.length - 1;
+    if (last > 0 && rs[last]?.param_num === 0) return last;
+    return -1;
+  };
+
   const opOf = (group: EditGroup, i: number): string => {
     const rs = group.rows;
-    const flatIdx = rs.findIndex(r => (r.key || "").includes("flat"));
-    if (flatIdx < 0) return "";
-    if ((rs[i].key || "").includes("flat")) return "=";
+    const pivot = pivotOf(rs);
+    if (pivot < 0) return "";
+    if (i === pivot) return "=";
     if (i === 0) return ">";
-    if (i === rs.length - 1) return "<";
-    return i < flatIdx ? "≤" : "≥";
+    if (i === rs.length - 1 && pivot < rs.length - 1) return "<";
+    return i < pivot ? "≤" : "≥";
   };
 
   /** 边界归属：上侧各档显示上一档边界值，下侧各档显示自身值，两端只读 */
   const toRows = (group: EditGroup): DataRow[] => {
     const rs = group.rows;
-    const flatIdx = rs.findIndex(r => (r.key || "").includes("flat"));
+    const flatIdx = pivotOf(rs);
     const srcIdxOf = (i: number): number | null => {
       if (flatIdx < 0) return i;
       if (i === 0 || i === rs.length - 1) return null;
