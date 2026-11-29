@@ -1,16 +1,15 @@
 /**
- * display/CodeTag.tsx —— 字段标签（全局统一 2 种样式）
- * main: 亮底亮字（用于 LabelDefine、LabelResult 主标签）
- * sub:  暗底暗字（用于 LabelEdit 档位串、LabelResult 叶子）
+ * display/CodeTag.tsx —— 字段标签（全局统一 2 种样式，背景固定 bg-card）
+ * main (14px 辅色)：主字段，如 LabelDefine 的 Key、LabelResult 标签名旁
+ * sub  (12px 弱色)：辅字段，如叶子行的 rail/tier、LabelEdit 右栏档位串
  */
 import type { ReactNode } from "react";
 
 export type CodeTagTone = "main" | "sub";
 
-// 👈 抛弃 bg-card 这种受外部影响的颜色，直接用绝对的色值定死这 2 种样式
 const TONE: Record<CodeTagTone, string> = {
-  main: "bg-[#2a2d35] text-[#94a3b8]", 
-  sub: "bg-[#1a1d24] text-[#64748b]",  
+  main: "text-sm mono-muted",    // 14号 辅色
+  sub: "text-xs mono-faint",     // 12号 弱色
 };
 
 export function CodeTag({
@@ -22,9 +21,8 @@ export function CodeTag({
   tone?: CodeTagTone;
   className?: string;
 }) {
-  // 👈 去掉了 className 参数，防止外部再乱加样式破坏统一
   return (
-    <code className={`inline-flex items-center rounded px-2 py-0.5 ${TONE[tone]} ${className}`}>
+    <code className={`inline-flex items-center bg-muted/80 rounded px-2 py-0.5 border border-border/40 ${TONE[tone]} ${className}`}>
       {children}
     </code>
   );
