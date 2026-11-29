@@ -44,8 +44,23 @@ export const chartToken = {
 /* 尺寸令牌：数值型，与颜色分开解析 */
 function readSize(name: string, fallback: number): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (!raw) return fallback;
   const n = parseFloat(raw);
-  return Number.isFinite(n) ? n : fallback;
+  if (!Number.isFinite(n)) return fallback;
+  // --text-xs 这类是 rem/em，直接 parseFloat 会得到 0.75 这种相对值，必须换算成 px
+  if (/r?em$/i.test(raw)) {
+    const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    return n * root;
+  }
+  return n;
+}
+
+/**
+ * 图表内文字样式：字号取自 typography 的 note 档（.sans-note 用 --text-xs），
+ * 颜色取语义色 --muted-foreground。不新建图表专用文字色，与 DOM 侧同源。
+ */
+export function chartNoteText(): { fontSize: number; fill: string } {
+  return { fontSize: readSize("--text-xs", 11), fill: read("--muted-foreground") };
 }
 
 /** 固定几何令牌（px） */

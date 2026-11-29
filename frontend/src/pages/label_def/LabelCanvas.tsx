@@ -14,7 +14,7 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { LadderView } from "./graphToLadder";
-import { chartToken, chartSize, tierColor } from "./chartTokens";
+import { chartToken, chartSize, tierColor, chartNoteText } from "./chartTokens";
 
 /** 档位取色统一走令牌 */
 function pointColor(slot: number | null): string {
@@ -24,6 +24,8 @@ function pointColor(slot: number | null): string {
 
 /** 圆点相对列左边缘的固定缩进（px） */
 const DOT_INSET = 36;
+/** 阈值描述文字与圆点的固定间距（px） */
+const BOUND_GAP = 14;
 /* 点径 / 命中半径 / 描边 / 光晕 全部来自 chartSize 令牌 */
 /** 固定三格：前两格常驻，第三格可增删。列的 x = 0/1/2 落在各自格左边界 */
 export const SLOTS = 3;
@@ -46,6 +48,8 @@ type Item = {
   tier?: string;
   strong?: boolean;
   blocked?: boolean;
+  /** 档位阈值的只读描述（如 "> 66.66"），有空才画 */
+  bound?: string;
   text?: string;
   color?: string;
   to?: [number, number];
@@ -84,6 +88,7 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
         tier: p.tier ?? "",
         strong: strongSet.has(`${p.x}:${p.tier}`),
         blocked: !!blocked?.has(`${p.x}:${p.tier ?? ""}`),
+        bound: p.bound ?? undefined,
         color: blocked?.has(`${p.x}:${p.tier ?? ""}`) ? chartToken.muted() : pointColor(p.slot),
       });
     }
@@ -112,6 +117,23 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
 
       if (item.kind === "point") {
         const tone = item.color || chartToken.muted();
+        const note = chartNoteText();
+        /** 档位阈值的只读小字：统一贴在圆点右侧，间距固定 */
+        const boundLabel = item.bound
+          ? {
+              type: "text" as const,
+              style: {
+                text: item.bound,
+                x: c[0] + BOUND_GAP,
+                y: c[1],
+                fill: note.fill,
+                fontSize: note.fontSize,
+                textAlign: "left" as const,
+                textVerticalAlign: "middle",
+                opacity: item.blocked ? 0.35 : 0.8,
+              },
+            }
+          : null;
         const hit = {
           type: "circle" as const,
           shape: { cx: c[0], cy: c[1], r: chartSize.hit() },
@@ -121,9 +143,15 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
         // 超限：只画灰点、不画命中区（点击也被 toggle 拦截）
         if (item.blocked) {
           return {
-            type: "circle",
-            shape: { cx: c[0], cy: c[1], r: chartSize.dot() },
-            style: { fill: "transparent", stroke: chartToken.muted(), lineWidth: chartSize.stroke(), opacity: 0.25 },
+            type: "group",
+            children: [
+              {
+                type: "circle",
+                shape: { cx: c[0], cy: c[1], r: chartSize.dot() },
+                style: { fill: "transparent", stroke: chartToken.muted(), lineWidth: chartSize.stroke(), opacity: 0.25 },
+              },
+              ...(boundLabel ? [boundLabel] : []),
+            ],
           };
         }
 
@@ -138,6 +166,7 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
                 shape: { cx: c[0], cy: c[1], r: chartSize.dot() + 1 },
                 style: { fill: tone },
               },
+              ...(boundLabel ? [boundLabel] : []),
             ],
           };
         }
@@ -152,6 +181,7 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
               shape: { cx: c[0], cy: c[1], r: chartSize.dot() },
               style: { fill: "transparent", stroke: tone, lineWidth: chartSize.stroke(), opacity: 0.55 },
             },
+            ...(boundLabel ? [boundLabel] : []),
           ],
         };
       }

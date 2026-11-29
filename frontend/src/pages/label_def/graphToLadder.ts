@@ -41,6 +41,46 @@ export function slotOf(side: string, tier: string, seq: number): number | null {
   return null;
 }
 
+/**
+ * 档位阈值文本（只读描述）：把每档写成 "> 66.66" / "≤ 66.66" / "= 0" / "< -9.8"。
+ *
+ * 口径与 LabelDefine 页面完全一致（同一份显示规则，含继承）：
+ *   存储的 boundary 是该档自身的刻度，而一档实际覆盖的取值上界来自上一档的刻度，
+ *   所以显示值按 srcIdx 取：上侧（i < pivot）取 nums[i-1]，下侧取 nums[i]，首末档取自身。
+ *   pivot 优先取 tier 名含 flat 的档，否则末档阈值为 0 时视为零档；pivot 用 "="，
+ *   首档 ">"、末档 "<"，其余上侧 "≤"、下侧 "≥"。
+ * 无阈值的档（布尔这类）给 null，不显示。
+ */
+export function boundTexts(
+  tiers: { tier: string; boundary?: number | null }[],
+): (string | null)[] {
+  const n = tiers.length;
+  if (!n) return [];
+  const nums = tiers.map(t => (typeof t.boundary === "number" ? t.boundary : null));
+
+  let pivot = tiers.findIndex(t => t.tier.includes("flat"));
+  if (pivot < 0 && nums[n - 1] === 0) pivot = n - 1;
+
+  const srcIdx = (i: number): number => {
+    if (pivot < 0) return i;
+    if (i === 0 || i === n - 1) return i;
+    return i < pivot ? i - 1 : i;
+  };
+  const opOf = (i: number): string => {
+    if (i === pivot) return "=";
+    if (i === 0) return ">";
+    if (i === n - 1) return "<";
+    if (pivot < 0) return "≤";
+    return i < pivot ? "≤" : "≥";
+  };
+
+  return tiers.map((_, i) => {
+    const v = nums[srcIdx(i)];
+    if (v === null) return null;
+    return `${opOf(i)} ${v}`;
+  });
+}
+
 /** 档名首段即 level 名（extreme / flat / …）；事实区没有 level。 */
 function levelOf(tier: string, slot: number | null): string | null {
   return slot !== null && slot <= 12 ? tier.split("_")[0] : null;
@@ -77,6 +117,8 @@ export type PanelPoint = {
   /** 槽位序号（0 顶 … 12 底，事实区 13+） */
   slot: number;
   strong: boolean;
+  /** 该档阈值的只读描述，如 "> 66.66" / "= 0"；无阈值档为 null */
+  bound?: string | null;
 };
 
 export type Pos = { x: number; y: number };
@@ -118,6 +160,7 @@ export function graphToLadder(
       .filter((o): o is { t: LabelTier; slot: number } => o.slot !== null)
       .slice(0, ROW_CAP);
 
+    const bounds = boundTexts(mapped.map(o => o.t));
     const rows = mapped.length;
     // 画布纵向恒为 13 格：档数少的组顶部对齐，不压缩网格
     cols.push({ x, rail: rail.name, kind: rail.kind, rows, ref: false, display: null, tiers: c.tiers });
@@ -135,6 +178,7 @@ export function graphToLadder(
         flat: slot === FLAT_SLOT,
         slot,
         strong,
+      bound: bounds[row] ?? null,
       };
       if (t.enabled) ladders.push(p);
       if (strong) marks.push(p);

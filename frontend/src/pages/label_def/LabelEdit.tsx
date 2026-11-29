@@ -137,10 +137,14 @@ export function LabelEdit() {
         .filter(o => o.x !== c.x)
         .reduce((sum, o) => sum + upperOf(o.rail, o.tiers), 0);
       const rest = round2(100 - spent);
-      for (const t of tiersOf(c.rail)) {
+      const ts = tiersOf(c.rail);
+      for (let k = 0; k < ts.length; k += 1) {
+        const t = ts[k];
         if (c.tiers.includes(t.tier)) continue;
-        if (typeof t.boundary !== "number") continue;
-        if (t.boundary > rest + TOL) out.add(`${c.x}:${t.tier}`);
+        // 该档实际覆盖的取值上界来自上一档刻度；首档上不封顶
+        const cap = k === 0 ? 100 : ts[k - 1].boundary;
+        if (typeof cap !== "number") continue;
+        if (cap > rest + TOL) out.add(`${c.x}:${t.tier}`);
       }
     }
     return out;
