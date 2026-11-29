@@ -6,7 +6,7 @@
  * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
 import { useState } from "react";
-import { ConfirmDialog, Dropdown, TextInput } from "@/widgets";
+import { CodeTag, ConfirmDialog, Dropdown, TextInput } from "@/widgets";
 
 /** 一列因子的展示块：上行轨名 + 区间数字边界，下行档名串 */
 export interface PickBlock {
@@ -50,7 +50,7 @@ export function ResultPanel({
   const [draft, setDraft] = useState("");
 
   return (
-    <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-card/40 overflow-hidden">
+    <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-background overflow-hidden">
       <div className="flex-1 min-h-0 flex flex-col gap-4 p-4 overflow-auto">
         <label className="flex flex-col gap-1">
           <span className="item-title">英文 Key</span>
@@ -106,12 +106,16 @@ export function ResultPanel({
             {pickBlocks.map((b, i) => (
               <div key={i} className="flex flex-col gap-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="item-title">{b.rail}</span>
+                  <span className="sans-main">{b.rail}</span>
                   {b.bound && <span className="mono-muted">{b.bound}</span>}
                 </div>
-                {b.lines.map((l, j) => (
-                  <span key={j} className="sans-note self-start">{l}</span>
-                ))}
+                {b.lines.map((l, j) =>
+                  j === 1 ? (
+                    <CodeTag key={j} tone="sub">{l}</CodeTag>
+                  ) : (
+                    <span key={j} className="sans-body self-start">{l}</span>
+                  ),
+                )}
               </div>
             ))}
           </div>
