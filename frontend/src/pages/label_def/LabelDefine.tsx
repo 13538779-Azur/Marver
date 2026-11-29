@@ -210,9 +210,9 @@ export function LabelDefine() {
   /** 比较符：上侧中间 >=，顶端 >；平盘 =；下侧中间 >=，底端 <（只对含 flat 的涨跌类组） */
   const opOf = (group: EditGroup, i: number): string => {
     const rs = group.rows;
-    const flatIdx = rs.findIndex(r => r.key === "flat");
+    const flatIdx = rs.findIndex(r => (r.key || "").includes("flat"));
     if (flatIdx < 0) return "";
-    if (rs[i].key === "flat") return "=";
+    if ((rs[i].key || "").includes("flat")) return "=";
     if (i === 0) return ">";
     if (i === rs.length - 1) return "<";
     return i < flatIdx ? "≤" : "≥";
@@ -221,7 +221,7 @@ export function LabelDefine() {
   /** 边界归属：上侧各档显示上一档边界值，下侧各档显示自身值，两端只读 */
   const toRows = (group: EditGroup): DataRow[] => {
     const rs = group.rows;
-    const flatIdx = rs.findIndex(r => r.key === "flat");
+    const flatIdx = rs.findIndex(r => (r.key || "").includes("flat"));
     const srcIdxOf = (i: number): number | null => {
       if (flatIdx < 0) return i;
       if (i === 0 || i === rs.length - 1) return null;
