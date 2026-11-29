@@ -61,3 +61,6 @@ data/*.db
 patch_*.py
 /tools/
 docs/
+
+# 本地编辑备份
+*.bak
