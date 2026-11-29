@@ -19,7 +19,7 @@ import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widge
 import { getLabelGraph, getLabelParams, saveLabelParams, saveUserGroups, type LabelParamItem } from "@/services/serviceLabels";
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
-import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
+import { graphToLadder, slotOf, tierCaps, type ColSel, type DomainView } from "./graphToLadder";
 import { mergePick, spanOf, spanText, type TierNum } from "./useRangeSelect";
 import { hubToNode, combine, gradeOf, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
@@ -114,18 +114,30 @@ export function LabelEdit() {
   const view = graph ? graphToLadder(graph, cols, name.trim() || "果", grade) : null;
 
   /** 占比三组：任一列覆盖到档 0（> 上限）时，其余各列可用的额度 = 100 - 其它列区间上界 */
-  /** 占比三组：其它列的额度 = 100 - 其区间上界；含档 0 时上界按 100 计 */
+  /**
+   * 占比三组：剩余额度按各列的**区间下界**算（> 66.66 的最少占用是 66.66，不是 100）。
+   * 候选档能放下，当且仅当它的取值上界不超过剩余额度。
+   */
+  /**
+   * 占比三组：三列合计 100%。
+   * 每列已占 = 选中最低档的显示上界（>66.66 记 66.66，≤50 记 50，=0 记 0）；
+   * 其余列的剩余额度 = 100 - 已占之和；候选档能否放下，看它的取值上界是否超过剩余额度。
+   * 理论边界比较，不做四舍五入容差。
+   */
   const blocked = useMemo(() => {
     const RATIO = ["kline_body_ratio", "upper_shadow_ratio", "lower_shadow_ratio"];
-    const TOL = 0.02;
     const round2 = (v: number) => Math.round(v * 100) / 100;
     const tiersOf = (rail: string) =>
       ((graph?.rails ?? []).find(r => r.name === rail)?.tiers ?? []) as TierNum[];
-    const upperOf = (rail: string, sel: string[]) => {
-      const sp = spanOf(sel, tiersOf(rail));
+
+    /** 选中最低档的显示上界 */
+    const usedOf = (rail: string, sel: string[]) => {
+      const ts = tiersOf(rail);
+      const sp = spanOf(sel, ts);
       if (sp.empty) return 0;
-      if (sp.openTop) return 100;          // 含档 0：上不封顶，整份额度占满
-      return sp.outer ?? 0;
+      const k = sp.hiIdx <= 0 ? 0 : sp.hiIdx - 1;
+      const v = ts[k]?.boundary;
+      return typeof v === "number" ? v : 0;
     };
 
     const joined = cols.map((c, x) => ({ ...c, x })).filter(c => RATIO.includes(c.rail));
@@ -135,16 +147,16 @@ export function LabelEdit() {
     for (const c of joined) {
       const spent = joined
         .filter(o => o.x !== c.x)
-        .reduce((sum, o) => sum + upperOf(o.rail, o.tiers), 0);
+        .reduce((sum, o) => sum + usedOf(o.rail, o.tiers), 0);
       const rest = round2(100 - spent);
       const ts = tiersOf(c.rail);
+      const caps = tierCaps(ts);
       for (let k = 0; k < ts.length; k += 1) {
         const t = ts[k];
         if (c.tiers.includes(t.tier)) continue;
-        // 该档实际覆盖的取值上界来自上一档刻度；首档上不封顶
-        const cap = k === 0 ? 100 : ts[k - 1].boundary;
-        if (typeof cap !== "number") continue;
-        if (cap > rest + TOL) out.add(`${c.x}:${t.tier}`);
+        const cap = caps[k];
+        if (cap === null) continue;
+        if (cap > rest) out.add(`${c.x}:${t.tier}`);
       }
     }
     return out;

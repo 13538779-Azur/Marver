@@ -130,7 +130,7 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
                 fontSize: note.fontSize,
                 textAlign: "left" as const,
                 textVerticalAlign: "middle",
-                opacity: item.blocked ? 0.35 : 0.8,
+                opacity: item.blocked ? 0.55 : 0.8,
               },
             }
           : null;
@@ -148,7 +148,7 @@ export function LabelCanvas({ view, onToggle, blocked }: LabelCanvasProps) {
               {
                 type: "circle",
                 shape: { cx: c[0], cy: c[1], r: chartSize.dot() },
-                style: { fill: "transparent", stroke: chartToken.muted(), lineWidth: chartSize.stroke(), opacity: 0.25 },
+                style: { fill: "transparent", stroke: chartToken.muted(), lineWidth: chartSize.stroke(), opacity: 0.45 },
               },
               ...(boundLabel ? [boundLabel] : []),
             ],
