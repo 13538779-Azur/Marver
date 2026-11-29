@@ -192,8 +192,13 @@ export async function saveLabelParams(data: {
   labels?: LabelParamItem[];
   /** 分组注册表：随标签一起提交，保证 json 与下拉一致 */
   user_groups?: string[];
+  /** 要显式移除的旧组名（改名 / 删组用；后端在并集之后剔除） */
+  userGroupsRemove?: string[];
 }): Promise<{ defVersion: string | null }> {
-  const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, data));
+  const { userGroupsRemove, ...rest } = data;
+  const body: Record<string, unknown> = { ...rest };
+  if (userGroupsRemove && userGroupsRemove.length) body.user_groups_remove = userGroupsRemove;
+  const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, body));
   return { defVersion };
 }
 

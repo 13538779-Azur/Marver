@@ -35,7 +35,7 @@
 /* 6 页签 16/20 bold（颜色由卡座/选中态给） */
 .page-tab {
   font-size: var(--text-base); line-height: var(--lh-base);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-normal);
 }
 /* 7 等宽正文 14/20 normal 主色 */
 .mono-main {
@@ -64,4 +64,10 @@
 .page-desc {
   font-size: var(--text-sm); line-height: var(--lh-sm);
   font-weight: var(--fw-normal); color: hsl(var(--fg-2));
+}
+
+/* 12 正文说明 14/20 normal 无色（正文块用，颜色由调用方给） */
+.sans-body {
+  font-size: var(--text-sm); line-height: var(--lh-sm);
+  font-weight: var(--fw-normal);
 }

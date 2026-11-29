@@ -17,6 +17,8 @@ export type LabelParamsView = {
   subgroups: SubgroupEntry[];
   families: Record<string, { display_name?: string; order?: number }>;
   labels: LabelParamItem[];
+  /** 用户组注册表（tab 的来源） */
+  userGroups: string[];
   defVersion: string | null;
   loading: boolean;
   error: string | null;
@@ -28,6 +30,7 @@ export function useLabelParams(): LabelParamsView {
   const [subgroups, setSubgroups] = useState<SubgroupEntry[]>([]);
   const [families, setFamilies] = useState<Record<string, { display_name?: string; order?: number }>>({});
   const [labels, setLabels] = useState<LabelParamItem[]>([]);
+  const [userGroups, setUserGroups] = useState<string[]>([]);
   const [defVersion, setDefVersion] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export function useLabelParams(): LabelParamsView {
       setSubgroups(d.subgroups || []);
       setFamilies(d.families || {});
       setLabels(d.labels || []);
+      setUserGroups(d.user_groups || []);
       setDefVersion(d.defVersion ?? null);
       setError(null);
     } catch (e) {
@@ -53,5 +57,5 @@ export function useLabelParams(): LabelParamsView {
     void load();
   }, [load]);
 
-  return { groups, subgroups, families, labels, defVersion, loading, error, reload: load };
+  return { groups, subgroups, families, labels, userGroups, defVersion, loading, error, reload: load };
 }

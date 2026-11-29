@@ -14,11 +14,20 @@ export function TabBar({
   value,
   onChange,
   className = "",
+  onItemContextMenu,
+  onItemDoubleClick,
+  renderLabel,
 }: {
   items: TabItem[];
   value: string;
   onChange: (key: string) => void;
   className?: string;
+  /** 右键某一项（坐标交给调用方弹菜单） */
+  onItemContextMenu?: (key: string, e: React.MouseEvent) => void;
+  /** 双击某一项（页面用它进改名态） */
+  onItemDoubleClick?: (key: string) => void;
+  /** 自定义标签内容（改名时就地渲染输入框） */
+  renderLabel?: (item: TabItem) => React.ReactNode;
 }) {
   return (
     <div
@@ -34,13 +43,15 @@ export function TabBar({
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.key)}
+            onDoubleClick={() => onItemDoubleClick?.(t.key)}
+            onContextMenu={e => onItemContextMenu?.(t.key, e)}
             className={[
               "px-8 pt-0 pb-2 -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px",
               on ? "border-primary" : "border-transparent",
             ].join(" ")}
           >
             <span className={`page-tab ${on ? "text-primary" : "text-muted-foreground"}`}>
-              {t.label}
+              {renderLabel ? renderLabel(t) : t.label}
             </span>
           </button>
         );

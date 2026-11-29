@@ -309,4 +309,11 @@ def merge(current: dict, patch: dict) -> dict:
                 out_ug.append(g.strip())
         out["user_groups"] = out_ug
 
+    # 用户组注册表：显式移除（改名/删组用；新增仍是并集追加）
+    ug_remove = (patch or {}).get("user_groups_remove")
+    if isinstance(ug_remove, list) and ug_remove:
+        out["user_groups"] = [
+            n for n in (out.get("user_groups") or []) if n not in ug_remove
+        ]
+
     return out
