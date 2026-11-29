@@ -5,7 +5,7 @@
  * 只做：收集人输入（Key / 中文名 / 组）、显示已选因子。
  * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { CodeTag, ConfirmDialog, Dropdown, TextInput } from "@/widgets";
 
 /** 一列因子的展示块：上行轨名 + 区间数字边界，下行档名串 */
@@ -111,7 +111,11 @@ export function ResultPanel({
                 </div>
                 {b.lines.map((l, j) =>
                   j === 1 ? (
-                    <CodeTag key={j} tone="sub" className="whitespace-nowrap">{l}</CodeTag>
+                    <div key={j} className="flex items-center gap-2 self-start whitespace-nowrap">
+                      {l.split(" / ").map((part, idx) => (
+                        <CodeTag key={idx} tone="sub">{part}</CodeTag>
+                      ))}
+                    </div>
                   ) : (
                     <span key={j} className="sans-body self-start whitespace-nowrap">{l}</span>
                   ),

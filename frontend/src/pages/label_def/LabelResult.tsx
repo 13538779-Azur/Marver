@@ -68,7 +68,10 @@ function LeafBlock({ leaf, groups }: { leaf: Leaf; groups: LabelParamGroup[] }) 
         {bound && <span className="mono-muted">{bound}</span>}
       </div>
       <span className="sans-body">{tierName}</span>
-      <CodeTag tone="sub">{leaf.rail + " / " + leaf.tier}</CodeTag>
+      <div className="flex items-center gap-2">
+        <CodeTag tone="sub">{leaf.rail}</CodeTag>
+        <CodeTag tone="sub">{leaf.tier}</CodeTag>
+      </div>
     </div>
   );
 }
