@@ -6,14 +6,15 @@
  * 不做：拼树、算分级、取数、画布、保存（保存按钮在右栏标题行）。
  */
 import { useState } from "react";
-import { CodeTag, ConfirmDialog, Dropdown, TextInput } from "@/widgets";
+import { ConfirmDialog, Dropdown, TextInput } from "@/widgets";
 
 /** 一列因子的展示块：上行轨名 + 区间数字边界，下行档名串 */
 export interface PickBlock {
   rail: string;
   /** 区间数字边界；暂为占位，等边界接入后填 "1.0 ~ 5.0" */
   bound: string;
-  picks: string;
+  /** 两行：中文名 / 英文 key */
+  lines: string[];
 }
 
 
@@ -108,7 +109,9 @@ export function ResultPanel({
                   <span className="item-title">{b.rail}</span>
                   {b.bound && <span className="mono-muted">{b.bound}</span>}
                 </div>
-                <CodeTag className="self-start">{b.picks}</CodeTag>
+                {b.lines.map((l, j) => (
+                  <span key={j} className="sans-note text-muted-foreground self-start">{l}</span>
+                ))}
               </div>
             ))}
           </div>

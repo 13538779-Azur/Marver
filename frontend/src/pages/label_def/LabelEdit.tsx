@@ -199,12 +199,12 @@ export function LabelEdit() {
         const tiers = (railMap.get(c.rail ?? "")?.tiers ?? []) as TierNum[];
         const sp = spanOf(sel, tiers);
         const disp = railsOpt.find(r => r.name === c.rail)?.display ?? c.rail ?? "?";
-        const names = ordered.map(t => tiers.find(x => x.tier === t)?.display ?? t);
-        const picks =
-          names.length <= 2 ? names.join(" / ") : `${names[0]} ~ ${names[names.length - 1]}`;
-        return { rail: disp, bound: spanText(sp), picks };
+        /** 两行：中文名 / 英文 key，都按全列列出 */
+        const keys = ordered.filter(t => sel.includes(t));
+        const names2 = keys.map(k => tiers.find(x => x.tier === k)?.display ?? k);
+        return { rail: disp, bound: spanText(sp), lines: [names2.join(" / "), keys.join(" / ")] };
       })
-      .filter((x): x is { rail: string; bound: string; picks: string } => !!x);
+      .filter((x): x is { rail: string; bound: string; lines: string[] } => !!x);
   }, [view, railsOpt, graph]);
 
  /** 点选即区间：该列首个点单点选中，之后点第二个点则两点之间自动补齐 */
