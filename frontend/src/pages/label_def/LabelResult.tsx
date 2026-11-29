@@ -68,7 +68,7 @@ function LeafBlock({ leaf, groups }: { leaf: Leaf; groups: LabelParamGroup[] }) 
         {bound && <span className="mono-muted">{bound}</span>}
       </div>
       <span className="sans-body">{tierName}</span>
-      <span className="sans-faint">{leaf.rail + " / " + leaf.tier}</span>
+      <CodeTag tone="sub" className="self-start">{leaf.rail + " / " + leaf.tier}</CodeTag>
     </div>
   );
 }
