@@ -206,20 +206,55 @@ export function LabelDefine() {
     }
   };
 
-  const toRows = (group: EditGroup): DataRow[] =>
-    group.rows.map(row => ({
-      id: row.key,
-      cells: {
-        name: <span className="item-title">{row.display_name || row.key}</span>,
-        key: row.key,
-        value: group.side !== "fact" ? (
-          <NumberInput
-            value={row.param_num ?? null}
-            onChange={(val: number | null) => handleNumChange(group.name, row.key, val)}
-          />
-        ) : null,
-      },
-    }));
+  /** 区间表达式：本档 param_num 为外侧边界，相邻档共享同一值；只对含 flat 的涨跌类组生效 */
+  const rangeOf = (group: EditGroup, index: number): string => {
+    const rs = group.rows;
+    const flatIdx = rs.findIndex(r => r.key === "flat");
+    const own = rs[index]?.param_num;
+    if (flatIdx < 0 || own === null || own === undefined) return "";
+
+    const n = group.name;
+    if (rs[index].key === "flat") return `${n} = 0`;
+    if (index === 0) return `${n} > ${own}`;
+    if (index === rs.length - 1) return `${own} > ${n}`;
+
+    const prev = rs[index - 1]?.param_num;
+    if (prev === null || prev === undefined) return "";
+    return index < flatIdx ? `${prev} >= ${n} > ${own}` : `${prev} > ${n} >= ${own}`;
+  };
+
+  /** 边界归属：上侧各档显示上一档边界值，下侧各档显示自身值，两端继承只读 */
+  const toRows = (group: EditGroup): DataRow[] => {
+    const rs = group.rows;
+    const flatIdx = rs.findIndex(r => r.key === "flat");
+    const srcIdxOf = (i: number): number | null => {
+      if (flatIdx < 0) return i;
+      if (i === 0 || i === rs.length - 1) return null;
+      return i < flatIdx ? i - 1 : i;
+    };
+
+    return rs.map((row, i) => {
+      const srcIdx = srcIdxOf(i);
+      const src = srcIdx === null ? null : rs[srcIdx];
+      return {
+        id: row.key,
+        cells: {
+          name: <span className="item-title">{row.display_name || row.key}</span>,
+          key: row.key,
+          value:
+            group.side === "fact" ? null : srcIdx === null ? (
+              <span className="mono-muted">继承 {row.param_num ?? ""}</span>
+            ) : (
+              <NumberInput
+                value={src?.param_num ?? null}
+                onChange={(val: number | null) => handleNumChange(group.name, src!.key, val)}
+              />
+            ),
+          range: <span className="mono-muted">{rangeOf(group, i)}</span>,
+        },
+      };
+    });
+  };
 
   if (loading) {
     return (
