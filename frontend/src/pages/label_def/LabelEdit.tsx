@@ -20,7 +20,7 @@ import { getLabelGraph, getLabelParams, saveLabelParams, saveUserGroups, type La
 import { useLabelParams } from "./useLabelParams";
 import { LabelCanvas, type RailOption } from "./LabelCanvas";
 import { graphToLadder, slotOf, type ColSel, type DomainView } from "./graphToLadder";
-import { mergePick } from "./useRangeSelect";
+import { mergePick, spanOf, spanText, type TierNum } from "./useRangeSelect";
 import { hubToNode, combine, gradeOf, type RuleNode } from "./buildRuleJson";
 import { ResultPanel } from "./ResultPanel";
 
@@ -113,21 +113,70 @@ export function LabelEdit() {
   const grade = gradeOf(rule, labelDefs);
   const view = graph ? graphToLadder(graph, cols, name.trim() || "果", grade) : null;
 
-  /** 每选一列因子出一块：上行轨名 + 区间数字边界（暂空），下行档名串 */
+  /** 占比三组：任一列覆盖到档 0（> 上限）时，其余各列可用的额度 = 100 - 其它列区间上界 */
+  /** 占比三组：其它列的额度 = 100 - 其区间上界；含档 0 时上界按 100 计 */
+  const blocked = useMemo(() => {
+    const RATIO = ["kline_body_ratio", "upper_shadow_ratio", "lower_shadow_ratio"];
+    const TOL = 0.02;
+    const round2 = (v: number) => Math.round(v * 100) / 100;
+    const tiersOf = (rail: string) =>
+      ((graph?.rails ?? []).find(r => r.name === rail)?.tiers ?? []) as TierNum[];
+    const upperOf = (rail: string, sel: string[]) => {
+      const sp = spanOf(sel, tiersOf(rail));
+      if (sp.empty) return 0;
+      if (sp.openTop) return 100;          // 含档 0：上不封顶，整份额度占满
+      return sp.outer ?? 0;
+    };
+
+    const joined = cols.map((c, x) => ({ ...c, x })).filter(c => RATIO.includes(c.rail));
+    const out = new Set<string>();
+    if (joined.length < 2) return out;
+
+    for (const c of joined) {
+      const spent = joined
+        .filter(o => o.x !== c.x)
+        .reduce((sum, o) => sum + upperOf(o.rail, o.tiers), 0);
+      const rest = round2(100 - spent);
+      for (const t of tiersOf(c.rail)) {
+        if (c.tiers.includes(t.tier)) continue;
+        if (typeof t.boundary !== "number") continue;
+        if (t.boundary > rest + TOL) out.add(`${c.x}:${t.tier}`);
+      }
+    }
+    return out;
+  }, [cols, graph]);
+
+  /** 每选一列因子出一块：上行轨名 + 合并后的阈值区间，下行选中的档名（>2 档只显示首尾） */
+  /** 每选一列因子出一块：上行轨名 + 合并后的阈值区间，下行档名（>2 档只显示首尾） */
   const pickBlocks = useMemo(() => {
     if (!view) return [];
+    const railMap = new Map((graph?.rails ?? []).map(r => [r.name, r]));
     return view.cols
       .map(c => {
-        const picks = view.marks.filter(m => m.x === c.x).map(m => m.display ?? m.tier ?? "");
-        if (!picks.length) return null;
+        const sel = c.tiers ?? [];
+        if (!sel.length) return null;
+        const rows = view.ladders
+          .filter(l => l.x === c.x && l.tier)
+          .sort((a, b) => a.y - b.y)
+          .map(l => l.tier as string);
+        const ordered = rows.filter(t => sel.includes(t));
+        const tiers = (railMap.get(c.rail ?? "")?.tiers ?? []) as TierNum[];
+        const sp = spanOf(sel, tiers);
         const disp = railsOpt.find(r => r.name === c.rail)?.display ?? c.rail ?? "?";
-        return { rail: disp, bound: "", picks: picks.join(" / ") };
+        const names = ordered.map(t => tiers.find(x => x.tier === t)?.display ?? t);
+        const picks =
+          names.length <= 2 ? names.join(" / ") : `${names[0]} ~ ${names[names.length - 1]}`;
+        return { rail: disp, bound: spanText(sp), picks };
       })
       .filter((x): x is { rail: string; bound: string; picks: string } => !!x);
-  }, [view, railsOpt]);
+  }, [view, railsOpt, graph]);
 
  /** 点选即区间：该列首个点单点选中，之后点第二个点则两点之间自动补齐 */
   const toggle = useCallback((x: number, tier: string) => {
+    if (blocked.has(`${x}:${tier}`)) {
+      showToast({ type: "failed", title: "超出上限", message: "三组占比合计不得超过 100%" });
+      return;
+    }
     const rows = (view?.ladders ?? [])
       .filter(l => l.x === x && l.tier)
       .sort((a, b) => a.y - b.y)
@@ -136,7 +185,7 @@ export function LabelEdit() {
     setCols(prev =>
       prev.map((c, i) => (i === x ? { ...c, tiers: mergePick(c.tiers, rows, tier) } : c)),
     );
-  }, [view]);
+  }, [view, blocked, showToast]);
 
   const add = useCallback(() => {
     setCols(prev => {
@@ -271,7 +320,7 @@ export function LabelEdit() {
             </div>
           </div>
 
-          <LabelCanvas view={view} onToggle={toggle} />
+          <LabelCanvas view={view} onToggle={toggle} blocked={blocked} />
         </div>
 
         <div className="flex w-80 shrink-0 flex-col gap-2">
