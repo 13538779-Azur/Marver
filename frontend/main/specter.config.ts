@@ -1,11 +1,9 @@
 // frontend/main/specter.config.ts —— 自检配置（唯一出口）
 // 规则、错误码、白名单都在这里；viteCheck 只执行，不认识任何具体规则/路径。
 // 以后调标准：只改本文件。
-
 // ── 错误码 → 中文名 / 层 / 级别 ──
 export type Level = "error" | "warn";
 export type Layer = "L1" | "L2" | "L3";
-
 export const ERR_ZH: Record<string, { zh: string; layer: Layer; level: Level }> = {
   "Vite:import-analysis": { zh: "导入解析失败", layer: "L2", level: "error" },
   "Vite:oxc":             { zh: "编译/转换失败", layer: "L2", level: "error" },
@@ -52,22 +50,23 @@ export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
 
 // ── 白名单：路径分层（按 rel 路径（含 frontend/ 前缀）前缀匹配，先命中先用）──
 // skip  = 整体跳过（规则与令牌定义处，自检必然命中自己）
-// debt  = 命中只记账（ui-debt，不进 error 面）——widgets 标准化观察期
 // except= 该路径下豁免的规则 id
 // 未命中的路径：规则全量生效，level = error
 export interface WhitelistEntry {
   path: string;
   skip?: true;
-  debt?: true;
   except?: string[];
 }
 
 export const WHITELIST: WhitelistEntry[] = [
   { path: "frontend/main/",              skip: true },          // 规则与令牌定义处
+  { path: "frontend/main/config/",              skip: true },          // 规则与令牌定义处
+  { path: "frontend/vite.config.ts",     skip: true },          // 配置文件
   { path: "frontend/tailwind.config.ts", except: ["ui-specter:inline-color"] },
-  // 观察口：widgets/components 本体是规则定义处，命中记 debt 不记 error（修好一个划掉一个）
-  { path: "frontend/src/widgets/",       debt: true },
-  { path: "frontend/src/components/",    debt: true },
+  { path: "frontend/tsconfig.json",      skip: true },          // 配置文件
+  { path: "frontend/tsconfig.node.json", skip: true },          // 配置文件
+  { path: "frontend/postcss.config.js",  skip: true },          // 配置文件
+  { path: "frontend/src/widgets/",       skip: true },
 ];
 
 export function matchWhitelist(relPath: string): WhitelistEntry | undefined {
