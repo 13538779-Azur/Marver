@@ -24,34 +24,34 @@ export function getStateLightConfig(
   // ================= 1. 主线（有形状切换） =================
   if (role === "main") {
     if (status === "hung" || status === "smoking") {
-      return { color: "hsl(var(--info))", shape: "pause", size: "lg" };
+      return { color: "var(--state-doing-fg)", shape: "pause", size: "lg" };
     }
     if (status === "done") {
-      return { color: "hsl(var(--success))", shape: "circle", size: "lg" };
+      return { color: "var(--state-done-fg)", shape: "circle", size: "lg" };
     }
     // modifying (doing)
-    return { color: "hsl(var(--danger))", shape: "triangle", size: "lg" };
+    return { color: "var(--ar-modifying-main-fg)", shape: "triangle", size: "lg" };
   }
 
   // ================= 2. 关联文件（始终圆点） =================
   if (role === "related") {
     if (status === "hung" || status === "smoking") {
-      return { color: "hsl(var(--info))", shape: "circle", size: "md" };
+      return { color: "var(--state-doing-fg)", shape: "circle", size: "md" };
     }
     if (status === "done") {
-      return { color: "hsl(var(--success))", shape: "circle", size: "xs" };
+      return { color: "var(--state-done-fg)", shape: "circle", size: "xs" };
     }
     // modifying (doing)
-    return { color: "hsl(var(--warning))", shape: "circle", size: "md" };
+    return { color: "var(--ar-modifying-related-fg)", shape: "circle", size: "md" };
   }
 
   // ================= 3. 备忘文件（只有两态，始终圆点） =================
   if (role === "memo") {
     if (status === "done") {
-      return { color: "hsl(var(--success))", shape: "circle", size: "xs" };
+      return { color: "var(--state-done-fg)", shape: "circle", size: "xs" };
     }
     // modifying (doing) - 默认紫色
-    return { color: "hsl(var(--primary))", shape: "circle", size: "md" };
+    return { color: "var(--ar-modifying-memo-fg)", shape: "circle", size: "md" };
   }
 
   return null;

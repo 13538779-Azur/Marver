@@ -131,3 +131,10 @@
   --state-picked-solid-bg: hsl(var(--primary));
   --state-picked-solid-fg: hsl(var(--primary-foreground));
 }
+
+/* ===== 业务域状态令牌（asset-rebuild 专属，前缀 --ar-；单域词禁去前缀，runner 落地时各自注册） ===== */
+:root {
+  --ar-modifying-main-fg:    hsl(var(--danger));    /* 等冒烟：主线改动未验证 */
+  --ar-modifying-related-fg: hsl(var(--warning));   /* 挂起：关联文件待处理 */
+  --ar-modifying-memo-fg:    hsl(var(--primary));   /* 备忘进行中：中性 */
+}
