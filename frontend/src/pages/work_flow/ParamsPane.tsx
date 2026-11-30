@@ -1,11 +1,9 @@
 /**
- * ParamsPane —— 右侧阈值侧栏（常驻窄条，选中节点自动展开）
+ * ParamsPane —— 右侧参数侧栏（悬浮在画布右侧）
  */
-import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-
 import { CodeTag, NumberInput, TextInput } from "@/widgets";
-import { SideDrawer } from "@/containers/SideDrawer";
+import { Panel } from "@/containers/Panel";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 
 const Num = NumberInput as any;
@@ -24,93 +22,83 @@ export function ParamsPane({
   onChange: (key: string, value: any) => void;
   onClose: () => void;
 }) {
-  const [railOpen, setRailOpen] = useState(false);
   const params = (node?.data?.params || {}) as Record<string, any>;
 
-  const close = () => { setRailOpen(false); onClose(); };
-
   return (
-    <SideDrawer
-      open={!!node || railOpen}
-      onOpen={() => setRailOpen(true)}
-      onClose={close}
-      side="right"
-      size="md"
-      title={node ? `参数 · ${node.data?.label || node.id}` : "参数"}
-      icon={<SlidersHorizontal className="icon" />}
+    <Panel 
+      placement="side" 
+      side="right" 
+      size="md" 
+      open={!!node} 
+      scrim={false}
+      className="flex flex-col shadow-xl"
     >
-      {!node ? (
-        <div className="text-xs text-muted-foreground">点击画布中的节点查看参数</div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-2">
-            <CodeTag>{node.data?.type || node.id}</CodeTag>
-            {meta?.slot && <span className="sans-note">{meta.slot}</span>}
-          </div>
+      <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
+        <div className="flex items-center gap-2 truncate">
+          <SlidersHorizontal className="icon text-primary shrink-0" />
+          <span className="item-title truncate">{node ? `参数 · ${node.data?.label || node.id}` : "参数"}</span>
+        </div>
+        <button className="sans-note hover:text-foreground transition-colors" onClick={onClose}>关闭</button>
+      </div>
 
-          {fields.length === 0 ? (
-            <div className="text-xs text-muted-foreground">该节点没有可配参数</div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {fields.map((f) => {
-                const raw = params[f.key];
-                const shown = raw ?? f.default ?? "";
-                const isNum = f.type === "number" || typeof f.default === "number";
-                return (
-                  <label key={f.key} className="flex flex-col gap-1">
-                    <span className="sans-note">{f.key}</span>
-                    {isNum ? (
-                      <Num
-                        value={shown}
-                        onChange={(v: any) => {
+      <div className="flex-1 overflow-y-auto p-3">
+        {!node ? null : (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-2">
+              <CodeTag>{node.data?.type || node.id}</CodeTag>
+              {meta?.slot && <span className="sans-note">{meta.slot}</span>}
+            </div>
+
+            {fields.length === 0 ? (
+              <div className="text-xs text-muted-foreground">该节点没有可配参数</div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {fields.map((f) => {
+                  const raw = params[f.key];
+                  const shown = raw ?? f.default ?? "";
+                  const isNum = f.type === "number" || typeof f.default === "number";
+                  return (
+                    <label key={f.key} className="flex flex-col gap-1">
+                      <span className="sans-note">{f.key}</span>
+                      {isNum ? (
+                        <Num value={shown} onChange={(v: any) => {
                           const s = typeof v === "string" ? v : v?.target?.value;
                           onChange(f.key, s === "" || s == null ? "" : Number(s));
-                        }}
-                      />
-                    ) : (
-                      <Txt
-                        value={shown}
-                        onChange={(v: any) => {
+                        }} />
+                      ) : (
+                        <Txt value={shown} onChange={(v: any) => {
                           const s = typeof v === "string" ? v : v?.target?.value;
                           onChange(f.key, s);
-                        }}
-                        placeholder={f.desc || ""}
-                      />
-                    )}
-                    {(f.desc || f.default != null) && (
-                      <span className="sans-note">
-                        {f.desc}
-                        {f.default != null ? ` · 默认 ${String(f.default)}` : ""}
-                      </span>
-                    )}
-                  </label>
-                );
-              })}
-            </div>
-          )}
+                        }} placeholder={f.desc || ""} />
+                      )}
+                      {(f.desc || f.default != null) && (
+                        <span className="sans-note">{f.desc}{f.default != null ? ` · 默认 ${String(f.default)}` : ""}</span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            )}
 
-          {(meta?.emit?.length || meta?.depend_on?.length) ? (
-            <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
-              {meta?.depend_on?.length ? (
-                <div>
-                  <div className="sans-note mb-1">依赖</div>
-                  <div className="flex flex-wrap gap-1">
-                    {meta.depend_on.map(c => <CodeTag key={c}>{c}</CodeTag>)}
+            {(meta?.emit?.length || meta?.depend_on?.length) ? (
+              <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
+                {meta?.depend_on?.length ? (
+                  <div>
+                    <div className="sans-note mb-1">依赖</div>
+                    <div className="flex flex-wrap gap-1">{meta.depend_on.map(c => <CodeTag key={c}>{c}</CodeTag>)}</div>
                   </div>
-                </div>
-              ) : null}
-              {meta?.emit?.length ? (
-                <div>
-                  <div className="sans-note mb-1">产出</div>
-                  <div className="flex flex-wrap gap-1">
-                    {meta.emit.map(c => <CodeTag key={c}>{c}</CodeTag>)}
+                ) : null}
+                {meta?.emit?.length ? (
+                  <div>
+                    <div className="sans-note mb-1">产出</div>
+                    <div className="flex flex-wrap gap-1">{meta.emit.map(c => <CodeTag key={c}>{c}</CodeTag>)}</div>
                   </div>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      )}
-    </SideDrawer>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }

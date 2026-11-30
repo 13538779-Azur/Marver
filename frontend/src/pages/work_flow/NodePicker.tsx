@@ -1,26 +1,17 @@
 /**
- * NodePicker —— 左侧可选节点（纯显示）
- * 无搜索框；每个节点一个框；已在画布中的置灰不给放。
- * 事件向上抛：onAdd(key)。
+ * NodePicker —— 左侧可选节点（常驻面板）
  */
 import { Blocks, Plus } from "lucide-react";
-
 import { CodeTag } from "@/widgets";
-import { SideDrawer } from "@/containers/SideDrawer";
+import { Panel } from "@/containers/Panel";
 
 export function NodePicker({
-  open,
-  onOpen,
-  onClose,
   nodes,
   loading,
   error,
   onAdd,
   inCanvas,
 }: {
-  open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
   nodes: any[];
   loading?: boolean;
   error?: string | null;
@@ -28,43 +19,35 @@ export function NodePicker({
   inCanvas?: (key: string) => boolean;
 }) {
   return (
-    <SideDrawer
-      trigger="hover"
-      open={open}
-      onOpen={onOpen}
-      onClose={onClose}
-      title="可选节点"
-      icon={<Blocks className="icon" />}
-      size="sm"
-    >
-      {loading && <div className="sans-note">加载中…</div>}
-      {error && <div className="sans-note text-destructive">{error}</div>}
+    <Panel placement="inline" className="w-64 h-full flex flex-col overflow-hidden">
+      <div className="flex items-center gap-2 p-3 border-b border-border/50 shrink-0">
+        <Blocks className="icon text-primary" />
+        <span className="item-title">可选节点</span>
+      </div>
 
-      {!loading && !error && nodes.length === 0 && (
-        <div className="sans-note">没有可选节点</div>
-      )}
+      <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+        {loading && <div className="sans-note">加载中…</div>}
+        {error && <div className="sans-note text-destructive">{error}</div>}
+        {!loading && !error && nodes.length === 0 && <div className="sans-note">没有可选节点</div>}
 
-      <div className="flex flex-col gap-2">
         {nodes.map(n => {
           const used = inCanvas?.(n.key);
           return (
             <div
               key={n.key}
               onClick={() => { if (!used) onAdd(n.key); }}
-              title={used ? "已在画布中，一个算子只放一次" : "加入画布"}
-              className={`card-slot card-slot--tight flex flex-col gap-1 ${used ? "disabled" : "hover"}`}
+              title={used ? "已在画布中" : "加入画布"}
+              className={`card-slot card-slot--tight flex flex-col gap-1 ${used ? "disabled" : "hover cursor-pointer"}`}
             >
               <div className="flex items-center justify-between gap-2 w-full min-w-0">
                 <span className="text-xs font-bold text-foreground truncate">{n.display_name}</span>
-                {used
-                  ? <span className="sans-note shrink-0">已放</span>
-                  : <Plus className="icon text-muted-foreground shrink-0" />}
+                {used ? <span className="sans-note shrink-0">已放</span> : <Plus className="icon text-muted-foreground shrink-0" />}
               </div>
               <CodeTag>{n.key}</CodeTag>
             </div>
           );
         })}
       </div>
-    </SideDrawer>
+    </Panel>
   );
 }

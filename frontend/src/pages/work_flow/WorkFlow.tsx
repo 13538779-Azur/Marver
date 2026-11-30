@@ -1,13 +1,9 @@
-/**
- * WorkFlow —— 页面容器：只做布局、组装、路由挂载。
- * 逻辑全在下层：usePlans（图纸）/ usePlanCheck（校验）/ useGraph（画布）/ useNodeLibrary（可选节点）。
- * 不跑数据：运行属于 Processing，交接物是 runs/workflow/<plan_name>.json。
- */
 import { useEffect, useState } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useToast } from "@/widgets";
 
 import { Page } from "@/containers/Page";
+import { Panel } from "@/containers/Panel";
 import { DagCanvas } from "./DagCanvas";
 import { PlanBar } from "./PlanBar";
 import { SavePlanDialog } from "./SavePlanDialog";
@@ -18,6 +14,7 @@ import { useNodeLibrary } from "./useNodeLibrary";
 import { usePlans } from "./usePlans";
 import { usePlanCheck } from "./usePlanCheck";
 import { useGraph } from "./useGraph";
+import { Button } from "@/widgets";
 
 function WorkflowEditor() {
   const lib = useNodeLibrary();
@@ -25,11 +22,10 @@ function WorkflowEditor() {
   const { report, checking, check, clear } = usePlanCheck();
   const graph = useGraph({ onChange: plans.markDirty });
 
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
   const { showToast } = useToast();
 
-  // 仅挂载时拉一次：进页面先恢复最近一张图纸，再拉清单
   useEffect(() => {
     (async () => {
       const payload = await plans.latest();
@@ -47,7 +43,6 @@ function WorkflowEditor() {
   };
 
   const handleCreate = () => {
-    // 👈 新建：清空画布状态，重置工单名
     plans.createNew();
     graph.reset();
     clear();
@@ -57,10 +52,8 @@ function WorkflowEditor() {
     const meta = lib.byKey(key);
     if (!meta) return;
     if (!graph.addNode(key, meta.display_name)) {
-      showToast({ type: "failed", title: "已存在", message: `${meta.display_name} 已在图中，一个算子只放一次` });
-      return;
+      showToast({ type: "failed", title: "已存在", message: `${meta.display_name} 已在图中` });
     }
-    setPickerOpen(false);
   };
 
   const handleSaveConfirm = async (name: string) => {
@@ -75,14 +68,11 @@ function WorkflowEditor() {
 
   const handleCheck = async () => {
     const d = await check(graph.nodes, graph.edges);
-    if (d.ok) showToast({ type: "done", title: "校验通过", message: "结构、注册、依赖字段均通顺" });
-    else {
-      const errs = (d.problems || []).filter(p => p.level === "error").length;
-      showToast({ type: "failed", title: "校验未通过", message: `${errs} 个错误` });
-    }
+    setCheckOpen(true);
+    if (d.ok) showToast({ type: "done", title: "校验通过", message: "结构通顺" });
+    else showToast({ type: "failed", title: "校验未通过", message: "请查看详情" });
   };
 
-  /** 存储弹层预填：最后一步的文件名（去 .py），取不到则退回当前工单名 */
   const lastNode = graph.nodes[graph.nodes.length - 1];
   const lastMeta: any = lastNode ? lib.byKey(lastNode.data.type) : null;
   const defaultPlanName =
@@ -101,44 +91,55 @@ function WorkflowEditor() {
         onLoad={handleLoad}
         onSave={() => setSaveOpen(true)}
         onCheck={handleCheck}
-        onCreate={handleCreate} // 👈 绑定新建动作
+        onCreate={handleCreate}
       />
 
-      {/* 画布区：侧栏的上下左右边界都取自这里 */}
-      <div className="flex flex-1 minh-3xl relative">
-        <DagCanvas
-          nodes={graph.nodes}
-          edges={graph.edges}
-          onNodesChange={graph.onNodesChange}
-          onEdgesChange={graph.onEdgesChange}
-          onConnect={graph.connect}
-          onNodeClick={(_: any, node: any) => graph.select(node.id)}
-          onNodeRemove={graph.removeNode} // 👈 等会儿在 DagCanvas 里接右键删除
-        />
+      {/* 核心布局区：增加 overflow-hidden 防止撑开页面，min-h-0 确保 flex-1 子元素能正确收缩 */}
+      <div className="flex flex-row flex-1 min-h-0 gap-4 mt-4 overflow-hidden pb-4">
+        
+        {/* 左侧：定宽包裹，防止 Panel inline 撑满 */}
+        <div className="w-64 shrink-0 h-full">
+          <NodePicker
+            nodes={lib.nodes}
+            loading={lib.loading}
+            error={lib.error}
+            onAdd={handleAdd}
+            inCanvas={k => graph.nodes.some(n => n.id === k)}
+          />
+        </div>
 
-        <NodePicker
-          open={pickerOpen}
-          onOpen={() => setPickerOpen(true)}
-          onClose={() => setPickerOpen(false)}
-          nodes={lib.nodes}
-          loading={lib.loading}
-          error={lib.error}
-          onAdd={handleAdd}
-          inCanvas={k => graph.nodes.some(n => n.id === k)}
-        />
-
-        <ParamsPane
-          node={graph.selected}
-          meta={graph.selected ? lib.byKey(graph.selected.data.type) : undefined}
-          fields={graph.selected ? lib.schemaOf(graph.selected.data.type) : []}
-          onChange={(k: string, v: any) => {
-            if (graph.selected) graph.setParam(graph.selected.id, k, v);
-          }}
-          onClose={() => graph.select(null)}
-        />
+        {/* 右侧：画布容器必须设定 h-full，且内部 flex 撑满 */}
+        <div className="flex-1 min-w-0 relative border border-border rounded-lg bg-card/40 overflow-hidden flex flex-col h-full">
+          <DagCanvas
+            nodes={graph.nodes}
+            edges={graph.edges}
+            onNodesChange={graph.onNodesChange}
+            onEdgesChange={graph.onEdgesChange}
+            onConnect={graph.connect}
+            onNodeClick={(_: any, node: any) => graph.select(node.id)}
+            onNodeRemove={graph.removeNode}
+          />
+          
+          <ParamsPane
+            node={graph.selected}
+            meta={graph.selected ? lib.byKey(graph.selected.data.type) : undefined}
+            fields={graph.selected ? lib.schemaOf(graph.selected.data.type) : []}
+            onChange={(k: string, v: any) => {
+              if (graph.selected) graph.setParam(graph.selected.id, k, v);
+            }}
+            onClose={() => graph.select(null)}
+          />
+        </div>
       </div>
 
-      <CheckReport report={report} />
+      {/* 居中校验结果弹窗 */}
+      <Panel placement="center" size="md" scrim open={checkOpen} onScrimClick={() => setCheckOpen(false)}>
+        <div className="flex justify-between items-center mb-4 border-b border-border/50 pb-2">
+          <span className="item-title">静态校验报告</span>
+          <Button variant="ghost" onClick={() => setCheckOpen(false)}>关闭</Button>
+        </div>
+        <CheckReport report={report} />
+      </Panel>
 
       <SavePlanDialog
         open={saveOpen}
@@ -153,7 +154,7 @@ function WorkflowEditor() {
 
 export function WorkFlow() {
   return (
-    <Page page="WorkFlow" className="h-screen">
+    <Page page="WorkFlow" className="h-screen flex flex-col">
       <ReactFlowProvider>
         <WorkflowEditor />
       </ReactFlowProvider>
