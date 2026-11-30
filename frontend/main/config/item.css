@@ -13,3 +13,12 @@
 .item-block { width: 100%; text-align: left; }
 .item-cell { justify-content: center; padding: 0.25rem 0; }
 
+
+/* ===== 卡片槽 ===== */
+.card-slot { border-radius: var(--radius); color: hsl(var(--fg-2)); }
+:root {
+  --card-slot-pad: 0.5rem;         /* 8px */
+  --card-slot-pad-tight: 0.375rem; /* 6px */
+}
+.card-slot--pad { padding: var(--card-slot-pad); }
+.card-slot--tight { padding: var(--card-slot-pad-tight) var(--card-slot-pad); }
