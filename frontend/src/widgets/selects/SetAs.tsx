@@ -13,14 +13,14 @@ export function SetAs({
   options,
   onSelect,
   disabled = false,
-  activeClassName = "bg-white/10 rounded-md", // 保留外部传入高亮类的口子
+  pickedClassName = "bg-white/10 rounded-md", // 保留外部传入高亮类的口子
   isActive = false,
   children,
 }: {
   options: SetAsOption[];
   onSelect: (value: string) => void;
   disabled?: boolean;
-  activeClassName?: string;
+  pickedClassName?: string;
   isActive?: boolean;
   children: React.ReactNode;
 }) {
@@ -55,7 +55,7 @@ export function SetAs({
   };
 
   return (
-    <div onContextMenu={handleContextMenu} className={`w-full ${(pos || isActive) ? activeClassName : ""}`}>
+    <div onContextMenu={handleContextMenu} className={`w-full ${(pos || isActive) ? pickedClassName : ""}`}>
       {children}
       
       {pos && createPortal(
