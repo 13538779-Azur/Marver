@@ -29,11 +29,12 @@ export const ERR_ZH: Record<string, { zh: string; layer: Layer; level: Level }> 
   "ui-specter:arbitrary":   { zh: "arbitrary 尺寸", layer: "L3", level: "error" },
   "ui-specter:inline-color":{ zh: "行内字面量颜色", layer: "L3", level: "error" },
   "ui-specter:private-class":{ zh: "组件私有类越界", layer: "L3", level: "error" },
+  "ui-specter:raw-style": { zh: "手写样式（字号/间距/圆角/阴影/字重）", layer: "L3", level: "error" },
 };
 
 export const UNKNOWN = { zh: "未分类", layer: "L2" as Layer, level: "error" as Level };
 
-// ── L3 规则（正则 + 提示）──
+// ── L3 （正则 + 提示）手写样式：凡有令牌定义处，禁止手写（字号/间距/圆角/阴影/字重）──
 export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:primitive",   re: /<table\b/g,   hint: "禁止手写 <table>：用 containers/DataTable" },
   { id: "ui-specter:primitive",   re: /<input\b/g,   hint: "禁止手写 <input>：用 @/widgets 的输入件" },
@@ -46,6 +47,11 @@ export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:arbitrary",   re: /[-:](?:w|h|min-h|max-w|gap|p[xytrbl]?|m[xytrbl]?|text|leading|tracking|rounded)-\[[^\]]+\]/g, hint: "禁止 arbitrary 尺寸：用令牌或标准档" },
   { id: "ui-specter:inline-color",re: /(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*["\x27\x60]?\s*(?:#|rgba?\(?:|hsla?\(\s*[\d.])/g, hint: "禁止行内字面量颜色：用令牌" },
   { id: "ui-specter:private-class", re: /className=(?:"|\{`)[^"`]*(?:item-cell|area-box|area-region|control-dot|switch-thumb|page-bar|page-head|page-tail|card-slot)/g, hint: "禁止直接用组件私有类" },
+  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?!0(?:\.\d+)?\b)(?:\d+(?:\.\d+)?)\b/g, hint: "禁止手写间距：用间距令牌（0 值豁免）" },
+  { id: "ui-specter:raw-style", re: /\brounded(?:-(?:none|sm|md|lg|xl|2xl|3xl|full))?\b/g, hint: "禁止手写圆角：用圆角令牌" },
+  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?:\d+(?:\.\d+)?)\b/g, hint: "禁止手写间距：用间距令牌" },
+  { id: "ui-specter:raw-style", re: /\bshadow(?:-(?:sm|md|lg|xl|2xl|inner|none))?\b/g, hint: "禁止手写阴影：用阴影令牌" },
+  { id: "ui-specter:raw-style", re: /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g, hint: "禁止手写字重：用字体令牌" },
 ];
 
 // ── 白名单：路径分层（按 rel 路径（含 frontend/ 前缀）前缀匹配，先命中先用）──
@@ -67,6 +73,7 @@ export const WHITELIST: WhitelistEntry[] = [
   { path: "frontend/tsconfig.node.json", skip: true },          // 配置文件
   { path: "frontend/postcss.config.js",  skip: true },          // 配置文件
   { path: "frontend/src/widgets/",       skip: true },
+  { path: "frontend/src/xxx某文件.tsx", except: ["ui-specter:raw-style"] },
 ];
 
 export function matchWhitelist(relPath: string): WhitelistEntry | undefined {

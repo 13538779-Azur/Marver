@@ -45,7 +45,7 @@ export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnec
   }), [onNodeRemove]);
 
   return (
-    <div className="flex-1 border border-border rounded-lg bg-card/40 overflow-hidden relative">
+    <div className="w-full h-full relative">
       <ReactFlow
         style={FLOW_STYLE}
         nodes={nodes}

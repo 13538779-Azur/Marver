@@ -95,10 +95,9 @@ function WorkflowEditor() {
       />
 
       {/* 核心布局区：增加 overflow-hidden 防止撑开页面，min-h-0 确保 flex-1 子元素能正确收缩 */}
-      <div className="flex flex-row flex-1 min-h-0 gap-4 mt-4 overflow-hidden pb-4">
-        
+      <div className="flex flex-1 min-h-0 gap-4">
         {/* 左侧：定宽包裹，防止 Panel inline 撑满 */}
-        <div className="w-64 shrink-0 h-full">
+        <div className="w-64 shrink-0">
           <NodePicker
             nodes={lib.nodes}
             loading={lib.loading}
@@ -109,7 +108,7 @@ function WorkflowEditor() {
         </div>
 
         {/* 右侧：画布容器必须设定 h-full，且内部 flex 撑满 */}
-        <div className="flex-1 min-w-0 relative border border-border rounded-lg bg-card/40 overflow-hidden flex flex-col h-full">
+        <div className="flex-1 min-w-0 border border-border rounded-lg bg-card/40 overflow-hidden flex flex-col">
           <DagCanvas
             nodes={graph.nodes}
             edges={graph.edges}
