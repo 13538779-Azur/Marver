@@ -13,7 +13,7 @@
   --panel-w-lg: 26.25rem;
   --panel-w-rail: 3rem;
   --panel-scrim: hsl(var(--background) / .7);
-  --panel-z: 1000;
+  --panel-z: 50;
   --panel-h-scroll: 28rem;
 }
 
@@ -52,7 +52,7 @@
 .panel-placement--anchor {
   position: absolute;
   left: 0;
-  top: calc(100% + 4px);
+  top: calc(100% + var(--gap-micro));
   z-index: var(--panel-z);
 }
 

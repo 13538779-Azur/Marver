@@ -24,7 +24,7 @@
 
 /* 画布点几何（调用点不写像素） */
 :root {
-  --chart-dot-r: 7px;
-  --chart-hit-r: 13px;
-  --chart-stroke-w: 2px;
+  --chart-dot-r: 0.5rem;
+  --chart-hit-r: 0.875rem;
+  --chart-stroke-w: 0.125rem;
 }
