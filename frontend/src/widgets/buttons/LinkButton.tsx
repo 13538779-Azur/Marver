@@ -13,6 +13,7 @@ export function LinkButton({ children, onClick, disabled }: LinkButtonProps) {
     <Button
       variant="ghost"
       onClick={onClick}
+      icon={<ExternalLink />}
       disabled={disabled}
       className="text-primary [--hover-bg:hsl(var(--primary)/0.1)] [--hover-fg:hsl(var(--primary))]"
     >
