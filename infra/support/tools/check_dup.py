@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from infra.contracts.registry import algorithm_files, read_file
-from infra.contracts.tools.scan_local import scan_local
+from infra.support.tools.scan_local import scan_local
 
 ROOT = Path(__file__).resolve().parents[3]
 PREFIX = "algorithm/"

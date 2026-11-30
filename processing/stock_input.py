@@ -3,7 +3,7 @@
 唯一入池/出池/查询入口；读写全部经 store_local，不直接碰文件。
 记录落 data/records/stock_input.json，一行一只股票（code 为键，tag 支持同名多池）。
 """
-from processing import store_local
+from infra.support.tools import store_local
 
 NAME = "pool"
 

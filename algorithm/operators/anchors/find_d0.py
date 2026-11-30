@@ -6,7 +6,7 @@
 """
 import pandas as pd
 
-from infra.contracts.tools.time_utils import format_date_to_str
+from infra.support.tools.time_utils import format_date_to_str
 from algorithm.analysis.bin_range import _bin_range as standard_stats
 
 

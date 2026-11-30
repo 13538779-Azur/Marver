@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from algorithm.labels import label_defs
 from algorithm.labels.utils.volume_convert import turnover_convert
 from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_convert, shadow_ratio_blocked
-from processing.store_local import latest_config, save_config
+from infra.support.tools.store_local import latest_config, save_config
 
 router = APIRouter()
 

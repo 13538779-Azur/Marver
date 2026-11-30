@@ -77,7 +77,7 @@ def register_batch(nodes: list, ts: str) -> dict:
 
 if __name__ == "__main__":
     from infra.contracts.registry import build
-    from infra.contracts.tools.time_utils import make_timestamp
+    from infra.support.tools.time_utils import make_timestamp
 
     reg = build()
     if reg["problems"]:

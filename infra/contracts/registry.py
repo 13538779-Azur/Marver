@@ -21,7 +21,7 @@ import json
 import os
 from pathlib import Path
 
-from infra.contracts.tools.scan_local import scan_local
+from infra.support.tools.scan_local import scan_local
 from infra.contracts.schema.schema_algorithm import check
 
 ROOT = Path(__file__).resolve().parents[2]

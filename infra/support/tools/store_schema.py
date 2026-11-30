@@ -13,7 +13,7 @@ import json
 import os
 from pathlib import Path
 
-from infra.contracts.tools.diff import contract_hash, diff_contract
+from infra.contracts.diff import contract_hash, diff_contract
 
 ROOT = Path(__file__).resolve().parents[2]
 STORE = ROOT / "data" / "rebuild" / "contracts"

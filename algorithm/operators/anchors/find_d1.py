@@ -3,7 +3,7 @@
 import pandas as pd
 
 from algorithm.calculators.indicators.derived_indicators import _cum_return
-from infra.contracts.tools.time_utils import format_date_to_str
+from infra.support.tools.time_utils import format_date_to_str
 
 
 def _anchor_d1(context, params):

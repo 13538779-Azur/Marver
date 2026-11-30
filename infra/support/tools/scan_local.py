@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from infra.contracts.tools.time_utils import make_timestamp
+from infra.support.tools.time_utils import make_timestamp
 
 ROOT = Path(__file__).resolve().parents[3]
 IGNORE = {

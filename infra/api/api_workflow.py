@@ -7,7 +7,8 @@ from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict
 
-from processing import workflow, read_source, stock_input, store_local
+from processing import workflow, read_source, stock_input
+from infra.support.tools import store_local
 from processing.runner import run
 from infra.support.run_id import gen_run_id
 from infra.support.run_track import get_logger
@@ -248,3 +249,37 @@ async def remove_stock_api(code: str, tag: str = "default"):
         return {"status": "success", "data": stock_input.remove_stock(code, tag)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
+        
+# ═══ 4. 算子参数 / 阈值（独立版本化） ═══
+
+class OpsParamsSaveRequest(BaseModel):
+    func: str
+    slot: str = ""
+    payload: Dict[str, Any]
+
+
+@router.post("/api/workflow/params")
+async def save_ops_params_api(req: OpsParamsSaveRequest):
+    try:
+        r = store_local.save_ops_params(req.func, req.slot, req.payload)
+        return {"status": "success", **r}
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+
+
+@router.get("/api/workflow/params/{func}/{slot}")
+async def list_ops_params_api(func: str, slot: str = "empty"):
+    try:
+        actual_slot = "" if slot == "empty" else slot
+        return {"status": "success", "data": store_local.list_ops_params(func, actual_slot)}
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+
+
+@router.get("/api/workflow/params/{func}/{slot}/{version}")
+async def load_ops_params_api(func: str, slot: str, version: str):
+    try:
+        actual_slot = "" if slot == "empty" else slot
+        return {"status": "success", "data": store_local.load_ops_params(func, actual_slot, version)}
+    except Exception as e:
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}

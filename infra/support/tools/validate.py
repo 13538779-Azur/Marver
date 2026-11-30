@@ -16,7 +16,7 @@ import ast
 import re
 import sys
 from pathlib import Path
-from infra.contracts.tools.scan_local import scan_local
+from infra.support.tools.scan_local import scan_local
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]

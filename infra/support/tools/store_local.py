@@ -19,7 +19,7 @@ import os
 import re
 
 from infra.core.paths import DATA_DIR
-from infra.contracts.tools.time_utils import make_timestamp
+from infra.support.tools.time_utils import make_timestamp
 
 RUNS_DIR = os.path.join(DATA_DIR, "runs")
 PLAN_DIR = os.path.join(RUNS_DIR, "workflow")
@@ -246,5 +246,70 @@ def list_pools() -> list[dict]:
             "name": body.get("name", os.path.basename(p)[:-5]),
             "updated_at": body.get("updated_at"),
             "count": len(body.get("codes") or []),
+        })
+    return rows
+
+# ==================== 算子参数/阈值独立库 ====================
+
+OPS_PARAMS_DIR = os.path.join(RUNS_DIR, "ops_params")
+
+def _ops_params_dir() -> str:
+    return _ensure(OPS_PARAMS_DIR)
+
+def _ops_base_name(func: str, slot: str) -> str:
+    """拼接统一的前缀：去掉前导下划线，空 slot 用 empty 占位。"""
+    clean_func = func.lstrip("_")
+    safe_slot = _safe_name(slot) if slot else "empty"
+    return f"{clean_func}_{safe_slot}"
+
+def save_ops_params(func: str, slot: str, payload: dict) -> dict:
+    """保存算子参数，生成带时间戳的独立 JSON。"""
+    base = _ops_base_name(func, slot)
+    def_version = f"{base}_{_stamp_now()}"
+    path = os.path.join(_ops_params_dir(), f"{def_version}.json")
+    
+    body = {
+        "func": func,
+        "slot": slot or "",
+        "def_version": def_version,
+        "payload": payload,
+        "saved_at": make_timestamp()
+    }
+    _write(path, body)
+    return {"def_version": def_version, "payload": payload, "path": path}
+
+def load_ops_params(func: str, slot: str, version: str = "") -> dict:
+    """读取指定版本的参数；不传版本号则读取该算子该插槽的最新版本。"""
+    if version:
+        path = os.path.join(_ops_params_dir(), f"{version}.json")
+        body = _read(path)
+        return body or {}
+    
+    # 找最新
+    base = _ops_base_name(func, slot)
+    pattern = os.path.join(_ops_params_dir(), f"{base}_*.json")
+    files = glob.glob(pattern)
+    if not files:
+        return {}
+    # 按文件名（即时间戳）降序排列，取第一个
+    files.sort(reverse=True)
+    body = _read(files[0])
+    return body or {}
+
+def list_ops_params(func: str, slot: str) -> list[dict]:
+    """列出某算子某插槽的所有历史版本参数。"""
+    base = _ops_base_name(func, slot)
+    pattern = os.path.join(_ops_params_dir(), f"{base}_*.json")
+    files = glob.glob(pattern)
+    # 按时间倒序
+    files.sort(reverse=True)
+    
+    rows = []
+    for p in files:
+        body = _read(p) or {}
+        rows.append({
+            "def_version": body.get("def_version", os.path.basename(p)[:-5]),
+            "saved_at": body.get("saved_at"),
+            "payload": body.get("payload", {})
         })
     return rows
