@@ -1,10 +1,22 @@
-import { ExternalLink } from "lucide-react";
 import { Button } from "./Button";
+import { ExternalLink } from "lucide-react";
+import type { ReactNode } from "react";
 
-export function LinkButton({ onClick, text, disabled }: { onClick: () => void, text: string, disabled?: boolean }) {
+interface LinkButtonProps {
+  children: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+export function LinkButton({ children, onClick, disabled }: LinkButtonProps) {
   return (
-    <Button variant="ghost" onClick={onClick} icon={<ExternalLink />} disabled={disabled} className="text-primary hover:bg-primary/10">
-      {text}
+    <Button
+      variant="ghost"
+      onClick={onClick}
+      disabled={disabled}
+      className="text-primary [--hover-bg:hsl(var(--primary)/0.1)] [--hover-fg:hsl(var(--primary))]"
+    >
+      {children}
     </Button>
   );
 }
