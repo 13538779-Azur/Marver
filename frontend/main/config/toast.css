@@ -1,20 +1,21 @@
 /* toast.css —— 角标提示（Toast）唯一令牌与壳类
-   与 panel.css 不共享令牌：改提示不影响面板。 */
+   与 panel.css 不共享令牌：改提示不影响面板。
+   豁免登记：--toast-z（无单位层级）、--toast-duration（时间量，与 JS 侧 TOAST_DURATION 同步）。 */
 :root {
   --toast-bg: var(--card);
   --toast-border: var(--border);
   --toast-radius: var(--radius);
-  --toast-shadow: var(--shadow-lg);   /* 别名引用，真值已上收 */
-  --toast-pad: 16px;
-  --toast-gap: 12px;
-  --toast-min-w: 320px;
-  --toast-max-w: 420px;
+  --toast-shadow: var(--shadow-lg); /* 别名引用，真值已上收 */
+  --toast-pad: 1rem;
+  --toast-gap: 0.75rem;
+  --toast-min-w: 20rem;
+  --toast-max-w: 26.25rem;
   --toast-z: 9999;
   /* JS 侧毫秒数与此保持一致：ToastProvider 的 TOAST_DURATION */
   --toast-duration: 3000ms;
 }
 
-/* 落位：顶中，唯一一处 */
+/* 落位：屏幕正中（fixed + transform 居中） */
 .toast-anchor {
   position: fixed;
   left: 50%;
@@ -39,6 +40,6 @@
 }
 
 /* 三档语义色（脱离行内 style） */
-.toast-icon--done { color: hsl(var(--success)); }
+.toast-icon--done   { color: hsl(var(--success)); }
 .toast-icon--failed { color: hsl(var(--danger)); }
-.toast-icon--info { color: hsl(var(--primary)); }
+.toast-icon--info   { color: hsl(var(--primary)); }
