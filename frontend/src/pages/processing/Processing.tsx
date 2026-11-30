@@ -1,17 +1,13 @@
-/**
- * Processing —— 运行中心：选工单 + 选标的 + 运行。
- * 容器只做布局与组装；选图纸、跑、中止都在 use 里。
- * 不编辑图纸：图纸由 WorkFlow 产出，落在 runs/workflow/<plan_name>.json。
- */
-
 import { useState } from "react";
 import { useToast, RunButton, Dropdown } from "@/widgets";
+
 import { Page } from "@/containers/Page";
 import { RunningOutput } from "@/containers/RunningOutput";
 import { StockInput } from "@/components/StockInput";
+
 import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";
-import { useRunTrace } from "./useRunTrace.tsx";
+import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 
 export function Processing() {
   const [planName, setPlanName] = useState("");
@@ -21,7 +17,7 @@ export function Processing() {
   const { running, trace, msg, run, stop } = useRun();
   const { showToast } = useToast();
 
-  // 👈 用 Hook 生成日志的 ReactNode（完美复用 MultiLineText 双引导线）
+  // 👈 直接使用 Hook，删除了内联的 renderTrace
   const traceNode = useRunTrace(trace);
 
   const universe = codes.length > 1 ? "group" : "singel";
@@ -70,7 +66,6 @@ export function Processing() {
       {error && <div className="sans-note text-destructive">{error}</div>}
       {msg && <div className="sans-note text-destructive">{msg}</div>}
 
-      {/* 👈 用 children 插槽传入内容，彻底剥离外壳与内容 */}
       <RunningOutput
         title={`逐步中间结果 · ${planName || "-"}`}
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}

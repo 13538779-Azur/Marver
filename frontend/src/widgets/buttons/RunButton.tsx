@@ -6,7 +6,9 @@ import type { DoState } from "@/types/typesStateLight";
 // 归一自 typesStateLight（原 running→doing、success→done、error→failed）
 export type RunStatus = DoState;
 
-interface RunButtonProps {
+// 继承基座按钮全部原生属性（title/aria-*/type 等），抽出本组件接管的字段
+interface RunButtonProps
+  extends Omit<React.ComponentPropsWithoutRef<"button">, "onClick"> {
   status: RunStatus;
   label?: string;
   icon?: ReactNode;
@@ -20,14 +22,17 @@ export function RunButton({
   icon = <Play />,
   variant = "primary",
   onClick,
+  disabled,
+  ...props
 }: RunButtonProps) {
-  // 运行中：直接变成中止按钮
+  // 运行中：直接变成中止按钮（中止不受 disabled 限制——能停必须可点）
   if (status === "doing") {
     return (
       <Button
-        variant="danger" // 使用现有的 danger 变体，或者根据你的 UI 规范改
+        variant="danger"
         onClick={onClick}
         icon={<Square className="fill-current" />}
+        {...props}
       >
         中止
       </Button>
@@ -41,6 +46,8 @@ export function RunButton({
         variant="primary"
         onClick={onClick}
         icon={<PlayCircle />}
+        disabled={disabled}
+        {...props}
       >
         继续
       </Button>
@@ -54,6 +61,8 @@ export function RunButton({
       variant={variant}
       onClick={onClick}
       icon={icon}
+      disabled={disabled}
+      {...props}
     >
       {label}
     </Button>
