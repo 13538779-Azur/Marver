@@ -1,5 +1,5 @@
 import { Circle, Triangle, Pause, Square } from "lucide-react";
-import type { DoState } from "@/types";   // 以你项目实际路径为准，grep 一下：
+import type { DoState } from "@/types/typesStateLight";
 export type StateLightShape = "circle" | "triangle" | "pause" | "square";
 export type StateLightSize = "xs" | "sm" | "md" | "lg";
 
@@ -24,11 +24,12 @@ const SIZE_MAP: Record<StateLightSize, number> = {
 };
 
 const STATE_COLOR: Record<DoState, string> = {
-  idle:   "var(--state-idle-fg)",
-  doing:  "var(--state-doing-fg)",
-  paused: "var(--state-paused-fg)",
-  done:   "var(--state-done-fg)",
-  failed: "var(--state-failed-fg)",
+  idle:       "var(--state-idle-fg)",
+  submitting: "var(--state-doing-fg)",
+  doing:      "var(--state-doing-fg)",
+  paused:     "var(--state-paused-fg)",
+  done:       "var(--state-done-fg)",
+  failed:     "var(--state-failed-fg)",
 };
 
 export function StateLightBy({ state, shape, size }: StateLightProps & { state: DoState }) {
