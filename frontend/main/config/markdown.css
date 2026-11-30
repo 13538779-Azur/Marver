@@ -1,0 +1,31 @@
+/**
+ * markdown.css — MarkdownText 组件域样式
+ * 职责: 行内 Markdown 渲染/编辑的专属几何，仅本组件消费
+ * 真值依赖: index.css :root 的 --row（行基线）；--h-md-editor 为本域私有业务值
+ * 边界: 文字规格归 typography(mono-main 等)，交互态归 interactive
+ */
+:root {
+  --h-md-editor: 17.75rem;  /* 284px：编辑态最小高度，业务值不进 height 档 */
+}
+
+/* 展示态容器（hover 出编辑入口） */
+
+/* ===== Markdown 行内编辑器 ===== */
+/* 行距与条纹由同一变量驱动，避免手写 line-height 与字号不匹配 */
+.md-area {
+  --md-lh: var(--row);
+  line-height: var(--md-lh);
+  resize: none;
+  outline: none;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent calc(var(--md-lh) - 0.0625rem),
+    hsl(var(--border) / .5) calc(var(--md-lh) - 0.0625rem),
+    hsl(var(--border) / .5) var(--md-lh)
+  );
+  background-attachment: local;
+  background-origin: content-box;
+}
+.md-row { min-height: var(--row); }
+.minh-md-editor { min-height: var(--h-md-editor); }
+

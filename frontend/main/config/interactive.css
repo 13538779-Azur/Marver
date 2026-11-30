@@ -5,13 +5,13 @@
  * 依赖: index.css :root 的 --border / --primary / --primary-strong / --primary-foreground / --radius
  * 用法: 组件自行装配状态类，如 className={cn("btn hover active focus", disabled && "disabled")}
  */
-/* 勾选态位移令牌（实测：thumb 14px 在 36px 轨内的起止偏移） */
+/* 勾选态位移令牌（实测：thumb 0.875rem 在 30.375rem 轨内的起止偏移） */
 :root {
-  --switch-shift: 3px;
-  --switch-shift-on: 18px;
+  --switch-shift: 0.1875rem;
+  --switch-shift-on: 10.5rem;
   --hover-bg: hsl(var(--border) / .5);   /* 悬停默认提底，变体可覆盖 */
-  --focus-w: 2px;
-  --focus-offset: 2px;
+  --focus-w: 0.125rem;
+  --focus-offset: 0.125rem;
   --hover-fg: hsl(var(--fg-1));
 }
 /* 悬停·只提底（次级/幽灵/中性按钮、导航项） */
@@ -37,6 +37,66 @@
   cursor: not-allowed;
   pointer-events: none;
 }
+
+/* ===== 勾选与开关控件 ===== */
+/* 只管形与固有值；勾选态视觉归 .picked 一族，由 widget 挂类 */
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon);
+  height: var(--icon);
+  flex-shrink: 0;
+  border: var(--border-w) solid hsl(var(--border));
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: hsl(var(--fg-1));
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.control svg { width: calc(var(--icon) * .75); height: calc(var(--icon) * .75); }
+.control-round { border-radius: 50%; }
+.control-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background-color: currentColor; }
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 2.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: var(--border-w) solid hsl(var(--border));
+  border-radius: 9999px;
+  background-color: hsl(var(--card));
+  transition: background-color .2s, border-color .2s;
+}
+.switch-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background-color: hsl(var(--fg-1));
+  transform: translateX(var(--switch-shift));
+  transition: transform .2s;
+}
+
+/* ===== 输入与触发器 ===== */
+/* 裸层:优先于 @layer components;同一元素禁止同时挂 .area-* 与状态族(.picked/.disabled) */
+.area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  height: var(--row);
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  transition: border-color .15s, background-color .15s;
+}
+.area-box { border: var(--border-w) solid hsl(var(--border)); }
+.area-under { border-bottom: var(--border-w) solid hsl(var(--border)); border-radius: 0; }
+.area-region { height: auto; min-height: var(--row); padding: 0.375rem 0.5rem; align-items: flex-start; resize: vertical; }
+.area-click { cursor: pointer; }
+.area::placeholder { color: hsl(var(--fg-2)); }
 
 /* 勾选：一族；底/字档由修饰选择（浅底默认，-solid 为实心） */
 .picked {
