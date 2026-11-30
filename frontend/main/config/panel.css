@@ -5,7 +5,7 @@
   --panel-bg: var(--card);
   --panel-border: var(--border);
   --panel-radius: var(--radius);
-  --panel-shadow: 0 10px 30px -12px hsl(var(--background) / .9);
+  --panel-shadow: var(--shadow-md);   /* 别名引用，真值已上收 */
   --panel-pad: 0.75rem;
   --panel-pad-tight: 0.25rem;
   --panel-w-sm: 13.75rem;

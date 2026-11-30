@@ -4,7 +4,7 @@
   --toast-bg: var(--card);
   --toast-border: var(--border);
   --toast-radius: var(--radius);
-  --toast-shadow: 0 20px 45px -20px hsl(var(--background) / .95);
+  --toast-shadow: var(--shadow-lg);   /* 别名引用，真值已上收 */
   --toast-pad: 16px;
   --toast-gap: 12px;
   --toast-min-w: 320px;

@@ -74,9 +74,12 @@
   --page-pad: 1.5rem;
   --page-gap: 1.5rem;
   --page-bar-gap: 1rem;
-
-/* ===== 图标边长 ===== */
+  /* ===== 图标边长 ===== */
   --icon: 1rem;          /* 图标边长 16px；.icon(common_style) 为唯一出口 */
+  /* ===== 阴影三档（几何参数用 px，豁免 rem；色一律引 --background）===== */
+  --shadow-sm: 0 4px 6px hsl(var(--background) / .3);          /* 来自 common_style 原 rgba 值 */
+  --shadow-md: 0 10px 30px -12px hsl(var(--background) / .9);  /* 来自 panel 壳 */
+  --shadow-lg: 0 20px 45px -20px hsl(var(--background) / .95); /* 来自 toast */
   /* ===== Chart ===== */
   --chart-grid: 220 20% 14%;
   --chart-text: 220 10% 55%;
