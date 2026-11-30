@@ -76,28 +76,10 @@ input[type="number"] { -moz-appearance: textfield; }
 
 /* 高度档（调用点不许自填像素） */
 :root {
-  --h-xs: 24px;
-  --h-sm: 32px;
-  --h-md: 36px;
-  --h-lg: 40px;
-  --h-xl: 80px;
-  --h-2xl: 200px;
-  --h-3xl: 360px;
-}
-.minh-xs  { min-height: var(--h-xs); }
-.minh-sm  { min-height: var(--h-sm); }
-.minh-md  { min-height: var(--h-md); }
-.minh-lg  { min-height: var(--h-lg); }
-.minh-xl  { min-height: var(--h-xl); }
-.minh-2xl { min-height: var(--h-2xl); }
-.minh-3xl { min-height: var(--h-3xl); }
 
 
 /* 细行档与结构性偏移 */
 :root {
-  --h-2xs: 28px;
-  --off-tree: 9px;
 }
 
 /* 悬停明细浮层宽度 */
-:root { --w-tooltip: 720px; }
