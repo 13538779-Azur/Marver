@@ -46,6 +46,13 @@ function WorkflowEditor() {
     clear();
   };
 
+  const handleCreate = () => {
+    // 👈 新建：清空画布状态，重置工单名
+    plans.createNew();
+    graph.reset();
+    clear();
+  };
+
   const handleAdd = (key: string) => {
     const meta = lib.byKey(key);
     if (!meta) return;
@@ -66,7 +73,8 @@ function WorkflowEditor() {
     }
   };
 
-  const handleCheck = async () => {    const d = await check(graph.nodes, graph.edges);
+  const handleCheck = async () => {
+    const d = await check(graph.nodes, graph.edges);
     if (d.ok) showToast({ type: "done", title: "校验通过", message: "结构、注册、依赖字段均通顺" });
     else {
       const errs = (d.problems || []).filter(p => p.level === "error").length;
@@ -82,7 +90,6 @@ function WorkflowEditor() {
 
   return (
     <>
-
       <PlanBar
         plans={plans.plans}
         planName={plans.planName}
@@ -94,12 +101,7 @@ function WorkflowEditor() {
         onLoad={handleLoad}
         onSave={() => setSaveOpen(true)}
         onCheck={handleCheck}
-        onCreate={() => {
-          // 这里先占位。如果你点击后只想清空画布，就调 graph.reset()
-          // 但完整的逻辑应该调 usePlans 里的新建函数
-          graph.reset(); 
-          // plans.createNew() // 这个等会儿去 usePlans 里加
-        }}
+        onCreate={handleCreate} // 👈 绑定新建动作
       />
 
       {/* 画布区：侧栏的上下左右边界都取自这里 */}
@@ -111,6 +113,7 @@ function WorkflowEditor() {
           onEdgesChange={graph.onEdgesChange}
           onConnect={graph.connect}
           onNodeClick={(_: any, node: any) => graph.select(node.id)}
+          onNodeRemove={graph.removeNode} // 👈 等会儿在 DagCanvas 里接右键删除
         />
 
         <NodePicker
@@ -150,10 +153,10 @@ function WorkflowEditor() {
 
 export function WorkFlow() {
   return (
-      <Page page="WorkFlow" className="h-screen">
-    <ReactFlowProvider>
-      <WorkflowEditor />
-    </ReactFlowProvider>
-        </Page>
-    );
+    <Page page="WorkFlow" className="h-screen">
+      <ReactFlowProvider>
+        <WorkflowEditor />
+      </ReactFlowProvider>
+    </Page>
+  );
 }

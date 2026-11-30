@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   ReactFlow,
   Controls,
@@ -5,18 +6,29 @@ import {
   Handle,
   Position,
 } from "@xyflow/react";
+import { SetAs } from "@/widgets"; // 👈 引入标准右键菜单组件
 
-/** 节点卡片：紧凑尺寸（原 w-40 / py-2 偏大），圆角与色值全部走令牌 */
-const CustomNode = ({ data }: any) => (
-  <div className="bg-card border border-border rounded-lg px-2.5 py-1.5 w-32 text-center cursor-pointer hover:border-primary/70 transition-colors">
-    <Handle type="target" position={Position.Left} className="w-2 h-2 bg-primary -left-1" />
-    <div className="text-xs font-bold text-foreground truncate">{data.label}</div>
-    <div className="sans-note truncate">{data.type}</div>
-    <Handle type="source" position={Position.Right} className="w-2 h-2 bg-success -right-1" />
-  </div>
-);
+/** 节点卡片：内部是渲染，外层被 SetAs 包裹以响应右键 */
+const CustomNode = ({ id, data, onRemove }: any) => {
+  const menuOptions = [{ value: "delete", label: "删除节点" }];
 
-// v12 的节点样式由 CSS 变量控制，默认白底；这里让外壳透明，样式交给我们自己的节点
+  return (
+    <SetAs
+      options={menuOptions}
+      onSelect={(action) => {
+        if (action === "delete") onRemove(id);
+      }}
+    >
+      <div className="bg-card border border-border rounded-lg px-2.5 py-1.5 w-32 text-center cursor-pointer hover:border-primary/70 transition-colors">
+        <Handle type="target" position={Position.Left} className="w-2 h-2 bg-primary -left-1" />
+        <div className="text-xs font-bold text-foreground truncate">{data.label}</div>
+        <div className="sans-note truncate">{data.type}</div>
+        <Handle type="source" position={Position.Right} className="w-2 h-2 bg-success -right-1" />
+      </div>
+    </SetAs>
+  );
+};
+
 const FLOW_STYLE = {
   "--xy-node-background-color": "transparent",
   "--xy-node-border": "none",
@@ -27,9 +39,11 @@ const FLOW_STYLE = {
   "--xy-handle-border-color": "hsl(var(--primary))",
 } as React.CSSProperties;
 
-const nodeTypes = { custom: CustomNode };
+export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect, onNodeClick, onNodeRemove }: any) {
+  const nodeTypes = useMemo(() => ({
+    custom: (props: any) => <CustomNode {...props} onRemove={onNodeRemove} />
+  }), [onNodeRemove]);
 
-export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnect, onNodeClick }: any) {
   return (
     <div className="flex-1 border border-border rounded-lg bg-card/40 overflow-hidden relative">
       <ReactFlow
@@ -40,6 +54,7 @@ export function DagCanvas({ nodes, edges, onNodesChange, onEdgesChange, onConnec
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeClick={onNodeClick}
+        onNodeContextMenu={(e) => e.preventDefault()} // 👈 核心修复：阻止 ReactFlow 的默认右键拦截
         nodeTypes={nodeTypes}
         fitView
         fitViewOptions={{ padding: 0.25, maxZoom: 1 }}

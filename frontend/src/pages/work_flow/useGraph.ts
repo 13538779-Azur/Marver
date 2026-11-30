@@ -45,7 +45,6 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
     touch();
   }, [setEdges]);
 
-  /** 返回 false 表示图上已有该算子 */
   const addNode = useCallback((key: string, label: string): boolean => {
     let dup = false;
     setNodes(nds => {
@@ -57,6 +56,14 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
     return !dup;
   }, [setNodes, screenToFlowPosition]);
 
+  // 👈 新增：移除节点及相关的连线
+  const removeNode = useCallback((nodeId: string) => {
+    setNodes(nds => nds.filter(n => n.id !== nodeId));
+    setEdges(eds => eds.filter(e => e.source !== nodeId && e.target !== nodeId));
+    setSelectedId(prev => prev === nodeId ? null : prev);
+    touch();
+  }, [setNodes, setEdges]);
+
   const setParam = useCallback((nodeId: string, key: string, value: any) => {
     setNodes(nds => nds.map(n => n.id === nodeId
       ? { ...n, data: { ...n.data, params: { ...n.data.params, [key]: value } } }
@@ -66,6 +73,7 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
 
   const reset = useCallback(() => {
     setNodes([]); setEdges([]); setSelectedId(null);
+    touch();
   }, [setNodes, setEdges]);
 
   const selected = nodes.find(n => n.id === selectedId) ?? null;
@@ -73,6 +81,6 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
   return {
     nodes, edges, onNodesChange, onEdgesChange,
     selectedId, select: setSelectedId, selected,
-    load, connect, addNode, setParam, reset,
+    load, connect, addNode, removeNode, setParam, reset,
   };
 }

@@ -41,6 +41,12 @@ export function usePlans() {
     } catch { return null; }
   }, []);
 
+  // 👈 新增：新建空白工单
+  const createNew = useCallback(() => {
+    setPlanName("");
+    setDirty(false);
+  }, []);
+
   /**
    * name 未传 → 沿用当前工单名；显式传空串 → 让后端自动命名。
    */
@@ -66,5 +72,5 @@ export function usePlans() {
 
   const rename = useCallback((name: string) => { setPlanName(name); setDirty(true); }, []);
 
-  return { plans, planName, dirty, saving, markDirty, rename, reload, latest, load, save };
+  return { plans, planName, dirty, saving, markDirty, rename, reload, latest, load, createNew, save };
 }

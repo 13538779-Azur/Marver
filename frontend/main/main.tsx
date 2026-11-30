@@ -7,8 +7,6 @@ import { ToastProvider } from "@/widgets";
 import "./index.css";
 import { reportRuntime } from "@/services/serviceTrack";
 
-
-
 window.addEventListener("error", (e: any) => reportRuntime("window.error", e.error ?? e.message));
 window.addEventListener("unhandledrejection", (e: any) => reportRuntime("unhandledrejection", e.reason));
 
