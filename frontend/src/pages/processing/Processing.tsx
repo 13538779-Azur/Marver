@@ -6,14 +6,12 @@
 
 import { useState } from "react";
 import { useToast, RunButton, Dropdown } from "@/widgets";
-
 import { Page } from "@/containers/Page";
 import { RunningOutput } from "@/containers/RunningOutput";
 import { StockInput } from "@/components/StockInput";
-
-import { formatOutput } from "./format";
 import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";
+import { useRunTrace } from "./useRunTrace.tsx";
 
 export function Processing() {
   const [planName, setPlanName] = useState("");
@@ -22,6 +20,9 @@ export function Processing() {
   const { plans, loading, error } = usePlanList();
   const { running, trace, msg, run, stop } = useRun();
   const { showToast } = useToast();
+
+  // 👈 用 Hook 生成日志的 ReactNode（完美复用 MultiLineText 双引导线）
+  const traceNode = useRunTrace(trace);
 
   const universe = codes.length > 1 ? "group" : "singel";
 
@@ -34,18 +35,8 @@ export function Processing() {
     await run({ planName, codes, universe });
   };
 
-  const logs = trace.length
-    ? trace.map((s, i) => {
-      const head = `${i + 1}. ${s.func}  ${s.ms ?? 0}ms  ${s.status ?? ""}`;
-      const body = s.error
-        ? `   ⚠ ${s.error}`
-        : formatOutput(s.output || {}).map(l => `   ${l}`).join("\n");
-      return `${head}\n${body}`;
-    })
-    : [];
-
   return (
-      <Page
+    <Page
       page="Processing"
       className="h-screen"
       bar={{
@@ -76,15 +67,16 @@ export function Processing() {
         ),
       }}
     >
-
       {error && <div className="sans-note text-destructive">{error}</div>}
       {msg && <div className="sans-note text-destructive">{msg}</div>}
 
+      {/* 👈 用 children 插槽传入内容，彻底剥离外壳与内容 */}
       <RunningOutput
         title={`逐步中间结果 · ${planName || "-"}`}
-        logs={logs.length ? logs : ["尚未运行"]}
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
-      />
+      >
+        {traceNode}
+      </RunningOutput>
     </Page>
-    );
+  );
 }
