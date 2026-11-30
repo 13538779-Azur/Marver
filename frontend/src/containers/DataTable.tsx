@@ -19,14 +19,6 @@ export type DataRow = { id: string; cells: Record<string, ReactNode> };
 const HEAD = "h-10 flex items-center px-4 border-b border-border/50";
 const CELL = "h-11 flex items-center px-4 min-w-0 border-b border-border/40";
 
-function Token({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center rounded border border-border bg-foreground/10 px-2 py-0.5 font-mono text-xs">
-      {children}
-    </span>
-  );
-}
-
 export function DataTable({
   cols,
   rows,

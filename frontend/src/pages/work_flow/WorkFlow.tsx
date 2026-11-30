@@ -94,6 +94,12 @@ function WorkflowEditor() {
         onLoad={handleLoad}
         onSave={() => setSaveOpen(true)}
         onCheck={handleCheck}
+        onCreate={() => {
+          // 这里先占位。如果你点击后只想清空画布，就调 graph.reset()
+          // 但完整的逻辑应该调 usePlans 里的新建函数
+          graph.reset(); 
+          // plans.createNew() // 这个等会儿去 usePlans 里加
+        }}
       />
 
       {/* 画布区：侧栏的上下左右边界都取自这里 */}

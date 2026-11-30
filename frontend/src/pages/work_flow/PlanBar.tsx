@@ -1,9 +1,8 @@
 /**
  * PlanBar —— 顶栏操作条（纯显示）
- * 单行：左（选工单 + 紧邻的规模统计） / 右（存储工单 + 静态校验）
- * 按钮全部走标准件：存储 = Button(secondary)；校验 = RunButton。
+ * 单行：左（选工单 + 紧邻的规模统计） / 右（新建 + 存储 + 静态校验）
  */
-import { Save } from "lucide-react";
+import { Save, Plus } from "lucide-react"; // 👈 引入 Plus 图标
 
 import { Button, RunButton, Dropdown } from "@/widgets";
 
@@ -18,6 +17,7 @@ export function PlanBar({
   onLoad,
   onSave,
   onCheck,
+  onCreate, // 👈 新增：新建动作的回调
 }: {
   plans: string[];
   planName: string;
@@ -29,6 +29,7 @@ export function PlanBar({
   onLoad: (name: string) => void;
   onSave: () => void;
   onCheck: () => void;
+  onCreate: () => void; // 👈 新增类型
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
@@ -46,6 +47,15 @@ export function PlanBar({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        {/* 👈 新增：标准新建按钮 */}
+        <Button
+          variant="secondary"
+          icon={<Plus className="icon" />}
+          onClick={onCreate}
+        >
+          新建工单
+        </Button>
+
         <Button
           variant="secondary"
           icon={<Save className="icon" />}
