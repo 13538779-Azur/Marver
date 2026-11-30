@@ -19,7 +19,7 @@ export function Checkbox({ picked, onChange, label, disabled, className = "" }: 
         disabled={disabled}
       />
       <div className={`control ${picked ? "picked" : ""}`} aria-checked={picked}>
-        {picked && <Check className="icon" strokeWidth={3} />}
+        {picked && <Check className="w-(--icon) h-(--icon) shrink-0" strokeWidth={3} />}
       </div>
       {label && <span>{label}</span>}
     </label>

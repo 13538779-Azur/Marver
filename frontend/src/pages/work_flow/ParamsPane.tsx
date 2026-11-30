@@ -35,7 +35,7 @@ export function ParamsPane({
     >
       <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
         <div className="flex items-center gap-2 truncate">
-          <SlidersHorizontal className="icon text-primary shrink-0" />
+          <SlidersHorizontal className="w-(--icon) h-(--icon) text-primary shrink-0" />
           <span className="item-title truncate">{node ? `参数 · ${node.data?.label || node.id}` : "参数"}</span>
         </div>
         <button className="sans-note hover:text-foreground transition-colors" onClick={onClose}>关闭</button>

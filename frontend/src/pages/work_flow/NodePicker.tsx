@@ -21,7 +21,7 @@ export function NodePicker({
   return (
     <Panel placement="inline" className="w-64 h-full flex flex-col overflow-hidden">
       <div className="flex items-center gap-2 p-3 border-b border-border/50 shrink-0">
-        <Blocks className="icon text-primary" />
+        <Blocks className="w-(--icon) h-(--icon) shrink-0 text-primary" />
         <span className="item-title">可选节点</span>
       </div>
 
@@ -41,7 +41,7 @@ export function NodePicker({
             >
               <div className="flex items-center justify-between gap-2 w-full min-w-0">
                 <span className="text-xs font-bold text-foreground truncate">{n.display_name}</span>
-                {used ? <span className="sans-note shrink-0">已放</span> : <Plus className="icon text-muted-foreground shrink-0" />}
+                {used ? <span className="sans-note shrink-0">已放</span> : <Plus className="w-(--icon) h-(--icon) text-muted-foreground shrink-0" />}
               </div>
               <CodeTag>{n.key}</CodeTag>
             </div>

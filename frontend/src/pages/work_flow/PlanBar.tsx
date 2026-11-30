@@ -50,7 +50,7 @@ export function PlanBar({
         {/* 👈 新增：标准新建按钮 */}
         <Button
           variant="secondary"
-          icon={<Plus className="icon" />}
+          icon={<Plus className="w-(--icon) h-(--icon) shrink-0" />}
           onClick={onCreate}
         >
           新建工单
@@ -58,7 +58,7 @@ export function PlanBar({
 
         <Button
           variant="secondary"
-          icon={<Save className="icon" />}
+          icon={<Save className="w-(--icon) h-(--icon) shrink-0" />}
           disabled={saving}
           onClick={onSave}
         >

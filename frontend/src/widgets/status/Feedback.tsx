@@ -51,7 +51,7 @@ export function Feedback({
 
   return (
     <div className={`${baseStyle} ${color}`}>
-      <Icon className={`icon ${isSpinning ? "animate-spin" : ""}`} />
+      <Icon className={`w-(--icon) h-(--icon) shrink-0 ${isSpinning ? "animate-spin" : ""}`} />
       <span className="sans-note">{message || defaultText}</span>
     </div>
   );

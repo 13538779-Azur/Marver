@@ -45,14 +45,14 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
         className={`area area-under area-click mono-main w-full ${disabled ? "disabled" : ""}`}
       >
         <span>{value}</span>
-        <CalendarIcon className="icon" />
+        <CalendarIcon className="w-(--icon) h-(--icon) shrink-0" />
       </div>
       {isOpen && (
         <Panel placement="anchor" size="sm">
           <div className="flex items-center justify-between mb-2">
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="item item-cell hover"><ChevronLeft className="icon" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="item item-cell hover"><ChevronLeft className="w-(--icon) h-(--icon) shrink-0" /></button>
             <span className="sans-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="item item-cell hover"><ChevronRight className="icon" /></button>
+            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="item item-cell hover"><ChevronRight className="w-(--icon) h-(--icon) shrink-0" /></button>
           </div>
           <div className="grid grid-cols-5 gap-1">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}

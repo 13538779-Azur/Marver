@@ -5,7 +5,7 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: { curren
     <div className="w-[280px] shrink-0 border-r border-border/50 p-6 bg-muted/5">
       <div className="h-[44px] flex items-center mb-6 border-b border-border/50">
         <h2 className="text-xs font-bold flex items-center gap-2">
-          <Layers className="icon" /> 标准步骤
+          <Layers className="w-(--icon) h-(--icon) shrink-0" /> 标准步骤
         </h2>
       </div>
       <div className="space-y-6">
@@ -13,7 +13,7 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: { curren
           <div key={group.title} className="flex flex-col relative">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-4 flex justify-center shrink-0">
-                <Layers className="icon shrink-0" />
+                <Layers className="w-(--icon) h-(--icon) shrink-0" />
               </div>
               <span className="text-xs font-bold text-muted-foreground truncate">{group.title}</span>
             </div>
@@ -36,9 +36,9 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: { curren
                         <div 
                           key={cIdx} 
                           onClick={() => setCurrentNode(child.id)}
-                          className={`flex items-center gap-2 relative minh-2xs cursor-pointer group rounded-r-md transition-colors ${currentNode === child.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
+                          className={`flex items-center gap-2 relative minh-row cursor-pointer group rounded-r-md transition-colors ${currentNode === child.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                         >
-                          <div className="absolute tree-line-offset w-2 border-t border-border/30 top-1/2"></div>
+                          <div className="absolute -left-[9px] w-2 border-t border-border/30 top-1/2"></div>
                           <div className={`w-1 h-1 rounded-full shrink-0 ${currentNode === child.id ? "bg-primary" : "bg-muted-foreground/20"}`}></div>
                           <span className={`text-xs ${currentNode === child.id ? "text-primary font-semibold" : "text-muted-foreground/80 group-hover:text-foreground"}`}>{child.label}</span>
                         </div>

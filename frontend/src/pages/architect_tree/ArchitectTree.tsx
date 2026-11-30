@@ -134,9 +134,9 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
               ) : level === 0 ? (
                 <MarverLogo size={18} className="ml-0.5" />
               ) : isExpanded ? (
-                <FolderOpen className="icon shrink-0 text-fg-1" />
+                <FolderOpen className="w-(--icon) h-(--icon) shrink-0 text-fg-1" />
               ) : (
-                <Folder className="icon shrink-0 text-fg-1" />
+                <Folder className="w-(--icon) h-(--icon) shrink-0 text-fg-1" />
               )}
 
               <span className={`text-sm truncate ${problemRoot || problemGroup ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
@@ -167,7 +167,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
 
       {/* 悬停浮层：该文件自己的问题明细 */}
       {hasProblems && (
-        <Panel placement="anchor" pad="tight" className="hidden group-hover:block maxw-tooltip space-y-0.5">
+        <Panel placement="anchor" pad="tight" className="hidden group-hover:block max-w-[720px] space-y-0.5">
           {backendProblems.map((p, i) => (
             <div key={`c${i}`} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
           ))}

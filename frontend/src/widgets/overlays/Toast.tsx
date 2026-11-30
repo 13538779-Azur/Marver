@@ -28,7 +28,7 @@ export function Toast({ type, title, message, onClose }: ToastProps) {
     <div className="toast-anchor">
       <div className="toast-shell">
         <div className={`mt-0.5 shrink-0 toast-icon--${type}`}>
-          <Icon className="icon" />
+          <Icon className="w-(--icon) h-(--icon) shrink-0" />
         </div>
 
         <div className="flex flex-col gap-1 pr-6">
@@ -40,7 +40,7 @@ export function Toast({ type, title, message, onClose }: ToastProps) {
           variant="ghost"
           onClick={onClose}
           className="btn-icon absolute top-2 right-2"
-          icon={<X className="icon" />}
+          icon={<X className="w-(--icon) h-(--icon) shrink-0" />}
         />
       </div>
     </div>

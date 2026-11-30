@@ -141,7 +141,7 @@ export function RebuildTask({
           <h2 className="subtitle">{PAGES.AssetRebuild.words?.git}</h2>
           <div className="flex gap-2">
             <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
-            <Button type="button" variant="primary" icon={<GitCommit className="icon" />} onClick={onExecuteGit} disabled={executingGit}>
+            <Button type="button" variant="primary" icon={<GitCommit className="w-(--icon) h-(--icon) shrink-0" />} onClick={onExecuteGit} disabled={executingGit}>
               {executingGit ? "执行中..." : "执行 Git"}
             </Button>
           </div>

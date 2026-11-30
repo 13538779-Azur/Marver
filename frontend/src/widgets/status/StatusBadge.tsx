@@ -23,7 +23,7 @@ export function StatusBadge({
     <div className="flex flex-col gap-1 w-full">
       <div className="flex items-center justify-between gap-2 w-full">
         <div className="flex items-center gap-2 min-w-0">
-          <span className={`icon shrink-0 ${color}`}>{icon}</span>
+          <span className={`w-(--icon) h-(--icon) shrink-0 ${color}`}>{icon}</span>
           {reason && <span className="sans-note font-medium truncate">{reason}</span>}
         </div>
         <span className={`sans-note whitespace-nowrap shrink-0 ${color}`}>{label}</span>

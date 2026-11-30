@@ -3,7 +3,7 @@
  * 职责:与令牌链正交的全站通用基础规则;一律裸规则(不裹 @layer,dev/build 行为一致)
  * 真值依赖:main/index.css :root 颜色变量
  * 豁免: !important 仅用于压第三方(ReactFlow)内联默认样式,不得他用;
- * 豁免: 单次裸值(6px/3px/300ms/rgba 等)就地保留,不为单文件单次建令牌;
+ * 豁免: 单次裸值(6px/3px/300ms 等)就地保留,不为单文件单次建令牌;阴影/间距一律引立法层令牌
  * 豁免: 第三方/全局基底状态(::-webkit-scrollbar-thumb:hover)不迁 interactive.css。
  * 定位: 杂货铺 —— 无组件承载的全局杂项一律在此按「段」承载,不拆文件、不新建文件。
  * 段规范: 每段以「===== 段名 =====」样式起头,一段一件事;新增杂项只加段。
@@ -21,7 +21,6 @@
   50% { transform: translateX(200%); }
   100% { transform: translateX(-100%); }
 }
-
 
 /* ===== KaTeX 展示公式 ===== */
 .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
@@ -47,11 +46,11 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] { -moz-appearance: textfield; }
 
 /* ===== React Flow 暗黑主题深度适配(解决白色控件问题)===== */
-/* 注:!important 用于压过 React Flow 内联默认样式;rgba 阴影待令牌化任务统一处理 */
+/* 注:!important 仅用于压过 React Flow 内联默认样式 */
 .react-flow__controls {
   background-color: hsl(var(--card)) !important;
   border: var(--border-w) solid hsl(var(--border)) !important;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: var(--shadow-sm) !important;
   border-radius: calc(var(--radius) - 2px) !important;
   overflow: hidden;
 }
@@ -67,19 +66,6 @@ input[type="number"] { -moz-appearance: textfield; }
 /* 隐藏右下角的 "React Flow" 水印 */
 .react-flow__attribution { display: none !important; }
 
-/* ===== 图标 ===== */
-/* 图标尺寸唯一出口；颜色一律 currentColor 继承，禁止在图标上写 text-* */
-.icon { width: var(--icon); height: var(--icon); flex-shrink: 0; }
 
 
 
-
-/* 高度档（调用点不许自填像素） */
-:root {
-
-
-/* 细行档与结构性偏移 */
-:root {
-}
-
-/* 悬停明细浮层宽度 */
