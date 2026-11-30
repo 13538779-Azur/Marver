@@ -1,11 +1,11 @@
 /* panel.css —— 容器（Panel）唯一令牌与壳类
-   原则：值只在这里；组件只做装配，调用点不写色/尺寸/内外距。 */
+   原则：值只在这里；组件只做装配，调用点不写色/尺寸/内外距/定位。 */
 
 :root {
   --panel-bg: var(--card);
   --panel-border: var(--border);
   --panel-radius: var(--radius);
-  --panel-shadow: var(--shadow-md);   /* 别名引用，真值已上收 */
+  --panel-shadow: var(--shadow-md);
   --panel-pad: 0.75rem;
   --panel-pad-tight: 0.25rem;
   --panel-w-sm: 13.75rem;
@@ -14,43 +14,89 @@
   --panel-w-rail: 3rem;
   --panel-scrim: hsl(var(--background) / .7);
   --panel-z: 50;
+  --panel-h-scroll: 28rem;
 }
 
-/* 壳：底色 / 边框 / 圆角 / 阴影 —— 唯一一档 */
+/* ==================== 1. 基础壳（只负责皮肤） ==================== */
 .panel-shell {
   background: hsl(var(--panel-bg));
   border: var(--border-w) solid hsl(var(--panel-border));
   border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow);
+  position: relative; /* 确保内部 z-index 能正常层叠 */
 }
 
-/* 内距：两档 */
+/* 内距 */
 .panel-shell--pad { padding: var(--panel-pad); }
 .panel-shell--tight { padding: var(--panel-pad-tight); }
 
-/* 宽：四档 */
+/* 宽（如果外层没有指定宽度，这里提供标准档位） */
 .panel-shell--sm { width: var(--panel-w-sm); }
 .panel-shell--md { width: var(--panel-w-md); }
 .panel-shell--lg { width: var(--panel-w-lg); }
 .panel-shell--rail { width: var(--panel-w-rail); }
 
-/* 遮罩：唯一的遮罩形 */
-.panel-scrim {
+/* 滚动块 */
+.panel-h-scroll { height: var(--panel-h-scroll); }
+
+/* ==================== 2. 落位系统（Placement） ==================== */
+
+/* 2.1 inline —— 文档流内嵌（如左侧节点池） */
+.panel-placement--inline {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+/* 2.2 anchor —— 锚点相对定位（如下拉菜单、右键菜单） */
+.panel-placement--anchor {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: var(--panel-z);
+}
+
+/* 2.3 center —— 全屏居中（如确认弹窗、校验结果） */
+.panel-placement--center {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: var(--panel-z);
+}
+
+/* 2.4 side —— 侧边贴边（如抽屉、参数面板） */
+.panel-placement--side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: var(--panel-z);
+  transition: width 200ms ease-out; /* 展开/收起动画 */
+}
+
+.panel-side--left { left: 0; }
+.panel-side--right { right: 0; }
+
+/* 2.5 floating —— 屏幕任意位置悬浮（自由拖拽） */
+.panel-placement--floating {
+  position: fixed;
+  z-index: var(--panel-z);
+}
+
+/* ==================== 3. 遮罩系统（Scrim） ==================== */
+
+/* 全屏遮罩（给 center 用） */
+.panel-scrim--fixed {
+  position: fixed;
+  inset: 0;
+  background: var(--panel-scrim);
+  z-index: calc(var(--panel-z) - 10);
+}
+
+/* 绝对定位遮罩（给 side 用，限制在父容器内） */
+.panel-scrim--absolute {
   position: absolute;
   inset: 0;
   background: var(--panel-scrim);
-  z-index: calc(var(--panel-z) - 1);
-}
-
-/* side 形态：展开/收起只动宽度，不重设色值 */
-.panel-shell--side {
-  transition: width 200ms ease-out;
-}
-
-/* 纵向滚动块固定高度（运行输出这类） */
-:root {
-  --panel-h-scroll: 28rem;
-}
-.panel-h-scroll {
-  height: var(--panel-h-scroll);
+  z-index: calc(var(--panel-z) - 10);
 }
