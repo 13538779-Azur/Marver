@@ -1,0 +1,26 @@
+/**
+ * height.css — 容器高度档
+ * 职责: min-height 容器档位的唯一立法处（壳类出口，调用点禁止自填像素）
+ * 真值依赖: index.css :root 的 --row（行基线 1.75rem）
+ * 边界: 文字规格归 typography(--text-*)，图标归 --icon，行基线归 --row；
+ *       业务专属尺寸(编辑器 17.75rem 等)不进档，随业务域
+ * 基准: 根字号 16px，全档以 rem 立法，与 --row 同基
+ */
+:root {
+  --h-xs: 1.5rem;   /* 24px */
+  --h-sm: 2rem;     /* 32px */
+  --h-md: 2.25rem;  /* 36px */
+  --h-lg: 2.5rem;   /* 40px */
+  --h-xl: 5rem;     /* 80px */
+  --h-2xl: 12.5rem; /* 200px */
+  --h-3xl: 22.5rem; /* 360px */
+}
+.minh-xs { min-height: var(--h-xs); }
+.minh-sm { min-height: var(--h-sm); }
+.minh-md { min-height: var(--h-md); }
+.minh-lg { min-height: var(--h-lg); }
+.minh-xl { min-height: var(--h-xl); }
+.minh-2xl { min-height: var(--h-2xl); }
+.minh-3xl { min-height: var(--h-3xl); }
+/* 行基线档：与 --row 同值，不再重复立法（--h-2xs 已裁撤） */
+.minh-row { min-height: var(--row); }
