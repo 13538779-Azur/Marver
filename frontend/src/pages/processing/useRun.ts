@@ -4,16 +4,15 @@
  * 支持中止（AbortController），因此可以安全地驱动 RunButton 的 running 态。
  */
 import { useCallback, useRef, useState } from "react";
-
 import { runPlan } from "@/services/serviceWorkFlow";
 
 export type TraceStep = {
   func: string;
-  slot?: string;
-  ms?: number;
-  status?: string;
-  output?: Record<string, any>;
+  status: "ok" | "fail";  // 👈 严格约束，因为后端 runner 只会返回这两种
+  ms: number;
   error?: string;
+  emit?: string[];
+  output?: any;           // output 的结构是动态的，这个确实可以用 any 或 unknown
 };
 
 export function useRun() {

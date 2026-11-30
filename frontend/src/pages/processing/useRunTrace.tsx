@@ -6,16 +6,12 @@ import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
 import { CodeTag } from "@/widgets";
 
-export type TraceItem = {
-  func: string;
-  output: any;
-  emit: string[];
-  status: "ok" | "fail";
-  ms: number;
-  error?: string;
-};
+// 👈 从数据源头引入严格类型，彻底消灭 any
+import type { TraceStep } from "./useRun";
+// 👈 顺手引入输出格式化工具，让 detail 看起来更易读
+import { formatOutput } from "./format";
 
-export function useRunTrace(trace: TraceItem[]): ReactNode {
+export function useRunTrace(trace: TraceStep[]): ReactNode {
   if (!trace || trace.length === 0) {
     return <div className="text-sm text-muted-foreground">尚未运行</div>;
   }
@@ -24,6 +20,9 @@ export function useRunTrace(trace: TraceItem[]): ReactNode {
     <MultiLineTextArea>
       {trace.map((item, idx) => {
         const isFail = item.status === "fail";
+        // 用 format.ts 里的工具把 JSON 变成易读的多行文本
+        const formattedOutput = item.output ? formatOutput(item.output).join("\n") : "无输出";
+
         return (
           <MultiLineText
             key={idx}
@@ -31,7 +30,7 @@ export function useRunTrace(trace: TraceItem[]): ReactNode {
               <div className="flex items-center gap-2">
                 <span className="item-title text-fg-2">{item.func}</span>
                 <span className={`sans-note ${isFail ? "text-danger" : "text-success"}`}>
-                  {item.status === "ok" ? "成功" : "失败"}
+                  {isFail ? "失败" : "成功"}
                 </span>
                 <span className="mono-faint">{item.ms}ms</span>
               </div>
@@ -49,8 +48,8 @@ export function useRunTrace(trace: TraceItem[]): ReactNode {
               )
             }
             detail={
-              <div className="bg-muted/10 p-2 rounded border border-border/40 font-mono text-xs overflow-auto max-h-48">
-                <pre>{JSON.stringify(item.output, null, 2)}</pre>
+              <div className="bg-muted/10 p-2 rounded border border-border/40 font-mono text-xs whitespace-pre-wrap leading-relaxed">
+                {isFail ? `Error: ${item.error}` : formattedOutput}
               </div>
             }
           />
