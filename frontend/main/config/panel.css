@@ -6,12 +6,12 @@
   --panel-border: var(--border);
   --panel-radius: var(--radius);
   --panel-shadow: 0 10px 30px -12px hsl(var(--background) / .9);
-  --panel-pad: 12px;
-  --panel-pad-tight: 4px;
-  --panel-w-sm: 220px;
-  --panel-w-md: 320px;
-  --panel-w-lg: 420px;
-  --panel-w-rail: 48px;
+  --panel-pad: 0.75rem;
+  --panel-pad-tight: 0.25rem;
+  --panel-w-sm: 13.75rem;
+  --panel-w-md: 20rem;
+  --panel-w-lg: 26.25rem;
+  --panel-w-rail: 3rem;
   --panel-scrim: hsl(var(--background) / .7);
   --panel-z: 50;
 }
@@ -49,7 +49,7 @@
 
 /* 纵向滚动块固定高度（运行输出这类） */
 :root {
-  --panel-h-scroll: 450px;
+  --panel-h-scroll: 28rem;
 }
 .panel-h-scroll {
   height: var(--panel-h-scroll);
