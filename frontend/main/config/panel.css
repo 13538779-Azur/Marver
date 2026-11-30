@@ -13,7 +13,7 @@
   --panel-w-lg: 26.25rem;
   --panel-w-rail: 3rem;
   --panel-scrim: hsl(var(--background) / .7);
-  --panel-z: 50;
+  --panel-z: 1000;
   --panel-h-scroll: 28rem;
 }
 

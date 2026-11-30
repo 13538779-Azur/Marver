@@ -1,8 +1,10 @@
 /**
  * containers/Panel.tsx —— 容器唯一实现（壳 + 落位 + 遮罩）
- * 只做装配：色/尺寸/内距/定位全部来自 main/config/panel.css
+ * 核心逻辑：仅 center 模式强制传送到 body，避免被画布遮挡；
+ * anchor 和 side 保持原位，避免破坏相对定位和外部点击关闭逻辑。
  */
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export type PanelPlacement = "anchor" | "center" | "side" | "inline" | "floating";
 
@@ -15,7 +17,6 @@ export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   scrim?: boolean;
   open?: boolean;
   onScrimClick?: () => void;
-  /** anchor 用：宽度跟触发点等宽（下拉默认） */
   width?: "auto" | "trigger" | "full";
   style?: CSSProperties;
   children: ReactNode;
@@ -41,7 +42,6 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
 ) {
   if (!open) return null;
 
-  // 1. 拼接外壳的皮肤（底色、圆角、宽、内距）
   const shellClass = [
     "panel-shell",
     collapsed ? "panel-shell--rail" : size !== "auto" ? `panel-shell--${size}` : "w-full",
@@ -49,18 +49,13 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
     className,
   ].filter(Boolean).join(" ");
 
-  // 2. 拼接定位类名
   const placementClass = `panel-placement--${placement}`;
-  
-  // 3. 拼接侧边左右类名
   const sideClass = placement === "side" ? `panel-side--${side}` : "";
-
-  // 4. 拼接遮罩类名
   const scrimClass = scrim 
     ? (placement === "center" ? "panel-scrim--fixed" : "panel-scrim--absolute") 
     : "";
 
-  return (
+  const content = (
     <div className={[placementClass, sideClass].filter(Boolean).join(" ")} style={{ zIndex: placement === "inline" ? "auto" : "var(--panel-z)", ...style }}>
       {scrim && (
         <div className={scrimClass} onClick={onScrimClick} aria-hidden />
@@ -75,4 +70,13 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
       </div>
     </div>
   );
+
+  // 👈 只有居中的全屏弹窗，才强制传送到 body 解决遮挡
+  if (placement === "center") {
+    if (typeof document === "undefined") return null;
+    return createPortal(content, document.body);
+  }
+
+  // 其余的 anchor（下拉、右键）和 side（侧栏）老老实实待在原地
+  return content;
 });

@@ -33,7 +33,8 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
   }, []);
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    // 👈 加 z-[60]，只要它比画布的层级高，下拉菜单就不会被盖住
+    <div ref={containerRef} className={`relative z-[60] ${className}`}>
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
         className={`area area-box area-click ${disabled ? "disabled" : ""}`}
