@@ -7,7 +7,7 @@
  */
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
-  height: var(--row); min-width: 80px; padding: 0 12px; gap: 6px;
+  height: var(--row); min-width: 5rem; padding: 0 0.75rem; gap: var(--gap-inline);
   font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--fw-normal);
   border-radius: var(--radius);
   white-space: nowrap; cursor: pointer;
