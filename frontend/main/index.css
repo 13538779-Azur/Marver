@@ -59,7 +59,7 @@
   --fw-normal: 400;
   /* ===== 字体族 ===== */
   --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   /* ===== 圆角 ===== */
   --radius: 0.5rem;
   --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
@@ -84,4 +84,5 @@
   --chart-compare-b: 43 96% 58%;
 }
 * { @apply border-border; }
-body { @apply bg-background text-foreground; }
+body { @apply bg-background text-foreground font-sans; }
+

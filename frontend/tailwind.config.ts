@@ -66,9 +66,8 @@ export default {
       },
       // ===== 字体令牌 =====
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        serif: ["Georgia", "Songti SC", "Noto Serif SC", "serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["var(--font-sans)"],
+        mono: ["var(--font-mono)"],
       },
       // ===== 圆角令牌 =====
       borderRadius: {
