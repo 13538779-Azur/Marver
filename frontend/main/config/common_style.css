@@ -71,77 +71,8 @@ input[type="number"] { -moz-appearance: textfield; }
 /* 图标尺寸唯一出口；颜色一律 currentColor 继承，禁止在图标上写 text-* */
 .icon { width: var(--icon); height: var(--icon); flex-shrink: 0; }
 
-/* ===== Markdown 行内编辑器 ===== */
-/* 行距与条纹由同一变量驱动，避免手写 line-height 与字号不匹配 */
-.md-area {
-  --md-lh: var(--row);
-  line-height: var(--md-lh);
-  resize: none;
-  outline: none;
-  background-image: repeating-linear-gradient(
-    transparent,
-    transparent calc(var(--md-lh) - 1px),
-    hsl(var(--border) / .5) calc(var(--md-lh) - 1px),
-    hsl(var(--border) / .5) var(--md-lh)
-  );
-  background-attachment: local;
-  background-origin: content-box;
-}
-.md-row { min-height: var(--row); }
 
-/* ===== 勾选与开关控件 ===== */
-/* 只管形与固有值；勾选态视觉归 interactive.css 的 .picked 一族，由 widget 挂类 */
-.control {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: var(--icon); height: var(--icon); flex-shrink: 0;
-  border: var(--border-w) solid hsl(var(--border));
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  color: hsl(var(--fg-1));
-  transition: border-color .15s, background-color .15s, color .15s;
-}
-.control svg { width: calc(var(--icon) * .75); height: calc(var(--icon) * .75); }
-.control-round { border-radius: 50%; }
-.control-dot { width: 8px; height: 8px; border-radius: 50%; background-color: currentColor; }
 
-.switch {
-  position: relative; display: inline-flex; align-items: center;
-  width: 36px; height: 20px; flex-shrink: 0; padding: 0;
-  border: var(--border-w) solid hsl(var(--border));
-  border-radius: 9999px;
-  background-color: hsl(var(--card));
-  transition: background-color .2s, border-color .2s;
-}
-.switch-thumb {
-  width: 14px; height: 14px; border-radius: 50%;
-  background-color: hsl(var(--fg-1));
-  transform: translateX(var(--switch-shift));
-  transition: transform .2s;
-}
-
-/* ===== 输入与触发器 ===== */
-/* 裸层:优先于 @layer components;同一元素禁止同时挂 .area-* 与状态族(.picked/.disabled) */
-.area {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  height: var(--row);
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-  transition: border-color .15s, background-color .15s;
-}
-.area-box { border: var(--border-w) solid hsl(var(--border)); }
-.area-under { border-bottom: var(--border-w) solid hsl(var(--border)); border-radius: 0; }
-.area-region { height: auto; min-height: var(--row); padding: 6px 8px; align-items: flex-start; resize: vertical; }
-.area-click { cursor: pointer; }
-.area::placeholder { color: hsl(var(--fg-2)); }
-
-/* ===== 卡片槽位 ===== */
-/* 容器常驻形（圆角 + 基线文字色）；无 Card 组件承载，暂寄杂货铺 */
-.card-slot { border-radius: var(--radius); color: hsl(var(--fg-2)); }
 
 /* 高度档（调用点不许自填像素） */
 :root {
@@ -152,7 +83,6 @@ input[type="number"] { -moz-appearance: textfield; }
   --h-xl: 80px;
   --h-2xl: 200px;
   --h-3xl: 360px;
-  --w-axis: 340px;
 }
 .minh-xs  { min-height: var(--h-xs); }
 .minh-sm  { min-height: var(--h-sm); }
@@ -161,26 +91,13 @@ input[type="number"] { -moz-appearance: textfield; }
 .minh-xl  { min-height: var(--h-xl); }
 .minh-2xl { min-height: var(--h-2xl); }
 .minh-3xl { min-height: var(--h-3xl); }
-.maxw-axis { max-width: var(--w-axis); }
 
-/* 卡片槽位内距（调用点不许自补 px/py） */
-:root {
-  --card-slot-pad: 8px;
-  --card-slot-pad-tight: 6px;
-}
-.card-slot--pad { padding: var(--card-slot-pad); }
-.card-slot--tight { padding: var(--card-slot-pad-tight) var(--card-slot-pad); }
 
 /* 细行档与结构性偏移 */
 :root {
   --h-2xs: 28px;
   --off-tree: 9px;
-  --h-md-editor: 284px;
 }
-.minh-2xs { min-height: var(--h-2xs); }
-.tree-line-offset { left: calc(var(--off-tree) * -1); }
-.minh-md-editor { min-height: var(--h-md-editor); }
 
 /* 悬停明细浮层宽度 */
 :root { --w-tooltip: 720px; }
-.maxw-tooltip { max-width: var(--w-tooltip); }
