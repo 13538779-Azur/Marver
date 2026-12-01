@@ -18,17 +18,17 @@ def _anchor_d0(context, params):
     df = df.reset_index(drop=True)
     end_pos = len(df) - 1
 
-    segment1_days = params["segment_days"]["segment1_days"]
-    segment2_days = params["segment_days"]["segment2_days"]
-    bin_size_days = params["bin_size_days"]["bin_size_days"]
+    recent_days = int(params.get("recent_days", 180))
+    prior_days = int(params.get("prior_days", 60))
+    bin_size_days = int(params.get("bin_size_days", 20))
 
-    # 区间1：近 segment1_days 天
-    seg1 = df.iloc[max(0, end_pos - (segment1_days - 1)): end_pos + 1]
+    # 区间1：近 recent_days 天
+    seg1 = df.iloc[max(0, end_pos - (recent_days - 1)): end_pos + 1]
     idx1 = seg1['low'].idxmin()
     val1 = float(df.loc[idx1, 'low'])
 
-    # 区间2：再往前 segment2_days 天
-    seg2 = df.iloc[max(0, end_pos - (segment1_days + segment2_days - 1)): end_pos - (segment1_days - 1)]
+    # 区间2：再往前 prior_days 天
+    seg2 = df.iloc[max(0, end_pos - (recent_days + prior_days - 1)): end_pos - (recent_days - 1)]
     if seg2.empty:
         return {}
     idx2 = seg2['low'].idxmin()
@@ -54,8 +54,9 @@ _anchor_d0.__contract__ = {
     "status": "draft",
     "guard": "empty",
     "params": {
-        "segment_days": "segment1_days / segment2_days 两段长度",
-        "bin_size_days": "统计分箱天数",
+        "recent_days": {"type": "number", "default": 180, "desc": "近期段窗口"},
+        "prior_days": {"type": "number", "default": 60, "desc": "更早段窗口"},
+        "bin_size_days": {"type": "number", "default": 20, "desc": "统计分箱天数"},
     },
     "emit": ["d0_idx", "d0_date", "d0_close", "d0_ma60", "d0_dist_end", "find_d0_stats"],
     "depend_on": ["_bin_range"],

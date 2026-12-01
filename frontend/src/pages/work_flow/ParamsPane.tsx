@@ -77,15 +77,15 @@ export function ParamsPane({
                     <label key={f.key} className="flex flex-col gap-1">
                       <span className="sans-note">{f.key}</span>
                       {isNum ? (
-                        <Num value={shown} placeholder="" onChange={(v: any) => {
-                          const s = typeof v === "string" ? v : v?.target?.value;
-                          onChange(f.key, s === "" || s == null ? "" : Number(s));
-                        }} />
+                        <Num
+                          value={shown === "" || shown == null ? null : Number(shown)}
+                          onChange={(v: any) => onChange(f.key, v)}
+                        />
                       ) : (
-                        <Txt value={shown} onChange={(v: any) => {
-                          const s = typeof v === "string" ? v : v?.target?.value;
-                          onChange(f.key, s);
-                        }} placeholder="" />
+                        <Txt
+                          value={shown == null ? "" : String(shown)}
+                          onChange={(v: any) => onChange(f.key, v)}
+                        />
                       )}
                       {f.desc && <span className="sans-note">{f.desc}</span>}
                     </label>

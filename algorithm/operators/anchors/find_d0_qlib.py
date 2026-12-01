@@ -12,7 +12,7 @@ def _anchor_d0_qlib(context, params):
         return {}
 
     # ==================== 1. 截断近期数据 ====================
-    exclude_days = params.get("exclude_days", 30)
+    exclude_days = int(params.get("recent_days", 180))
     if len(df) <= exclude_days:
         return {}  # 数据太短，不足 30 天，直接放弃
 
@@ -20,24 +20,14 @@ def _anchor_d0_qlib(context, params):
     df_cut = df.iloc[:-exclude_days].reset_index(drop=True)
     end_pos = len(df_cut) - 1
 
-    # ==================== 2. 沿用标准双窗口找极值 ====================
-    segment1_days = params["segment_days"]["segment1_days"]
-    segment2_days = params["segment_days"]["segment2_days"]
-    bin_size_days = params["bin_size_days"]["bin_size_days"]
+    # ==================== 2. 单窗口找极值 ====================
+    window_days = int(params.get("prior_days", 60))
+    bin_size_days = int(params.get("bin_size_days", 20))
 
-    # 区间1：近期段
-    seg1 = df_cut.iloc[max(0, end_pos - (segment1_days - 1)): end_pos + 1]
-    idx1 = seg1['low'].idxmin()
-    val1 = float(df_cut.loc[idx1, 'low'])
-
-    # 区间2：更早的段
-    seg2 = df_cut.iloc[max(0, end_pos - (segment1_days + segment2_days - 1)): end_pos - (segment1_days - 1)]
-    if seg2.empty:
+    seg = df_cut.iloc[max(0, end_pos - (window_days - 1)): end_pos + 1]
+    if seg.empty:
         return {}
-    idx2 = seg2['low'].idxmin()
-    val2 = float(df_cut.loc[idx2, 'low'])
-
-    final_idx = idx2 if val2 <= val1 else idx1
+    final_idx = seg['low'].idxmin()
 
     # ==================== 3. 计算距离并输出 ====================
     # 注意：这里的 dist_end 是相对于“原始数据末尾”的距离，方便和实盘版本在同一个时间维度对比
@@ -59,9 +49,9 @@ _anchor_d0_qlib.__contract__ = {
     "status": "draft",
     "guard": "empty",
     "params": {
-        "segment_days": "segment1_days / segment2_days 两段长度",
-        "bin_size_days": "统计分箱天数",
-        "exclude_days": "排除近期的天数（默认30天）"
+        "recent_days": {"type": "number", "default": 180, "desc": "排除近期天数（本算法）"},
+        "prior_days": {"type": "number", "default": 60, "desc": "单窗口长度"},
+        "bin_size_days": {"type": "number", "default": 20, "desc": "统计分箱天数"}
     },
     "emit": [
         "d0_qlib_idx", 

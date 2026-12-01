@@ -121,6 +121,21 @@ def plan_name(last_file: str, run_id: str | None = None) -> str:
     return _default_work_plan(last_file)
 
 
+def _plan_signature(nodes, edges) -> str:
+    """工单内容签名：节点身份/类型/参数 + 连线；位置与选中态不参与。"""
+    ns = []
+    for n in (nodes or []):
+        d = n.get("data") or {}
+        ns.append([
+            n.get("id"),
+            d.get("type") or n.get("type"),
+            d.get("params") or n.get("params") or {},
+        ])
+    es = sorted([[e.get("source"), e.get("target")] for e in (edges or [])])
+    return json.dumps([sorted(ns, key=lambda x: str(x[0])), es],
+                      ensure_ascii=False, sort_keys=True)
+
+
 # ═══ 工单图纸（work_plan.jsonl） ═══
 def save_plan(payload, name: str = "", last_file: str = "",
               run_id: str | None = None, description: str = "") -> dict:
@@ -139,6 +154,15 @@ def save_plan(payload, name: str = "", last_file: str = "",
         "created_at": _clock(),
         "status": "active",
     }
+    # 内容未变（节点/参数/连线都一样）→ 不新增版本，直接复用
+    prev = _latest_by_work_plan().get(wp)
+    if prev and _plan_signature(prev.get("nodes"), prev.get("edges")) == \
+            _plan_signature(row.get("nodes"), row.get("edges")):
+        return {"work_plan": wp,
+                "work_plan_stamp": prev.get("work_plan_stamp"),
+                "plan_name": wp, "path": WORK_PLAN_FILE,
+                "unchanged": True}
+
     _append_jsonl(WORK_PLAN_FILE, row)
     return {"work_plan": wp, "work_plan_stamp": st,
             "plan_name": wp, "path": WORK_PLAN_FILE}
