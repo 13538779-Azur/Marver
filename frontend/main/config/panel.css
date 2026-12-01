@@ -46,6 +46,8 @@
   position: relative;
   display: block;
   width: 100%;
+  height: 100%;      /* 让内部 .panel-shell 的 h-full 能生效 */
+  min-height: 0;
 }
 
 /* 2.2 anchor —— 锚点相对定位（如下拉菜单、右键菜单） */

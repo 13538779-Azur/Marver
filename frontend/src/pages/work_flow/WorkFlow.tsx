@@ -92,7 +92,7 @@ function WorkflowEditor() {
       {/* 核心布局区：增加 overflow-hidden 防止撑开页面，min-h-0 确保 flex-1 子元素能正确收缩 */}
       <div className="flex flex-1 min-h-0 gap-4">
         {/* 左侧：定宽包裹，防止 Panel inline 撑满 */}
-        <div className="w-64 shrink-0">
+        <div className="w-64 shrink-0 h-full min-h-0 flex flex-col">
           <NodePicker
             nodes={lib.nodes}
             loading={lib.loading}
