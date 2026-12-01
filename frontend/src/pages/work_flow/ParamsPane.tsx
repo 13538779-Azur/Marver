@@ -1,6 +1,8 @@
 import { SlidersHorizontal } from "lucide-react";
 import { CodeTag, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
+import { useToast } from "@/widgets";
+import { saveOpsParams } from "@/services/serviceWorkFlow";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 
 const Num = NumberInput as any;
@@ -19,7 +21,22 @@ export function ParamsPane({
   onChange: (key: string, value: any) => void;
   onClose: () => void;
 }) {
+  const { showToast } = useToast();
   const params = (node?.data?.params || {}) as Record<string, any>;
+  const operator = meta?.file
+    ? String(meta.file).replace(/\.py$/, "")
+    : String(node?.data?.type || "").replace(/^_+/, "");
+  const slot = meta?.slot || "";
+
+  const handleSave = async () => {
+    if (!operator) return;
+    try {
+      const r = await saveOpsParams(operator, slot, params);
+      showToast({ type: "done", title: "参数已保存", message: r.ops_params_stamp || operator });
+    } catch (e: any) {
+      showToast({ type: "failed", title: "保存失败", message: e?.message || "未知错误" });
+    }
+  };
 
   return (
     // 👈 恢复标准弹出模式：side 右侧弹出，带遮罩，默认宽度
@@ -44,7 +61,7 @@ export function ParamsPane({
         {!node ? null : (
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
-              <CodeTag>{node.data?.type || node.id}</CodeTag>
+              <CodeTag>{operator || node.data?.type || node.id}</CodeTag>
               {meta?.slot && <span className="sans-note">{meta.slot}</span>}
             </div>
 
@@ -60,7 +77,7 @@ export function ParamsPane({
                     <label key={f.key} className="flex flex-col gap-1">
                       <span className="sans-note">{f.key}</span>
                       {isNum ? (
-                        <Num value={shown} onChange={(v: any) => {
+                        <Num value={shown} placeholder="" onChange={(v: any) => {
                           const s = typeof v === "string" ? v : v?.target?.value;
                           onChange(f.key, s === "" || s == null ? "" : Number(s));
                         }} />
@@ -68,16 +85,22 @@ export function ParamsPane({
                         <Txt value={shown} onChange={(v: any) => {
                           const s = typeof v === "string" ? v : v?.target?.value;
                           onChange(f.key, s);
-                        }} placeholder={f.desc || ""} />
+                        }} placeholder="" />
                       )}
-                      {(f.desc || f.default != null) && (
-                        <span className="sans-note">{f.desc}{f.default != null ? ` · 默认 ${String(f.default)}` : ""}</span>
-                      )}
+                      {f.desc && <span className="sans-note">{f.desc}</span>}
                     </label>
                   );
                 })}
               </div>
             )}
+
+            <button
+              onClick={handleSave}
+              disabled={!operator}
+              className="h-8 rounded-md bg-primary text-primary-foreground sans-note hover:opacity-90 transition-opacity disabled:opacity-40"
+            >
+              保存参数
+            </button>
 
             {(meta?.emit?.length || meta?.depend_on?.length) ? (
               <div className="flex flex-col gap-2 pt-2 border-t border-border/50">

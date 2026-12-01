@@ -276,9 +276,16 @@ def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
 
     bindings = snap.get("bindings")
     if not bindings:
-        bindings = [{"operator": s["operator"], "func": s.get("func"),
-                     "slot": "", "ops_params_stamp": None}
-                    for s in steps_norm]
+        bindings = []
+        for st_row in steps_norm:
+            op = st_row["operator"]
+            hit = load_ops_params(op, "") or {}
+            bindings.append({
+                "operator": op,
+                "func": st_row.get("func"),
+                "slot": hit.get("slot", ""),
+                "ops_params_stamp": hit.get("ops_params_stamp"),
+            })
 
     wp_stamp = snap.get("work_plan_stamp")
     if not wp_stamp:
@@ -294,7 +301,7 @@ def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
         "started_at": snap.get("started_at"),
         "finished_at": snap.get("finished_at"),
         "status": _normalize_status(snap.get("status")),
-        "failed_node": snap.get("failed_node") or snap.get("failed_at"),
+        "failed_node": _op(snap.get("failed_node") or snap.get("failed_at")) or None,
         "universe": snap.get("universe"),
         "codes": snap.get("codes"),
         "bindings": bindings,

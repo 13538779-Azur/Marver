@@ -14,7 +14,7 @@ export function IconButton({
 }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} title={title}
-      className="item-cell area-click minh-lg flex items-center justify-center disabled:opacity-50">
+      className="btn btn-ghost hover active focus btn-icon disabled:opacity-50">
       {children}
     </button>
   );

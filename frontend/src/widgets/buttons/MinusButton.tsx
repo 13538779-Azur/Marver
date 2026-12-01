@@ -1,25 +1,17 @@
 import { Minus } from "lucide-react";
-import { Button } from "./Button";
+import { IconButton } from "./IconButton";
 
-/** 删除：正方形纯图标（-），无文字、无边框 */
+/** 移除：IconButton 语义封装（−），无文字纯图标方形 */
 export function MinusButton({
-  onClick,
-  disabled,
-  title = "移除",
+  onClick, disabled, title = "移除",
 }: {
   onClick: () => void;
   disabled?: boolean;
   title?: string;
 }) {
   return (
-    <Button
-      variant="ghost"
-      onClick={onClick}
-      disabled={disabled}
-      icon={<Minus />}
-      title={title}
-      aria-label={title}
-      className="btn-icon"
-    />
+    <IconButton onClick={onClick} disabled={disabled} title={title}>
+      <Minus />
+    </IconButton>
   );
 }

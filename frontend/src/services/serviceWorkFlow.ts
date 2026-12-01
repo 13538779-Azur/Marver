@@ -58,6 +58,19 @@ export async function savePlan(name: string, nodes: any[], edges: any[]): Promis
 }
 
 /** check 不因 status=fail 抛错：问题清单本身就是结果 */
+/** 算子参数保存：一次点击 = 一个版本戳（ops_params_stamp） */
+export async function saveOpsParams(
+  operator: string,
+  slot: string,
+  payload: any,
+): Promise<{ ops_params_stamp: string }> {
+  const d = await request<any>("/api/workflow/params", {
+    method: "POST",
+    body: { func: operator, slot, payload },
+  });
+  return { ops_params_stamp: d.ops_params_stamp ?? d.data?.ops_params_stamp };
+}
+
 export async function checkPlan(nodes: any[], edges: any[]): Promise<CheckReportData> {
   return request<CheckReportData>("/api/workflow/check", {
     method: "POST",

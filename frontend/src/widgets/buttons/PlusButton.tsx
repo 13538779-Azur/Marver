@@ -1,29 +1,17 @@
 import { Plus } from "lucide-react";
-import { Button } from "./Button";
+import { IconButton } from "./IconButton";
 
-/** 新增：无文字时是正方形纯图标（+），传 text 时变带文字的胶囊 */
+/** 新增：IconButton 语义封装（+），无文字纯图标方形 */
 export function PlusButton({
-  onClick,
-  disabled,
-  text,
-  title = "新增",
+  onClick, disabled, title = "新增",
 }: {
   onClick: () => void;
   disabled?: boolean;
-  text?: string;
   title?: string;
 }) {
   return (
-    <Button
-      variant="ghost"
-      onClick={onClick}
-      disabled={disabled}
-      icon={<Plus />}
-      title={text ? undefined : title}
-      aria-label={title}
-      className={text ? "" : "btn-icon"}
-    >
-      {text}
-    </Button>
+    <IconButton onClick={onClick} disabled={disabled} title={title}>
+      <Plus />
+    </IconButton>
   );
 }

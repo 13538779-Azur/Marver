@@ -40,24 +40,24 @@ function flattenParams(p: any): ParamField[] {
         required: v.required ?? (d === null),
       };
     }
-    return {
-      key,
-      type: typeof v === "number" ? "number" : "text",
-      default: v ?? null,
-      desc: "",
-      required: v == null,
-    };
+    // 纯值写法：数字=默认值；字符串=说明文字（不作为默认值）
+    if (typeof v === "number") {
+      return { key, type: "number", default: v, desc: "", required: false };
+    }
+    return { key, type: "text", default: null, desc: v == null ? "" : String(v), required: false };
   });
 }
 
 function normalize(n: any): NodeMeta {
   const c = n.contract || {};
+  const path = String(n.path || "");
+  const file = n.file || (path ? path.split("/").pop() || "" : "");
   return {
     key: n.key ?? n.func ?? n.id,
     display_name: n.display_name ?? c.display_name ?? n.func ?? n.id,
     slot: n.slot ?? c.slot ?? "",
-    path: n.path ?? "",
-    file: n.file ?? "",
+    path,
+    file,
     schema: Array.isArray(n.schema) ? n.schema : flattenParams(n.params ?? c.params),
     emit: n.emit ?? c.emit ?? [],
     depend_on: n.depend_on ?? c.depend_on ?? [],
