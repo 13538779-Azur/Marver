@@ -1,15 +1,16 @@
 # -*- coding: utf-8 -*-
 """store_local.py —— processing 的唯一本地存储出口
 
-三个入口，全部落在 data/runs/ 下：
-  工单图纸   runs/workflow/<plan_name>.json
-  列表/记录  runs/stock_input/<name>.json
-  运行结果   runs/output/<stamp>/snapshot_<stamp>.json
-                            <plan_name>__<func>__<stamp>.json
+三层 jsonl（只追加，不物理删）：
+  data/runs/ops_params/ops_params.jsonl   一行 = 一个算子参数版本
+  data/runs/workflow/work_plan.jsonl      一行 = 一次工单保存快照
+  data/runs/run.jsonl                     一行 = 一次运行快照
 
-时间戳口径：外部 run_id 保持 YYMMDD_HHMM（gen_run_id 的原样输出），
-落盘一律经 stamp() 截成 MMDD_HHMM；由此保证 run_id 唯一、路径短。
-将来换表只换这里。
+运行结果（业务数据，一次运行一个文件）：
+  data/runs/output/run_{work_plan}_{run_stamp}.json
+
+时间戳口径：YYMMDD_HHMM（make_timestamp 原样，不再截断）。
+契约见 docs/数据链路契约.md。
 """
 from __future__ import annotations
 
@@ -17,14 +18,21 @@ import glob
 import json
 import os
 import re
+from datetime import datetime
 
 from infra.core.paths import DATA_DIR
 from infra.support.tools.time_utils import make_timestamp
 
+# ═══ 路径常量（全项目唯一） ═══
 RUNS_DIR = os.path.join(DATA_DIR, "runs")
 PLAN_DIR = os.path.join(RUNS_DIR, "workflow")
 STOCK_DIR = os.path.join(RUNS_DIR, "stock_input")
 OUTPUT_DIR = os.path.join(RUNS_DIR, "output")
+OPS_PARAMS_DIR = os.path.join(RUNS_DIR, "ops_params")
+
+OPS_PARAMS_FILE = os.path.join(OPS_PARAMS_DIR, "ops_params.jsonl")
+WORK_PLAN_FILE = os.path.join(PLAN_DIR, "work_plan.jsonl")
+RUN_LOG_FILE = os.path.join(RUNS_DIR, "run.jsonl")
 
 _ILLEGAL = re.compile(r'[\\/:*?"<>|\s]+')
 
@@ -36,6 +44,7 @@ def _ensure(path: str) -> str:
 
 
 def _write(path: str, body) -> str:
+    _ensure(os.path.dirname(path))
     with open(path, "w", encoding="utf-8") as f:
         json.dump(body, f, ensure_ascii=False, indent=2)
     return path
@@ -51,10 +60,49 @@ def _read(path: str):
             return None
 
 
+def _append_jsonl(path: str, row: dict) -> str:
+    _ensure(os.path.dirname(path))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return path
+
+
+def _read_jsonl(path: str) -> list[dict]:
+    if not os.path.exists(path):
+        return []
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+
+_STATUS_MAP = {
+    "success": "ok", "ok": "ok",
+    "fail": "failed", "failed": "failed", "error": "failed",
+    "running": "running", "pending": "pending",
+}
+
+
+def _normalize_status(v) -> str:
+    """统一状态枚举：ok / failed / running / pending。"""
+    return _STATUS_MAP.get(str(v or "").strip().lower(), str(v or ""))
+
+
+def _clock() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
 def stamp(run_id: str) -> str:
-    """统一时间戳口径：T_YYMMDD_HHMM / YYMMDD_HHMM → MMDD_HHMM。"""
+    """统一时间戳口径：返回完整 YYMMDD_HHMM（不再截断）。"""
     core = re.sub(r"[^0-9_]", "", run_id or "").lstrip("_")
-    return core[2:] if len(core) > 9 else core
+    return core
 
 
 def _safe_name(name: str, limit: int = 48) -> str:
@@ -62,58 +110,94 @@ def _safe_name(name: str, limit: int = 48) -> str:
     return _ILLEGAL.sub("_", (name or "").strip())[:limit]
 
 
-def _dedupe(path: str) -> str:
-    """同名不覆盖：foo.json → foo_2.json → foo_3.json。"""
-    if not os.path.exists(path):
-        return path
-    stem, ext = os.path.splitext(path)
-    i = 2
-    while os.path.exists(f"{stem}_{i}{ext}"):
-        i += 1
-    return f"{stem}_{i}{ext}"
+def _default_work_plan(last_file: str) -> str:
+    """默认工单名 = 最后一步算子文件名（去 .py）。"""
+    stem = last_file[:-3] if (last_file or "").endswith(".py") else (last_file or "")
+    return _safe_name(stem) or "workflow"
 
 
 def plan_name(last_file: str, run_id: str | None = None) -> str:
-    """默认工单名 = 最后一步文件名（去 .py） + MMDD_HHMM。"""
-    stem = last_file[:-3] if last_file.endswith(".py") else last_file
-    return f"{stem}_{stamp(run_id or make_timestamp())}"
+    """兼容旧名：默认工单名（不再拼时间戳）。"""
+    return _default_work_plan(last_file)
 
 
-# ═══ 工单图纸 ═══
+# ═══ 工单图纸（work_plan.jsonl） ═══
 def save_plan(payload, name: str = "", last_file: str = "",
               run_id: str | None = None, description: str = "") -> dict:
-    """name 为空则按 last_file + MMDD_HHMM 自动生成；返回最终 plan_name。"""
-    run_id = run_id or make_timestamp()
-    name = _safe_name(name) or plan_name(last_file, run_id)
-    path = _dedupe(os.path.join(_ensure(PLAN_DIR), f"{name}.json"))
-    name = os.path.basename(path)[:-len(".json")]
-    body = {
-        "plan_name": name,
-        "run_id_at_save": run_id,
-        "saved_at": stamp(make_timestamp()),
+    """追加一行工单快照；返回 {work_plan, work_plan_stamp, plan_name}。"""
+    st = stamp(run_id) if run_id and len(stamp(run_id)) >= 9 else make_timestamp()
+    wp = (_safe_name(name).lstrip("_") or _default_work_plan(last_file).lstrip("_"))
+    payload = payload or {}
+    row = {
+        "work_plan": wp,
+        "work_plan_stamp": st,
+        "nodes": payload.get("nodes") or [],
+        "edges": payload.get("edges") or [],
+        "plan": payload.get("plan"),
+        "labels": payload.get("labels") or [],
         "description": description,
-        "payload": payload,
+        "created_at": _clock(),
+        "status": "active",
     }
-    _write(path, body)
-    return {"plan_name": name, "path": path}
+    _append_jsonl(WORK_PLAN_FILE, row)
+    return {"work_plan": wp, "work_plan_stamp": st,
+            "plan_name": wp, "path": WORK_PLAN_FILE}
+
+
+def _work_plan_rows() -> list[dict]:
+    return [r for r in _read_jsonl(WORK_PLAN_FILE) if r.get("status") != "deleted"]
+
+
+def _latest_by_work_plan() -> dict[str, dict]:
+    latest: dict[str, dict] = {}
+    for r in _work_plan_rows():
+        wp = r.get("work_plan")
+        if not wp:
+            continue
+        cur = latest.get(wp)
+        if cur is None or (r.get("work_plan_stamp") or "") >= (cur.get("work_plan_stamp") or ""):
+            latest[wp] = r
+    return latest
 
 
 def load_plan(name: str) -> dict | None:
-    return _read(os.path.join(PLAN_DIR, f"{_safe_name(name)}.json"))
+    """读该工单最新一版；返回体保留 payload 结构以便旧调用方直接取 nodes/edges。"""
+    wp = _safe_name(name)
+    row = _latest_by_work_plan().get(wp)
+    if not row:
+        return None
+    return {
+        "work_plan": row.get("work_plan"),
+        "work_plan_stamp": row.get("work_plan_stamp"),
+        "plan_name": row.get("work_plan"),
+        "saved_at": row.get("created_at"),
+        "created_at": row.get("created_at"),
+        "description": row.get("description", ""),
+        "payload": {
+            "nodes": row.get("nodes") or [],
+            "edges": row.get("edges") or [],
+            "plan": row.get("plan"),
+            "labels": row.get("labels") or [],
+        },
+    }
 
 
 def list_plans() -> list[dict]:
     rows = []
-    for p in sorted(glob.glob(os.path.join(PLAN_DIR, "*.json")), key=os.path.getmtime):
-        body = _read(p) or {}
-        rows.append({"plan_name": body.get("plan_name", os.path.basename(p)[:-5]),
-                     "saved_at": body.get("saved_at"),
-                     "description": body.get("description", ""),
-                     "path": p})
-    return rows
+    for wp, r in _latest_by_work_plan().items():
+        rows.append({
+            "work_plan": wp,
+            "work_plan_stamp": r.get("work_plan_stamp"),
+            "plan_name": wp,
+            "created_at": r.get("created_at"),
+            "saved_at": r.get("created_at"),
+            "description": r.get("description", ""),
+            "path": WORK_PLAN_FILE,
+        })
+    return sorted(rows, key=lambda r: r.get("work_plan_stamp") or "")
 
 
-# 兼容旧名（新代码用 save_config / latest_config）
+# 兼容旧名
 def save_module(module: str, payload, description: str = "") -> dict:
     return save_config(module, payload, description)
 
@@ -122,7 +206,7 @@ def latest_module(module: str) -> dict:
     return latest_config(module)
 
 
-# ═══ 股票池 / 记录表 ═══
+# ═══ 股票池 / 记录表（未改动） ═══
 def _record_path(name: str) -> str:
     return os.path.join(_ensure(STOCK_DIR), f"{_safe_name(name)}.json")
 
@@ -143,41 +227,94 @@ def append_record(name: str, row: dict) -> dict:
     return save_records(name, rows)
 
 
-# ═══ 运行结果 ═══
-def run_dir(run_id: str) -> str:
-    return _ensure(os.path.join(OUTPUT_DIR, stamp(run_id)))
+# ═══ 运行：快照进 run.jsonl，结果进 output/run_*.json ═══
+def run_dir(work_plan: str, run_stamp: str = "") -> str:
+    """兼容旧签名：只给一个参数时按无工单处理。"""
+    if not run_stamp:
+        return os.path.join(OUTPUT_DIR, f"run_{work_plan}")
+    return os.path.join(OUTPUT_DIR, f"run_{work_plan}_{run_stamp}")
 
 
 def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
-    """snapshot 记本次用了哪份工单、起止时间、每步状态；
-    steps 为每步输出，文件名 <plan_name>__<func>__<stamp>.json。"""
+    """写两份：run.jsonl 追加一行快照；output/run_{wp}_{st}.json 存业务结果。"""
     st = stamp(run_id)
-    base = run_dir(run_id)
-    written = []
+    snap = dict(snapshot or {})
+    work_plan = snap.get("work_plan") or snap.get("plan_name") or "workflow"
+    work_plan = _safe_name(work_plan).lstrip("_") or "workflow"
+    full_run_id = f"run_{work_plan}_{st}"
 
-    if snapshot is not None:
-        written.append(_write(os.path.join(base, f"snapshot_{st}.json"), snapshot))
+    # func 名 -> 文件名（去 .py）；快照里 nodes 带 file，用它做统一标识
+    file_map = {}
+    for n in (snap.get("nodes") or []):
+        f, fl = n.get("func"), n.get("file")
+        if f and fl:
+            file_map[f] = fl[:-3] if fl.endswith(".py") else fl
 
-    plan = (snapshot or {}).get("plan_name", "plan")
+    def _op(name: str) -> str:
+        name = name or ""
+        return file_map.get(name) or name.lstrip("_") or "step"
+
+    outputs = {}
+    steps_norm = []
     for s in (steps or []):
-        func = s.get("func") or "step"
-        body = {"run_id": run_id, "stamp": st, "plan_name": plan,
-                "func": func, "emit": s.get("emit"),
-                "status": s.get("status", "ok"), "ms": s.get("ms"),
-                "output": s.get("output")}
+        op = _op(s.get("operator") or s.get("func"))
+        if "output" in s:
+            outputs[op] = s.get("output")
+        row = {
+            "operator": op,
+            "func": s.get("operator") or s.get("func"),
+            "status": _normalize_status(s.get("status", "ok")),
+            "ms": s.get("ms"),
+            "emit": s.get("emit") or [],
+        }
         if s.get("error"):
-            body["error"] = s["error"]
-        written.append(_write(os.path.join(base, f"{plan}__{func.lstrip('_')}__{st}.json"), body))
+            row["error"] = s["error"]
+        steps_norm.append(row)
 
-    return {"run_dir": base, "files": written}
+    out_path = _write(os.path.join(OUTPUT_DIR, f"{full_run_id}.json"),
+                      {"run_id": full_run_id, "outputs": outputs})
+
+    bindings = snap.get("bindings")
+    if not bindings:
+        bindings = [{"operator": s["operator"], "func": s.get("func"),
+                     "slot": "", "ops_params_stamp": None}
+                    for s in steps_norm]
+
+    wp_stamp = snap.get("work_plan_stamp")
+    if not wp_stamp:
+        wp_stamp = (_latest_by_work_plan().get(work_plan) or {}).get("work_plan_stamp")
+
+    row = {
+        "run_id": full_run_id,
+        "run_stamp": st,
+        "work_plan_ref": {
+            "work_plan": work_plan,
+            "work_plan_stamp": wp_stamp,
+        },
+        "started_at": snap.get("started_at"),
+        "finished_at": snap.get("finished_at"),
+        "status": _normalize_status(snap.get("status")),
+        "failed_node": snap.get("failed_node") or snap.get("failed_at"),
+        "universe": snap.get("universe"),
+        "codes": snap.get("codes"),
+        "bindings": bindings,
+        "steps": steps_norm,
+        "output_path": os.path.relpath(out_path, RUNS_DIR),
+        "created_at": _clock(),
+    }
+    _append_jsonl(RUN_LOG_FILE, row)
+
+    return {"run_id": full_run_id, "run_stamp": st,
+            "run_dir": OUTPUT_DIR, "output_path": out_path,
+            "files": [out_path, RUN_LOG_FILE]}
 
 
-# ═══ 键值配置（label_params 这类非图纸配置） ═══
+# ═══ 键值配置（label_params 这类非图纸配置，未改动） ═══
 CONFIG_DIR = RUNS_DIR
 
 
 def _stamp_now() -> str:
-    return stamp(make_timestamp())
+    return make_timestamp()
 
 
 def _config_dir(name: str) -> str:
@@ -185,7 +322,6 @@ def _config_dir(name: str) -> str:
 
 
 def config_versions(name: str) -> list[str]:
-    """该配置的全部版本文件名（按 mtime 升序）。不含 latest.json。"""
     base = _config_dir(name)
     if not os.path.isdir(base):
         return []
@@ -194,13 +330,11 @@ def config_versions(name: str) -> list[str]:
 
 
 def latest_config_path(name: str) -> str | None:
-    """最新版本文件的绝对路径；没有版本文件时返回 None。"""
     files = config_versions(name)
     return os.path.join(_config_dir(name), files[-1]) if files else None
 
 
 def save_config(name: str, payload, description: str = "") -> dict:
-    """只写版本文件，从不覆盖既有版本。同分钟按设计直接覆盖（版本名粒度到分钟）。"""
     name = _safe_name(name)
     base = _ensure(_config_dir(name))
     def_version = f"{name}_{_stamp_now()}"
@@ -211,13 +345,12 @@ def save_config(name: str, payload, description: str = "") -> dict:
 
 
 def latest_config(name: str) -> dict:
-    """读最新版本文件；只有 latest.json 的老目录也兼容。"""
     p = latest_config_path(name) or os.path.join(_config_dir(name), "latest.json")
     body = _read(p) or {}
     return {"def_version": body.get("def_version"), "payload": body.get("payload")}
 
 
-# ═══ 股票池（group / fullmarket，singel 不落盘） ═══
+# ═══ 股票池（未改动） ═══
 def pool_path(name: str) -> str:
     return os.path.join(STOCK_DIR, f"{_safe_name(name)}.json")
 
@@ -249,67 +382,38 @@ def list_pools() -> list[dict]:
         })
     return rows
 
-# ==================== 算子参数/阈值独立库 ====================
 
-OPS_PARAMS_DIR = os.path.join(RUNS_DIR, "ops_params")
-
-def _ops_params_dir() -> str:
-    return _ensure(OPS_PARAMS_DIR)
-
-def _ops_base_name(func: str, slot: str) -> str:
-    """拼接统一的前缀：去掉前导下划线，空 slot 用 empty 占位。"""
-    clean_func = func.lstrip("_")
-    safe_slot = _safe_name(slot) if slot else "empty"
-    return f"{clean_func}_{safe_slot}"
-
+# ═══ 算子参数 / 阈值（ops_params.jsonl） ═══
 def save_ops_params(func: str, slot: str, payload: dict) -> dict:
-    """保存算子参数，生成带时间戳的独立 JSON。"""
-    base = _ops_base_name(func, slot)
-    def_version = f"{base}_{_stamp_now()}"
-    path = os.path.join(_ops_params_dir(), f"{def_version}.json")
-    
-    body = {
-        "func": func,
+    """追加一行；参数名仍叫 func，落库字段叫 operator。"""
+    st = make_timestamp()
+    row = {
+        "operator": func,
         "slot": slot or "",
-        "def_version": def_version,
-        "payload": payload,
-        "saved_at": make_timestamp()
+        "ops_params_stamp": st,
+        "params": payload or {},
+        "created_at": _clock(),
     }
-    _write(path, body)
-    return {"def_version": def_version, "payload": payload, "path": path}
+    _append_jsonl(OPS_PARAMS_FILE, row)
+    return {"ops_params_stamp": st, "path": OPS_PARAMS_FILE}
+
+
+def _ops_rows(func: str, slot: str) -> list[dict]:
+    return [r for r in _read_jsonl(OPS_PARAMS_FILE)
+            if r.get("operator") == func and (r.get("slot") or "") == (slot or "")]
+
 
 def load_ops_params(func: str, slot: str, version: str = "") -> dict:
-    """读取指定版本的参数；不传版本号则读取该算子该插槽的最新版本。"""
+    rows = _ops_rows(func, slot)
     if version:
-        path = os.path.join(_ops_params_dir(), f"{version}.json")
-        body = _read(path)
-        return body or {}
-    
-    # 找最新
-    base = _ops_base_name(func, slot)
-    pattern = os.path.join(_ops_params_dir(), f"{base}_*.json")
-    files = glob.glob(pattern)
-    if not files:
+        hit = [r for r in rows if r.get("ops_params_stamp") == version]
+        return hit[0] if hit else {}
+    if not rows:
         return {}
-    # 按文件名（即时间戳）降序排列，取第一个
-    files.sort(reverse=True)
-    body = _read(files[0])
-    return body or {}
+    return max(rows, key=lambda r: r.get("ops_params_stamp") or "")
+
 
 def list_ops_params(func: str, slot: str) -> list[dict]:
-    """列出某算子某插槽的所有历史版本参数。"""
-    base = _ops_base_name(func, slot)
-    pattern = os.path.join(_ops_params_dir(), f"{base}_*.json")
-    files = glob.glob(pattern)
-    # 按时间倒序
-    files.sort(reverse=True)
-    
-    rows = []
-    for p in files:
-        body = _read(p) or {}
-        rows.append({
-            "def_version": body.get("def_version", os.path.basename(p)[:-5]),
-            "saved_at": body.get("saved_at"),
-            "payload": body.get("payload", {})
-        })
+    rows = _ops_rows(func, slot)
+    rows.sort(key=lambda r: r.get("ops_params_stamp") or "", reverse=True)
     return rows
