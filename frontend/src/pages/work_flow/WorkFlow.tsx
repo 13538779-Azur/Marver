@@ -86,8 +86,6 @@ function WorkflowEditor() {
         dirty={plans.dirty}
         saving={plans.saving}
         checking={checking}
-        nodeCount={graph.nodes.length}
-        edgeCount={graph.edges.length}
         onLoad={handleLoad}
         onSave={() => setSaveOpen(true)}
         onCheck={handleCheck}
