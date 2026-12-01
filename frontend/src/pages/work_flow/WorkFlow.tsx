@@ -108,14 +108,21 @@ function WorkflowEditor() {
         </div>
 
         {/* 右侧：画布容器必须设定 h-full，且内部 flex 撑满 */}
-        <div className="flex-1 min-w-0 border border-border rounded-lg bg-card/40 overflow-hidden flex flex-col">
+        <div className="flex-1 min-w-0 relative border border-border rounded-lg bg-card/40 overflow-hidden flex flex-col">
           <DagCanvas
             nodes={graph.nodes}
             edges={graph.edges}
             onNodesChange={graph.onNodesChange}
             onEdgesChange={graph.onEdgesChange}
             onConnect={graph.connect}
-            onNodeClick={(_: any, node: any) => graph.select(node.id)}
+            onNodeClick={(_: any, node: any) => {
+              // 👈 点自己就关闭，点别人就切换
+              if (graph.selectedId === node.id) {
+                graph.select(null);
+              } else {
+                graph.select(node.id);
+              }
+            }}
             onNodeRemove={graph.removeNode}
           />
           
@@ -130,7 +137,7 @@ function WorkflowEditor() {
           />
         </div>
       </div>
-
+      
       {/* 居中校验结果弹窗 */}
       <Panel placement="center" size="md" scrim open={checkOpen} onScrimClick={() => setCheckOpen(false)}>
         <div className="flex justify-between items-center mb-4 border-b border-border/50 pb-2">

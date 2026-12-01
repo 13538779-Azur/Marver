@@ -1,6 +1,3 @@
-/**
- * ParamsPane —— 右侧参数侧栏（悬浮在画布右侧）
- */
 import { SlidersHorizontal } from "lucide-react";
 import { CodeTag, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/containers/Panel";
@@ -25,17 +22,19 @@ export function ParamsPane({
   const params = (node?.data?.params || {}) as Record<string, any>;
 
   return (
+    // 👈 恢复标准弹出模式：side 右侧弹出，带遮罩，默认宽度
     <Panel 
       placement="side" 
       side="right" 
-      size="md" 
+      size="sm" 
+      scrim 
       open={!!node} 
-      scrim={false}
-      className="flex flex-col shadow-xl"
+      onScrimClick={onClose}
+      className="flex flex-col w-64"
     >
       <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
         <div className="flex items-center gap-2 truncate">
-          <SlidersHorizontal className="w-(--icon) h-(--icon) text-primary shrink-0" />
+          <SlidersHorizontal className="icon text-primary shrink-0" />
           <span className="item-title truncate">{node ? `参数 · ${node.data?.label || node.id}` : "参数"}</span>
         </div>
         <button className="sans-note hover:text-foreground transition-colors" onClick={onClose}>关闭</button>

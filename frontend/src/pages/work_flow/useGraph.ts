@@ -56,7 +56,6 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
     return !dup;
   }, [setNodes, screenToFlowPosition]);
 
-  // 👈 新增：移除节点及相关的连线
   const removeNode = useCallback((nodeId: string) => {
     setNodes(nds => nds.filter(n => n.id !== nodeId));
     setEdges(eds => eds.filter(e => e.source !== nodeId && e.target !== nodeId));
@@ -76,11 +75,16 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
     touch();
   }, [setNodes, setEdges]);
 
+  // 👈 普通赋值，关闭逻辑放到外层去判断
+  const select = useCallback((id: string | null) => {
+    setSelectedId(id);
+  }, []);
+
   const selected = nodes.find(n => n.id === selectedId) ?? null;
 
   return {
     nodes, edges, onNodesChange, onEdgesChange,
-    selectedId, select: setSelectedId, selected,
+    selectedId, select, selected, // 👈 这里改回 select
     load, connect, addNode, removeNode, setParam, reset,
   };
 }
