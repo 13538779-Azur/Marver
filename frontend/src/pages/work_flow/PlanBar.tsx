@@ -8,7 +8,6 @@ import { Button, RunButton, Dropdown } from "@/widgets";
 export function PlanBar({
   plans,
   planName,
-  dirty,
   saving,
   checking,
   onLoad,
@@ -18,7 +17,6 @@ export function PlanBar({
 }: {
   plans: string[];
   planName: string;
-  dirty: boolean;
   saving: boolean;
   checking: boolean;
   onLoad: (name: string) => void;

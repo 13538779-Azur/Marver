@@ -67,10 +67,8 @@ function WorkflowEditor() {
   };
 
   const handleCheck = async () => {
-    const d = await check(graph.nodes, graph.edges);
+    await check(graph.nodes, graph.edges);
     setCheckOpen(true);
-    if (d.ok) showToast({ type: "done", title: "校验通过", message: "结构通顺" });
-    else showToast({ type: "failed", title: "校验未通过", message: "请查看详情" });
   };
 
   const lastNode = graph.nodes[graph.nodes.length - 1];
@@ -83,7 +81,6 @@ function WorkflowEditor() {
       <PlanBar
         plans={plans.plans}
         planName={plans.planName}
-        dirty={plans.dirty}
         saving={plans.saving}
         checking={checking}
         onLoad={handleLoad}
@@ -142,8 +139,13 @@ function WorkflowEditor() {
           <span className="item-title">静态校验报告</span>
           <Button variant="ghost" onClick={() => setCheckOpen(false)}>关闭</Button>
         </div>
-        <CheckReport report={report} />
+        {/* 👈 加 max-h-[60vh] 和 overflow-y-auto，报告太长就能滑动 */}
+        <div className="max-h-[60vh] overflow-y-auto pr-1">
+          <CheckReport report={report} />
+        </div>
       </Panel>
+
+
 
       <SavePlanDialog
         open={saveOpen}

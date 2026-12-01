@@ -1,13 +1,12 @@
-/**
- * components/DateGridPicker.tsx —— 未挂载的日期网格选择件（备选，非 widgets 标准件）。
- * 现状：当前无任何页面引用；需要时从 "@/components/DateGridPicker" 引入。
- * 注意：不要当标准件复用，也不要放回 widgets。
- */
+/** components/DateGridPicker —— 日期网格选择件（工作日格），从 "@/components/DateGridPicker" 引入。 */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Panel } from "@/containers/Panel";
+import { IconButton } from "@/widgets";
 
-export function DateGridPicker({ value, onChange, disabled }: { value: string, onChange: (v: string) => void, disabled?: boolean }) {
+export function DateGridPicker({ value, onChange, disabled }: {
+  value: string, onChange: (v: string) => void, disabled?: boolean,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewDate, setViewDate] = useState(() => {
@@ -23,7 +22,7 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentMonthDays = () => {
+  const { days, firstDayOfWeek } = (() => {
     const year = viewDate.getFullYear(), month = viewDate.getMonth();
     const lastDay = new Date(year, month + 1, 0);
     const days = [];
@@ -32,34 +31,39 @@ export function DateGridPicker({ value, onChange, disabled }: { value: string, o
       if (curr.getDay() !== 0 && curr.getDay() !== 6) days.push(curr);
     }
     return { days, firstDayOfWeek: new Date(year, month, 1).getDay() };
-  };
+  })();
 
-  const { days, firstDayOfWeek } = currentMonthDays();
   let emptyCells = firstDayOfWeek === 0 ? 0 : firstDayOfWeek - 1;
   if (firstDayOfWeek === 6) emptyCells = 0;
 
   return (
     <div className="relative" ref={containerRef}>
-      <div
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`area area-under area-click mono-main w-full ${disabled ? "disabled" : ""}`}
-      >
+      <div onClick={() => !disabled && setIsOpen(!isOpen)}
+        className={`area area-under area-click mono-main w-full ${disabled ? "disabled" : ""}`}>
         <span>{value}</span>
         <CalendarIcon className="w-(--icon) h-(--icon) shrink-0" />
       </div>
       {isOpen && (
         <Panel placement="anchor" size="sm">
-          <div className="flex items-center justify-between mb-2">
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)); }} className="item item-cell hover"><ChevronLeft className="w-(--icon) h-(--icon) shrink-0" /></button>
-            <span className="sans-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, '0')}</span>
-            <button onClick={(e) => { e.preventDefault(); setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1)); }} className="item item-cell hover"><ChevronRight className="w-(--icon) h-(--icon) shrink-0" /></button>
+          <div className="flex items-center justify-between mb-4">
+            <IconButton title="上一月"
+              onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}>
+              <ChevronLeft className="w-(--icon) h-(--icon) shrink-0" />
+            </IconButton>
+            <span className="mono-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, "0")}</span>
+            <IconButton title="下一月"
+              onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))}>
+              <ChevronRight className="w-(--icon) h-(--icon) shrink-0" />
+            </IconButton>
           </div>
           <div className="grid grid-cols-5 gap-1">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
-              const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+              const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
               return (
-                <button key={dateStr} onClick={(e) => { e.preventDefault(); onChange(dateStr); setIsOpen(false); }} className={`item item-cell ${dateStr === value ? "picked" : "hover"}`}>
+                <button key={dateStr} type="button"
+                  onClick={() => { onChange(dateStr); setIsOpen(false); }}
+                  className={`cell cell-click minh-lg mono-note ${dateStr === value ? "cell-picked" : ""}`}>
                   {d.getDate()}
                 </button>
               );

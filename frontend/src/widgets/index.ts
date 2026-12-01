@@ -13,6 +13,7 @@ export * from "./buttons/DeleteButton";
 export * from "./buttons/PlusButton";
 export * from "./buttons/MinusButton";
 export * from "./buttons/LinkButton";
+export * from "./buttons/IconButton";
 
 // ==================== 3. 输入类 (Inputs) ====================
 export * from "./inputs/TextInput";
