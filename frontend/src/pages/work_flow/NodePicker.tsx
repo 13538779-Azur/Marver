@@ -3,7 +3,7 @@
  */
 import { Blocks, Plus } from "lucide-react";
 import { CodeTag } from "@/widgets";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 
 export function NodePicker({
   nodes,

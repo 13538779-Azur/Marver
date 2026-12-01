@@ -7,7 +7,7 @@
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "../widgets/buttons/Button";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 
 export function SideDrawer({
   open,

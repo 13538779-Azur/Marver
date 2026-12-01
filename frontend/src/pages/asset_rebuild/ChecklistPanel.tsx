@@ -1,5 +1,5 @@
 import { ChecklistItem, useCheckList } from "./useCheckList";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 import { Checkbox } from "@/widgets";
 
 interface ChecklistPanelProps {

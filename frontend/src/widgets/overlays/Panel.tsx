@@ -1,5 +1,5 @@
 /**
- * containers/Panel.tsx —— 容器唯一实现（壳 + 落位 + 遮罩）
+ * widgets/overlays/Panel.tsx —— 通用面板壳唯一实现（落位 + 遮罩 + 尺寸）
  * 核心逻辑：仅 center 模式强制传送到 body，避免被画布遮挡；
  * anchor 和 side 保持原位，避免破坏相对定位和外部点击关闭逻辑。
  */

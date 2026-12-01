@@ -47,4 +47,5 @@ export * from "./overlays/ConfirmDialog";
 export * from "./overlays/Toast";
 export * from "./overlays/ToastProvider";
 export * from "./overlays/MenuPanel";
+export * from "./overlays/Panel";
 export * from "./display/AxisBar";

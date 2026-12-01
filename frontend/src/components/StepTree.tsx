@@ -6,8 +6,8 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: {
   setCurrentNode: (id: string) => void,
 }) {
   return (
-    <div className="w-(--sidebar) shrink-0 border-r border-border/50 p-6 bg-muted/5">
-      <div className="h-(--bar) flex items-center mb-6 border-b border-border/50">
+    <div className="w-(--sidebar) shrink-0 border-r border-border/50 p-(--gap-block) bg-muted/5">
+      <div className="h-(--bar) flex items-center mb-(--gap-block) border-b border-border/50">
         <h2 className="sans-title flex items-center gap-2">
           <Layers className="w-(--icon) h-(--icon) shrink-0" />
           标准步骤
@@ -26,12 +26,12 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: {
               {group.steps.map((sub: any, idx: number) => (
                 <div key={idx} className="flex flex-col relative">
                   <div onClick={() => setCurrentNode(sub.id)}
-                    className={`flex items-center relative minh-lg cursor-pointer group rounded-r-md transition-colors ${currentNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
+                    className={`flex items-center relative minh-lg cursor-pointer group rounded-r-(--radius) transition-colors ${currentNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                   >
                     <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                     <div className="flex items-center gap-2 pl-3 w-full overflow-hidden pr-2">
                       <Circle className={`w-(--icon-sm) h-(--icon-sm) shrink-0 ${currentNode === sub.id ? "text-primary fill-primary" : "text-muted-foreground/40"}`} />
-                      <span className={`sans-note truncate ${currentNode === sub.id ? "text-primary font-semibold" : "text-foreground/80 group-hover:text-foreground"}`}>{sub.label}</span>
+                      <span className={`sans-note truncate ${currentNode === sub.id ? "text-primary" : "text-foreground/80 group-hover:text-foreground"}`}>{sub.label}</span>
                     </div>
                   </div>
                 </div>

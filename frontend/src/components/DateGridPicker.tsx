@@ -1,7 +1,8 @@
 /** components/DateGridPicker —— 日期网格选择件（工作日格），从 "@/components/DateGridPicker" 引入。 */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
+import { Button } from "@/widgets/buttons/Button";
 import { IconButton } from "@/widgets";
 
 export function DateGridPicker({ value, onChange, disabled }: {
@@ -45,7 +46,7 @@ export function DateGridPicker({ value, onChange, disabled }: {
       </div>
       {isOpen && (
         <Panel placement="anchor" size="sm">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-(--gap-block)">
             <IconButton title="上一月"
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}>
               <ChevronLeft className="w-(--icon) h-(--icon) shrink-0" />
@@ -61,11 +62,11 @@ export function DateGridPicker({ value, onChange, disabled }: {
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
               return (
-                <button key={dateStr} type="button"
+                <Button key={dateStr} variant="ghost"
                   onClick={() => { onChange(dateStr); setIsOpen(false); }}
-                  className={`cell cell-click minh-lg mono-note ${dateStr === value ? "cell-picked" : ""}`}>
-                  {d.getDate()}
-                </button>
+                  className={`btn-bare cell cell-click minh-lg mono-note ${dateStr === value ? "cell-picked" : ""}`}>
+  {d.getDate()}
+                </Button>        
               );
             })}
           </div>

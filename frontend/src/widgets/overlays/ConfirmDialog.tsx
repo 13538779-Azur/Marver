@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../buttons/Button";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 
 interface ConfirmDialogProps {
   open: boolean;

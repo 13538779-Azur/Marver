@@ -1,5 +1,5 @@
 import React from "react";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 
 export function FlatTable({ headers, children }: { headers: string[], children: React.ReactNode }) {
   return (

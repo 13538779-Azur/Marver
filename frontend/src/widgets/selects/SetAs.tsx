@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Panel } from "@/containers/Panel"; // 👈 引入标准面板
+import { Panel } from "@/widgets"; // 👈 引入标准面板
 import { StateLight } from "../status/StateLight";
 
 export type SetAsOption = {

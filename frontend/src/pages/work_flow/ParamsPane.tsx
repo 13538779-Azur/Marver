@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { CodeTag, NumberInput, TextInput } from "@/widgets";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 
 const Num = NumberInput as any;

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 
 export interface DropdownOption {
   value: string | number;

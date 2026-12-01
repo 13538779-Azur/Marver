@@ -47,7 +47,7 @@ export function StockInput({ onChange }: { onChange: (codes: string[]) => void }
   };
 
   return (
-    <div className="flex items-start gap-3 min-w-0">
+    <div className="flex items-start gap-(--gap-inline) min-w-0">
       <Dropdown
         value={mode}
         onChange={(v: string) => { setMode(v as StockMode); setMsg(""); }}

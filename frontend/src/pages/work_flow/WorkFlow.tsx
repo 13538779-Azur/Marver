@@ -3,7 +3,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { useToast } from "@/widgets";
 
 import { Page } from "@/containers/Page";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 import { DagCanvas } from "./DagCanvas";
 import { PlanBar } from "./PlanBar";
 import { SavePlanDialog } from "./SavePlanDialog";

@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from "react";
 import { Button } from "../buttons/Button";
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 
 export type MenuItem = {
   value: string;

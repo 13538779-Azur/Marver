@@ -1,4 +1,4 @@
-import { Panel } from "@/containers/Panel";
+import { Panel } from "@/widgets";
 // 架构树容器（纯显示层）
 // 结构：directory → file → function / registry_problem（契约问题）
 // 缩进原则：左边缘 = level*20；目录图标 = 缩进 + 4 + 槽20 + 间距8；文件不占槽、左内距 12，
