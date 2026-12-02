@@ -1,7 +1,7 @@
 /**
  * tailwind.config.ts — 全局唯一底层事实
  *
- * 注册范围：仅「颜色 / 字体 / 圆角 / 间距·高度」四类令牌，映射到 main/index.css 的 CSS 变量块
+ * 注册范围：仅「颜色 / 字体 / 圆角 / 间距·高度 / 线宽」五类令牌，映射到 main/index.css 的 CSS 变量块
  * 颜色真值：唯一真相 = main/index.css 的 :root 变量，禁止在此硬编码色值
  * 禁止：注册 fontSize 等四类之外的定制（字号规格由 index.css 的 CSS 变量控制）
  * 增改删：须人工确认
@@ -82,7 +82,13 @@ export default {
         "3xl": "var(--h-3xl)", // 360px
       },
 
-      // ═══ 4. 字体令牌 ═══
+      // ═══ 4. 线宽阶梯（真值见 index.css :root 的 --w-*）═══
+      width: {
+        thin: "var(--w-thin)",   // 2px 极细分隔线
+        guide: "var(--w-guide)", // 2px 时序引导线
+      },
+
+      // ═══ 5. 字体令牌 ═══
       fontFamily: {
         sans: ["var(--font-sans)"],
         mono: ["var(--font-mono)"],

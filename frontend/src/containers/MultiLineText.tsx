@@ -27,7 +27,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
   return (
     <div className="w-full mb-md relative">
       {/* 左侧贯穿引导主线 */}
-      <div className="absolute left-0 top-0 bottom-0 w-(--w-thin) bg-border/50 rounded-full z-0 pointer-events-none -translate-x-1/2" />
+      <div className="absolute left-0 top-0 bottom-0 w-guide bg-border/50 rounded-full z-0 pointer-events-none -translate-x-1/2" />
 
       <div className="pl-block relative z-10">
         {/* 第1行：主行 */}
