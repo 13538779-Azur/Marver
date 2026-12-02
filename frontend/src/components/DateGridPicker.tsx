@@ -1,9 +1,7 @@
 /** components/DateGridPicker —— 日期网格选择件（工作日格），从 "@/components/DateGridPicker" 引入。 */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
-import { Panel } from "@/widgets";
-import { Button } from "@/widgets/buttons/Button";
-import { IconButton } from "@/widgets";
+import { Panel, Button, IconButton } from "@/widgets";
 
 export function DateGridPicker({ value, onChange, disabled }: {
   value: string, onChange: (v: string) => void, disabled?: boolean,
@@ -39,11 +37,10 @@ export function DateGridPicker({ value, onChange, disabled }: {
 
   return (
     <div className="relative" ref={containerRef}>
-      <div onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`area area-under area-click mono-main w-full ${disabled ? "disabled" : ""}`}>
+      <Button variant="secondary" disabled={disabled} onClick={() => setIsOpen(!isOpen)} className="w-full justify-between mono-main">
         <span>{value}</span>
         <CalendarIcon className="w-(--icon) h-(--icon) shrink-0" />
-      </div>
+      </Button>
       {isOpen && (
         <Panel placement="anchor" size="sm">
           <div className="flex items-center justify-between mb-(--gap-block)">
@@ -57,7 +54,7 @@ export function DateGridPicker({ value, onChange, disabled }: {
               <ChevronRight className="w-(--icon) h-(--icon) shrink-0" />
             </IconButton>
           </div>
-          <div className="grid grid-cols-5 gap-1">
+          <div className="grid grid-cols-5 gap-(--gap-micro)">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
