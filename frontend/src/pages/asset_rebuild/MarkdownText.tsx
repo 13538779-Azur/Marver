@@ -49,7 +49,7 @@ export function MarkdownText({
 
     // 文字区域（高亮只包裹这里）
     const textContent = (
-      <div className="flex items-center px-2 pr-8 cursor-text w-full h-full md-row" onClick={onEnterEditMode}>
+      <div className="flex items-center px-2 pr-8 cur-text w-full h-full md-row" onClick={onEnterEditMode}>
         {node.level === 0 ? (
            <span className="subtitle truncate">{node.text}</span>
         ) : (
@@ -72,7 +72,7 @@ export function MarkdownText({
         </div>
 
         {/* 2. 折叠箭头：永远透明，不参与高亮 */}
-        <div className="flex items-center justify-center w-5 shrink-0 cursor-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
+        <div className="flex items-center justify-center w-5 shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
           {hasChildren && (isExpanded ? <ChevronDown className="w-(--icon) h-(--icon) shrink-0" /> : <ChevronRight className="w-(--icon) h-(--icon) shrink-0" />)}
         </div>
 
@@ -139,7 +139,7 @@ export function MarkdownText({
       {isEditing ? (
         renderEditArea()
       ) : (
-        <div className="relative minh-2xl cursor-text" onClick={onEnterEditMode}>
+        <div className="relative minh-2xl cur-text" onClick={onEnterEditMode}>
           {/* 最外层贯穿的大竖线，已经去掉了 top/bottom 限制，直接用 full 撑开 */}
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
           <div className="pl-4 relative z-10">

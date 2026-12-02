@@ -26,7 +26,7 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: {
               {group.steps.map((sub: any, idx: number) => (
                 <div key={idx} className="flex flex-col relative">
                   <div onClick={() => setCurrentNode(sub.id)}
-                    className={`flex items-center relative minh-lg cursor-pointer group rounded-r-(--radius) transition-colors ${currentNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
+                    className={`flex items-center relative minh-lg cur-pointer group rounded-r-(--radius) transition-colors ${currentNode === sub.id ? "bg-primary/10" : "hover:bg-muted/50"}`}
                   >
                     <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                     <div className="flex items-center gap-2 pl-3 w-full overflow-hidden pr-2">

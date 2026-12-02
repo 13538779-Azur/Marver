@@ -182,7 +182,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
   return (
     <div className="w-full flex flex-col">
       <div
-        className={`relative flex items-stretch w-full rounded transition-colors minh-sm ${toggleable ? "cursor-pointer" : ""}`}
+        className={`relative flex items-stretch w-full rounded transition-colors minh-sm ${toggleable ? "cur-pointer" : ""}`}
         onClick={() => { if (toggleable) setExpanded(!expanded); }}
       >
         {/* 左侧缩进区：纯粹用来画线，永远透明 */}

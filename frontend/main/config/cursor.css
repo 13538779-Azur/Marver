@@ -1,0 +1,16 @@
+/**
+ * cursor.css — 光标语义层
+ * 职责: 可交互光标形态的唯一定义处；非组件件（可点 div/canvas/文本）一律引本文件
+ * 真值依赖: 无
+ * 边界: .btn / .item 已在各自文件就地 cursor: pointer，不重复在本文件立法；
+ *       交互视觉（hover/active/focus）归 interactive.css，本文件只表态光标
+ * 用法: className={cn("cur-pointer", ...)}
+ */
+
+.cur-pointer  { cursor: pointer; }    /* 可点击件 */
+.cur-default  { cursor: default; }    /* 明确不表态 */
+.cur-text     { cursor: text; }       /* 可选中文本区 */
+.cur-wait     { cursor: progress; }   /* 进行中 */
+.cur-disabled { cursor: not-allowed; }/* 禁用（与 .disabled 视觉层叠） */
+.cur-grab     { cursor: grab; }       /* 可拖动 */
+.cur-grabbing { cursor: grabbing; }   /* 拖动中 */

@@ -37,7 +37,7 @@ export function NodePicker({
               key={n.key}
               onClick={() => { if (!used) onAdd(n.key); }}
               title={used ? "已在画布中" : "加入画布"}
-              className={`card-slot card-slot--tight flex flex-col gap-1 ${used ? "disabled" : "hover cursor-pointer"}`}
+              className={`card-slot card-slot--tight flex flex-col gap-1 ${used ? "disabled" : "hover cur-pointer"}`}
             >
               <div className="flex items-center justify-between gap-2 w-full min-w-0">
                 <span className="text-xs font-bold text-foreground truncate">{n.display_name}</span>

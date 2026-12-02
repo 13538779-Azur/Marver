@@ -30,6 +30,7 @@ export const ERR_ZH: Record<string, { zh: string; layer: Layer; level: Level }> 
   "ui-specter:inline-color":{ zh: "行内字面量颜色", layer: "L3", level: "error" },
   "ui-specter:private-class":{ zh: "组件私有类越界", layer: "L3", level: "error" },
   "ui-specter:raw-style": { zh: "手写样式（字号/间距/圆角/阴影/字重）", layer: "L3", level: "error" },
+  "ui-specter:cursor":    { zh: "手写 cursor 类", layer: "L3", level: "error" },
 };
 
 export const UNKNOWN = { zh: "未分类", layer: "L2" as Layer, level: "error" as Level };
@@ -52,6 +53,7 @@ export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?:\d+(?:\.\d+)?)\b/g, hint: "禁止手写间距：用间距令牌" },
   { id: "ui-specter:raw-style", re: /\bshadow(?:-(?:sm|md|lg|xl|2xl|inner|none))?\b/g, hint: "禁止手写阴影：用阴影令牌" },
   { id: "ui-specter:raw-style", re: /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g, hint: "禁止手写字重：用字体令牌" },
+  { id: "ui-specter:cursor", re: /(?:^|[\s"'`])cursor-(?:auto|default|pointer|wait|text|move|help|not-allowed|progress|grab|grabbing|col-resize|row-resize|zoom-in|zoom-out)\b/g, hint: "禁止手写 cursor-*：用 config/cursor.css 的 cur-* 语义类" },
 ];
 
 // ── 白名单：路径分层（按 rel 路径（含 frontend/ 前缀）前缀匹配，先命中先用）──

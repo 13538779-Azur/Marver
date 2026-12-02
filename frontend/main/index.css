@@ -16,6 +16,7 @@
 @import "./config/toast.css";
 @import "./config/page.css";
 @import "./config/height.css";
+@import "./config/cursor.css";
 
 @tailwind base;
 @tailwind components;

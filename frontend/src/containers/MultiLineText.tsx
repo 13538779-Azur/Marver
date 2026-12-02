@@ -39,7 +39,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
         {hasSummary && (
           <div
             className={`flex items-start gap-1 pl-6 mt-1 ${
-              hasDetail ? "cursor-pointer hover-text transition-colors" : ""
+              hasDetail ? "cur-pointer hover-text transition-colors" : ""
             }`}
             onClick={() => hasDetail && setOpen(!open)}
           >
