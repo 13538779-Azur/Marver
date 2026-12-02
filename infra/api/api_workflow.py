@@ -122,6 +122,7 @@ async def execute_dag_api(req: DagRequest):
             "status": result["status"],
             "msg": "DAG 执行成功" if result["status"] == "ok" else f"在 {result['failed_at']} 失败",
             "run_id": run_id,
+            "run_stamp": saved.get("run_stamp"),
             "work_plan": plan_name,
             "work_plan_stamp": _saved.get("work_plan_stamp"),
             "plan_name": plan_name,

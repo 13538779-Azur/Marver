@@ -4,10 +4,10 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-import { listPlans } from "@/services/serviceWorkFlow";
+import { listPlans, type PlanBrief } from "@/services/serviceWorkFlow";
 
 export function usePlanList() {
-  const [plans, setPlans] = useState<string[]>([]);
+  const [plans, setPlans] = useState<PlanBrief[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -15,7 +15,7 @@ export function usePlanList() {
     setLoading(true);
     try {
       const list = await listPlans();
-      setPlans(list.map(p => p.work_plan));
+      setPlans(list);
       setError("");
     } catch (e: any) {
       setError(e.message);

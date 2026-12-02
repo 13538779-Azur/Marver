@@ -14,7 +14,7 @@ export function Processing() {
   const [codes, setCodes] = useState<string[]>(["000002"]);
 
   const { plans, loading, error } = usePlanList();
-  const { running, trace, msg, run, stop } = useRun();
+  const { running, trace, msg, meta, run, stop } = useRun();
   const { showToast } = useToast();
 
   // 👈 直接使用 Hook，删除了内联的 renderTrace
@@ -40,7 +40,10 @@ export function Processing() {
           <div className="flex items-start gap-text min-w-0">
             <Dropdown
               value={workPlan}
-              options={plans.map(p => ({ value: p, label: p }))}
+              options={plans.map(p => ({
+                value: p.work_plan,
+                label: p.work_plan_stamp ? `${p.work_plan} · ${p.work_plan_stamp}` : p.work_plan,
+              }))}
               onChange={(v: string) => setWorkPlan(v)}
               placeholder={loading ? "加载工单…" : "选择工单"}
               disabled={loading}
@@ -67,7 +70,7 @@ export function Processing() {
       {msg && <div className="sans-note text-danger">{msg}</div>}
 
       <RunningOutput
-        title={`逐步中间结果 · ${workPlan || "-"}`}
+        title={"逐步中间结果 · " + (workPlan || "-") + (meta?.run_stamp ? " · " + meta.run_stamp : "")}
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       >
         {traceNode}
