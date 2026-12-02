@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useToast, RunButton, Dropdown } from "@/widgets";
+import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
 
 import { Page } from "@/containers/Page";
 import { RunningOutput } from "@/containers/RunningOutput";
@@ -37,23 +37,23 @@ export function Processing() {
       className="h-screen"
       bar={{
         start: (
-          <div className="flex items-start gap-3 min-w-0">
+          <div className="flex items-start gap-text min-w-0">
             <Dropdown
               value={workPlan}
               options={plans.map(p => ({ value: p, label: p }))}
               onChange={(v: string) => setWorkPlan(v)}
               placeholder={loading ? "加载工单…" : "选择工单"}
               disabled={loading}
-              className="w-72 shrink-0"
+              className="w-64 shrink-0"
             />
             <StockInput onChange={setCodes} />
           </div>
         ),
         end: (
-          <div className="flex items-center gap-3 shrink-0 pb-1">
-            <code className="mono-faint whitespace-nowrap">
+          <div className="flex items-center gap-text shrink-0 pb-1">
+            <CodeTag tone="sub" className="whitespace-nowrap">
               {universe === "singel" ? `单票 ${codes[0] || "-"}` : `清单 ${codes.length} 只`}
-            </code>
+            </CodeTag>
             <RunButton
               status={running ? "doing" : "idle"}
               label="运行"
@@ -63,8 +63,8 @@ export function Processing() {
         ),
       }}
     >
-      {error && <div className="sans-note text-destructive">{error}</div>}
-      {msg && <div className="sans-note text-destructive">{msg}</div>}
+      {error && <div className="sans-note text-danger">{error}</div>}
+      {msg && <div className="sans-note text-danger">{msg}</div>}
 
       <RunningOutput
         title={`逐步中间结果 · ${workPlan || "-"}`}
