@@ -22,6 +22,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  --w-select: 16rem;
   min-height: var(--row);
   gap: var(--gap-block);
 }
@@ -49,4 +50,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-text);
+}
+
+
+/* page-bar 下拉宽度：几何归 css，页面不写数值 */
+.bar-select {
+  width: var(--w-select);
+  flex-shrink: 0;
 }

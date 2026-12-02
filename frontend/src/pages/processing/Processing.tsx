@@ -57,7 +57,7 @@ export function Processing() {
               onChange={(v: string) => setWorkPlan(v)}
               placeholder={loading ? "加载工单…" : "选择工单"}
               disabled={loading}
-              className="w-64 shrink-0"
+              className="bar-select"
             />
             <StockInput onChange={setCodes} onMode={setMode} />
           </div>
@@ -80,7 +80,7 @@ export function Processing() {
       {msg && <div className="sans-note text-danger">{msg}</div>}
 
       <OutputPanel
-        title={"逐步中间结果 · " + (workPlan || "-") + (meta?.run_stamp ? " · " + meta.run_stamp : "")}
+        title={"逐步中间结果" + (meta?.run_stamp ? " · " + meta.run_stamp : "")}
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       >
         {traceNode}

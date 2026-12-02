@@ -33,7 +33,7 @@ export function PlanBar({
           options={plans.map(p => ({ value: p, label: p }))}
           onChange={(v: string) => onLoad(v)}
           placeholder="选择工单"
-          className="w-64 shrink-0"
+          className="bar-select"
         />
         {/* 👈 去掉了节点连线注释文字 */}
       </div>
