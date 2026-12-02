@@ -16,8 +16,8 @@ import type { ReactNode } from "react";
 export type DataCol = { key: string; label: string; width?: string; token?: boolean };
 export type DataRow = { id: string; cells: Record<string, ReactNode> };
 
-const HEAD = "h-10 flex items-center px-4 border-b border-border/50";
-const CELL = "h-11 flex items-center px-4 min-w-0 border-b border-border/40";
+const HEAD = "h-10 flex items-center px-(--gap-block) border-b border-border/50";
+const CELL = "h-11 flex items-center px-(--gap-block) min-w-0 border-b border-border/40";
 
 export function DataTable({
   cols,
@@ -31,7 +31,7 @@ export function DataTable({
   const grid = { gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))` };
 
   return (
-    <div className="bg-card border border-border/50 rounded-lg overflow-hidden">
+    <div className="bg-card border border-border/50 rounded-(--radius) overflow-hidden">
       <div className="grid" style={grid}>
         {cols.map(c => (
           <div key={c.key} className={HEAD}>
@@ -41,7 +41,7 @@ export function DataTable({
       </div>
 
       {!rows.length && (
-        <div className="h-11 flex items-center px-4">
+        <div className="h-11 flex items-center px-(--gap-block)">
           <code className="mono-main truncate text-muted-foreground">{empty}</code>
         </div>
       )}
