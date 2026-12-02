@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
 
 import { Page } from "@/containers/Page";
@@ -22,6 +22,15 @@ export function Processing() {
   const traceNode = useRunTrace(trace);
 
   const universe = mode;
+
+  // 默认选中最近一次工单（按工单戳倒序，不依赖后端返回顺序）
+  useEffect(() => {
+    if (workPlan || !plans.length) return;
+    const latest = [...plans].sort((a, b) =>
+      (b.work_plan_stamp || "").localeCompare(a.work_plan_stamp || ""),
+    )[0];
+    if (latest) setWorkPlan(latest.work_plan);
+  }, [plans, workPlan]);
 
   const handleRun = async () => {
     if (running) { stop(); return; }
