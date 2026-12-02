@@ -22,7 +22,7 @@ export function PageHeader({ page, title, describe }: Props) {
   return (
     <div>
       <h1 className="page-title block">{head}</h1>
-      {note && <code className="mono-muted block mt-(--gap-inline)">{note}</code>}
+      {note && <code className="mono-muted block mt-inline">{note}</code>}
     </div>
   );
 }

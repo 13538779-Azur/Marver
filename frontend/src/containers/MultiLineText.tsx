@@ -25,20 +25,20 @@ export function MultiLineText({ primary, summary, detail }: Props) {
   const hasDetail = hasSummary && detail !== undefined && detail !== null;
 
   return (
-    <div className="w-full mb-(--gap-md) relative">
+    <div className="w-full mb-md relative">
       {/* 左侧贯穿引导主线 */}
-      <div className="absolute left-0 top-0 bottom-0 w-(--w-thin) bg-border/50 rounded-(--radius-full) z-0 pointer-events-none -translate-x-1/2" />
+      <div className="absolute left-0 top-0 bottom-0 w-(--w-thin) bg-border/50 rounded-full z-0 pointer-events-none -translate-x-1/2" />
 
-      <div className="pl-(--gap-block) relative z-10">
+      <div className="pl-block relative z-10">
         {/* 第1行：主行 */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-(--gap-text) px-(--gap-text) py-(--gap-micro) hover rounded-(--radius-sm) transition-colors minh-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-text px-text py-micro hover rounded-sm transition-colors min-h-sm">
           {primary}
         </div>
 
         {/* 第2行：摘要 + 箭头（可选） */}
         {hasSummary && (
           <div
-            className={`flex items-start gap-(--gap-micro) pl-(--gap-lg) mt-(--gap-micro) ${
+            className={`flex items-start gap-micro pl-lg mt-micro ${
               hasDetail ? "cur-pointer hover-text transition-colors" : ""
             }`}
             onClick={() => hasDetail && setOpen(!open)}
@@ -56,7 +56,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
         )}
 
         {/* 第3行：详情插槽 */}
-        {hasDetail && open && <div className="w-full mt-(--gap-micro) mb-(--gap-text)">{detail}</div>}
+        {hasDetail && open && <div className="w-full mt-micro mb-text">{detail}</div>}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 /**
  * tailwind.config.ts — 全局唯一底层事实
  *
- * 注册范围：仅「颜色 / 字体 / 圆角 / 间距」四类令牌，映射到 main/index.css 的 CSS 变量块
+ * 注册范围：仅「颜色 / 字体 / 圆角 / 间距·高度」四类令牌，映射到 main/index.css 的 CSS 变量块
  * 颜色真值：唯一真相 = main/index.css 的 :root 变量，禁止在此硬编码色值
  * 禁止：注册 fontSize 等四类之外的定制（字号规格由 index.css 的 CSS 变量控制）
  * 增改删：须人工确认
@@ -12,35 +12,36 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}", "./main/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      // ===== 颜色令牌（真值见 main/index.css :root）=====
+      // ═══ 1. 颜色令牌（真值见 main/index.css :root）═══
       colors: {
-        // 文字三档（真值见 index.css :root 的 --fg-1/2/3）
+        // 1.1 表面 3 色：background → card → border
+        background: "hsl(var(--background) / <alpha-value>)",
+        card: {
+          DEFAULT: "hsl(var(--card) / <alpha-value>)",
+          foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+        },
+        border: "hsl(var(--border) / <alpha-value>)",
+
+        // 1.2 文字 3 档（fg 为真值三档；foreground / muted 为语义别名）
+        foreground: "hsl(var(--foreground) / <alpha-value>)",
         fg: {
           1: "hsl(var(--fg-1) / <alpha-value>)",
           2: "hsl(var(--fg-2) / <alpha-value>)",
           3: "hsl(var(--fg-3) / <alpha-value>)",
         },
-        // 表面系统（background → card → border，3 色）
-        border: "hsl(var(--border) / <alpha-value>)",
-        background: "hsl(var(--background) / <alpha-value>)",
-        foreground: "hsl(var(--foreground) / <alpha-value>)",
-        card: {
-          DEFAULT: "hsl(var(--card) / <alpha-value>)",
-          foreground: "hsl(var(--card-foreground) / <alpha-value>)",
-        },
-        // 文字三色：主=foreground / 辅=muted-foreground / 弱=muted-foreground 降透明度 / 高亮=primary
         muted: {
           foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
         },
-        // 主辅两色：蓝 primary / 橙 warning
+
+        // 1.3 强调：蓝 primary
         primary: {
           DEFAULT: "hsl(var(--primary) / <alpha-value>)",
           foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
           strong: "hsl(var(--primary-strong) / <alpha-value>)",
           muted: "hsl(var(--primary-muted) / <alpha-value>)",
         },
-        
-        // 语义色：红 danger / 绿 success / 橙 warning / 蓝 info / waiting 复用 primary-strong（挂起·等待·冒烟）
+
+        // 1.4 语义：红 danger / 绿 success / 橙 warning / 蓝 info / waiting 复用 primary-strong
         danger: {
           DEFAULT: "hsl(var(--danger) / <alpha-value>)",
           foreground: "hsl(var(--danger-foreground) / <alpha-value>)",
@@ -50,7 +51,7 @@ export default {
         info: "hsl(var(--info) / <alpha-value>)",
         waiting: "hsl(var(--waiting) / <alpha-value>)",
 
-        // 图表令牌
+        // 1.5 图表令牌
         chart: {
           grid: "hsl(var(--chart-grid) / <alpha-value>)",
           text: "hsl(var(--chart-text) / <alpha-value>)",
@@ -59,21 +60,40 @@ export default {
           compareB: "hsl(var(--chart-compare-b) / <alpha-value>)",
         },
       },
-      // ===== 间距令牌（真值见 index.css :root 的 --gap-*）=====
+
+      // ═══ 2. 间距阶梯（真值见 index.css :root 的 --gap-*）═══
       spacing: {
-        text: "var(--gap-text)",
-        block: "var(--gap-block)",
+        micro: "var(--gap-micro)",   // 4px  微距
+        inline: "var(--gap-inline)", // 6px  行内
+        text: "var(--gap-text)",     // 8px  文间
+        md: "var(--gap-md)",         // 12px 中距
+        block: "var(--gap-block)",   // 16px 块距
+        lg: "var(--gap-lg)",         // 24px 大距
       },
-      // ===== 字体令牌 =====
+
+      // ═══ 3. 高度阶梯（真值见 index.css :root 的 --h-*；出口 min-h-*）═══
+      minHeight: {
+        xs: "var(--h-xs)",     // 24px
+        sm: "var(--h-sm)",     // 32px
+        md: "var(--h-md)",     // 36px
+        lg: "var(--h-lg)",     // 40px
+        xl: "var(--h-xl)",     // 80px
+        "2xl": "var(--h-2xl)", // 200px
+        "3xl": "var(--h-3xl)", // 360px
+      },
+
+      // ═══ 4. 字体令牌 ═══
       fontFamily: {
         sans: ["var(--font-sans)"],
         mono: ["var(--font-mono)"],
       },
-      // ===== 圆角令牌 =====
+
+      // ═══ 5. 圆角令牌 ═══
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "var(--radius-sm)",
+        full: "var(--radius-full)",
       },
     },
   },

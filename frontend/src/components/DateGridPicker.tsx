@@ -43,7 +43,7 @@ export function DateGridPicker({ value, onChange, disabled }: {
       </Button>
       {isOpen && (
         <Panel placement="anchor" size="sm">
-          <div className="flex items-center justify-between mb-(--gap-block)">
+          <div className="flex items-center justify-between mb-block">
             <IconButton title="上一月"
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}>
               <ChevronLeft className="w-(--icon) h-(--icon) shrink-0" />
@@ -54,14 +54,14 @@ export function DateGridPicker({ value, onChange, disabled }: {
               <ChevronRight className="w-(--icon) h-(--icon) shrink-0" />
             </IconButton>
           </div>
-          <div className="grid grid-cols-5 gap-(--gap-micro)">
+          <div className="grid grid-cols-5 gap-micro">
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
               return (
                 <Button key={dateStr} variant="ghost"
                   onClick={() => { onChange(dateStr); setIsOpen(false); }}
-                  className={`btn-bare cell cell-click minh-lg mono-note ${dateStr === value ? "cell-picked" : ""}`}>
+                  className={`btn-bare cell cell-click min-h-lg mono-note ${dateStr === value ? "cell-picked" : ""}`}>
   {d.getDate()}
                 </Button>        
               );

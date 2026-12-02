@@ -92,7 +92,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
           pickedClassName="bg-card"
         >
           {isFunctionNode(node) ? (
-            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 minh-sm">
+            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-sm">
               <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-sm font-mono text-primary truncate">{node.name}</span>
               {(node as any).slot && (
@@ -100,7 +100,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
               )}
             </div>
           ) : node.type === "file" ? (
-            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 minh-sm">
+            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-sm">
               {isFunctionNode(node) ? (
                 <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
@@ -122,7 +122,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 minh-sm">
+            <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-sm">
               <div className="w-5 flex items-center justify-center shrink-0">
                 {problemItem ? null : isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-fg-3" /> : <ChevronRight className="w-3.5 h-3.5 text-fg-3" />}
               </div>
@@ -182,7 +182,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
   return (
     <div className="w-full flex flex-col">
       <div
-        className={`relative flex items-stretch w-full rounded transition-colors minh-sm ${toggleable ? "cur-pointer" : ""}`}
+        className={`relative flex items-stretch w-full rounded transition-colors min-h-sm ${toggleable ? "cur-pointer" : ""}`}
         onClick={() => { if (toggleable) setExpanded(!expanded); }}
       >
         {/* 左侧缩进区：纯粹用来画线，永远透明 */}

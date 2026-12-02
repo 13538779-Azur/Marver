@@ -32,12 +32,12 @@ export function RunningOutput({
   return (
     <div className={`flex flex-col flex-1 overflow-hidden ${className}`}>
       {/* 标题栏：左侧标题，右侧状态 */}
-      <div className="flex items-center justify-between px-(--gap-block) py-(--gap-text) shrink-0">
+      <div className="flex items-center justify-between px-block py-text shrink-0">
         <span className="item-title text-fg-2">{title}</span>
         {status === "doing" ? (
-          <div className="flex items-center gap-(--gap-text)">
+          <div className="flex items-center gap-text">
             <span className="sans-note">运行中</span>
-            <span className="animate-pulse inline-block w-(--gap-text) h-(--gap-text) rounded-(--radius-full) bg-success" />
+            <span className="animate-pulse inline-block w-text h-text rounded-full bg-success" />
           </div>
         ) : (
           <span className="sans-note opacity-50">

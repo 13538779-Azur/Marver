@@ -30,7 +30,7 @@ export function AssetRebuild() {
       page="AssetRebuild"
       bar={isBoardEditing ? {
         start: (
-          <div className="pb-1 flex items-center minh-md">
+          <div className="pb-1 flex items-center min-h-md">
             <Button
               type="button"
               variant="primary"

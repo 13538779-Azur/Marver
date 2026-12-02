@@ -7,10 +7,10 @@
   width: 100%;
   max-width: var(--page-max);
   margin-inline: auto;
-  padding: var(--page-pad);
+  padding: var(--gap-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--page-gap);
+  gap: var(--gap-lg);
 }
 .page--fluid { max-width: none; }
 
@@ -23,12 +23,12 @@
   justify-content: space-between;
   align-items: center;
   min-height: var(--row);
-  gap: var(--page-bar-gap);
+  gap: var(--gap-block);
 }
 
 /* 两槽 */
-.page-bar-start { display: flex; align-items: center; gap: var(--page-bar-gap); min-width: 0; }
-.page-bar-end   { display: flex; align-items: center; gap: var(--page-bar-gap); flex-shrink: 0; }
+.page-bar-start { display: flex; align-items: center; gap: var(--gap-block); min-width: 0; }
+.page-bar-end   { display: flex; align-items: center; gap: var(--gap-block); flex-shrink: 0; }
 
 /* 槽对齐修饰：仅左槽顶端对齐（多行输入等场景） */
 .page-bar-start--top { align-items: flex-start; }
