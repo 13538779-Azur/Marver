@@ -6,7 +6,7 @@ export function MarverLogo({ size = 28, className = "" }: { size?: number; class
   const inner = Math.round(size * 0.74);
   return (
     <div
-      className={`rounded-lg bg-primary flex items-center justify-center shrink-0 ${className}`}
+      className={`rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0 ${className}`}
       style={{ width: size, height: size }}
       aria-label="Marver"
     >

@@ -48,9 +48,10 @@ export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:arbitrary",   re: /[-:](?:w|h|min-h|max-w|gap|p[xytrbl]?|m[xytrbl]?|text|leading|tracking|rounded)-\[[^\]]+\]/g, hint: "禁止 arbitrary 尺寸：用令牌或标准档" },
   { id: "ui-specter:inline-color",re: /(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*["\x27\x60]?\s*(?:#|rgba?\(?:|hsla?\(\s*[\d.])/g, hint: "禁止行内字面量颜色：用令牌" },
   { id: "ui-specter:private-class", re: /className=(?:"|\{`)[^"`]*(?:item-cell|area-box|area-region|control-dot|switch-thumb|page-bar|page-head|page-tail|card-slot)/g, hint: "禁止直接用组件私有类" },
-  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?!0(?:\.\d+)?\b)(?:\d+(?:\.\d+)?)\b/g, hint: "禁止手写间距：用间距令牌（0 值豁免）" },
-  { id: "ui-specter:raw-style", re: /\brounded(?:-(?:none|sm|md|lg|xl|2xl|3xl|full))?\b/g, hint: "禁止手写圆角：用圆角令牌" },
-  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?:\d+(?:\.\d+)?)\b/g, hint: "禁止手写间距：用间距令牌" },
+  // 间距：只禁「非 0」的原生档位（0 值豁免），两条重复规则合并为一条
+  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?!0\b)\d+(?:\.\d+)?\b/g, hint: "禁止手写间距：用间距令牌（0 值豁免）" },
+  // 圆角：只禁「裸 rounded」与未注册档（none/xl/2xl/3xl）；sm/md/lg/full 已在 config 注册，放行
+  { id: "ui-specter:raw-style", re: /\brounded(?![\-\w])|\brounded(?:-[trbl]{1,2})?-(?:none|xl|2xl|3xl)\b/g, hint: "禁止手写圆角：用圆角令牌（sm/md/lg/full 已注册）" },
   { id: "ui-specter:raw-style", re: /\bshadow(?:-(?:sm|md|lg|xl|2xl|inner|none))?\b/g, hint: "禁止手写阴影：用阴影令牌" },
   { id: "ui-specter:raw-style", re: /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g, hint: "禁止手写字重：用字体令牌" },
   { id: "ui-specter:cursor", re: /(?:^|[\s"'`])cursor-(?:auto|default|pointer|wait|text|move|help|not-allowed|progress|grab|grabbing|col-resize|row-resize|zoom-in|zoom-out)\b/g, hint: "禁止手写 cursor-*：用 config/cursor.css 的 cur-* 语义类" },
@@ -76,7 +77,6 @@ export const WHITELIST: WhitelistEntry[] = [
   { path: "frontend/postcss.config.js",  skip: true },          // 配置文件
   { path: "frontend/src/widgets/",       skip: true },
   { path: "frontend/src/containers/Page.tsx", except: ["ui-specter:private-class"] },
-  { path: "frontend/src/xxx某文件.tsx", except: ["ui-specter:raw-style"] },
 ];
 
 export function matchWhitelist(relPath: string): WhitelistEntry | undefined {
