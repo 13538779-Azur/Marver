@@ -49,7 +49,7 @@ class DagRequest(BaseModel):
     nodes: List[NodeModel]
     edges: List[EdgeModel]
     code: str = "000002"
-    plan_name: str = ""
+    work_plan: str = ""
     universe: str = "singel"
 
 class PlanSaveRequest(BaseModel):
@@ -79,8 +79,8 @@ def _last_file(nodes) -> str:
 @router.post("/api/dag/execute", include_in_schema=False)
 async def execute_dag_api(req: DagRequest):
     try:
-        if not req.nodes and req.plan_name:
-            stored = store_local.load_plan(req.plan_name) or {}
+        if not req.nodes and req.work_plan:
+            stored = store_local.load_plan(req.work_plan) or {}
             payload = stored.get("payload") or stored
             nodes = payload.get("nodes") or []
             edges = payload.get("edges") or []
@@ -91,11 +91,12 @@ async def execute_dag_api(req: DagRequest):
             plan = workflow.build_plan(nodes, edges)
 
         run_id = gen_run_id()
-        plan_name = store_local.save_plan(
+        _saved = store_local.save_plan(
             {"nodes": nodes, "edges": edges, "plan": plan},
-            name=req.plan_name.strip(),
+            name=req.work_plan.strip(),
             last_file=_last_file(nodes), run_id=run_id,
-        )["plan_name"]
+        )
+        plan_name = _saved["plan_name"]
 
         code = req.code
         initial_context = {"code": code, "df": read_source.fetch_df(code)}
@@ -109,6 +110,10 @@ async def execute_dag_api(req: DagRequest):
         snap["params"] = {s["func"]: read_source.params_of_func(s["func"]) for s in snap["steps"]}
         saved = store_local.save_run(run_id, snap, result["trace"])
 
+        for _t in result["trace"]:
+            _fn = _t.get("func") or ""
+            _t["operator"] = str(((META.get(_fn) or {}).get("file") or _fn)).replace(".py", "")
+
         final_context = result["context"]
         if "df" in final_context:
             final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
@@ -117,6 +122,8 @@ async def execute_dag_api(req: DagRequest):
             "status": result["status"],
             "msg": "DAG 执行成功" if result["status"] == "ok" else f"在 {result['failed_at']} 失败",
             "run_id": run_id,
+            "work_plan": plan_name,
+            "work_plan_stamp": _saved.get("work_plan_stamp"),
             "plan_name": plan_name,
             "run_dir": saved["run_dir"],
             "files": [f.split("/")[-1] for f in saved["files"]],
@@ -158,7 +165,9 @@ async def save_plan_api(req: PlanSaveRequest):
             name=req.name, last_file=_last_file(nodes),
             description=req.description,
         )
-        return {"status": "success", "plan_name": r["plan_name"], "path": r["path"]}
+        return {"status": "success",
+                "work_plan": r["work_plan"], "work_plan_stamp": r["work_plan_stamp"],
+                "plan_name": r["plan_name"], "path": r["path"]}
     except Exception as e:
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 
@@ -173,8 +182,12 @@ async def load_latest_plan():
     rows = store_local.list_plans()
     if not rows:
         return {"status": "error", "msg": "还没有保存过工单"}
-    body = store_local.load_plan(rows[-1]["plan_name"]) or {}
-    return {"status": "success", "plan_name": body.get("plan_name"),
+    _last = rows[-1]
+    body = store_local.load_plan(_last.get("work_plan") or _last.get("plan_name")) or {}
+    return {"status": "success",
+            "work_plan": body.get("work_plan") or body.get("plan_name"),
+            "work_plan_stamp": body.get("work_plan_stamp"),
+            "plan_name": body.get("plan_name"),
             "saved_at": body.get("saved_at"), "payload": body.get("payload")}
 
 
