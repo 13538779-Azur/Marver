@@ -14,6 +14,7 @@
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Page } from "@/containers/Page";
+import { PageSection } from "@/containers/Page";
 import { Dropdown, MinusButton, PlusButton, SaveButton, useToast } from "@/widgets";
 
 import { getLabelGraph, getLabelParams, getRatioBlocked, saveLabelParams, saveUserGroups, type LabelParamItem } from "@/services/serviceLabels";
@@ -361,7 +362,7 @@ export function LabelEdit() {
 
         <div className="flex w-80 shrink-0 flex-col gap-2">
           <div className="h-10 shrink-0 flex items-center justify-between gap-2">
-            <h2 className="subtitle">标签编辑结果</h2>
+            <PageSection title="标签编辑结果" />
             <SaveButton
               isDirty={canSave}
               saving={saving}

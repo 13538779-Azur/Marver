@@ -21,10 +21,7 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
 
   return (
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
-      <div className="page-head">
-        <h1 className="page-title">{head}</h1>
-        {note && <span className="sans-body">{note}</span>}
-      </div>
+      <PageTitle title={head} note={note} />
 
       {bar && (bar.start || bar.end) && (
         <div className="page-bar">
@@ -37,5 +34,47 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
 
       {tail && <div className="page-tail">{tail}</div>}
     </div>
+  );
+}
+
+
+/** 页面级标题：page-head 的唯一渲染入口。文案来自 pageRegistry，页面不手写 h1。 */
+export function PageTitle({
+  title,
+  note,
+  className = "",
+}: {
+  title: React.ReactNode;
+  note?: string;
+  className?: string;
+}) {
+  return (
+    <div className={["page-head", className].filter(Boolean).join(" ")}>
+      <h1 className="page-title">{title}</h1>
+      {note && <span className="sans-body">{note}</span>}
+    </div>
+  );
+}
+
+/** 区块级标题：subtitle 的唯一渲染入口。end 放右侧槽位（状态灯、按钮）。 */
+export function PageSection({
+  title,
+  end,
+  className = "",
+  children,
+}: {
+  title: React.ReactNode;
+  end?: React.ReactNode;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className={["page-section", className].filter(Boolean).join(" ")}>
+      <div className="section-head">
+        <h2 className="subtitle">{title}</h2>
+        {end}
+      </div>
+      {children}
+    </section>
   );
 }

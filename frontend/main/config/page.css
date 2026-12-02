@@ -35,3 +35,18 @@
 
 /* 条级顶端对齐（多行内容场景） */
 .page-bar--top { align-items: flex-start; }
+
+
+/* 区块级标题（PageSection）：几何只在这里，tsx 不写间距 */
+.page-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-text);
+}
