@@ -10,7 +10,7 @@ import { usePlanList } from "@/hooks/usePlanList";
 import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 
 export function Processing() {
-  const [planName, setPlanName] = useState("");
+  const [workPlan, setWorkPlan] = useState("");
   const [codes, setCodes] = useState<string[]>(["000002"]);
 
   const { plans, loading, error } = usePlanList();
@@ -24,11 +24,11 @@ export function Processing() {
 
   const handleRun = async () => {
     if (running) { stop(); return; }
-    if (!planName) {
+    if (!workPlan) {
       showToast({ type: "failed", title: "未选工单", message: "请先选择要跑的图纸" });
       return;
     }
-    await run({ planName, codes, universe });
+    await run({ workPlan, codes, universe });
   };
 
   return (
@@ -39,9 +39,9 @@ export function Processing() {
         start: (
           <div className="flex items-start gap-3 min-w-0">
             <Dropdown
-              value={planName}
+              value={workPlan}
               options={plans.map(p => ({ value: p, label: p }))}
-              onChange={(v: string) => setPlanName(v)}
+              onChange={(v: string) => setWorkPlan(v)}
               placeholder={loading ? "加载工单…" : "选择工单"}
               disabled={loading}
               className="w-72 shrink-0"
@@ -67,7 +67,7 @@ export function Processing() {
       {msg && <div className="sans-note text-destructive">{msg}</div>}
 
       <RunningOutput
-        title={`逐步中间结果 · ${planName || "-"}`}
+        title={`逐步中间结果 · ${workPlan || "-"}`}
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       >
         {traceNode}

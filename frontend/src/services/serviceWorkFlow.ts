@@ -5,7 +5,7 @@
 
 import { request } from "./serviceTrack";
 
-export type PlanBrief = { plan_name: string; saved_at?: string };
+export type PlanBrief = { work_plan: string; work_plan_stamp?: string; saved_at?: string };
 export type PlanPayload = { nodes: any[]; edges: any[] };
 
 /** 与后端 store_local.stamp() 同口径：MMDD_HHMM */
@@ -33,28 +33,36 @@ export async function listPlans(): Promise<PlanBrief[]> {
   return d.data ?? [];
 }
 
-export async function latestPlan(): Promise<{ plan_name: string; payload: PlanPayload } | null> {
+export async function latestPlan(): Promise<{ work_plan: string; work_plan_stamp: string; payload: PlanPayload } | null> {
   const d = await request<any>("/api/workflow/plan/latest");
   const rawPayload = d.payload ?? d.data?.payload;
   if (!rawPayload) return null;
   return {
-    plan_name: d.plan_name ?? d.data?.plan_name ?? "",
+    work_plan: d.work_plan ?? d.data?.work_plan ?? d.plan_name ?? "",
+    work_plan_stamp: d.work_plan_stamp ?? d.data?.work_plan_stamp ?? "",
     payload: rawPayload,
   };
 }
 
-export async function loadPlan(name: string): Promise<{ plan_name: string; payload: PlanPayload }> {
+export async function loadPlan(name: string): Promise<{ work_plan: string; work_plan_stamp: string; payload: PlanPayload }> {
   const d = await request<any>(`/api/workflow/plan/${encodeURIComponent(name)}`);
   const raw = d.data || d || {};
-  return { plan_name: raw.plan_name || name, payload: raw.payload || { nodes: [], edges: [] } };
+  return {
+    work_plan: raw.work_plan || raw.plan_name || name,
+    work_plan_stamp: raw.work_plan_stamp || "",
+    payload: raw.payload || { nodes: [], edges: [] },
+  };
 }
 
-export async function savePlan(name: string, nodes: any[], edges: any[]): Promise<{ plan_name: string }> {
+export async function savePlan(name: string, nodes: any[], edges: any[]): Promise<{ work_plan: string; work_plan_stamp: string }> {
   const d = await request<any>("/api/workflow/save", {
     method: "POST",
     body: { nodes, edges, name },
   });
-  return { plan_name: d.plan_name ?? d.data?.plan_name };
+  return {
+    work_plan: d.work_plan ?? d.data?.work_plan ?? d.plan_name ?? "",
+    work_plan_stamp: d.work_plan_stamp ?? d.data?.work_plan_stamp ?? "",
+  };
 }
 
 /** check 不因 status=fail 抛错：问题清单本身就是结果 */
@@ -80,7 +88,7 @@ export async function checkPlan(nodes: any[], edges: any[]): Promise<CheckReport
 
 /** 运行：只认图纸名，nodes/edges 留空由后端读盘；失败也返回 trace，交给页面显示 */
 export async function runPlan(input: {
-  plan_name: string;
+  work_plan: string;
   universe?: string;
   codes?: string[];
   signal?: AbortSignal;
@@ -90,7 +98,7 @@ export async function runPlan(input: {
     raw: true,
     signal: input.signal,
     body: {
-      plan_name: input.plan_name,
+      work_plan: input.work_plan,
       universe: input.universe ?? "singel",
       codes: input.codes ?? [],
       code: (input.codes ?? [])[0] ?? "",

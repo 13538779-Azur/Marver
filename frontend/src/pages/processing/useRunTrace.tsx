@@ -28,7 +28,7 @@ export function useRunTrace(trace: TraceStep[]): ReactNode {
             key={idx}
             primary={
               <div className="flex items-center gap-2">
-                <span className="item-title text-fg-2">{item.func}</span>
+                <span className="item-title text-fg-2">{item.operator}</span>
                 <span className={`sans-note ${isFail ? "text-danger" : "text-success"}`}>
                   {isFail ? "失败" : "成功"}
                 </span>

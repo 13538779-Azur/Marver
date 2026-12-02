@@ -74,13 +74,13 @@ function WorkflowEditor() {
   const lastNode = graph.nodes[graph.nodes.length - 1];
   const lastMeta: any = lastNode ? lib.byKey(lastNode.data.type) : null;
   const defaultPlanName =
-    (lastMeta?.file ? String(lastMeta.file).replace(/\.py$/, "") : lastNode?.data?.type) || plans.planName;
+    (lastMeta?.file ? String(lastMeta.file).replace(/\.py$/, "") : lastNode?.data?.type) || plans.workPlan;
 
   return (
     <>
       <PlanBar
         plans={plans.plans}
-        planName={plans.planName}
+        workPlan={plans.workPlan}
         saving={plans.saving}
         checking={checking}
         onLoad={handleLoad}

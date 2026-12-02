@@ -15,7 +15,7 @@ export function usePlanList() {
     setLoading(true);
     try {
       const list = await listPlans();
-      setPlans(list.map(p => p.plan_name));
+      setPlans(list.map(p => p.work_plan));
       setError("");
     } catch (e: any) {
       setError(e.message);

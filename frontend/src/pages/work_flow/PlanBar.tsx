@@ -7,7 +7,7 @@ import { Button, RunButton, Dropdown } from "@/widgets";
 
 export function PlanBar({
   plans,
-  planName,
+  workPlan,
   saving,
   checking,
   onLoad,
@@ -16,7 +16,7 @@ export function PlanBar({
   onCreate,
 }: {
   plans: string[];
-  planName: string;
+  workPlan: string;
   saving: boolean;
   checking: boolean;
   onLoad: (name: string) => void;
@@ -29,7 +29,7 @@ export function PlanBar({
       <div className="flex items-center gap-3 min-w-0">
         {/* 👈 宽度改为 w-64 与下方面板对齐 */}
         <Dropdown
-          value={planName}
+          value={workPlan}
           options={plans.map(p => ({ value: p, label: p }))}
           onChange={(v: string) => onLoad(v)}
           placeholder="选择工单"

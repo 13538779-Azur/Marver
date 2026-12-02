@@ -7,7 +7,7 @@ import { useCallback, useRef, useState } from "react";
 import { runPlan } from "@/services/serviceWorkFlow";
 
 export type TraceStep = {
-  func: string;
+  operator: string;
   status: "ok" | "fail";  // 👈 严格约束，因为后端 runner 只会返回这两种
   ms: number;
   error?: string;
@@ -30,11 +30,11 @@ export function useRun() {
   }, []);
 
   const run = useCallback(async (input: {
-    planName: string;
+    workPlan: string;
     codes: string[];
     universe: string;
   }) => {
-    if (!input.planName) { setMsg("请先选择工单"); return; }
+    if (!input.workPlan) { setMsg("请先选择工单"); return; }
     if (!input.codes.length) { setMsg("请先选择股票"); return; }
 
     const ac = new AbortController();
@@ -45,7 +45,7 @@ export function useRun() {
 
     try {
       const d = await runPlan({
-        plan_name: input.planName,
+        work_plan: input.workPlan,
         universe: input.universe,
         codes: input.codes,
         signal: ac.signal,

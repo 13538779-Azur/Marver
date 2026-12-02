@@ -8,7 +8,7 @@ import { listPlans, loadPlan, latestPlan, savePlan, type PlanPayload } from "@/s
 
 export function usePlans() {
   const [plans, setPlans] = useState<string[]>([]);
-  const [planName, setPlanName] = useState("");
+  const [workPlan, setWorkPlan] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -17,7 +17,7 @@ export function usePlans() {
   const reload = useCallback(async () => {
     try {
       const list = await listPlans();
-      setPlans(list.map(p => p.plan_name));
+      setPlans(list.map(p => p.work_plan));
     } catch { /* 清单失败不阻断画布 */ }
   }, []);
 
@@ -25,7 +25,7 @@ export function usePlans() {
     try {
       const d = await latestPlan();
       if (!d) return null;
-      setPlanName(d.plan_name);
+      setWorkPlan(d.work_plan);
       setDirty(false);
       return d.payload;
     } catch { return null; }
@@ -35,7 +35,7 @@ export function usePlans() {
     if (!name) return null;
     try {
       const d = await loadPlan(name);
-      setPlanName(d.plan_name);
+      setWorkPlan(d.work_plan);
       setDirty(false);
       return d.payload;
     } catch { return null; }
@@ -43,7 +43,7 @@ export function usePlans() {
 
   // 👈 新增：新建空白工单
   const createNew = useCallback(() => {
-    setPlanName("");
+    setWorkPlan("");
     setDirty(false);
   }, []);
 
@@ -55,22 +55,22 @@ export function usePlans() {
     nodes: any[];
     edges: any[];
   }): Promise<{ ok: boolean; name?: string; msg?: string }> => {
-    const target = (input.name ?? planName).trim();
+    const target = (input.name ?? workPlan).trim();
     setSaving(true);
     try {
       const d = await savePlan(target, input.nodes, input.edges);
-      setPlanName(d.plan_name);
+      setWorkPlan(d.work_plan);
       setDirty(false);
       await reload();
-      return { ok: true, name: d.plan_name };
+      return { ok: true, name: d.work_plan };
     } catch (e: any) {
       return { ok: false, msg: e.message };
     } finally {
       setSaving(false);
     }
-  }, [planName, reload]);
+  }, [workPlan, reload]);
 
-  const rename = useCallback((name: string) => { setPlanName(name); setDirty(true); }, []);
+  const rename = useCallback((name: string) => { setWorkPlan(name); setDirty(true); }, []);
 
-  return { plans, planName, dirty, saving, markDirty, rename, reload, latest, load, createNew, save };
+  return { plans, workPlan, dirty, saving, markDirty, rename, reload, latest, load, createNew, save };
 }
