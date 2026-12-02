@@ -1,9 +1,9 @@
 /**
  * CheckReport —— 静态校验反馈区（纯显示）
- * 用标准 RunningOutput 呈现：一行一条问题，自动滚底、运行态光标。
+ * 用标准 OutputPanel 呈现：一行一条问题，自动滚底、运行态光标。
  * 不折叠、不大字号、不写死列宽；状态与计数只体现在标题里。
  */
-import { RunningOutput } from "@/containers/RunningOutput";
+import { OutputPanel } from "@/containers/OutputPanel";
 import type { Problem } from "@/services/serviceWorkFlow";
 export type { Problem };
 
@@ -49,11 +49,16 @@ export function CheckReport({
       });
 
   return (
-    <RunningOutput
+    <OutputPanel
       title={title}
-      logs={logs}
       status={status}
       className="h-24 max-h-24"
-    />
+    >
+      <div className="space-y-1">
+        {logs.map((log, idx) => (
+          <div key={idx} className="font-mono text-sm whitespace-pre-wrap">{log}</div>
+        ))}
+      </div>
+    </OutputPanel>
   );
 }

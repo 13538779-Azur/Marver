@@ -1,6 +1,6 @@
 import type { DoState } from "@/types/typesStateLight";
 import { Page } from "@/containers/Page";
-import { RunningOutput } from "../../containers/RunningOutput";
+import { OutputPanel } from "../../containers/OutputPanel";
 import { useState, useEffect } from "react";
 import { RefreshCw, Layers } from "lucide-react";
 import { Button, Feedback } from "@/widgets";
@@ -148,7 +148,13 @@ export function SyncData() {
       }}
     >
 
-      <RunningOutput title="同步执行日志" logs={visibleLogs} status={status} />
+      <OutputPanel title="同步执行日志" status={status}>
+        <div className="space-y-1">
+          {visibleLogs?.map((log, idx) => (
+            <div key={idx} className="font-mono text-sm whitespace-pre-wrap">{log}</div>
+          ))}
+        </div>
+      </OutputPanel>
     </Page>
     );
 }

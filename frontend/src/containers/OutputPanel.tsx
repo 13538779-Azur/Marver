@@ -1,34 +1,23 @@
 /**
- * RunningOutput.tsx — 运行反馈外壳
- * 兼容两代 API：支持传 children（新一代），也支持传 logs 字符串数组（老一代）。
+ * OutputPanel.tsx — 输出面板外壳
+ * 只负责：标题栏、状态灯、可滚动内容区。业务数据由调用方以 children 注入。
  */
 import type { ReactNode } from "react";
 import type { DoState } from "@/types/typesStateLight";
 
 type Props = {
   title?: string;
-  logs?: string[]; // 👈 新增：兼容老的传参方式
   status?: DoState;
   className?: string;
   children?: ReactNode;
 };
 
-export function RunningOutput({
-  title = "运行输出",
-  logs,
+export function OutputPanel({
+  title = "输出",
   status = "idle",
   className = "",
   children,
 }: Props) {
-  // 如果没传 children 但传了 logs，自动把 logs 转成纯文本渲染
-  const content = children ? children : (
-    <div className="space-y-1">
-      {logs?.map((log, idx) => (
-        <div key={idx} className="font-mono text-sm whitespace-pre-wrap">{log}</div>
-      ))}
-    </div>
-  );
-
   return (
     <div className={`flex flex-col flex-1 overflow-hidden ${className}`}>
       {/* 标题栏：左侧标题，右侧状态 */}
@@ -46,10 +35,8 @@ export function RunningOutput({
         )}
       </div>
 
-      {/* 内容区：渲染 children 或 logs */}
-      <div className="flex-1 overflow-y-auto px-4 py-2">
-        {content}
-      </div>
+      {/* 内容区 */}
+      <div className="flex-1 overflow-y-auto px-4 py-2">{children}</div>
     </div>
   );
 }

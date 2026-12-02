@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
 
 import { Page } from "@/containers/Page";
-import { RunningOutput } from "@/containers/RunningOutput";
+import { OutputPanel } from "@/containers/OutputPanel";
 import { StockInput, type StockMode } from "@/components/StockInput";
 
 import { useRun } from "./useRun";
@@ -70,12 +70,12 @@ export function Processing() {
       {error && <div className="sans-note text-danger">{error}</div>}
       {msg && <div className="sans-note text-danger">{msg}</div>}
 
-      <RunningOutput
+      <OutputPanel
         title={"逐步中间结果 · " + (workPlan || "-") + (meta?.run_stamp ? " · " + meta.run_stamp : "")}
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       >
         {traceNode}
-      </RunningOutput>
+      </OutputPanel>
     </Page>
   );
 }

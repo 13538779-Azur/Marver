@@ -13,7 +13,7 @@
  */
 import type { ComponentType } from "react";
 import { PageHeader } from "@/containers/PageHeader";
-import { RunningOutput } from "@/containers/RunningOutput";
+import { OutputPanel } from "@/containers/OutputPanel";
 import { FlatTable } from "@/widgets";
 
 export const BLOCK_UNKNOWN = "__unknown__";
@@ -42,7 +42,7 @@ export const blockRegistry: Record<BlockType, BlockSpec> = {
   },
   run_output: {
     label: "运行输出",
-    component: RunningOutput,
+    component: OutputPanel,
     defaults: { title: "运行输出", logs: [], status: "idle" },
     slots: [],
   },
