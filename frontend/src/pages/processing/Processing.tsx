@@ -91,7 +91,12 @@ export function Processing() {
       {msg && <div className="sans-note text-danger">{msg}</div>}
 
       <OutputPanel
-        title={"逐步中间结果" + (meta?.run_stamp ? " · " + meta.run_stamp : "")}
+        title={
+          <>
+            逐步中间结果
+            {meta?.run_stamp && <span className="mono-faint"> · {meta.run_stamp}</span>}
+          </>
+        }
         end={
           universe === "full_market" ? undefined : (
             <CodeTag tone="sub" className="whitespace-nowrap">
