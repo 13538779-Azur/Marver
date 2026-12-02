@@ -19,11 +19,11 @@ type Props = {
 
 export function MultiLineTextArea({ children }: Props) {
   return (
-    <div className="mb-6 pb-6 border-b border-border/50">
-      <div className="relative minh-xl py-2">
+    <div className="mb-(--gap-lg) pb-(--gap-lg) border-b border-border/50">
+      <div className="relative minh-xl py-(--gap-text)">
         {/* 外层连续主线 */}
-        <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
-        <div className="pl-4 relative z-10 space-y-3">
+        <div className="absolute left-0 top-0 bottom-0 w-(--w-thin) bg-border/50 rounded-(--radius-full) z-0 pointer-events-none" />
+        <div className="pl-(--gap-block) relative z-10 space-y-3">
           {children}
         </div>
       </div>
