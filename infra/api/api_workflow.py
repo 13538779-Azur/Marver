@@ -110,21 +110,42 @@ async def execute_dag_api(req: DagRequest):
 
         results = []
         for code in codes:
-            initial_context = {"code": code, "df": read_source.fetch_df(code)}
-            r = run(plan, REGISTRY, initial_context,
-                    params_of=read_source.params_of_func,
-                    run_id=run_id, plan_name=plan_name, meta=META)
-            for _t in r["trace"]:
-                _fn = _t.get("func") or ""
-                _t["operator"] = str(((META.get(_fn) or {}).get("file") or _fn)).replace(".py", "")
-            results.append({
-                "code": code,
-                "status": r["status"],
-                "trace": r["trace"],
-                "failed_node": r.get("failed_at"),
-                "context": r["context"],
-                "snapshot": r.get("snapshot") or {},
-            })
+            try:
+                initial_context = {"code": code, "df": read_source.fetch_df(code)}
+                r = run(plan, REGISTRY, initial_context,
+                        params_of=read_source.params_of_func,
+                        run_id=run_id, plan_name=plan_name, meta=META)
+                for _t in r["trace"]:
+                    _fn = _t.get("func") or ""
+                    _t["operator"] = str(((META.get(_fn) or {}).get("file") or _fn)).replace(".py", "")
+                results.append({
+                    "code": code,
+                    "status": r["status"],
+                    "trace": r["trace"],
+                    "failed_node": r.get("failed_at"),
+                    "context": r["context"],
+                    "snapshot": r.get("snapshot") or {},
+                    "error": None,
+                })
+            except Exception as _e:
+                _err = f"{type(_e).__name__}: {_e}"
+                results.append({
+                    "code": code,
+                    "status": "error",
+                    "trace": [{
+                        "func": "",
+                        "operator": "fetch",
+                        "status": "failed",
+                        "ms": 0,
+                        "emit": [],
+                        "error": _err,
+                    }],
+                    "failed_node": "fetch",
+                    "context": {},
+                    "snapshot": {},
+                    "error": _err,
+                })
+                print(f"[WARN] {code} 失败：{_err}")
 
         snap = dict(results[0].get("snapshot") or {})
         snap["universe"] = universe
@@ -133,7 +154,8 @@ async def execute_dag_api(req: DagRequest):
                           for s in (snap.get("steps") or [])}
         saved = store_local.save_run_batch(run_id, snap, results)
 
-        final_context = results[0]["context"]
+        ok_results = [x for x in results if x.get("status") == "ok"] or results
+        final_context = ok_results[0]["context"]
         if "df" in final_context:
             final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
 
@@ -149,7 +171,7 @@ async def execute_dag_api(req: DagRequest):
             "run_dir": saved["run_dir"],
             "files": [f.split("/")[-1] for f in saved["files"]],
             "failed_at": saved.get("failed_node"),
-            "trace": results[0]["trace"],
+            "trace": ok_results[0]["trace"],
             "codes": codes,
             "failed_codes": failed,
             "context": final_context,
