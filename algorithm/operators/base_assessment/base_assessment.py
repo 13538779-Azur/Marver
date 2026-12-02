@@ -7,7 +7,7 @@
 """
 from __future__ import annotations
 
-from algorithm.calculators.analysis.evaluate_zone import _evaluate_zone
+from algorithm.analysis.evaluate_zone import _evaluate_zone
 
 
 def _base_assessment(context, params):
