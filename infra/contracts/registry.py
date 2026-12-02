@@ -10,6 +10,7 @@
   2 AST 读事实：顶层函数名、每个函数自己那份契约、装饰器、import
   3 交给 schema 判，判过就装配；判不过进 problems，整文件不进树
   4 派生 type / group / file / is_node（operators/ 下即节点；slot 只是候选位点，可为空）
+  5 配置域（labels）同样进树，记 domain=config、slot 为空，不取契约
 
 判过的函数一律进 nodes：注册了就得进树，不存在"文件在树里、函数不在"。
 不判：hash / drift / status / diff（观察期）
@@ -22,7 +23,7 @@ import os
 from pathlib import Path
 
 from infra.support.tools.scan_local import scan_local
-from infra.contracts.schema.schema_algorithm import check
+from infra.contracts.schema.schema_algorithm import check, CONFIG_TYPES
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "algorithm/"
@@ -155,7 +156,8 @@ def scan(files=None):
                 "group": parts[1] if len(parts) == 3 else None,
                 "file": stem,
                 "func": func,
-                "slot": contract["slot"],
+                "domain": "config" if parts[0] in CONFIG_TYPES else "calc",
+                "slot": "" if parts[0] in CONFIG_TYPES else contract["slot"],
                 "is_node": parts[0] == "operators",
                 "contract": contract,
             })

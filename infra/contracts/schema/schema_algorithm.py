@@ -11,12 +11,15 @@
   3 字段：只能八个键，多一个越界，少一个缺失
   4 取值：status/guard 枚举、slot 正则或空串、emit/depend_on 字符串列表且不重复
   5 隔离：函数上禁止装饰器；文件里禁止 import 装配器（契约写在函数自己的 __contract__ 上）
+  6 豁免：CONFIG_TYPES（labels）只判路径，其余规则一律不适用
 """
 from __future__ import annotations
 
 import re
 
 TYPES = ("calculators", "operators", "labels", "analysis")
+# 配置域：物理进树，但不判算子契约（labels 的契约在 DB 的标签定义与参数里）
+CONFIG_TYPES = ("labels",)
 NODE_TYPE = "operators"
 
 CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "depend_on", "rules")
@@ -167,6 +170,8 @@ def check(rel: str, pairs, func_names, decorators=(), imports=()) -> list[str]:
     problems = check_path(rel)
     if problems:
         return problems
+    if rel.split("/")[0] in CONFIG_TYPES:
+        return problems  # 配置域：只判路径，一对一/字段/隔离不适用
     problems += check_pairing(pairs, func_names)
     for func, c in pairs:
         problems += check_contract(func, c)
