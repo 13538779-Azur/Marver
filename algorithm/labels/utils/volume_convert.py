@@ -19,38 +19,12 @@ def _dod_to_ma(dod: float) -> float | None:
         return None
     return round(5 * dod / (4 + dod), 4)
 
-_dod_to_ma.__contract__ = {
-    "display_name": "环比转均量比",
-    "slot": "",
-    "status": "draft",
-    "guard": "empty",
-    "params": {},
-    "emit": [
-        "ma"
-    ],
-    "depend_on": [],
-    "rules": []
-}
-
 
 def _ma_to_dod(ma: float) -> float | None:
     """5日均量比 → 单日环比。ma >= 5 时分母 <= 0，返回 None。"""
     if ma is None or ma <= 0 or ma >= 5:
         return None
     return round(4 * ma / (5 - ma), 4)
-
-_ma_to_dod.__contract__ = {
-    "display_name": "均量比转环比",
-    "slot": "",
-    "status": "draft",
-    "guard": "empty",
-    "params": {},
-    "emit": [
-        "dod"
-    ],
-    "depend_on": [],
-    "rules": []
-}
 
 
 def turnover_convert(value: float | None, src: str, dst: str) -> float | None:

@@ -170,14 +170,3 @@ def shadow_ratio_blocked(selections: dict, tiers: dict, cap: float = CAP) -> dic
                 bad.append(tier)
         blocked[r] = bad
     return {"used": used, "rest": rest, "blocked": blocked}
-
-shadow_ratio_remaining.__contract__ = {
-    "display_name": "影子占比剩余上限（区间）",
-    "slot": "",
-    "status": "draft",
-    "guard": "empty",
-    "params": {},
-    "emit": [],
-    "depend_on": ["threshold_span"],
-    "rules": [],
-}

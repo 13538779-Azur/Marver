@@ -120,15 +120,3 @@ def span_bounds(selected, tiers, bottom: float | None = None) -> tuple[float, fl
         elif sp["direction"] == "asc":
             high = math.inf
     return (low, high)
-
-
-merge_span.__contract__ = {
-    "display_name": "阈值区间合并",
-    "slot": "",
-    "status": "draft",
-    "guard": "empty",
-    "params": {},
-    "emit": [],
-    "depend_on": [],
-    "rules": [],
-}
