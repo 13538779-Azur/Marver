@@ -70,6 +70,7 @@
   --row: 1.75rem;   /* 行/控件统一高度 28px（依赖根字号 16） */
   /* 文字间距（块与块之间） */
   --gap-text: 0.5rem;
+  --gap-md: 0.75rem;            /* 中等距：0.75rem (12px) */
   --gap-inline: 0.375rem;      /* 行内级：项内图标/文字、按钮内、格子内微间距（=6px） */
   --gap-micro: 0.25rem; /* 微距 4px：定位偏移、分割线间隙 */  --gap-block: 1rem;
   /* ===== 页面骨架（page.css 唯一取用）===== */
@@ -81,6 +82,9 @@
   --icon: 1rem;          /* 图标边长 16px；.icon(common_style) 为唯一出口 */
   --icon-sm: 0.75rem;     /* 12px 行内紧凑 */
   --icon-lg: 1.25rem;     /* 20px 强调 */  
+  --icon-xs: 0.875rem;    /* 14px 小图标 */
+  --w-thin: 2px;          /* 2px 极细线 */
+  --gap-lg: 1.5rem;       /* 1.5rem (24px) 大间距 */
   /* ===== 阴影三档（几何参数用 px，豁免 rem；色一律引 --background）===== */
   --shadow-sm: 0 0.25rem 0.375rem hsl(var(--background) / .3);          /* 来自 common_style 原 rgba 值 */
   --shadow-md: 0 0.625rem 1.875rem -0.75rem hsl(var(--background) / .9);  /* 来自 panel 壳 */

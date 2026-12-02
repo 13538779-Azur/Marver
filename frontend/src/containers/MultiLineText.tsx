@@ -25,30 +25,30 @@ export function MultiLineText({ primary, summary, detail }: Props) {
   const hasDetail = hasSummary && detail !== undefined && detail !== null;
 
   return (
-    <div className="w-full mb-3 relative">
+    <div className="w-full mb-(--gap-md) relative">
       {/* 左侧贯穿引导主线 */}
-      <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none -translate-x-1/2" />
+      <div className="absolute left-0 top-0 bottom-0 w-(--w-thin) bg-border/50 rounded-(--radius-full) z-0 pointer-events-none -translate-x-1/2" />
 
-      <div className="pl-4 relative z-10">
+      <div className="pl-(--gap-block) relative z-10">
         {/* 第1行：主行 */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-2 py-1 hover rounded transition-colors minh-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-(--gap-text) px-(--gap-text) py-(--gap-micro) hover rounded-(--radius-sm) transition-colors minh-sm">
           {primary}
         </div>
 
         {/* 第2行：摘要 + 箭头（可选） */}
         {hasSummary && (
           <div
-            className={`flex items-start gap-1 pl-6 mt-1 ${
+            className={`flex items-start gap-(--gap-micro) pl-(--gap-lg) mt-(--gap-micro) ${
               hasDetail ? "cur-pointer hover-text transition-colors" : ""
             }`}
             onClick={() => hasDetail && setOpen(!open)}
           >
-            <div className="w-4 flex items-center justify-center shrink-0 h-5">
+            <div className="w-(--icon) flex items-center justify-center shrink-0 h-(--icon-lg)">
               {hasDetail &&
                 (open ? (
-                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  <ChevronDown className="w-(--icon-xs) h-(--icon-xs) text-muted-foreground" />
                 ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                  <ChevronRight className="w-(--icon-xs) h-(--icon-xs) text-muted-foreground" />
                 ))}
             </div>
             <span>{summary}</span>
@@ -56,7 +56,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
         )}
 
         {/* 第3行：详情插槽 */}
-        {hasDetail && open && <div className="w-full mt-1 mb-2">{detail}</div>}
+        {hasDetail && open && <div className="w-full mt-(--gap-micro) mb-(--gap-text)">{detail}</div>}
       </div>
     </div>
   );
