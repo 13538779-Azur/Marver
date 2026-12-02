@@ -348,7 +348,7 @@ def save_run_batch(run_id: str, snapshot: dict | None = None, results=None) -> d
     st = stamp(run_id)
     snap = dict(snapshot or {})
     work_plan = snap.get("work_plan") or snap.get("plan_name") or "workflow"
-    work_plan = safe_name(work_plan).lstrip("_") or "workflow"
+    work_plan = _safe_name(work_plan).lstrip("_") or "workflow"
     full_run_id = f"run{work_plan}_{st}"
 
     # func 名 -> 算子文件名（去 .py）
@@ -362,7 +362,7 @@ def save_run_batch(run_id: str, snapshot: dict | None = None, results=None) -> d
         name = name or ""
         return file_map.get(name) or name.lstrip("_") or "step"
 
-    out_dir = _ensure(run_dir(work_plan, st))
+    out_dir = _ensure(os.path.join(OUTPUT_DIR, full_run_id))
     files = []
     codes = []
     first_steps = []
@@ -395,7 +395,7 @@ def save_run_batch(run_id: str, snapshot: dict | None = None, results=None) -> d
         if _normalize_status(r.get("status") or "ok") != "ok":
             failed_codes.append(code)
         files.append(_write(
-            os.path.join(out_dir, f"{safe_name(code) or 'all'}.json"),
+            os.path.join(out_dir, f"{_safe_name(code) or 'all'}.json"),
             {"run_id": full_run_id, "code": code,
              "status": _normalize_status(r.get("status") or "ok"),
              "outputs": outputs},
