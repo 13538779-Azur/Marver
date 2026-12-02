@@ -340,6 +340,104 @@ def save_run(run_id: str, snapshot: dict | None = None, steps=None) -> dict:
             "files": [out_path, RUN_LOG_FILE]}
 
 
+def save_run_batch(run_id: str, snapshot: dict | None = None, results=None) -> dict:
+    """多票运行：一次运行一个目录，每票一个 {code}.json；run.jsonl 仍一行。
+
+    results: [{"code", "status", "trace", "failed_node", "snapshot"}]
+    """
+    st = stamp(run_id)
+    snap = dict(snapshot or {})
+    work_plan = snap.get("work_plan") or snap.get("plan_name") or "workflow"
+    work_plan = safe_name(work_plan).lstrip("_") or "workflow"
+    full_run_id = f"run{work_plan}_{st}"
+
+    # func 名 -> 算子文件名（去 .py）
+    file_map = {}
+    for n in (snap.get("nodes") or []):
+        f, fl = n.get("func"), n.get("file")
+        if f and fl:
+            file_map[f] = fl[:-3] if fl.endswith(".py") else fl
+
+    def _opname(name):
+        name = name or ""
+        return file_map.get(name) or name.lstrip("_") or "step"
+
+    out_dir = _ensure(run_dir(work_plan, st))
+    files = []
+    codes = []
+    first_steps = []
+    failed_node = None
+    failed_codes = []
+
+    for r in (results or []):
+        code = str(r.get("code") or "all")
+        codes.append(code)
+        outputs = {}
+        steps_norm = []
+        for s in (r.get("trace") or []):
+            op = _opname(s.get("operator") or s.get("func"))
+            if "output" in s:
+                outputs[op] = s.get("output")
+            row = {
+                "operator": op,
+                "func": s.get("operator") or s.get("func"),
+                "status": _normalize_status(s.get("status", "ok")),
+                "ms": s.get("ms"),
+                "emit": s.get("emit") or [],
+            }
+            if s.get("error"):
+                row["error"] = s["error"]
+            steps_norm.append(row)
+        if not first_steps:
+            first_steps = steps_norm
+        if failed_node is None and r.get("failed_node"):
+            failed_node = _opname(r.get("failed_node"))
+        if _normalize_status(r.get("status") or "ok") != "ok":
+            failed_codes.append(code)
+        files.append(_write(
+            os.path.join(out_dir, f"{safe_name(code) or 'all'}.json"),
+            {"run_id": full_run_id, "code": code,
+             "status": _normalize_status(r.get("status") or "ok"),
+             "outputs": outputs},
+        ))
+
+    bindings = []
+    for st_row in first_steps:
+        op = st_row["operator"]
+        hit = load_ops_params(op, "") or {}
+        bindings.append({
+            "operator": op,
+            "func": st_row.get("func"),
+            "slot": hit.get("slot", ""),
+            "ops_params_stamp": hit.get("ops_params_stamp"),
+        })
+
+    wp_stamp = snap.get("work_plan_stamp")
+    if not wp_stamp:
+        wp_stamp = (_latest_by_work_plan().get(work_plan) or {}).get("work_plan_stamp")
+
+    row = {
+        "run_id": full_run_id,
+        "run_stamp": st,
+        "work_plan_ref": {"work_plan": work_plan, "work_plan_stamp": wp_stamp},
+        "started_at": snap.get("started_at"),
+        "finished_at": snap.get("finished_at"),
+        "status": "failed" if failed_codes else "ok",
+        "failed_node": failed_node,
+        "universe": snap.get("universe"),
+        "codes": codes,
+        "bindings": bindings,
+        "steps": first_steps,
+        "output_path": os.path.relpath(out_dir, RUNS_DIR),
+        "created_at": _clock(),
+    }
+    _append_jsonl(RUN_LOG_FILE, row)
+
+    return {"run_id": full_run_id, "run_stamp": st, "run_dir": out_dir,
+            "output_path": out_dir, "files": files + [RUN_LOG_FILE],
+            "failed_codes": failed_codes}
+
+
 # ═══ 键值配置（label_params 这类非图纸配置，未改动） ═══
 CONFIG_DIR = RUNS_DIR
 

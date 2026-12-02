@@ -50,7 +50,7 @@ class DagRequest(BaseModel):
     edges: List[EdgeModel]
     code: str = "000002"
     work_plan: str = ""
-    universe: str = "singel"
+    universe: str = "single"
 
 class PlanSaveRequest(BaseModel):
     nodes: List[NodeModel]
@@ -98,29 +98,49 @@ async def execute_dag_api(req: DagRequest):
         )
         plan_name = _saved["plan_name"]
 
-        code = req.code
-        initial_context = {"code": code, "df": read_source.fetch_df(code)}
+        universe = req.universe or "single"
+        if universe == "full_market":
+            codes = (read_source.resolve_stock_input("full_market") or {}).get("codes") or []
+        elif universe == "group":
+            codes = (store_local.load_pool("group") or {}).get("codes") or []
+        else:
+            codes = [req.code] if req.code else []
+        if not codes:
+            return {"status": "error", "msg": f"没有可运行的标的（universe={universe}）"}
 
-        result = run(plan, REGISTRY, initial_context,
-                     params_of=read_source.params_of_func,
-                     run_id=run_id, plan_name=plan_name, meta=META)
+        results = []
+        for code in codes:
+            initial_context = {"code": code, "df": read_source.fetch_df(code)}
+            r = run(plan, REGISTRY, initial_context,
+                    params_of=read_source.params_of_func,
+                    run_id=run_id, plan_name=plan_name, meta=META)
+            for _t in r["trace"]:
+                _fn = _t.get("func") or ""
+                _t["operator"] = str(((META.get(_fn) or {}).get("file") or _fn)).replace(".py", "")
+            results.append({
+                "code": code,
+                "status": r["status"],
+                "trace": r["trace"],
+                "failed_node": r.get("failed_at"),
+                "context": r["context"],
+                "snapshot": r.get("snapshot") or {},
+            })
 
-        snap = result["snapshot"]
-        snap["universe"] = req.universe
-        snap["params"] = {s["func"]: read_source.params_of_func(s["func"]) for s in snap["steps"]}
-        saved = store_local.save_run(run_id, snap, result["trace"])
+        snap = dict(results[0].get("snapshot") or {})
+        snap["universe"] = universe
+        snap["codes"] = codes
+        snap["params"] = {s["func"]: read_source.params_of_func(s["func"])
+                          for s in (snap.get("steps") or [])}
+        saved = store_local.save_run_batch(run_id, snap, results)
 
-        for _t in result["trace"]:
-            _fn = _t.get("func") or ""
-            _t["operator"] = str(((META.get(_fn) or {}).get("file") or _fn)).replace(".py", "")
-
-        final_context = result["context"]
+        final_context = results[0]["context"]
         if "df" in final_context:
             final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
 
+        failed = saved.get("failed_codes") or []
         return jsonable_encoder({
-            "status": result["status"],
-            "msg": "DAG 执行成功" if result["status"] == "ok" else f"在 {result['failed_at']} 失败",
+            "status": "ok" if not failed else "error",
+            "msg": f"{len(codes) - len(failed)}/{len(codes)} 只成功" if failed else f"{len(codes)} 只全部成功",
             "run_id": run_id,
             "run_stamp": saved.get("run_stamp"),
             "work_plan": plan_name,
@@ -128,8 +148,10 @@ async def execute_dag_api(req: DagRequest):
             "plan_name": plan_name,
             "run_dir": saved["run_dir"],
             "files": [f.split("/")[-1] for f in saved["files"]],
-            "failed_at": result["failed_at"],
-            "trace": result["trace"],
+            "failed_at": saved.get("failed_node"),
+            "trace": results[0]["trace"],
+            "codes": codes,
+            "failed_codes": failed,
             "context": final_context,
         })
     except Exception as e:

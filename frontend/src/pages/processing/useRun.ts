@@ -35,7 +35,7 @@ export function useRun() {
     universe: string;
   }) => {
     if (!input.workPlan) { setMsg("请先选择工单"); return; }
-    if (!input.codes.length) { setMsg("请先选择股票"); return; }
+    if (input.universe !== "full_market" && !input.codes.length) { setMsg("请先选择股票"); return; }
 
     const ac = new AbortController();
     abortRef.current = ac;
