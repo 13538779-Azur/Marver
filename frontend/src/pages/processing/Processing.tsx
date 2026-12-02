@@ -11,7 +11,7 @@ import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 
 export function Processing() {
   const [workPlan, setWorkPlan] = useState("");
-  const [codes, setCodes] = useState<string[]>([]);
+  const [pool, setPool] = useState<string[]>([]);
   const [mode, setMode] = useState<StockMode>("single");
 
   const { plans, loading, error } = usePlanList();
@@ -38,7 +38,21 @@ export function Processing() {
       showToast({ type: "failed", title: "未选工单", message: "请先选择要跑的图纸" });
       return;
     }
-    await run({ workPlan, codes, universe });
+    let runCodes: string[] = [];
+    if (universe === "single") {
+      if (!pool.length) {
+        showToast({ type: "failed", title: "名单为空", message: "点清单按钮加几只股票" });
+        return;
+      }
+      runCodes = [pool[Math.floor(Math.random() * pool.length)]];
+    } else if (universe === "group") {
+      if (!pool.length) {
+        showToast({ type: "failed", title: "名单为空", message: "点清单按钮录入股票" });
+        return;
+      }
+      runCodes = pool;
+    }
+    await run({ workPlan, codes: runCodes, universe });
   };
 
   return (
@@ -59,14 +73,11 @@ export function Processing() {
               disabled={loading}
               className="w-64 shrink-0"
             />
-            <StockInput onChange={setCodes} onMode={setMode} />
+            <StockInput onPool={setPool} onMode={setMode} />
           </div>
         ),
         end: (
           <div className="flex items-center gap-text shrink-0 pb-1">
-            <CodeTag tone="sub" className="whitespace-nowrap">
-              {universe === "single" ? `单票 ${codes[0] || "-"}` : universe === "group" ? `清单 ${codes.length} 只` : "全市场"}
-            </CodeTag>
             <RunButton
               status={running ? "doing" : "idle"}
               label="运行"
@@ -81,6 +92,15 @@ export function Processing() {
 
       <OutputPanel
         title={"逐步中间结果" + (meta?.run_stamp ? " · " + meta.run_stamp : "")}
+        end={
+          universe === "full_market" ? undefined : (
+            <CodeTag tone="sub" className="whitespace-nowrap">
+              {universe === "single"
+                ? `单票 ${meta?.codes?.[0] || "待抽"}`
+                : `清单 ${pool.length} 只`}
+            </CodeTag>
+          )
+        }
         status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       >
         {traceNode}

@@ -7,6 +7,7 @@ import type { DoState } from "@/types/typesStateLight";
 
 type Props = {
   title?: string;
+  end?: ReactNode;
   status?: DoState;
   className?: string;
   children?: ReactNode;
@@ -14,6 +15,7 @@ type Props = {
 
 export function OutputPanel({
   title = "输出",
+  end,
   status = "idle",
   className = "",
   children,
@@ -22,7 +24,10 @@ export function OutputPanel({
     <div className={`flex flex-col flex-1 overflow-hidden ${className}`}>
       {/* 标题栏：左侧标题，右侧状态 */}
       <div className="flex items-center justify-between px-block py-text shrink-0">
-        <span className="item-title text-fg-2">{title}</span>
+        <div className="flex items-center gap-text min-w-0">
+          <span className="item-title text-fg-2">{title}</span>
+          {end}
+        </div>
         {status === "doing" ? (
           <div className="flex items-center gap-text">
             <span className="sans-note">运行中</span>
