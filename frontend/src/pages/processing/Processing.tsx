@@ -3,7 +3,7 @@ import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
 
 import { Page } from "@/containers/Page";
 import { RunningOutput } from "@/containers/RunningOutput";
-import { StockInput } from "@/components/StockInput";
+import { StockInput, type StockMode } from "@/components/StockInput";
 
 import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";
@@ -11,7 +11,8 @@ import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 
 export function Processing() {
   const [workPlan, setWorkPlan] = useState("");
-  const [codes, setCodes] = useState<string[]>(["000002"]);
+  const [codes, setCodes] = useState<string[]>([]);
+  const [mode, setMode] = useState<StockMode>("single");
 
   const { plans, loading, error } = usePlanList();
   const { running, trace, msg, meta, run, stop } = useRun();
@@ -20,7 +21,7 @@ export function Processing() {
   // 👈 直接使用 Hook，删除了内联的 renderTrace
   const traceNode = useRunTrace(trace);
 
-  const universe = codes.length > 1 ? "group" : "singel";
+  const universe = mode;
 
   const handleRun = async () => {
     if (running) { stop(); return; }
@@ -49,13 +50,13 @@ export function Processing() {
               disabled={loading}
               className="w-64 shrink-0"
             />
-            <StockInput onChange={setCodes} />
+            <StockInput onChange={setCodes} onMode={setMode} />
           </div>
         ),
         end: (
           <div className="flex items-center gap-text shrink-0 pb-1">
             <CodeTag tone="sub" className="whitespace-nowrap">
-              {universe === "singel" ? `单票 ${codes[0] || "-"}` : `清单 ${codes.length} 只`}
+              {universe === "single" ? `单票 ${codes[0] || "-"}` : universe === "group" ? `清单 ${codes.length} 只` : "全市场"}
             </CodeTag>
             <RunButton
               status={running ? "doing" : "idle"}
