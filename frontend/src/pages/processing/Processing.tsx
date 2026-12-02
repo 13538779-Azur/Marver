@@ -57,7 +57,7 @@ export function Processing() {
               onChange={(v: string) => setWorkPlan(v)}
               placeholder={loading ? "加载工单…" : "选择工单"}
               disabled={loading}
-              className="bar-select"
+              className="w-64 shrink-0"
             />
             <StockInput onChange={setCodes} onMode={setMode} />
           </div>

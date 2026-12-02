@@ -72,7 +72,7 @@ export function StockInput({
           { value: "group", label: "清单" },
           { value: "full_market", label: "全市场" },
         ]}
-        className="shrink-0"
+        className="w-64 shrink-0"
       />
 
       {mode === "single" && (
