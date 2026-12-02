@@ -75,6 +75,7 @@ export const WHITELIST: WhitelistEntry[] = [
   { path: "frontend/tsconfig.node.json", skip: true },          // 配置文件
   { path: "frontend/postcss.config.js",  skip: true },          // 配置文件
   { path: "frontend/src/widgets/",       skip: true },
+  { path: "frontend/src/containers/Page.tsx", except: ["ui-specter:private-class"] },
   { path: "frontend/src/xxx某文件.tsx", except: ["ui-specter:raw-style"] },
 ];
 
