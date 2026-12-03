@@ -16,8 +16,8 @@
 
 /* 画布类页面：缩小外壳留白，把高度让给业务画布 */
 .page--canvas {
-  padding: var(--gap-block);
-  gap: var(--gap-block);
+  padding: var(--gap-lg);
+  gap: var(--gap-lg); /* 画布类页面：锁定 1.5rem 间距 */
 }
 
 /* 页头：标题与说明之间距 */
