@@ -69,6 +69,7 @@ export default {
         md: "var(--gap-md)",         // 12px 中距
         block: "var(--gap-block)",   // 16px 块距
         lg: "var(--gap-lg)",         // 24px 大距
+        "2xl": "var(--gap-2xl)",      // 32px 页距
       },
 
       // ═══ 3. 高度阶梯（真值见 index.css :root 的 --h-*；出口 min-h-*）═══

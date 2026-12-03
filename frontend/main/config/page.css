@@ -10,7 +10,7 @@
   padding: var(--gap-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--gap-lg);
+  gap: var(--gap-2xl); /* 统一 2rem 间距 */
 }
 .page--fluid { max-width: none; }
 
