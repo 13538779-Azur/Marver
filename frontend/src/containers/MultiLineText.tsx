@@ -43,12 +43,12 @@ export function MultiLineText({ primary, summary, detail }: Props) {
             }`}
             onClick={() => hasDetail && setOpen(!open)}
           >
-            <div className="w-(--icon) flex items-center justify-center shrink-0 h-(--icon-lg)">
+            <div className="w-icon flex items-center justify-center shrink-0 h-icon-lg">
               {hasDetail &&
                 (open ? (
-                  <ChevronDown className="w-(--icon-xs) h-(--icon-xs) text-muted-foreground" />
+                  <ChevronDown className="w-icon-xs h-icon-xs text-muted-foreground" />
                 ) : (
-                  <ChevronRight className="w-(--icon-xs) h-(--icon-xs) text-muted-foreground" />
+                  <ChevronRight className="w-icon-xs h-icon-xs text-muted-foreground" />
                 ))}
             </div>
             <span>{summary}</span>

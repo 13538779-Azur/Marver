@@ -73,7 +73,7 @@ export function MarkdownText({
 
         {/* 2. 折叠箭头：永远透明，不参与高亮 */}
         <div className="flex items-center justify-center w-5 shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
-          {hasChildren && (isExpanded ? <ChevronDown className="w-(--icon) h-(--icon) shrink-0" /> : <ChevronRight className="w-(--icon) h-(--icon) shrink-0" />)}
+          {hasChildren && (isExpanded ? <ChevronDown className="w-icon h-icon shrink-0" /> : <ChevronRight className="w-icon h-icon shrink-0" />)}
         </div>
 
         {/* 3. 高亮区：铺满右侧剩余全部空间 */}

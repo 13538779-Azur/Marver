@@ -134,9 +134,9 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
               ) : level === 0 ? (
                 <MarverLogo size={18} className="ml-0.5" />
               ) : isExpanded ? (
-                <FolderOpen className="w-(--icon) h-(--icon) shrink-0 text-fg-1" />
+                <FolderOpen className="w-icon h-icon shrink-0 text-fg-1" />
               ) : (
-                <Folder className="w-(--icon) h-(--icon) shrink-0 text-fg-1" />
+                <Folder className="w-icon h-icon shrink-0 text-fg-1" />
               )}
 
               <span className={`text-sm truncate ${problemRoot || problemGroup ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>

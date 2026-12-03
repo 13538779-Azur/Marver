@@ -84,7 +84,7 @@ export function AxisBar({
 
   return (
     <div className={`flex items-center gap-3 w-full ${className}`}>
-      <Icon className={`w-(--icon) h-(--icon) shrink-0 ${tone}`} />
+      <Icon className={`w-icon h-icon shrink-0 ${tone}`} />
 
       <div className="flex flex-col w-full min-w-0">
         <div className="flex justify-between items-center h-4 mb-0.5">

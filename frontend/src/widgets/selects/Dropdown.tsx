@@ -42,7 +42,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
         <span className={`truncate ${!selectedOption ? "text-muted-foreground" : ""}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
-        <ChevronDown className={`w-(--icon) h-(--icon) shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-icon h-icon shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </div>
 
       {isOpen && (
@@ -60,7 +60,7 @@ export function Dropdown({ value, onChange, options, placeholder = "请选择...
                 className={`item item-block ${opt.value === value ? "picked" : "hover"}`}
               >
                 <span className="truncate">{opt.label}</span>
-                {opt.value === value && <Check className="w-(--icon) h-(--icon) shrink-0" />}
+                {opt.value === value && <Check className="w-icon h-icon shrink-0" />}
               </div>
             ))
           )}

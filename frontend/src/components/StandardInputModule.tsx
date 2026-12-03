@@ -26,7 +26,7 @@ export function StandardInputModule({
       placeholder={placeholder}
       spellCheck={false}
       // 覆盖内边距与默认字号，保证线条与文字严丝合缝
-      className="p-0 text-(--text-sm) font-(--font-mono) min-h-0" 
+      className="p-0 text-sm font-mono min-h-0" 
       style={{
         lineHeight: `${lineHeight}px`,
         minHeight: `${rows * lineHeight + 16}px`,

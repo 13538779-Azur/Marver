@@ -39,19 +39,19 @@ export function DateGridPicker({ value, onChange, disabled }: {
     <div className="relative" ref={containerRef}>
       <Button variant="secondary" disabled={disabled} onClick={() => setIsOpen(!isOpen)} className="w-full justify-between mono-main">
         <span>{value}</span>
-        <CalendarIcon className="w-(--icon) h-(--icon) shrink-0" />
+        <CalendarIcon className="w-icon h-icon shrink-0" />
       </Button>
       {isOpen && (
         <Panel placement="anchor" size="sm">
           <div className="flex items-center justify-between mb-block">
             <IconButton title="上一月"
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}>
-              <ChevronLeft className="w-(--icon) h-(--icon) shrink-0" />
+              <ChevronLeft className="w-icon h-icon shrink-0" />
             </IconButton>
             <span className="mono-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, "0")}</span>
             <IconButton title="下一月"
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))}>
-              <ChevronRight className="w-(--icon) h-(--icon) shrink-0" />
+              <ChevronRight className="w-icon h-icon shrink-0" />
             </IconButton>
           </div>
           <div className="grid grid-cols-5 gap-micro">

@@ -39,7 +39,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
             <div key={group.key} className="w-full">
               {!collapsed && (
                 <span className="nav-primary mt-micro mb-text grid grid-cols-[18px_1fr] items-center gap-md px-text">
-                  <group.icon className="w-(--icon) h-(--icon) shrink-0" />
+                  <group.icon className="w-icon h-icon shrink-0" />
                   <span>{group.group}</span>
                 </span>
               )}
@@ -74,7 +74,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
               variant="ghost"
               className="rounded-lg text-fg-2 p-text hover transition-colors"
               onClick={() => setIsDark(!isDark)}
-              icon={isDark ? <Sun className="w-(--icon) h-(--icon) shrink-0" /> : <Moon className="w-(--icon) h-(--icon) shrink-0" />}
+              icon={isDark ? <Sun className="w-icon h-icon shrink-0" /> : <Moon className="w-icon h-icon shrink-0" />}
               aria-label="切换明暗"
             />
           )}
@@ -82,7 +82,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
             variant="ghost"
             className="card-slot card-slot--pad hover transition-colors mx-auto"
             onClick={() => setCollapsed(!collapsed)}
-            icon={collapsed ? <ChevronRight className="w-(--icon) h-(--icon) shrink-0" /> : <ChevronLeft className="w-(--icon) h-(--icon) shrink-0" />}
+            icon={collapsed ? <ChevronRight className="w-icon h-icon shrink-0" /> : <ChevronLeft className="w-icon h-icon shrink-0" />}
             aria-label="折叠或展开侧栏"
           />
         </div>

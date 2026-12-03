@@ -9,7 +9,7 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: {
     <div className="w-64 shrink-0 border-r border-border/50 p-block bg-muted/5">
       <div className="h-14 flex items-center mb-block border-b border-border/50">
         <h2 className="sans-title flex items-center gap-text">
-          <Layers className="w-(--icon) h-(--icon) shrink-0" />
+          <Layers className="w-icon h-icon shrink-0" />
           标准步骤
         </h2>
       </div>
@@ -18,7 +18,7 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: {
           <div key={group.title} className="flex flex-col relative">
             <div className="flex items-center gap-text mb-text">
               <div className="w-4 flex justify-center shrink-0">
-                <Layers className="w-(--icon) h-(--icon) shrink-0" />
+                <Layers className="w-icon h-icon shrink-0" />
               </div>
               <span className="sans-note text-muted-foreground truncate">{group.title}</span>
             </div>
@@ -30,7 +30,7 @@ export function StepTree({ currentSteps, currentNode, setCurrentNode }: {
                   >
                     <div className="absolute -left-[17px] w-3 border-t border-border/30 top-1/2"></div>
                     <div className="flex items-center gap-text pl-md w-full overflow-hidden pr-text">
-                      <Circle className={`w-(--icon-sm) h-(--icon-sm) shrink-0 ${currentNode === sub.id ? "text-primary fill-primary" : "text-muted-foreground/40"}`} />
+                      <Circle className={`w-icon-sm h-icon-sm shrink-0 ${currentNode === sub.id ? "text-primary fill-primary" : "text-muted-foreground/40"}`} />
                       <span className={`sans-note truncate ${currentNode === sub.id ? "text-primary" : "text-foreground/80 group-hover:text-foreground"}`}>{sub.label}</span>
                     </div>
                   </div>
