@@ -18,21 +18,6 @@ from infra.support.tools.time_utils import format_date_to_str
 from algorithm.analysis.bin_range import _bin_range as standard_stats
 
 
-def _low_at(df, pos):
-    """取某个位置的低点及其附带字段，两段共用，避免重复"""
-    row = df.loc[pos]
-    ma60 = None
-    if "ma60" in df.columns and not pd.isna(row["ma60"]):
-        ma60 = float(row["ma60"])
-    return {
-        "idx": int(pos),
-        "date": format_date_to_str(row["date"]),
-        "close": float(row["close"]),
-        "ma60": ma60,
-        "low": float(row["low"]),
-    }
-
-
 def _anchor_d0(context, params):
     df = context.get("df")
     if df is None or df.empty:
@@ -41,8 +26,22 @@ def _anchor_d0(context, params):
     df = df.reset_index(drop=True)
     end_pos = len(df) - 1
 
+    def low_at(pos):
+        """取某个位置的低点及其附带字段（内置，避免多一个顶层函数）"""
+        row = df.loc[pos]
+        ma60 = None
+        if "ma60" in df.columns and not pd.isna(row["ma60"]):
+            ma60 = float(row["ma60"])
+        return {
+            "idx": int(pos),
+            "date": format_date_to_str(row["date"]),
+            "close": float(row["close"]),
+            "ma60": ma60,
+            "low": float(row["low"]),
+        }
+
     prior_window = int(params.get("prior_window", 60))
-    recent_window = int(params.get("recent_window", 20))
+    recent_window = int(params.get("recent_window", 120))
     bin_size_days = int(params.get("bin_size_days", 20))
 
     recent_start = max(0, end_pos - (recent_window - 1))
@@ -55,7 +54,7 @@ def _anchor_d0(context, params):
     seg_prior = df.iloc[prior_start:prior_end + 1]
     seg_recent = df.iloc[recent_start:end_pos + 1]
 
-    d0 = _low_at(df, int(seg_prior["low"].idxmin()))
+    d0 = low_at(int(seg_prior["low"].idxmin()))
     d0_dist_end = int(end_pos - d0["idx"])
 
     out = {
@@ -68,7 +67,7 @@ def _anchor_d0(context, params):
     }
 
     # 后窗口严格更低才算新低；等值不算，避免同一根被两个键各说一遍
-    new = _low_at(df, int(seg_recent["low"].idxmin()))
+    new = low_at(int(seg_recent["low"].idxmin()))
     if new["low"] < d0["low"]:
         out.update({
             "d0_new_idx": new["idx"],

@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import re
 
-TYPES = ("calculators", "operators", "labels", "analysis")
+TYPES = ("calculators", "operators", "pipeline", "labels", "analysis")
 # 配置域：物理进树，但不判算子契约（labels 的契约在 DB 的标签定义与参数里）
-CONFIG_TYPES = ("labels",)
+CONFIG_TYPES = ("labels", "pipeline")
 NODE_TYPE = "operators"
 
 CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "depend_on", "rules")

@@ -10,43 +10,39 @@ import json
 from numbers import Number
 
 
-def _as_dict(x):
-    """dict 直接用；json 文本解析；其他类型明确报错，不做猜测"""
-    if isinstance(x, str):
-        x = json.loads(x)
-    if not isinstance(x, dict):
-        raise TypeError("compare 需要 dict 或 json 文本")
-    return x
-
-
-def _is_seq(v):
-    return isinstance(v, (list, tuple))
-
-
-def _rel(a, b):
-    """相对差以 a 为基准；a 为 0 或非数值时不给"""
-    if isinstance(a, Number) and isinstance(b, Number) and a:
-        return float((b - a) / a)
-    return None
-
-
-def _seq_diff(a, b):
-    n = min(len(a), len(b))
-    pos = [i for i in range(n) if a[i] != b[i]]
-    pairs = [(a[i], b[i]) for i in range(n)
-             if isinstance(a[i], Number) and isinstance(b[i], Number)]
-    return {
-        "len_a": len(a),
-        "len_b": len(b),
-        "diff_count": len(pos) + abs(len(a) - len(b)),
-        "first_diff_pos": pos[0] if pos else (-1 if len(a) == len(b) else n),
-        "max_abs_diff": max((abs(y - x) for x, y in pairs), default=None),
-    }
-
-
 def _compare(a, b):
-    A = _as_dict(a)
-    B = _as_dict(b)
+    def as_dict(x):
+        """dict 直接用；json 文本解析；其他类型明确报错，不做猜测"""
+        if isinstance(x, str):
+            x = json.loads(x)
+        if not isinstance(x, dict):
+            raise TypeError("compare 需要 dict 或 json 文本")
+        return x
+
+    def is_seq(v):
+        return isinstance(v, (list, tuple))
+
+    def rel(x, y):
+        """相对差以 x 为基准；x 为 0 或非数值时不给"""
+        if isinstance(x, Number) and isinstance(y, Number) and x:
+            return float((y - x) / x)
+        return None
+
+    def seq_diff(xs, ys):
+        n = min(len(xs), len(ys))
+        pos = [i for i in range(n) if xs[i] != ys[i]]
+        pairs = [(xs[i], ys[i]) for i in range(n)
+                 if isinstance(xs[i], Number) and isinstance(ys[i], Number)]
+        return {
+            "len_a": len(xs),
+            "len_b": len(ys),
+            "diff_count": len(pos) + abs(len(xs) - len(ys)),
+            "first_diff_pos": pos[0] if pos else (-1 if len(xs) == len(ys) else n),
+            "max_abs_diff": max((abs(y - x) for x, y in pairs), default=None),
+        }
+
+    A = as_dict(a)
+    B = as_dict(b)
 
     only_a = sorted(set(A) - set(B))
     only_b = sorted(set(B) - set(A))
@@ -55,8 +51,8 @@ def _compare(a, b):
     for k in sorted(set(A) & set(B)):
         va, vb = A[k], B[k]
 
-        if _is_seq(va) and _is_seq(vb):
-            d = _seq_diff(va, vb)
+        if is_seq(va) and is_seq(vb):
+            d = seq_diff(va, vb)
             if d["diff_count"]:
                 seq.append({"key": k, **d})
             continue
@@ -67,9 +63,9 @@ def _compare(a, b):
         row = {"key": k, "a": va, "b": vb}
         if isinstance(va, Number) and isinstance(vb, Number):
             row["abs_diff"] = float(vb - va)
-            rel = _rel(va, vb)
-            if rel is not None:
-                row["rel_diff"] = rel
+            r = rel(va, vb)
+            if r is not None:
+                row["rel_diff"] = r
         scalar.append(row)
 
     return {
