@@ -50,7 +50,7 @@ export function TabBar({
               on ? "border-primary" : "border-transparent",
             ].join(" ")}
           >
-            <span className={`page-tab ${on ? "text-primary" : "text-muted-foreground"}`}>
+            <span className={`page-tab font-semibold ${on ? "text-primary" : "text-muted-foreground"}`}>
               {renderLabel ? renderLabel(t) : t.label}
             </span>
           </button>

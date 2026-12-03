@@ -215,7 +215,7 @@ export function LabelResult() {
 
       {grades.map(g => (
         <section key={g} className="divide-y divide-border/40">
-          <div className="sans-body py-text">{"L" + g + " · " + g + " 片叶子"}</div>
+          <div className="inline-flex w-fit items-center px-4 py-1.5 bg-card border border-border/50 rounded-md text-sm font-medium text-foreground mb-text">{"L" + g + " · " + g + " 片叶子"}</div>
 
           {graded
             .filter(x => x.g === g)

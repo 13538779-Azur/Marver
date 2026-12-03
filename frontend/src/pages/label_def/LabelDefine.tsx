@@ -319,15 +319,17 @@ export function LabelDefine() {
       ) : (
         <div className="flex flex-col gap-2xl">
           {currentSections.length > 1 && (
-            <div className="flex flex-wrap gap-text">
+            <div className="flex items-center bg-background border border-border rounded-md p-1 w-fit">
               {currentSections.map(sec => (
-                <Button
+                <div
                   key={sec.key}
-                  variant={curSection.key === sec.key ? "primary" : "secondary"}
                   onClick={() => setCurrentSubKey(sec.key)}
+                  className={`px-4 py-1.5 text-sm font-medium rounded cur-pointer transition-colors ${
+                    curSection.key === sec.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
                   {sec.title}
-                </Button>
+                </div>
               ))}
             </div>
           )}
