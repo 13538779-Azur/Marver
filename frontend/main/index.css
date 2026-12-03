@@ -92,6 +92,8 @@
   --icon-xs: 0.875rem;    /* 14px 小图标 */
   --w-thin: 2px;            /* 2px 极细分隔线 */
   --w-guide: 2px;           /* 2px 时序引导线 */          /* 2px 极细线 */
+  --w-sidebar: 12rem;       /* 192px 侧边栏 */
+  --w-sidebar-collapsed: 60px; /* 60px 折叠侧边栏 */
   /* ===== 阴影三档（几何参数用 px，豁免 rem；色一律引 --background）===== */
   --shadow-sm: 0 0.25rem 0.375rem hsl(var(--background) / .3);          /* 来自 common_style 原 rgba 值 */
   --shadow-md: 0 0.625rem 1.875rem -0.75rem hsl(var(--background) / .9);  /* 来自 panel 壳 */

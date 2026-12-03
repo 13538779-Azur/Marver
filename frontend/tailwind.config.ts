@@ -86,6 +86,18 @@ export default {
       width: {
         thin: "var(--w-thin)",   // 2px 极细分隔线
         guide: "var(--w-guide)", // 2px 时序引导线
+        icon: "var(--icon)",
+        "icon-sm": "var(--icon-sm)",
+        "icon-lg": "var(--icon-lg)",
+        "icon-xs": "var(--icon-xs)",
+        sidebar: "var(--w-sidebar)",
+        "sidebar-collapsed": "var(--w-sidebar-collapsed)",
+      },
+      height: {
+        icon: "var(--icon)",
+        "icon-sm": "var(--icon-sm)",
+        "icon-lg": "var(--icon-lg)",
+        "icon-xs": "var(--icon-xs)",
       },
 
       // ═══ 5. 字体令牌 ═══
