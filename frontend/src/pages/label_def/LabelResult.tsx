@@ -215,7 +215,7 @@ export function LabelResult() {
 
       {grades.map(g => (
         <section key={g} className="divide-y divide-border/40">
-          <div className="sans-body py-2">{"L" + g + " · " + g + " 片叶子"}</div>
+          <div className="sans-body py-text">{"L" + g + " · " + g + " 片叶子"}</div>
 
           {graded
             .filter(x => x.g === g)
@@ -228,7 +228,7 @@ export function LabelResult() {
               );
 
               return (
-                <div key={l.key} className="space-y-2 py-4">
+                <div key={l.key} className="space-y-text py-block">
                   {inOrphan ? (
                     <SetAs
                       options={userGroups.map(gr => ({ value: gr, label: gr }))}

@@ -317,7 +317,7 @@ export function LabelDefine() {
       {!curSection ? (
         <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-2xl">
           {currentSections.length > 1 && (
             <div className="flex flex-wrap gap-text">
               {currentSections.map(sec => (
@@ -341,7 +341,7 @@ export function LabelDefine() {
                 {curSection.rails.map(rail => {
                   const g = curSection.groups.find(x => x.name === rail);
                   return (
-                    <div key={rail} className="min-w-0 space-y-1">
+                    <div key={rail} className="min-w-0 space-y-micro">
                       <div className="sans-note px-1">{g?.display_name ?? rail}</div>
                       {g ? (
                         <DataTable cols={COLS_NARROW} rows={toRows(g)} />

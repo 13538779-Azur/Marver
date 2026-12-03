@@ -149,7 +149,7 @@ export function SyncData() {
     >
 
       <OutputPanel title="同步执行日志" status={status}>
-        <div className="space-y-1">
+        <div className="space-y-micro">
           {visibleLogs?.map((log, idx) => (
             <div key={idx} className="font-mono text-sm whitespace-pre-wrap">{log}</div>
           ))}
