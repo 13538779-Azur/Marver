@@ -92,6 +92,7 @@ export default {
         "icon-lg": "var(--icon-lg)",
         "icon-xs": "var(--icon-xs)",
         sidebar: "var(--w-sidebar)",
+        panel: "var(--w-panel)",
         "sidebar-collapsed": "var(--w-sidebar-collapsed)",
       },
       height: {

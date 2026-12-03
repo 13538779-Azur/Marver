@@ -58,7 +58,7 @@ export function Processing() {
   return (
     <Page
       page="Processing"
-      className="h-screen"
+      
       bar={{
         start: (
           <div className="flex items-start gap-text min-w-0">
@@ -71,7 +71,7 @@ export function Processing() {
               onChange={(v: string) => setWorkPlan(v)}
               placeholder={loading ? "加载工单…" : "选择工单"}
               disabled={loading}
-              className="w-64 shrink-0"
+              className="w-panel shrink-0"
             />
             <StockInput onPool={setPool} onMode={setMode} />
           </div>
