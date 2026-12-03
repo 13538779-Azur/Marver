@@ -319,22 +319,22 @@ export function LabelEdit() {
     }
   };
 
-  if (loading) return <div className="p-10">加载中...</div>;
+  if (loading) return <div className="p-2xl">加载中...</div>;
 
   return (
-    <Page page="LabelEdit" className="h-screen flex flex-col">
+    <Page page="LabelEdit" className="h-full">
 
 
       {/* 左栏=工具条+画布，右栏=面板（顶部同高占位，保持与画布对齐） */}
-      <div className="flex flex-1 min-h-0 gap-3">
-        <div className="flex flex-1 min-w-0 flex-col gap-2">
+      <div className="flex flex-1 min-h-0 gap-md">
+        <div className="flex flex-1 min-w-0 flex-col gap-text">
           <div
             className="relative grid grid-cols-3 h-10 items-center"
           >
             {[0, 1, 2].map(slot => {
               const c = cols[slot];
               return (
-                <div key={slot} className="min-w-0 pr-9">
+                <div key={slot} className="min-w-0 pr-2xl">
                   {c && (
                     <Dropdown
                       className="w-full min-w-0"
@@ -360,8 +360,8 @@ export function LabelEdit() {
           <LabelCanvas view={view} onToggle={toggle} blocked={blocked} />
         </div>
 
-        <div className="flex w-80 shrink-0 flex-col gap-2">
-          <div className="h-10 shrink-0 flex items-center justify-between gap-2">
+        <div className="flex w-panel shrink-0 flex-col gap-text">
+          <div className="h-10 shrink-0 flex items-center justify-between gap-text">
             <PageSection title="标签编辑结果" />
             <SaveButton
               isDirty={canSave}
