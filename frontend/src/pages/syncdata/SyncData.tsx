@@ -105,7 +105,7 @@ export function SyncData() {
       page="SyncData"
       bar={{
         start: (
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-md flex-wrap">
           {status === "doing" ? (
             <>
               <Button variant="secondary" onClick={handleStop} icon={<Square className="fill-current" />}>
