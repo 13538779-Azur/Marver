@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""evaluate_zone.py —— 区间评价（三区：valid / edge / adversarial）
+"""evaluate_valid.py —— 区间划分（四值五区：valid / edge / adversarial）
 
 段落词是唯一事实：min_edge / min_valid / max_valid / max_edge 四个阈值。
   越过 edge 边界  -> adversarial
@@ -10,8 +10,8 @@ val 为空按 adversarial 处理。只做比较，不关心阈值从哪来，也
 from __future__ import annotations
 
 
-def _evaluate_zone(val, thresholds: dict) -> str:
-    """通用区间评价器，返回三区之一。
+def _evaluate_valid(val, thresholds: dict) -> str:
+    """通用区间评价器，返回五区之一。
     thresholds: {"min_edge":.., "min_valid":.., "max_valid":.., "max_edge":..}
     """
     if val is None:
@@ -29,7 +29,7 @@ def _evaluate_zone(val, thresholds: dict) -> str:
     return "valid"
 
 
-_evaluate_zone.__contract__ = {
+_evaluate_valid.__contract__ = {
     "display_name": "区间评价",
     "slot": "",
     "status": "draft",
@@ -41,7 +41,7 @@ _evaluate_zone.__contract__ = {
 }
 
 
-def _evaluate_zone_distribution(values, thresholds: dict) -> list:
+def _evaluate_valid_distribution(values, thresholds: dict) -> list:
     """区间分布统计：统计落在 5 个区间的数量与占比。"""
     min_edge = thresholds["min_edge"]
     min_valid = thresholds["min_valid"]
@@ -78,7 +78,7 @@ def _evaluate_zone_distribution(values, thresholds: dict) -> list:
     return bins
 
 
-_evaluate_zone_distribution.__contract__ = {
+_evaluate_valid_distribution.__contract__ = {
     "display_name": "区间分布",
     "slot": "",
     "status": "draft",

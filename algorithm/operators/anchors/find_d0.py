@@ -1,13 +1,36 @@
 # -*- coding: utf-8 -*-
 """find_d0.py —— 寻找 D0 锚点
 
-两段区间各取最低点，谁更低谁是 D0；再算它到末端的距离。
-搬自 calculators/operate/anchors/find_d0.py，逻辑未改。
+时间轴（末根为最新）：
+
+    前窗口 prior_window 根 | 后窗口 recent_window 根 | 末根
+                          ↑ 切分点
+
+  1 d0      = 前窗口内最低价的低点，主输出为日期（d0_date），d0_idx 仅作位置辅助
+  2 d0_new  = 后窗口内最低价的低点，仅当严格低于 d0 时才输出
+  3 close / ma60 / 到末端的距离随之各自给出
+
+只做回溯口径：窗口自末根向前截，窗口滑动后整段重算。
 """
 import pandas as pd
 
 from infra.support.tools.time_utils import format_date_to_str
 from algorithm.analysis.bin_range import _bin_range as standard_stats
+
+
+def _low_at(df, pos):
+    """取某个位置的低点及其附带字段，两段共用，避免重复"""
+    row = df.loc[pos]
+    ma60 = None
+    if "ma60" in df.columns and not pd.isna(row["ma60"]):
+        ma60 = float(row["ma60"])
+    return {
+        "idx": int(pos),
+        "date": format_date_to_str(row["date"]),
+        "close": float(row["close"]),
+        "ma60": ma60,
+        "low": float(row["low"]),
+    }
 
 
 def _anchor_d0(context, params):
@@ -18,34 +41,44 @@ def _anchor_d0(context, params):
     df = df.reset_index(drop=True)
     end_pos = len(df) - 1
 
-    recent_days = int(params.get("recent_days", 180))
-    prior_days = int(params.get("prior_days", 60))
+    prior_window = int(params.get("prior_window", 60))
+    recent_window = int(params.get("recent_window", 20))
     bin_size_days = int(params.get("bin_size_days", 20))
 
-    # 区间1：近 recent_days 天
-    seg1 = df.iloc[max(0, end_pos - (recent_days - 1)): end_pos + 1]
-    idx1 = seg1['low'].idxmin()
-    val1 = float(df.loc[idx1, 'low'])
+    recent_start = max(0, end_pos - (recent_window - 1))
+    prior_end = recent_start - 1
+    prior_start = max(0, prior_end - (prior_window - 1))
 
-    # 区间2：再往前 prior_days 天
-    seg2 = df.iloc[max(0, end_pos - (recent_days + prior_days - 1)): end_pos - (recent_days - 1)]
-    if seg2.empty:
+    if prior_end < 0:  # 数据还不够一个后窗口，前窗口不存在
         return {}
-    idx2 = seg2['low'].idxmin()
-    val2 = float(df.loc[idx2, 'low'])
 
-    final_idx = idx2 if val2 <= val1 else idx1
+    seg_prior = df.iloc[prior_start:prior_end + 1]
+    seg_recent = df.iloc[recent_start:end_pos + 1]
 
-    d0_dist_end = int(end_pos - final_idx)
+    d0 = _low_at(df, int(seg_prior["low"].idxmin()))
+    d0_dist_end = int(end_pos - d0["idx"])
 
-    return {
-        "d0_idx": final_idx,
-        "d0_date": format_date_to_str(df.loc[final_idx, 'date']),
-        "d0_close": float(df.loc[final_idx, 'close']),
-        "d0_ma60": float(df.loc[final_idx, 'ma60']) if 'ma60' in df.columns and not pd.isna(df.loc[final_idx, 'ma60']) else None,
+    out = {
+        "d0_idx": d0["idx"],
+        "d0_date": d0["date"],
+        "d0_close": d0["close"],
+        "d0_ma60": d0["ma60"],
         "d0_dist_end": d0_dist_end,
         "find_d0_stats": standard_stats(d0_dist_end, bin_size_days),
     }
+
+    # 后窗口严格更低才算新低；等值不算，避免同一根被两个键各说一遍
+    new = _low_at(df, int(seg_recent["low"].idxmin()))
+    if new["low"] < d0["low"]:
+        out.update({
+            "d0_new_idx": new["idx"],
+            "d0_new_date": new["date"],
+            "d0_new_close": new["close"],
+            "d0_new_ma60": new["ma60"],
+            "d0_new_dist_end": int(end_pos - new["idx"]),
+        })
+
+    return out
 
 
 _anchor_d0.__contract__ = {

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""_template_function.py —— 函数模板（`_` 前缀，不注册）
+"""_template_function.py —— 函数模板（`_` 前缀，不注册）[calculators]
 
-放哪里：algorithm/analysis/<group>/<name>.py（也可 calculators/、labels/）
+放哪里：algorithm/calculators/<group>/<name>.py（也可 analysis/、labels/）
 这里可以放多个顶层函数，每个都注册为纯函数，slot 一律空串。
 """
 import pandas as pd
