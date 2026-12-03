@@ -278,7 +278,7 @@ export function LabelDefine() {
           key: row.key,
           value:
             group.side === "fact" ? null : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-text">
                 {op && <span className="mono-muted">{op}</span>}
                 {srcIdx === null ? (
                   <span className="mono-muted">{row.param_num ?? ""}</span>
@@ -297,7 +297,7 @@ export function LabelDefine() {
 
   if (loading) {
     return (
-      <div className="p-10 flex items-center justify-center">
+      <div className="p-2xl flex items-center justify-center">
         <Loader2 className="animate-spin mr-2" /> 加载参数中...
       </div>
     );
@@ -319,7 +319,7 @@ export function LabelDefine() {
       ) : (
         <div className="space-y-4">
           {currentSections.length > 1 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-text">
               {currentSections.map(sec => (
                 <Button
                   key={sec.key}
@@ -335,7 +335,7 @@ export function LabelDefine() {
           <section>
             {curSection.rails.length > 1 ? (
               <div
-                className="grid gap-3"
+                className="grid gap-md"
                 style={{ gridTemplateColumns: `repeat(${curSection.rails.length}, minmax(0, 1fr))` }}
               >
                 {curSection.rails.map(rail => {

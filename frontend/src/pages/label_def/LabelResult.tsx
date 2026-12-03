@@ -62,13 +62,13 @@ function LeafBlock({ leaf, groups }: { leaf: Leaf; groups: LabelParamGroup[] }) 
   const tierName = i >= 0 ? rows[i].display_name || leaf.tier : leaf.tier;
 
   return (
-    <div className="border-l border-border/60 pl-3 py-0.5 flex flex-col gap-1">
-      <div className="flex items-baseline gap-2">
+    <div className="border-l border-border/60 pl-md py-micro flex flex-col gap-micro">
+      <div className="flex items-baseline gap-text">
         <span className="sans-main">{g?.display_name || leaf.rail}</span>
         {bound && <span className="mono-muted">{bound}</span>}
       </div>
       <span className="sans-body">{tierName}</span>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-text">
         <CodeTag tone="sub">{leaf.rail}</CodeTag>
         <CodeTag tone="sub">{leaf.tier}</CodeTag>
       </div>
@@ -221,7 +221,7 @@ export function LabelResult() {
             .filter(x => x.g === g)
             .map(({ l }) => {
               const head = (
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-baseline gap-text">
                   <span className="sans-main">{l.display_name || l.key}</span>
                   <CodeTag>{l.key}</CodeTag>
                 </div>
@@ -240,7 +240,7 @@ export function LabelResult() {
                     head
                   )}
 
-                  <div className="flex flex-wrap gap-6">
+                  <div className="flex flex-wrap gap-lg">
                     {toLeaves(toNode(l.rule), refs).map((leaf, i) => (
                       <LeafBlock key={i} leaf={leaf} groups={groups} />
                     ))}
