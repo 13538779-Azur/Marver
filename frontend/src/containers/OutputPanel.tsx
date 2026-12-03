@@ -23,25 +23,26 @@ export function OutputPanel({
 }: Props) {
   return (
     <div className={`flex flex-col flex-1 overflow-hidden ${className}`}>
-      <PageSection
-        className="shrink-0"
-        title={title}
-        end={
-          <div className="flex items-center gap-text shrink-0">
-            {end}
-            {status === "doing" ? (
-              <>
-                <span className="sans-note">运行中</span>
-                <span className="animate-pulse inline-block w-text h-text rounded-full bg-success" />
-              </>
-            ) : (
-              <span className="sans-note opacity-50">
-                {status === "done" ? "已完成" : status === "failed" ? "失败" : "等待"}
-              </span>
-            )}
-          </div>
-        }
-      />
+      <div className="shrink-0 border-b border-border/50 pb-text mb-text">
+        <PageSection
+          title={title}
+          end={
+            <div className="flex items-center gap-text shrink-0">
+              {end}
+              {status === "doing" ? (
+                <>
+                  <span className="sans-note">运行中</span>
+                  <span className="animate-pulse inline-block w-text h-text rounded-full bg-success" />
+                </>
+              ) : (
+                <span className="sans-note opacity-50">
+                  {status === "done" ? "已完成" : status === "failed" ? "失败" : "等待"}
+                </span>
+              )}
+            </div>
+          }
+        />
+      </div>
 
       {/* 内容区 */}
       <div className="flex-1 overflow-y-auto py-text">{children}</div>
