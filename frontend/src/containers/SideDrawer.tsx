@@ -74,7 +74,7 @@ export function SideDrawer({
       onMouseLeave={hover ? onClose : undefined}
       className="flex flex-col"
     >
-      <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
+      <div className="h-10 px-md flex items-center justify-between border-b border-border shrink-0">
         <span className="item-title truncate">{title}</span>
         {!hover && (
           <Button variant="ghost" className="btn-icon" aria-label="收起" onClick={onClose} icon={<X className="w-icon h-icon shrink-0" />} />

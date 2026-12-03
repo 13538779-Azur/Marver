@@ -80,7 +80,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
           )}
           <Button
             variant="ghost"
-            className="card-slot card-slot--pad hover transition-colors mx-auto"
+            className="rounded-lg text-fg-2 p-text hover transition-colors mx-auto"
             onClick={() => setCollapsed(!collapsed)}
             icon={collapsed ? <ChevronRight className="w-icon h-icon shrink-0" /> : <ChevronLeft className="w-icon h-icon shrink-0" />}
             aria-label="折叠或展开侧栏"
