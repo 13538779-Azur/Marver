@@ -34,14 +34,15 @@ export function Layout({ children }: { children?: React.ReactNode }) {
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-lg px-md space-y-md">
+        <div className="flex-1 overflow-hidden py-lg px-md space-y-md">
           {navItems.map(group => (
             <div key={group.key} className="w-full">
               {!collapsed && (
-                <span className="nav-primary mt-micro mb-text grid grid-cols-[18px_1fr] items-center gap-md px-text">
-                  <group.icon className="w-icon h-icon shrink-0" />
-                  <span>{group.group}</span>
+                <span className="relative nav-primary mt-micro mb-text block w-full px-text">
+                  <group.icon className="absolute left-2 top-1/2 -translate-y-1/2 w-icon h-icon shrink-0" />
+                  <span className="block text-center">{group.group}</span>
                 </span>
+                
               )}
 
               <div className="flex flex-col space-y-micro">
@@ -53,12 +54,12 @@ export function Layout({ children }: { children?: React.ReactNode }) {
                       to={item.to}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "grid grid-cols-[18px_1fr] items-center gap-md rounded-lg text-fg-2 p-text hover transition-colors",
+                        "block w-full text-center rounded-lg text-fg-2 p-text hover transition-colors",
                         active ? "picked" : ""
                       )}
                     >
                       {!collapsed && (
-                        <span className="nav-secondary col-start-2">{item.label}</span>
+                        <span className="nav-secondary">{item.label}</span>
                       )}
                     </Link>
                   );

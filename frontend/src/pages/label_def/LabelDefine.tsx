@@ -8,7 +8,7 @@ import { Page } from "@/containers/Page";
 import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
-import { Button, SaveButton, NumberInput, useToast, TabBar } from "@/widgets";
+import { SaveButton, NumberInput, useToast, TabBar } from "@/widgets";
 
 import {
   convertTurnover,
@@ -317,14 +317,14 @@ export function LabelDefine() {
       {!curSection ? (
         <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
       ) : (
-        <div className="flex flex-col gap-2xl">
+        <div className="flex flex-col gap-md">
           {currentSections.length > 1 && (
-            <div className="flex items-center bg-background border border-border rounded-md p-1 w-fit">
+            <div className="flex items-center bg-background border border-border rounded-md p-0.5 w-fit">
               {currentSections.map(sec => (
                 <div
                   key={sec.key}
                   onClick={() => setCurrentSubKey(sec.key)}
-                  className={`px-4 py-1.5 text-sm font-medium rounded cur-pointer transition-colors ${
+                  className={`px-6 py-0.5 text-sm font-medium rounded cur-pointer transition-colors ${
                     curSection.key === sec.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >

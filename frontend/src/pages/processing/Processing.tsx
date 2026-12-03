@@ -77,7 +77,7 @@ export function Processing() {
           </div>
         ),
         end: (
-          <div className="flex items-center gap-text shrink-0 pb-1">
+          <div className="flex items-center gap-text shrink-0">
             <RunButton
               status={running ? "doing" : "idle"}
               label="运行"
