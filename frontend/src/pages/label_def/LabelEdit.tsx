@@ -322,7 +322,7 @@ export function LabelEdit() {
   if (loading) return <div className="p-2xl">加载中...</div>;
 
   return (
-    <Page page="LabelEdit" className="h-full">
+    <Page page="LabelEdit" className="page--canvas h-full min-h-0">
 
 
       {/* 左栏=工具条+画布，右栏=面板（顶部同高占位，保持与画布对齐） */}
