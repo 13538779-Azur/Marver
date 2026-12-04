@@ -11,7 +11,7 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   describe?: string;
   className?: string;
   fluid?: boolean;
-  bar?: React.ReactNode;
+  bar?: { start?: React.ReactNode; end?: React.ReactNode; startTop?: boolean };
   tail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -22,8 +22,8 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   return (
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
       <PageTitle title={head} note={note} />
-      {bar}
-      <div className="flex flex-col gap-block w-full">{children}</div>
+      {bar && <PageBar start={bar.start} end={bar.end} startTop={bar.startTop} />}
+      {children}
       {tail && <div className="page-tail">{tail}</div>}
     </div>
   );
@@ -44,6 +44,27 @@ export function PageTitle({
     <div className={["page-head", className].filter(Boolean).join(" ")}>
       <h1 className="page-title">{title}</h1>
       {note && <span className="sans-body">{note}</span>}
+    </div>
+  );
+}
+
+/** 页条标准件：两端分布，高度统一。 */
+export function PageBar({
+  start,
+  end,
+  startTop = false,
+  className = "",
+}: {
+  start?: React.ReactNode;
+  end?: React.ReactNode;
+  startTop?: boolean;
+  className?: string;
+}) {
+  if (!start && !end) return null;
+  return (
+    <div className={["page-bar", className].filter(Boolean).join(" ")}>
+      <div className={["page-bar-start", startTop && "page-bar-start--top"].filter(Boolean).join(" ")}>{start}</div>
+      <div className="page-bar-end">{end}</div>
     </div>
   );
 }
