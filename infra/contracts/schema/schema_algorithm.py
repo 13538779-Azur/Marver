@@ -8,8 +8,9 @@
 规则清单
   1 路径：algorithm/<type>/<group>/<file>.py，type ∈ TYPES，各段小写命名
   2 一对一：一个函数一份契约，直接绑在函数上；多一份、少一份都报
-  3 字段：只能八个键，多一个越界，少一个缺失
-  4 取值：status/guard 枚举、slot 正则或空串、emit/depend_on 字符串列表且不重复
+  3 字段：必填 display_name/params/emit/depend_on（唯一键名=模块名，由文件名提供）；
+     可选 run_mode/slot/calls/emit_aux/params_aux；status/guard/rules 已弃用，写了不报错
+  4 取值：slot 正则或空串、params 字典、emit 非空字符串列表、其余列表不重复
   5 隔离：函数上禁止装饰器；文件里禁止 import 装配器（契约写在函数自己的 __contract__ 上）
   6 豁免：CONFIG_TYPES（labels）只判路径，其余规则一律不适用
 """
@@ -22,12 +23,12 @@ TYPES = ("calculators", "operators", "pipeline", "labels", "analysis")
 CONFIG_TYPES = ("labels", "pipeline")
 NODE_TYPE = "operators"
 
-CONTRACT_KEYS = ("display_name", "slot", "status", "guard", "params", "emit", "depend_on", "rules")
+REQUIRED_KEYS = ("display_name", "params", "emit", "depend_on")
+OPTIONAL_KEYS = ("run_mode", "slot", "calls", "emit_aux", "params_aux")
+LEGACY_KEYS = ("status", "guard", "rules")          # 已弃用，写了不报错
+CONTRACT_KEYS = REQUIRED_KEYS + OPTIONAL_KEYS       # 兼容旧引用
 
-STATUS = ("draft", "modified", "active", "retired")
-GUARD = ("raise", "empty", "both")
-
-SLOT_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
+SLOT_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$")
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -102,8 +103,9 @@ def check_contract(func: str, contract) -> list[str]:
         return [f"{func}: 契约不是 dict"]
 
     p: list[str] = []
-    extra = set(contract) - set(CONTRACT_KEYS)
-    missing = set(CONTRACT_KEYS) - set(contract)
+    allowed = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS) | set(LEGACY_KEYS)
+    extra = set(contract) - allowed
+    missing = set(REQUIRED_KEYS) - set(contract)
     for k in sorted(extra):
         p.append(f"{func}: 越界字段 {k}")
     for k in sorted(missing):
@@ -115,30 +117,33 @@ def check_contract(func: str, contract) -> list[str]:
     if not isinstance(dn, str) or not dn.strip():
         p.append(f"{func}: display_name 必须是非空字符串")
 
-    slot = contract["slot"]
+    slot = contract.get("slot", "")
     if not isinstance(slot, str):
         p.append(f"{func}: slot 必须是字符串（空串=纯函数）")
     elif slot and not SLOT_RE.match(slot):
         p.append(f"{func}: slot 格式不合法：{slot}")
 
-    if contract["status"] not in STATUS:
-        p.append(f"{func}: status 不合法：{contract['status']}")
-
-    if contract["guard"] not in GUARD:
-        p.append(f"{func}: guard 不合法：{contract['guard']}")
+    run_mode = contract.get("run_mode")
+    if run_mode is not None and not isinstance(run_mode, str):
+        p.append(f"{func}: run_mode 必须是字符串")
 
     if not isinstance(contract["params"], dict):
         p.append(f"{func}: params 必须是 dict")
+
+    params_aux = contract.get("params_aux")
+    if params_aux is not None and not isinstance(params_aux, dict):
+        p.append(f"{func}: params_aux 必须是 dict")
 
     # emit 写全且不允许为空——不产列的工具也要给它产出的那个值起名
     emit = contract["emit"]
     p += _str_list(func, "emit", emit)
     if isinstance(emit, list) and not emit:
         p.append(f"{func}: emit 不能为空（工具也要给产出值起名）")
-    p += _str_list(func, "depend_on", contract["depend_on"])
 
-    if not isinstance(contract["rules"], list):
-        p.append(f"{func}: rules 必须是 list")
+    # 可选列表键：给了才校验（允许空列表）
+    for key in ("emit_aux", "depend_on", "calls"):
+        if key in contract:
+            p += _str_list(func, key, contract[key])
 
     return p
 

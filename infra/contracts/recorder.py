@@ -21,6 +21,9 @@ def _stamp() -> str:
 def _row(node: dict, ts: str) -> dict:
     c = node.get("contract")
     c = c if isinstance(c, dict) else {}
+    def keys_of(v):
+        return sorted(v.keys()) if isinstance(v, dict) else []
+
     return {
         "ts": ts,
         "path": node.get("path"),
@@ -29,8 +32,9 @@ def _row(node: dict, ts: str) -> dict:
         "func": node.get("func"),
         "slot": node.get("slot"),
         "emit": list(c.get("emit") or []),
-        "emit_side": list(c.get("emit_side") or []),
-        "params": sorted((c.get("params") or {}).keys()) if isinstance(c.get("params"), dict) else [],
+        "emit_aux": list(c.get("emit_aux") or []),
+        "params": keys_of(c.get("params")),
+        "params_aux": keys_of(c.get("params_aux")),
         "calls": list(c.get("calls") or []),
         "depend_on": list(c.get("depend_on") or []),
     }

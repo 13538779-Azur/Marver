@@ -158,7 +158,7 @@ def scan(files=None):
                 "file": stem,
                 "func": func,
                 "domain": "config" if parts[0] in CONFIG_TYPES else "calc",
-                "slot": "" if parts[0] in CONFIG_TYPES else contract["slot"],
+                "slot": "" if parts[0] in CONFIG_TYPES else (contract.get("slot") or ""),
                 "is_node": parts[0] == "operators",
                 "contract": contract,
             })
