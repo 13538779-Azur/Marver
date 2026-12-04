@@ -63,6 +63,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   /* ===== 圆角 ===== */
   --radius: 0.5rem;
+  --radius-md: calc(var(--radius) - 2px); /* 中圆角 */
   --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
   --radius-full: 9999px;  /* 全圆：圆点/胶囊 */
   /* ===== 尺寸 ===== */
@@ -92,7 +93,7 @@
   --icon-lg: 1.25rem;     /* 20px 强调 */  
   --icon-xs: 0.875rem;    /* 14px 小图标 */
   --w-thin: 2px;            /* 2px 极细分隔线 */
-  --w-guide: 2px;           /* 2px 时序引导线 */          /* 2px 极细线 */
+  --w-guide: 2px;           /* 2px 时序引导线 */
   --w-sidebar: 12rem;       /* 192px 侧边栏 */
   --w-panel: 16rem;         /* 256px 侧边面板 */
   --w-sidebar-collapsed: 60px; /* 60px 折叠侧边栏 */

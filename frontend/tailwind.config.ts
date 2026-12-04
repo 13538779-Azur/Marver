@@ -112,7 +112,7 @@ export default {
       // ═══ 5. 圆角令牌 ═══
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
+        md: "var(--radius-md)",
         sm: "var(--radius-sm)",
         full: "var(--radius-full)",
       },
