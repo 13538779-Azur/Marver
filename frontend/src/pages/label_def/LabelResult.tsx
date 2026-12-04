@@ -141,8 +141,8 @@ export function LabelResult() {
     <Page
       page="LabelResult"
       describe={"当前版本：" + (defVersion || "—")}
-      bar={{
-        start: (
+      bar={
+        <div className="flex justify-between items-center w-full">
           <TabBar
             items={tabs}
             value={active}
@@ -169,9 +169,10 @@ export function LabelResult() {
               )
             }
             />
-        )
-      }}
+        </div>
+      }
       >
+      <div className="flex flex-col gap-md w-full">
       {error && (
         <div className="sans-note">
           读取失败：{error}
@@ -269,6 +270,7 @@ export function LabelResult() {
           onClose={() => setMenu(null)}
         />
       )}
+      </div>
     </Page>
   );
 }

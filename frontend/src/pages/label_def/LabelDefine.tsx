@@ -307,11 +307,14 @@ export function LabelDefine() {
     <Page
       page="LabelDefine"
       describe={`当前版本：${defVersion || "无数据"}`}
-      bar={{
-        start: <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />,
-        end: <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
-      }}
+      bar={
+        <div className="flex justify-between items-center w-full">
+          <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />
+          <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
+        </div>
+      }
     >
+      <div className="flex flex-col gap-md w-full">
         {!curSection ? (
         <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
       ) : (
@@ -350,6 +353,7 @@ export function LabelDefine() {
           </section>
         </div>
       )}
+      </div>
     </Page>
   );
 }
