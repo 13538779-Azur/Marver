@@ -169,10 +169,7 @@ def scan(files=None):
 def build():
     scanned = scan_local()
     nodes, problems = scan(scanned["files"])
-    try:
-        recorder.record(nodes)  # 命名台账：只记录，失败不影响注册
-    except Exception:
-        pass
+    recorder.record(nodes)  # 命名台账：快照覆盖，失败直接抛
     return {
         "root": "algorithm",
         "file_count": len({n["path"] for n in nodes}),
