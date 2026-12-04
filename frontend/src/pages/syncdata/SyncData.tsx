@@ -101,9 +101,10 @@ export function SyncData() {
   const visibleLogs = collapseProgress(logs);
 
   return (
-      <Page page="SyncData">
-      <PageBar
-        start={(
+      <Page 
+        page="SyncData"
+        bar={{
+          start: (
           <div className="flex items-center gap-md flex-wrap">
           {status === "doing" ? (
             <>
@@ -144,7 +145,8 @@ export function SyncData() {
           )}
           </div>
         )}
-      />
+        }}
+      >
 
       <OutputPanel title="同步执行日志" status={status}>
         <div className="space-y-micro">

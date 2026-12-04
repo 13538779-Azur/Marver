@@ -24,9 +24,10 @@ export function AssetsTree() {
   }, []);
 
   return (
-    <Page page="AssetsTree">
-      <PageBar
-        end={(
+    <Page 
+      page="AssetsTree"
+      bar={{
+        end: (
           <RefreshButton
             loading={loadingTreeData || loadingProblem}
             onClick={async () => {
@@ -34,8 +35,9 @@ export function AssetsTree() {
               await fetchProblem(true); // 前端 npx tsc + uiSpector，唯一事实
             }}
           />
-        )}
-      />
+        )
+      }}
+    >
 
 
       <ArchitectTree

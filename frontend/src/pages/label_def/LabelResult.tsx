@@ -141,11 +141,9 @@ export function LabelResult() {
     <Page
       page="LabelResult"
       describe={"当前版本：" + (defVersion || "—")}
-    >
-      <div className="flex flex-col gap-md w-full">
-        <div className="flex justify-between items-center h-row w-full">
-          {
-<TabBar
+      bar={{
+        start: (
+          <TabBar
             items={tabs}
             value={active}
             onChange={k => { setRenaming(null); setTab(k); }}
@@ -172,8 +170,9 @@ export function LabelResult() {
             }
             variant="pill"
           />
-          }
-        </div>
+        )
+      }}
+      >
       {error && (
         <div className="sans-note">
           读取失败：{error}
@@ -271,7 +270,6 @@ export function LabelResult() {
           onClose={() => setMenu(null)}
         />
       )}
-      </div>
     </Page>
   );
 }

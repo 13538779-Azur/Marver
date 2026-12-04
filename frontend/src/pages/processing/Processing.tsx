@@ -56,9 +56,10 @@ export function Processing() {
   };
 
   return (
-    <Page page="Processing">
-      <PageBar
-        start={(
+    <Page 
+      page="Processing"
+      bar={{
+        start: (
           <div className="flex items-start gap-text min-w-0">
             <Dropdown
               value={workPlan}
@@ -73,8 +74,8 @@ export function Processing() {
             />
             <StockInput onPool={setPool} onMode={setMode} />
           </div>
-        )}
-        end={
+        ),
+        end: (
           <div className="flex items-center gap-text shrink-0">
             <RunButton
               status={running ? "doing" : "idle"}
@@ -82,8 +83,9 @@ export function Processing() {
               onClick={handleRun}
             />
           </div>
-        }
-      />
+        )
+      }}
+    >
       {error && <div className="sans-note text-danger">{error}</div>}
       {msg && <div className="sans-note text-danger">{msg}</div>}
 
