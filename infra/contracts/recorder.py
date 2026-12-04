@@ -1,17 +1,18 @@
-# -*- coding: utf-8 -*-
-"""recorder.py —— 命名台账
+"""recorder.py —— 命名台账（快照）
 
-注册时把每个函数的字段提取出来，追加写 data/rebuild/naming.jsonl。
-只记录事实：不判断、不去重、不阻断。规则化以后再从这里整理。
+机制 1：全量最新。每次 build 用当前全貌覆盖 data/rebuild/naming.json，
+写 tmp 再 os.replace，和 registry.json 同一写法。不追加、不版本。
+只记录事实：不判断、不去重、不阻断。
 """
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "data" / "rebuild" / "naming.jsonl"
+OUTPUT = ROOT / "data" / "rebuild" / "naming.json"
 
 
 def _stamp() -> str:
@@ -21,6 +22,7 @@ def _stamp() -> str:
 def _row(node: dict, ts: str) -> dict:
     c = node.get("contract")
     c = c if isinstance(c, dict) else {}
+
     def keys_of(v):
         return sorted(v.keys()) if isinstance(v, dict) else []
 
@@ -40,13 +42,20 @@ def _row(node: dict, ts: str) -> dict:
     }
 
 
-def record(nodes) -> int:
-    """每个函数一条，append 追加。返回写入条数。"""
+def record(nodes) -> dict:
+    """每个函数一行，整批覆盖成一份快照。返回写入结果。"""
     if not nodes:
-        return 0
+        return {"count": 0, "path": str(OUTPUT)}
+
     ts = _stamp()
+    rows = [_row(n, ts) for n in nodes]
+
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT.open("a", encoding="utf-8") as f:
-        for n in nodes:
-            f.write(json.dumps(_row(n, ts), ensure_ascii=False) + "\n")
-    return len(nodes)
+    tmp = OUTPUT.with_name(OUTPUT.name + ".tmp")
+    tmp.write_text(
+        json.dumps({"generated_at": ts, "count": len(rows), "rows": rows},
+                   ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    os.replace(tmp, OUTPUT)
+    return {"count": len(rows), "path": str(OUTPUT)}

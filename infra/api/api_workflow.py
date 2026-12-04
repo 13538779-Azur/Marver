@@ -19,6 +19,8 @@ def load_registry():
     from infra.contracts.registry import build
     reg, meta = {}, {}
     for node in build()["nodes"]:
+        if node.get("domain") == "config":
+            continue          # 配置域（labels/pipeline）进树但不执行、不 import
         mod = importlib.import_module(node["path"][:-3].replace("/", "."))
         fn = getattr(mod, node["func"], None)
         if fn is None:
