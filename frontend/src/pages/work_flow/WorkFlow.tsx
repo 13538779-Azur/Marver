@@ -77,18 +77,24 @@ function WorkflowEditor() {
     (lastMeta?.file ? String(lastMeta.file).replace(/\.py$/, "") : lastNode?.data?.type) || plans.workPlan;
 
   return (
-    <>
-      <PlanBar
-        plans={plans.plans}
-        workPlan={plans.workPlan}
-        saving={plans.saving}
-        checking={checking}
-        onLoad={handleLoad}
-        onSave={() => setSaveOpen(true)}
-        onCheck={handleCheck}
-        onCreate={handleCreate}
-      />
-
+    <Page 
+      page="WorkFlow" 
+      className="page--canvas h-full min-h-0"
+      bar={{
+        start: (
+          <PlanBar
+            plans={plans.plans}
+            workPlan={plans.workPlan}
+            saving={plans.saving}
+            checking={checking}
+            onLoad={handleLoad}
+            onSave={() => setSaveOpen(true)}
+            onCheck={handleCheck}
+            onCreate={handleCreate}
+          />
+        )
+      }}
+    >
       {/* 核心布局区：增加 overflow-hidden 防止撑开页面，min-h-0 确保 flex-1 子元素能正确收缩 */}
       <div className="flex flex-1 min-h-0 gap-lg">
         {/* 左侧：定宽包裹，防止 Panel inline 撑满 */}
@@ -154,16 +160,14 @@ function WorkflowEditor() {
         onCancel={() => setSaveOpen(false)}
         onConfirm={handleSaveConfirm}
       />
-    </>
+    </Page>
   );
 }
 
 export function WorkFlow() {
   return (
-    <Page page="WorkFlow">
-      <ReactFlowProvider>
-        <WorkflowEditor />
-      </ReactFlowProvider>
-    </Page>
+    <ReactFlowProvider>
+      <WorkflowEditor />
+    </ReactFlowProvider>
   );
 }

@@ -10,14 +10,12 @@
   padding: var(--gap-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--gap-2xl); /* 全局默认 2rem */
 }
 .page--fluid { max-width: none; }
 
 /* 画布类页面：缩小外壳留白，把高度让给业务画布 */
 .page--canvas {
   padding: var(--gap-lg);
-  gap: var(--gap-lg); /* 画布类页面：锁定 1.5rem 间距 */
 }
 
 /* 页头：标题与说明之间距 */
@@ -49,3 +47,9 @@
   justify-content: space-between;
   gap: var(--gap-text);
 }
+
+/* ===== 页面平级元素的纵向间距控制（唯一真值） ===== */
+.page-title-gap { margin-bottom: var(--gap-2xl); }
+.page-bar-gap-sm { margin-bottom: var(--gap-md); }
+.page-bar-gap-md { margin-bottom: var(--gap-block); }
+.page-bar-gap-lg { margin-bottom: var(--gap-lg); }
