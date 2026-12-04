@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """base_assessment.py —— 基本面综合评估（算子）
 
-读数：d0_close、code、float_share（都从 context 取，不查库）
+读数：d0_close、code、summary（context 里的概要表整行）
 计算：share_cap = float_share / 1e6；mkt_cap = share_cap * d0_close
 评价：三个量各过一遍 evaluate_valid，得到 valid / edge / adversarial
 阈值走 params_aux，主产物（股本、市值）不依赖阈值
@@ -17,16 +17,18 @@ def _base_assessment(context, params):
     if d0_close is None or code is None:
         raise ValueError("❌ 缺少输入：需要 d0_close 和 code")
 
-    float_share = context.get("float_share")
+    summary = context.get("summary") or {}
+    float_share = summary.get("float_share")
     if float_share is None:
-        raise ValueError(f"❌ 缺少输入：需要 float_share（{code}）")
+        raise ValueError(f"❌ 概要表没有流通股本：{code}")
+    float_share = float(float_share)
 
     aux = params.get("aux") or {}
     for k in ("share_cap", "low_price", "mkt_cap"):
         if k not in aux:
             raise ValueError(f"❌ 缺少阈值：params_aux.{k}")
 
-    share_cap = round(float(float_share) / 1e6, 4)
+    share_cap = round(float_share / 1e6, 4)
     mkt_cap = round(share_cap * d0_close, 2)
 
     return {
@@ -49,6 +51,6 @@ _base_assessment.__contract__ = {
     },
     "emit": ["share_cap", "mkt_cap"],
     "emit_aux": ["share_cap_zone", "low_price_zone", "mkt_cap_zone"],
-    "depend_on": ["d0_close", "code", "float_share"],
+    "depend_on": ["d0_close", "code", "summary"],
     "calls": ["evaluate_valid"],
 }

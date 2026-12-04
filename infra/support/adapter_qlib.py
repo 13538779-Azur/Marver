@@ -16,7 +16,7 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 
 from infra.core import db
 from infra.core.paths import BASE_DIR, DATA_QLIB_CSV, DATA_QLIB_BIN
-from infra.support.name_mapping import translate_df_columns
+from infra.contracts.schema.db_columns import translate_df_columns
 
 # ==================== 状态机辅助函数 ====================
 

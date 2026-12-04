@@ -6,13 +6,12 @@
  */
 import { PAGES, type PageKey } from "@/registry/pageRegistry";
 
-export function Page({ page, describe, className, fluid, bar, barGap = "lg", tail, children }: {
+export function Page({ page, describe, className, fluid, bar, tail, children }: {
   page: PageKey;
   describe?: string;
   className?: string;
   fluid?: boolean;
   bar?: { start?: React.ReactNode; end?: React.ReactNode; startTop?: boolean };
-  barGap?: "sm" | "md" | "lg";
   tail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -20,25 +19,21 @@ export function Page({ page, describe, className, fluid, bar, barGap = "lg", tai
   const head = entry?.title ?? `⟨${page}⟩`;
   const note = describe ?? entry?.describe ?? "";
 
-  const isCanvas = className?.includes("h-full") || className?.includes("page--canvas");
-
   return (
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
-      <div className="w-full page-title-gap">
+      <div className="w-full shrink-0 mb-2xl">
         <PageTitle title={head} note={note} />
       </div>
       
       {bar && (
-        <div className={`w-full shrink-0 page-bar-gap-${barGap}`}>
+        <div className="w-full shrink-0 mb-lg">
           <PageBar start={bar.start} end={bar.end} startTop={bar.startTop} />
         </div>
       )}
       
-      <div className={["w-full", isCanvas ? "flex-1 min-h-0 flex flex-col" : ""].filter(Boolean).join(" ")}>
-        {children}
-      </div>
+      {children}
       
-      {tail && <div className="page-tail">{tail}</div>}
+      {tail && <div className="page-tail mt-lg">{tail}</div>}
     </div>
   );
 }

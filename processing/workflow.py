@@ -12,7 +12,7 @@ plan：
 from __future__ import annotations
 
 # 初始上下文里天然可用的列（由 Processing 在运行前注入）
-INIT_FIELDS = {"code", "df", "open", "high", "low", "close", "volume", "amount"}
+INIT_FIELDS = {"code", "df", "summary"}
 
 
 def build_plan(nodes, edges) -> dict:
@@ -65,7 +65,7 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
       1 结构：空图 / 无起点 / 有环 / emit 冲突
       2 注册通顺：func 在 registry 里、能取到函数对象、且 is_node
       4 上下游依赖：target 的 depend_on 必须由上游 emit 或初始字段提供（忽略 df）
-      5 必要参数：contract.params 声明的 key 在「组默认 + 工单覆盖」里无值则告警
+      5 必要参数：contract.params / params_aux 声明的 key 在「组默认 + 工单覆盖」里无值即报错
     """
     problems: list[dict] = []
 
@@ -111,9 +111,6 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
             ancestors(p, seen)
         return seen
 
-    def _is_node_key(x):
-        return bool((meta.get(x) or {}).get("is_node"))
-
     def _emits(f):
         return set(((meta.get(f) or {}).get("contract") or {}).get("emit") or [])
 
@@ -124,32 +121,28 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
         have = set()
         for a in ancs:
             have |= _emits(a)
-        missing_funcs, missing_fields, missing_unknown = [], [], []
-        for item in sorted(need):
-            if item in meta:
-                if _is_node_key(item) and item not in ancs:
-                    missing_funcs.append(item)
-                # 纯函数（is_node=False）：存在于 registry 即视为满足
-            elif item not in have:
-                missing_unknown.append(item)
-
-            if missing_funcs:
-                add("error", f, "depend", f"缺少上游算子：{', '.join(missing_funcs)}")
-            if missing_unknown:
-                add("error", f, "depend", f"未注册依赖：{', '.join(missing_unknown)}")
-    # 5 必要参数
+        missing = sorted(need - have)
+        if missing:
+            add("error", f, "depend", f"缺少上游产物：{', '.join(missing)}")
+    # 5 必要参数：主参数 + 辅助参数，同一套判定
     for f in order:
-        spec = ((meta.get(f) or {}).get("contract") or {}).get("params") or {}
+        c = (meta.get(f) or {}).get("contract") or {}
         base = (params_of(f) if params_of else {}) or {}
         node = node_map.get(f) or {}
         given = {**base, **(node.get("params") or {})}
-        for k, v in spec.items():
-            if given.get(k) is not None:
-                continue
-            default = v.get("default") if isinstance(v, dict) else None
-            if default is not None:
-                continue
-            add("warn", f, "params", f"必要参数 {k} 未设值且无默认值")
+        aux_given = given.get("aux") or {}
+
+        for code, spec, name, pack in (
+            ("params", c.get("params") or {}, "参数", given),
+            ("params_aux", c.get("params_aux") or {}, "辅助参数", aux_given),
+        ):
+            for k, v in spec.items():
+                if pack.get(k) is not None:
+                    continue
+                default = v.get("default") if isinstance(v, dict) else None
+                if default is not None:
+                    continue
+                add("error", f, code, f"{name} {k} 未设值且无默认值")
 
     ok = not any(p["level"] == "error" for p in problems)
     return {"ok": ok, "order": order, "problems": problems}

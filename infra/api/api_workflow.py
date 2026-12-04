@@ -113,7 +113,11 @@ async def execute_dag_api(req: DagRequest):
         results = []
         for code in codes:
             try:
-                initial_context = {"code": code, "df": read_source.fetch_df(code)}
+                initial_context = {
+                    "code": code,
+                    "df": read_source.fetch_df(code),
+                    "summary": read_source.fetch_summary(code),
+                }
                 r = run(plan, REGISTRY, initial_context,
                         params_of=read_source.params_of_func,
                         run_id=run_id, plan_name=plan_name, meta=META)

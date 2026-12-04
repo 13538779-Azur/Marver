@@ -47,9 +47,3 @@
   justify-content: space-between;
   gap: var(--gap-text);
 }
-
-/* ===== 页面平级元素的纵向间距控制（唯一真值） ===== */
-.page-title-gap { margin-bottom: var(--gap-2xl); }
-.page-bar-gap-sm { margin-bottom: var(--gap-md); }
-.page-bar-gap-md { margin-bottom: var(--gap-block); }
-.page-bar-gap-lg { margin-bottom: var(--gap-lg); }

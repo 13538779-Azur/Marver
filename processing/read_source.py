@@ -21,6 +21,12 @@ def fetch_df(code: str):
     return df.reset_index(drop=True)
 
 
+def fetch_summary(code: str) -> dict:
+    """概要表整行（pcode / float_share / ...），列名照 DB 原样。"""
+    rows = db.query("SELECT * FROM 概要 WHERE pcode = %s LIMIT 1", (code,))
+    return rows[0] if rows else {}
+
+
 def load_params(group_name: str) -> dict:
     """params 表该组 enabled=1 的参数，param_json 解析成 Python 值"""
     import json
