@@ -7,7 +7,7 @@
  * 不做：跑数据、改档位定义、改标签规则。
  */
 import { Button, CodeTag, ConfirmDialog, InlineEdit, MenuPanel, SetAs, TabBar } from "@/widgets";
-import { Page } from "@/containers/Page";
+import { Page, PageBar } from "@/containers/Page";
 import { useState } from "react";
 
 import { boundTexts } from "./graphToLadder";
@@ -141,40 +141,49 @@ export function LabelResult() {
     <Page
       page="LabelResult"
       describe={"当前版本：" + (defVersion || "—")}
-      bar={{
-        start: (
-          <TabBar
-            items={tabs}
-            value={active}
-            onChange={k => {
-              setRenaming(null);
-              setTab(k);
-            }}
-            onItemDoubleClick={k => {
-              if (k === ORPHAN) return;
-              setRenaming(k);
-            }}
-            onItemContextMenu={(k, e) => {
-              if (k === ORPHAN) return;
-              e.preventDefault();
-              e.stopPropagation();
-              setMenu({ key: k, x: e.clientX, y: e.clientY });
-            }}
-            renderLabel={t =>
-              renaming === t.key ? (
-                <InlineEdit
-                  value={t.label}
-                  onCommit={v => void commitRename(t.key, v)}
-                  onCancel={() => setRenaming(null)}
-                />
-              ) : (
-                t.label
-              )
-            }
-          />
-        ),
-      }}
+      className="gap-md"
     >
+      <PageBar
+        start={
+          <div className="flex items-center bg-background border border-border rounded-md p-1 w-fit">
+            {tabs.map(t => {
+              const on = active === t.key;
+              return (
+                <div
+                  key={t.key}
+                  onClick={() => {
+                    setRenaming(null);
+                    setTab(t.key);
+                  }}
+                  onDoubleClick={() => {
+                    if (t.key === ORPHAN) return;
+                    setRenaming(t.key);
+                  }}
+                  onContextMenu={(e) => {
+                    if (t.key === ORPHAN) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setMenu({ key: t.key, x: e.clientX, y: e.clientY });
+                  }}
+                  className={`px-4 py-1.5 text-sm font-medium rounded cursor-pointer transition-colors ${
+                    on ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {renaming === t.key ? (
+                    <InlineEdit
+                      value={t.label}
+                      onCommit={v => void commitRename(t.key, v)}
+                      onCancel={() => setRenaming(null)}
+                    />
+                  ) : (
+                    t.label
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        }
+      />
       {error && (
         <div className="sans-note">
           读取失败：{error}
@@ -215,10 +224,11 @@ export function LabelResult() {
 
       {grades.map(g => (
         <section key={g} className="divide-y divide-border/40">
-          <div className="flex w-fit items-center bg-background border border-border rounded-md p-0.5 mb-md">
-          <div className="px-6 py-0.5 text-sm font-medium text-foreground">{"L" + g + " · " + g + " 片叶子"}
+          <div className="flex border-b border-border/50 w-fit mb-md">
+            <div className="pb-2 text-xs border-b-2 border-border text-foreground">
+              {"L" + g + " · " + g + " 片叶子"}
+            </div>
           </div>
-        </div>
 
           {graded
             .filter(x => x.g === g)
