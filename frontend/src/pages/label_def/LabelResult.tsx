@@ -210,7 +210,7 @@ export function LabelResult() {
 
       {grades.map(g => (
         <section key={g} className="divide-y divide-border/40">
-          <div className="item-title py-text">
+          <div className="item-title inline-flex items-center px-text py-micro rounded bg-card text-foreground w-fit">
             {"L" + g + " · " + g + " 片叶子"}
           </div>
 

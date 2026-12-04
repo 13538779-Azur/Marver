@@ -35,7 +35,7 @@ export function TabBar({
     <div
       role="tablist"
       className={[
-        isPill ? "flex items-center bg-background border border-border rounded-md p-micro w-fit" : "",
+        isPill ? "flex items-center bg-background rounded-md p-micro w-fit gap-lg" : "",
         isWeak ? "flex gap-lg border-b border-border/50 w-fit" : "",
         variant === "underline" ? "flex items-center border-b border-border/50" : "",
         className,
@@ -53,7 +53,7 @@ export function TabBar({
             onDoubleClick={() => onItemDoubleClick?.(t.key)}
             onContextMenu={e => onItemContextMenu?.(t.key, e)}
             className={[
-              isPill ? "px-text py-micro text-xs font-normal rounded transition-colors" : "",
+              isPill ? "item-title px-text py-micro rounded transition-colors" : "",
               isPill && on ? "bg-card text-foreground shadow-sm" : "",
               isPill && !on ? "text-muted-foreground hover:text-foreground" : "",
 
