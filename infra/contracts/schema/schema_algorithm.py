@@ -9,7 +9,8 @@
   1 路径：algorithm/<type>/<group>/<file>.py，type ∈ TYPES，各段小写命名
   2 一对一：一个函数一份契约，直接绑在函数上；多一份、少一份都报
   3 字段：必填 display_name/params/emit/depend_on（唯一键名=模块名，由文件名提供）；
-     可选 run_mode/slot/calls/emit_aux/params_aux；status/guard/rules 已弃用，写了不报错
+     可选 run_mode/slot/calls/emit_aux/params_aux；status/guard/rules 已弃用，写了不报错；
+     通用件（既无 emit 也无 depend_on）只登记事实，不参与必填校验
   4 取值：slot 正则或空串、params 字典、emit 非空字符串列表、其余列表不重复
   5 隔离：函数上禁止装饰器；文件里禁止 import 装配器（契约写在函数自己的 __contract__ 上）
   6 豁免：CONFIG_TYPES（labels）只判路径，其余规则一律不适用
@@ -108,6 +109,11 @@ def check_contract(func: str, contract) -> list[str]:
     missing = set(REQUIRED_KEYS) - set(contract)
     for k in sorted(extra):
         p.append(f"{func}: 越界字段 {k}")
+
+    # 通用件：既无 emit 也无 depend_on —— 不占 context 键、不产 context 键，只登记事实
+    if "emit" not in contract and "depend_on" not in contract:
+        return p
+
     for k in sorted(missing):
         p.append(f"{func}: 缺字段 {k}")
     if p:

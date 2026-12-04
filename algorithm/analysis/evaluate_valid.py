@@ -31,13 +31,6 @@ def _evaluate_valid(val, thresholds: dict) -> str:
 
 _evaluate_valid.__contract__ = {
     "display_name": "区间评价",
-    "slot": "",
-    "status": "draft",
-    "guard": "empty",
-    "params": {"val": "待评价值", "thresholds": "四个阈值：min_edge/min_valid/max_valid/max_edge"},
-    "emit": ["zone"],
-    "depend_on": [],
-    "rules": ["空值按 adversarial", "越 edge 记 adversarial，越 valid 记 edge"],
 }
 
 

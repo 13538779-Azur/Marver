@@ -24,7 +24,7 @@ def _base_assessment(context, params):
     float_share = float(float_share)
 
     aux = params.get("aux") or {}
-    for k in ("share_cap", "low_price", "mkt_cap"):
+    for k in ("share_cap_thresholds", "low_price_thresholds", "mkt_cap_thresholds"):
         if k not in aux:
             raise ValueError(f"❌ 缺少阈值：params_aux.{k}")
 
@@ -34,9 +34,9 @@ def _base_assessment(context, params):
     return {
         "share_cap": share_cap,
         "mkt_cap": mkt_cap,
-        "share_cap_zone": _evaluate_valid(share_cap, aux["share_cap"]),
-        "low_price_zone": _evaluate_valid(d0_close, aux["low_price"]),
-        "mkt_cap_zone": _evaluate_valid(mkt_cap, aux["mkt_cap"]),
+        "share_cap_zone": _evaluate_valid(share_cap, aux["share_cap_thresholds"]),
+        "low_price_zone": _evaluate_valid(d0_close, aux["low_price_thresholds"]),
+        "mkt_cap_zone": _evaluate_valid(mkt_cap, aux["mkt_cap_thresholds"]),
     }
 
 
@@ -45,12 +45,12 @@ _base_assessment.__contract__ = {
     "slot": "base_assessment",
     "params": {},
     "params_aux": {
-        "share_cap": {"type": "object", "desc": "股本阈值 dict：min_edge/min_valid/max_valid/max_edge"},
-        "low_price": {"type": "object", "desc": "低价阈值 dict"},
-        "mkt_cap": {"type": "object", "desc": "市值阈值 dict"},
+        "share_cap_thresholds": {"type": "object", "desc": "股本阈值 dict：min_edge/min_valid/max_valid/max_edge"},
+        "low_price_thresholds": {"type": "object", "desc": "低价阈值 dict"},
+        "mkt_cap_thresholds": {"type": "object", "desc": "市值阈值 dict"},
     },
     "emit": ["share_cap", "mkt_cap"],
     "emit_aux": ["share_cap_zone", "low_price_zone", "mkt_cap_zone"],
-    "depend_on": ["d0_close", "code", "summary"],
+    "depend_on": ["d0_close", "summary"],
     "calls": ["evaluate_valid"],
 }
