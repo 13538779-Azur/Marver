@@ -11,7 +11,7 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   describe?: string;
   className?: string;
   fluid?: boolean;
-  bar?: { start?: React.ReactNode; end?: React.ReactNode; divider?: boolean; startTop?: boolean };
+  bar?: React.ReactNode;
   tail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -22,16 +22,8 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   return (
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
       <PageTitle title={head} note={note} />
-
-      {bar && (bar.start || bar.end) && (
-        <div className="page-bar">
-          <div className={["page-bar-start", bar.startTop && "page-bar-start--top"].filter(Boolean).join(" ")}>{bar.start}</div>
-          <div className="page-bar-end">{bar.end}</div>
-        </div>
-      )}
-
-      {children}
-
+      {bar}
+      <div className="flex flex-col gap-block w-full">{children}</div>
       {tail && <div className="page-tail">{tail}</div>}
     </div>
   );

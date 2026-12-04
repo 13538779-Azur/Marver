@@ -4,7 +4,7 @@
  *   services/serviceLabels ← 唯一网络出口（params / save / convert）
  *   containers/DataTable   ← 唯一表格实现（本页不再手写 table）
  */
-import { Page, PageBar } from "@/containers/Page";
+import { Page } from "@/containers/Page";
 import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
@@ -308,13 +308,11 @@ export function LabelDefine() {
       page="LabelDefine"
       describe={`当前版本：${defVersion || "无数据"}`}
     >
-      <div className="flex flex-col gap-md">
-        <PageBar
-          start={
-  <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} variant="pill" />
-          }
-          end={<SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />}
-        />
+      <div className="flex flex-col gap-md w-full">
+        <div className="flex justify-between items-center h-row w-full">
+          <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} variant="pill" />
+          <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
+        </div>
 
 
         {!curSection ? (

@@ -7,7 +7,7 @@
  * 不做：跑数据、改档位定义、改标签规则。
  */
 import { Button, CodeTag, ConfirmDialog, InlineEdit, MenuPanel, SetAs, TabBar } from "@/widgets";
-import { Page, PageBar } from "@/containers/Page";
+import { Page } from "@/containers/Page";
 import { useState } from "react";
 
 import { boundTexts } from "./graphToLadder";
@@ -142,9 +142,9 @@ export function LabelResult() {
       page="LabelResult"
       describe={"当前版本：" + (defVersion || "—")}
     >
-      <div className="flex flex-col gap-md">
-        <PageBar
-          start={
+      <div className="flex flex-col gap-md w-full">
+        <div className="flex justify-between items-center h-row w-full">
+          {
 <TabBar
             items={tabs}
             value={active}
@@ -172,8 +172,8 @@ export function LabelResult() {
             }
             variant="pill"
           />
-        }
-      />
+          }
+        </div>
       {error && (
         <div className="sans-note">
           读取失败：{error}
