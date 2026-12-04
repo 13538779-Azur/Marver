@@ -24,6 +24,7 @@ from pathlib import Path
 
 from infra.support.tools.scan_local import scan_local
 from infra.contracts.schema.schema_algorithm import check, CONFIG_TYPES
+from infra.contracts import recorder
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "algorithm/"
@@ -168,6 +169,10 @@ def scan(files=None):
 def build():
     scanned = scan_local()
     nodes, problems = scan(scanned["files"])
+    try:
+        recorder.record(nodes)  # 命名台账：只记录，失败不影响注册
+    except Exception:
+        pass
     return {
         "root": "algorithm",
         "file_count": len({n["path"] for n in nodes}),

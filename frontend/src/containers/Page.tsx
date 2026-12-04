@@ -6,12 +6,13 @@
  */
 import { PAGES, type PageKey } from "@/registry/pageRegistry";
 
-export function Page({ page, describe, className, fluid, bar, tail, children }: {
+export function Page({ page, describe, className, fluid, bar, barGap = "lg", tail, children }: {
   page: PageKey;
   describe?: string;
   className?: string;
   fluid?: boolean;
   bar?: { start?: React.ReactNode; end?: React.ReactNode; startTop?: boolean };
+  barGap?: "sm" | "md" | "lg";
   tail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
@@ -19,11 +20,24 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   const head = entry?.title ?? `⟨${page}⟩`;
   const note = describe ?? entry?.describe ?? "";
 
+  const isCanvas = className?.includes("h-full") || className?.includes("page--canvas");
+
   return (
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
-      <PageTitle title={head} note={note} />
-      {bar && <PageBar start={bar.start} end={bar.end} startTop={bar.startTop} />}
-      {children}
+      <div className="w-full page-title-gap">
+        <PageTitle title={head} note={note} />
+      </div>
+      
+      {bar && (
+        <div className={`w-full shrink-0 page-bar-gap-${barGap}`}>
+          <PageBar start={bar.start} end={bar.end} startTop={bar.startTop} />
+        </div>
+      )}
+      
+      <div className={["w-full", isCanvas ? "flex-1 min-h-0 flex flex-col" : ""].filter(Boolean).join(" ")}>
+        {children}
+      </div>
+      
       {tail && <div className="page-tail">{tail}</div>}
     </div>
   );
