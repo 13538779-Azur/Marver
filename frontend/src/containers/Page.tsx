@@ -11,13 +11,16 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
   describe?: string;
   className?: string;
   fluid?: boolean;
-  bar?: { start?: React.ReactNode; end?: React.ReactNode; startTop?: boolean };
+  bar?: { start?: React.ReactNode; end?: React.ReactNode; startTop?: boolean } | React.ReactNode;
   tail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const entry = PAGES[page];
   const head = entry?.title ?? `⟨${page}⟩`;
   const note = describe ?? entry?.describe ?? "";
+
+  // 判断传入的是否为 { start, end } 对象，还是直接的 ReactNode
+  const isBarObj = bar && typeof bar === 'object' && ('start' in bar || 'end' in bar);
 
   return (
     <div className={["page", fluid && "page--fluid", className].filter(Boolean).join(" ")}>
@@ -26,9 +29,15 @@ export function Page({ page, describe, className, fluid, bar, tail, children }: 
       </div>
       
       {bar && (
-        <div className="w-full shrink-0 mb-lg">
-          <PageBar start={bar.start} end={bar.end} startTop={bar.startTop} />
-        </div>
+        isBarObj ? (
+          <div className="w-full shrink-0 mb-lg">
+            <PageBar start={(bar as any).start} end={(bar as any).end} startTop={(bar as any).startTop} />
+          </div>
+        ) : (
+          <div className="w-full shrink-0">
+            {bar as React.ReactNode}
+          </div>
+        )
       )}
       
       {children}
