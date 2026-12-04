@@ -53,7 +53,7 @@ export function TabBar({
             onDoubleClick={() => onItemDoubleClick?.(t.key)}
             onContextMenu={e => onItemContextMenu?.(t.key, e)}
             className={[
-              isPill ? "px-md py-micro text-sm font-medium rounded-md transition-colors" : "",
+              isPill ? "px-text py-micro text-xs font-normal rounded transition-colors" : "",
               isPill && on ? "bg-card text-foreground shadow-sm" : "",
               isPill && !on ? "text-muted-foreground hover:text-foreground" : "",
 

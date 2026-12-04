@@ -141,39 +141,36 @@ export function LabelResult() {
     <Page
       page="LabelResult"
       describe={"当前版本：" + (defVersion || "—")}
-      bar={
-        <div className="flex justify-between items-center w-full">
-          <TabBar
-            items={tabs}
-            value={active}
-            onChange={k => { setRenaming(null); setTab(k); }}
-            onItemDoubleClick={k => {
-              if (k === ORPHAN) return;
-              setRenaming(k);
-            }}
-            onItemContextMenu={(k, e) => {
-              if (k === ORPHAN) return;
-              e.preventDefault();
-              e.stopPropagation();
-              setMenu({ key: k, x: e.clientX, y: e.clientY });
-            }}
-            renderLabel={t =>
-              renaming === t.key ? (
-                <InlineEdit
-                  value={t.label}
-                  onCommit={v => void commitRename(t.key, v)}
-                  onCancel={() => setRenaming(null)}
-                />
-              ) : (
-                t.label
-              )
-            }
-            />
-        </div>
-      }
-      >
-      <div className="flex flex-col gap-md w-full">
-      {error && (
+    >
+      <div className="flex flex-col gap-block w-full">
+        <TabBar
+          items={tabs}
+          value={active}
+          onChange={k => { setRenaming(null); setTab(k); }}
+          onItemDoubleClick={k => {
+            if (k === ORPHAN) return;
+            setRenaming(k);
+          }}
+          onItemContextMenu={(k, e) => {
+            if (k === ORPHAN) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setMenu({ key: k, x: e.clientX, y: e.clientY });
+          }}
+          renderLabel={t =>
+            renaming === t.key ? (
+              <InlineEdit
+                value={t.label}
+                onCommit={v => void commitRename(t.key, v)}
+                onCancel={() => setRenaming(null)}
+              />
+            ) : (
+              t.label
+            )
+          }
+        />
+
+        {error && (
         <div className="sans-note">
           读取失败：{error}
           <Button variant="ghost" className="btn-bare underline" onClick={() => void reload()}>
@@ -213,10 +210,8 @@ export function LabelResult() {
 
       {grades.map(g => (
         <section key={g} className="divide-y divide-border/40">
-          <div className="flex border-b border-border/50 w-fit mb-md">
-            <div className="pb-2 text-xs border-b-2 border-border text-foreground">
-              {"L" + g + " · " + g + " 片叶子"}
-            </div>
+          <div className="item-title py-text">
+            {"L" + g + " · " + g + " 片叶子"}
           </div>
 
           {graded
