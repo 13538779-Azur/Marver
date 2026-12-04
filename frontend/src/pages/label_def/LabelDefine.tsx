@@ -308,7 +308,7 @@ export function LabelDefine() {
       page="LabelDefine"
       describe={`当前版本：${defVersion || "无数据"}`}
       bar={{
-        start: <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} variant="pill" />,
+        start: <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />,
         end: <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />
       }}
     >
@@ -317,7 +317,7 @@ export function LabelDefine() {
       ) : (
         <div className="flex flex-col gap-md">
           {currentSections.length > 1 && (
-<TabBar items={currentSections.map(s => ({ key: s.key, label: s.title }))} value={curSection.key} onChange={setCurrentSubKey} variant="weak" />
+<TabBar items={currentSections.map(s => ({ key: s.key, label: s.title }))} value={curSection.key} onChange={setCurrentSubKey} variant="pill" />
           )}
 
           <section>

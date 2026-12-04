@@ -35,8 +35,8 @@ export function TabBar({
     <div
       role="tablist"
       className={[
-        isPill ? "flex items-center bg-background border border-border rounded-md p-0.5 w-fit" : "",
-        isWeak ? "flex gap-6 border-b border-border/50 w-fit" : "",
+        isPill ? "flex items-center bg-background border border-border rounded-md p-micro w-fit" : "",
+        isWeak ? "flex gap-lg border-b border-border/50 w-fit" : "",
         variant === "underline" ? "flex items-center border-b border-border/50" : "",
         className,
       ].filter(Boolean).join(" ")}
@@ -53,11 +53,11 @@ export function TabBar({
             onDoubleClick={() => onItemDoubleClick?.(t.key)}
             onContextMenu={e => onItemContextMenu?.(t.key, e)}
             className={[
-              isPill ? "px-4 py-0.5 text-sm font-medium rounded transition-colors" : "",
+              isPill ? "px-md py-micro text-sm font-medium rounded-md transition-colors" : "",
               isPill && on ? "bg-card text-foreground shadow-sm" : "",
               isPill && !on ? "text-muted-foreground hover:text-foreground" : "",
 
-              isWeak ? "pb-2 text-xs border-b-2 transition-colors cursor-pointer" : "",
+              isWeak ? "pb-text text-xs border-b-2 transition-colors cursor-pointer" : "",
               isWeak && on ? "border-border text-foreground" : "",
               isWeak && !on ? "border-transparent text-muted-foreground hover:text-foreground" : "",
 
@@ -67,7 +67,7 @@ export function TabBar({
             ].filter(Boolean).join(" ")}
           >
             {variant === "underline" ? (
-              <span className={`page-tab font-semibold ${on ? "text-primary" : "text-muted-foreground"}`}>
+              <span className={`text-base font-bold ${on ? "text-primary" : "text-muted-foreground"}`}>
                 {renderLabel ? renderLabel(t) : t.label}
               </span>
             ) : (

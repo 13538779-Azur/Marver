@@ -168,8 +168,7 @@ export function LabelResult() {
                 t.label
               )
             }
-            variant="pill"
-          />
+            />
         )
       }}
       >
