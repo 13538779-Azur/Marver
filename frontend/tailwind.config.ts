@@ -100,6 +100,7 @@ export default {
         "icon-sm": "var(--icon-sm)",
         "icon-lg": "var(--icon-lg)",
         "icon-xs": "var(--icon-xs)",
+        row: "var(--row)",
       },
 
       // ═══ 5. 字体令牌 ═══

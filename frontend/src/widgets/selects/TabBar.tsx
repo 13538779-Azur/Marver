@@ -32,7 +32,7 @@ export function TabBar({
   return (
     <div
       role="tablist"
-      className={"flex items-center gap-1 border-b border-border/50 " + className}
+      className={"flex items-center border-b border-border/50 " + className}
     >
       {items.map(t => {
         const on = t.key === value;
@@ -46,7 +46,7 @@ export function TabBar({
             onDoubleClick={() => onItemDoubleClick?.(t.key)}
             onContextMenu={e => onItemContextMenu?.(t.key, e)}
             className={[
-              "px-8 pt-0 pb-2 -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px",
+              "flex items-center h-row px-2xl -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px",
               on ? "border-primary" : "border-transparent",
             ].join(" ")}
           >
