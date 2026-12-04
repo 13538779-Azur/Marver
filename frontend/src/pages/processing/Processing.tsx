@@ -60,7 +60,7 @@ export function Processing() {
       page="Processing"
       bar={{
         start: (
-          <div className="flex items-start gap-text min-w-0">
+          <div className="flex items-start gap-md min-w-0">
             <Dropdown
               value={workPlan}
               options={plans.map(p => ({
