@@ -141,10 +141,10 @@ export function LabelResult() {
     <Page
       page="LabelResult"
       describe={"当前版本：" + (defVersion || "—")}
-      className="gap-md"
     >
-      <PageBar
-        start={
+      <div className="flex flex-col gap-md">
+        <PageBar
+          start={
 <TabBar
             items={tabs}
             value={active}
@@ -271,6 +271,7 @@ export function LabelResult() {
           onClose={() => setMenu(null)}
         />
       )}
+      </div>
     </Page>
   );
 }

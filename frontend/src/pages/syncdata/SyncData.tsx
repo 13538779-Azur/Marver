@@ -1,5 +1,5 @@
 import type { DoState } from "@/types/typesStateLight";
-import { Page } from "@/containers/Page";
+import { Page, PageBar } from "@/containers/Page";
 import { OutputPanel } from "../../containers/OutputPanel";
 import { useState, useEffect } from "react";
 import { RefreshCw, Layers } from "lucide-react";
@@ -101,10 +101,9 @@ export function SyncData() {
   const visibleLogs = collapseProgress(logs);
 
   return (
-      <Page
-      page="SyncData"
-      bar={{
-        start: (
+      <Page page="SyncData">
+      <PageBar
+        start={(
           <div className="flex items-center gap-md flex-wrap">
           {status === "doing" ? (
             <>
@@ -144,9 +143,8 @@ export function SyncData() {
             </>
           )}
           </div>
-        ),
-      }}
-    >
+        )}
+      />
 
       <OutputPanel title="同步执行日志" status={status}>
         <div className="space-y-micro">

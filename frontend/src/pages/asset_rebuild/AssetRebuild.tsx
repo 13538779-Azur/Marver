@@ -2,7 +2,7 @@
  * 任务看板 —— asset_rebuild 页的唯二内容之一（架构树已独立为 architect_tree 页）
  * 本页不做视图切换，直接呈现任务看板
  */
-import { Page } from "@/containers/Page";
+import { Page, PageBar } from "@/containers/Page";
 import { useEffect, useState } from "react";
 import { Button } from "@/widgets";
 
@@ -26,10 +26,10 @@ export function AssetRebuild() {
   }, []);
 
   return (
-    <Page
-      page="AssetRebuild"
-      bar={isBoardEditing ? {
-        start: (
+    <Page page="AssetRebuild">
+      {isBoardEditing && (
+        <PageBar
+          start={(
           <div className="flex items-center min-h-md">
             <Button
               type="button"
@@ -40,9 +40,9 @@ export function AssetRebuild() {
               {taskBoard.savingBoardData ? "保存中..." : "存储任务"}
             </Button>
           </div>
-        ),
-      } : undefined}
-    >
+        )}
+        />
+      )}
 
 
       <RebuildTask
