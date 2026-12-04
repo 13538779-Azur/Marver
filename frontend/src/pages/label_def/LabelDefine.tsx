@@ -4,7 +4,7 @@
  *   services/serviceLabels ← 唯一网络出口（params / save / convert）
  *   containers/DataTable   ← 唯一表格实现（本页不再手写 table）
  */
-import { Page } from "@/containers/Page";
+import { Page, PageBar } from "@/containers/Page";
 import { DataTable, type DataCol, type DataRow } from "../../containers/DataTable";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
@@ -307,11 +307,14 @@ export function LabelDefine() {
     <Page
       page="LabelDefine"
       describe={`当前版本：${defVersion || "无数据"}`}
-      bar={{
-        start: <TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} />,
-        end: <SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />,
-      }}
+      className="gap-md"
     >
+      <PageBar
+        start={
+<TabBar items={famTabs} value={currentFam} onChange={setCurrentFam} variant="pill" />
+        }
+        end={<SaveButton isDirty={isDirty} saving={saving} onClick={handleSave} text="保存为新版本" />}
+      />
 
 
       {!curSection ? (
@@ -319,19 +322,7 @@ export function LabelDefine() {
       ) : (
         <div className="flex flex-col gap-md">
           {currentSections.length > 1 && (
-            <div className="flex items-center bg-background border border-border rounded-md p-0.5 w-fit">
-              {currentSections.map(sec => (
-                <div
-                  key={sec.key}
-                  onClick={() => setCurrentSubKey(sec.key)}
-                  className={`px-6 py-0.5 text-sm font-medium rounded cur-pointer transition-colors ${
-                    curSection.key === sec.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {sec.title}
-                </div>
-              ))}
-            </div>
+<TabBar items={currentSections.map(s => ({ key: s.key, label: s.title }))} value={curSection.key} onChange={setCurrentSubKey} variant="weak" />
           )}
 
           <section>

@@ -145,43 +145,33 @@ export function LabelResult() {
     >
       <PageBar
         start={
-          <div className="flex items-center bg-background border border-border rounded-md p-1 w-fit">
-            {tabs.map(t => {
-              const on = active === t.key;
-              return (
-                <div
-                  key={t.key}
-                  onClick={() => {
-                    setRenaming(null);
-                    setTab(t.key);
-                  }}
-                  onDoubleClick={() => {
-                    if (t.key === ORPHAN) return;
-                    setRenaming(t.key);
-                  }}
-                  onContextMenu={(e) => {
-                    if (t.key === ORPHAN) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setMenu({ key: t.key, x: e.clientX, y: e.clientY });
-                  }}
-                  className={`px-4 py-1.5 text-sm font-medium rounded cursor-pointer transition-colors ${
-                    on ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {renaming === t.key ? (
-                    <InlineEdit
-                      value={t.label}
-                      onCommit={v => void commitRename(t.key, v)}
-                      onCancel={() => setRenaming(null)}
-                    />
-                  ) : (
-                    t.label
-                  )}
-                </div>
-              );
-            })}
-          </div>
+<TabBar
+            items={tabs}
+            value={active}
+            onChange={k => { setRenaming(null); setTab(k); }}
+            onItemDoubleClick={k => {
+              if (k === ORPHAN) return;
+              setRenaming(k);
+            }}
+            onItemContextMenu={(k, e) => {
+              if (k === ORPHAN) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setMenu({ key: k, x: e.clientX, y: e.clientY });
+            }}
+            renderLabel={t =>
+              renaming === t.key ? (
+                <InlineEdit
+                  value={t.label}
+                  onCommit={v => void commitRename(t.key, v)}
+                  onCancel={() => setRenaming(null)}
+                />
+              ) : (
+                t.label
+              )
+            }
+            variant="pill"
+          />
         }
       />
       {error && (
