@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """base_assessment.py —— 基本面综合评估（算子）
 
-读数：d0_close、float_share（都从 context 取，不查库）
+读数：d0_close、code、float_share（都从 context 取，不查库）
 计算：share_cap = float_share / 1e6；mkt_cap = share_cap * d0_close
-评价：三个量各过一遍 evaluate_zone，得到 valid / edge / adversarial
+评价：三个量各过一遍 evaluate_valid，得到 valid / edge / adversarial
+阈值走 params_aux，主产物（股本、市值）不依赖阈值
 """
 from __future__ import annotations
 
-from algorithm.analysis.evaluate_zone import _evaluate_zone
+from algorithm.analysis.evaluate_valid import _evaluate_valid
 
 
 def _base_assessment(context, params):
@@ -20,35 +21,34 @@ def _base_assessment(context, params):
     if float_share is None:
         raise ValueError(f"❌ 缺少输入：需要 float_share（{code}）")
 
+    aux = params.get("aux") or {}
+    for k in ("share_cap", "low_price", "mkt_cap"):
+        if k not in aux:
+            raise ValueError(f"❌ 缺少阈值：params_aux.{k}")
+
     share_cap = round(float(float_share) / 1e6, 4)
     mkt_cap = round(share_cap * d0_close, 2)
-
-    share_cap_zone = _evaluate_zone(share_cap, params["share_cap"])
-    low_price_zone = _evaluate_zone(d0_close, params["low_price"])
-    mkt_cap_zone = _evaluate_zone(mkt_cap, params["mkt_cap"])
 
     return {
         "share_cap": share_cap,
         "mkt_cap": mkt_cap,
-        "low_price": d0_close,
-        "share_cap_zone": share_cap_zone,
-        "low_price_zone": low_price_zone,
-        "mkt_cap_zone": mkt_cap_zone,
+        "share_cap_zone": _evaluate_valid(share_cap, aux["share_cap"]),
+        "low_price_zone": _evaluate_valid(d0_close, aux["low_price"]),
+        "mkt_cap_zone": _evaluate_valid(mkt_cap, aux["mkt_cap"]),
     }
 
 
 _base_assessment.__contract__ = {
     "display_name": "基本面综合评估",
-    "slot": "",
-    "status": "draft",
-    "guard": "raise",
-    "params": {
-        "share_cap": "股本阈值 dict：min_edge/min_valid/max_valid/max_edge",
-        "low_price": "低价阈值 dict",
-        "mkt_cap": "市值阈值 dict",
+    "slot": "base_assessment",
+    "params": {},
+    "params_aux": {
+        "share_cap": {"type": "object", "desc": "股本阈值 dict：min_edge/min_valid/max_valid/max_edge"},
+        "low_price": {"type": "object", "desc": "低价阈值 dict"},
+        "mkt_cap": {"type": "object", "desc": "市值阈值 dict"},
     },
-    "emit": ["share_cap", "mkt_cap", "low_price",
-             "share_cap_zone", "low_price_zone", "mkt_cap_zone"],
-    "depend_on": ["_evaluate_zone"],
-    "rules": ["不查库：float_share 由 context 提供", "zone 三态 valid/edge/adversarial"],
+    "emit": ["share_cap", "mkt_cap"],
+    "emit_aux": ["share_cap_zone", "low_price_zone", "mkt_cap_zone"],
+    "depend_on": ["d0_close", "code", "float_share"],
+    "calls": ["evaluate_valid"],
 }
