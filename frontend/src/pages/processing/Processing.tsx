@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
 
-import { Page, PageBar } from "@/containers/Page";
+import { Page } from "@/containers/Page";
 import { OutputPanel } from "@/containers/OutputPanel";
 import { StockInput, type StockMode } from "@/components/StockInput";
 

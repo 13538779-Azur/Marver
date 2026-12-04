@@ -4,7 +4,7 @@
  * 取数下沉到 use，树由 ArchitectTree 纯渲染
  */
 import { useEffect } from "react";
-import { Page, PageBar } from "@/containers/Page";
+import { Page } from "@/containers/Page";
 import { RefreshButton } from "@/widgets";
 import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";

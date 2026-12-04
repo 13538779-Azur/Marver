@@ -1,5 +1,5 @@
 import type { DoState } from "@/types/typesStateLight";
-import { Page, PageBar } from "@/containers/Page";
+import { Page } from "@/containers/Page";
 import { OutputPanel } from "../../containers/OutputPanel";
 import { useState, useEffect } from "react";
 import { RefreshCw, Layers } from "lucide-react";
@@ -144,7 +144,7 @@ export function SyncData() {
             </>
           )}
           </div>
-        )}
+        )
         }}
       >
 
