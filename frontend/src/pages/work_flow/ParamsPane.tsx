@@ -125,7 +125,7 @@ export function ParamsPane({
             <button
               onClick={handleSave}
               disabled={!operator}
-              className="h-8 rounded-md bg-primary text-primary-foreground sans-note hover:opacity-90 transition-opacity disabled:opacity-40"
+              className="mt-3 h-8 rounded-md bg-primary text-primary-foreground sans-note hover:opacity-90 transition-opacity disabled:opacity-40"
             >
               保存参数
             </button>
