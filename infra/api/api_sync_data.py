@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
-"""api_sync_data.py —— 数据与基础信息域（同步任务、股票基础信息、最新日期）"""
+
+"""api_sync_data.py —— 数据与基础信息域出口
+
+role: 同步任务跑/停/状态；股票基础信息(code→name)；最新交易日
+not_do: 同步实现与任务表(sync_data.task_runner)、库表结构(infra.core.db)
+surface: POST /api/sync/run、/api/sync/stop；GET /api/sync/status/{task_id}、/api/stock_name/{code}、/api/latest_date
+debt: stock_name/latest_date 直接 db.query
+"""
 from fastapi import APIRouter, BackgroundTasks
 
 from infra.core import db

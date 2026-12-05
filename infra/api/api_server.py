@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Infra/api/api_server.py —— API 服务组装与启动"""
+
+"""api_server.py —— 进程入口
+
+role: 启动 uvicorn、装配各域 router、装请求日志(run_track)
+not_do: 任何业务
+surface: 进程入口（无路由）
+debt: 无
+"""
 import sys
 import os
 

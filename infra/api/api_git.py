@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
-"""api_git.py —— git 域：最近提交与按 hash 之后提交"""
+
+"""api_git.py —— git 域出口
+
+role: 读提交日志、执行提交
+not_do: git 命令实现(infra.support.git_executor 与 asset_rebuild 的业务壳)
+surface: GET /api/git/log；POST /api/git/execute
+debt: 业务壳寄生 support.assets
+"""
 
 from fastapi import APIRouter
 from pydantic import BaseModel

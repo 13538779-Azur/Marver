@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""api_task.py —— 任务看板与红绿灯（重构看板用）
 
-  GET  /api/task-board                    读看板
-  POST /api/task-board                    改看板
-  POST /api/task-board/set-current-task   设当前任务
-  GET  /api/assets/tasks                  读红绿灯
-  POST /api/assets/tasks                  改红绿灯（action / path / node）
+"""api_task.py —— 看板域出口
+
+role: 任务板读写、设当前任务、资产页活跃任务读写
+not_do: 快照落盘与业务逻辑(现寄生 infra.support.assets.asset_rebuild)
+surface: GET|POST /api/task-board；POST /api/task-board/set-current-task；GET|POST /api/assets/tasks
+debt: /api/assets/tasks 前缀属资产域；看板体系待退场(让位树节点 status)
 """
 from fastapi import APIRouter, Body
 

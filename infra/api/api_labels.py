@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""api_labels.py —— 标签板块出口（只解析参数 + 转调 processing.labels）
 
-只暴露"定义域事实"，不出图表格式：
-  GET  /api/labels/graph → { nodes, edges, rails, graph_excluded,
-                            labels{key:{display,grade}}, def_version, problems }
-rails 是每列口径（kind + 每档 seq/boundary/display/enabled），graph_excluded 列明不进图的异构 rail。
-档位画在第几行（槽位）属于画布，由前端 slotOf 自己算；后端不复制画布词汇。
+"""api_labels.py —— 标签定义域出口
+
+role: 定义域事实(graph)、三条换算、参数保存
+not_do: 配置名与 build/check/graph 次序(processing.labels)
+surface: GET /api/labels/graph、/convert/turnover、/convert/shadow_ratio；POST /convert/ratio_blocked、/labels/params
+debt: 两条 convert 直接 import algorithm 纯函数(豁免)
 """
 from typing import Any, Dict
 

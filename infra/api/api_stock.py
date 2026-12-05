@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
-"""api_stock.py —— 股票池域：分组池与单只股票"""
+
+"""api_stock.py —— 股票池域出口
+
+role: 分组池存/取；单只股票增/列/删
+not_do: 池的落盘结构(processing.stock_input)
+surface: POST|GET /api/stock_input/pool；POST|GET /api/stock_input；DELETE /api/stock_input/{code}
+debt: store_local 仍在本层直接调用
+"""
 from typing import List
 
 from fastapi import APIRouter

@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
-"""api_params.py —— 参数域：算子参数（ops_params）与键值配置（config）"""
+
+"""api_params.py —— 配置(config)域出口
+
+role: 配置文件 latest/保存；算子参数历史(ops_params)
+not_do: 版本号生成与文件结构(store_local.save_config 管版本+latest)
+surface: GET /api/config/{name}/latest；POST /api/config/{name}；POST /api/workflow/params；GET /api/workflow/params/{func}/{slot}[/{version}]
+debt: 直接调 store_local，待下沉 processing
+"""
 from typing import Any, Dict
 
 from fastapi import APIRouter
