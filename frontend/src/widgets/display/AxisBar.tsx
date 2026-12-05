@@ -151,7 +151,7 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
   );
 
   const cellLb = (k: string, side: "left" | "right") => (
-    <div key={`${k}-lb`} className={`flex items-center ${side === "left" ? "justify-start pl-1" : "justify-end pr-1"}`}>
+    <div key={`${k}-lb`} className={`flex items-center ${side === "left" ? "justify-start" : "justify-end"}`}>
       <span className="truncate sans-note">{k}</span>
     </div>
   );
@@ -162,7 +162,7 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <div className="grid grid-cols-4 gap-x-2">{rowA}</div>
+      <div className="grid grid-cols-4 gap-x-1">{rowA}</div>
       <div className="relative my-1 h-0 border-t border-border">
         {order.map((k, i) => (
           <span
@@ -172,7 +172,7 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
           />
         ))}
       </div>
-      <div className="grid grid-cols-4 gap-x-2">{rowB}</div>
+      <div className="grid grid-cols-4 gap-x-1">{rowB}</div>
     </div>
   );
 }
