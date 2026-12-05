@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 """Infra/support/adapter_qlib.py —— Qlib 数据流与模型对接插口
+
+role: Qlib 数据链路插口：MySQL → CSV → Bin 流转、标准校验、模型训练对接，状态记在 ctx.json 可断点续跑
+not_do: 不算业务标签与选股（df 由上游给）；不直接连库（走 core.db）
+surface: load_ctx / update_qlibtask；export_csv_prep / dump_bin_prep；validata_check_prep / validata_check_post；feed_data / receive_data
+debt: validata_* 拼写应为 validate；状态机靠 ctx.json 手工维护，缺统一出口
 职责：
   1. 承接人工标签，驱动数据流转状态机 (qlibtask)。
   2. MySQL -> CSV -> Bin 数据格式转换。

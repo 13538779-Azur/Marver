@@ -1,4 +1,10 @@
-# migrate_params_init.py（一次性脚本）
+"""migrate_params_init.py —— 初始参数灌库（一次性）
+
+role: 把 band 档位等初始参数按 DEF_VERSION 灌进 params 表
+not_do: 不在运行时调用、不做增量与回滚、不校验契约
+surface: 直接执行脚本（python scripts/migrate_params_init.py）
+debt: 参数与版本号写死在脚本里；已执行，仅作留痕
+"""
 from infra.core import db
 import json
 

@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""processing/runner.py —— 运行：把执行计划跑一遍
+"""runner.py —— 运行：把执行计划跑一遍
 
-输入 plan（processing/workflow.py 的 build_plan 产出）
-输入 registry {func: 函数对象}
-输入 initial_context，如 {"code": "000002", "df": ...}
+role: 执行器：把 plan 按 order 跑一遍，逐步计时并记 ok / fail
+not_do: 不建计划（build_plan）、不校验计划（plan_check）、不落盘（save_run 由调用方）
+surface: run(plan, registry, initial_context)
+debt: 注释里的 store_local.save_run 已迁到 store_domains.save_run；_fetch_reads 会按需取数，贴着"二传"的边界
 
 规则：
-  1 节点键是 func，不是 slot，也不是前端自增 id
-  2 算子签名是 (context, params)，context 平铺
-  3 执行前预检 emit 冲突：同一列被两个算子产出直接报错，不静默覆盖
-  4 边必须落在 order 内且正向，缺一步就报错
-  5 入口生成 run_id（YYMMDD_HHMM），每步计时并记录 ok/fail；
-    落盘由调用方通过 store_local.save_run 完成，runner 不碰存储
+1 节点键是 func，不是 slot，也不是前端自增 id
+2 算子签名是 (context, params)，context 平铺
+3 执行前预检 emit 冲突：同一列被两个算子产出直接报错，不静默覆盖
+4 边必须落在 order 内且正向，缺一步就报错
+5 入口生成 run_id（YYMMDD_HHMM），每步计时并记录 ok/fail
 """
 from __future__ import annotations
 

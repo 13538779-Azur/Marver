@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
-"""
-Factory/datasync/patch_user_daily.py —— User_daily 宽表 三个比值列补丁
+"""patch_user_daily.py —— User_daily 比值列补丁
+
+role: 给 User_daily 的三个比值列重算并回写
+not_do: 不做增量同步、不改其它列、不在运行时调用
+surface: run_patch()；_do_patch() -> int
+debt: 依赖 calculators 的 kline 逻辑；一次性脚本，仅作留痕
 """
 import os, sys, time, traceback
 

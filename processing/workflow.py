@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
-"""processing/workflow.py —— 编排：图纸 → 执行计划 / 静态校验
+"""workflow.py —— 编排：图纸 → 执行计划 / 静态校验
 
-图纸只有两样东西：节点（func）与边（func → func）。
-node.id 就是函数名；params 原样透传给算子。
+role: 编排：图纸 → 执行计划（build_plan）、静态校验转发（check_plan）、装载 registry、跑 DAG
+not_do: 不实现算子、不判单文件契约（registry）、不做 HTTP、不写盘（store 域）
+surface: build_plan(nodes, edges)；check_plan；load_registry()；last_file(nodes)；run_dag(nodes, edges, work_plan, universe, code)；INIT_FIELDS
+debt: check_plan 只是把 plan_check.check_plan 转一层；last_file 由 api 层试提，位置未定
 
 plan：
-  order  [func, ...]      拓扑序
-  node   {func: params}
-  edges  [{source, target}]
+order  [func, ...]      拓扑序
+node   {func: params}
+edges  [{source, target}]
 """
 from __future__ import annotations
 

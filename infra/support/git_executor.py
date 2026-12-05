@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""git_executor.py —— 纯底层工具：只负责执行 git 命令并解析输出，绝不操作业务数据"""
+"""git_executor.py —— git 命令的唯一实现
+
+role: git 命令的唯一实现：执行命令、取当前 hash、最近提交、工作区改动、全量提交
+not_do: 不做业务判断、不写快照、不碰看板（快照属已退场的看板体系）
+surface: run_git；get_current_hash；get_recent_logs；commit_all；get_worktree_diff
+debt: run_git 统一 strip()，多行输出的缩进被吃，状态行要靠 line[2:].lstrip() 补位
+"""
 import subprocess
 from infra.core.paths import BASE_DIR
 

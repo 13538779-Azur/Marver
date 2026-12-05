@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """labels.py —— 标签定义域的装配层
 
-api 不该知道配置名、也不该知道 build → check → graph 的次序，全部收在这里。
-落盘仍走 store_local（版本 + latest），元数据归后端。
+role: 标签定义域的装配层：定义域 → 图事实（build → check → graph），并承接参数保存
+not_do: 不写画布词汇、不碰 HTTP、不直接落盘（走 store_domains 的 latest_config / save_config）
+surface: read_graph()；save_params(payload, description)；ratio_blocked(selections)；CONFIG_NAME
+debt: 与 algorithm.labels 的 build/check/graph 三个函数名硬绑，改名要同步改这里
 """
 from algorithm.labels import label_defs
 from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_blocked

@@ -1,4 +1,10 @@
-# Factory/common/time_utils.py
+"""time_utils.py —— 时间格式化的两个底层算子
+
+role: 时间处理基元：日期统一成 YYYY-MM-DD、生成分钟级时间戳 YYMMDD_HHMM
+not_do: 不读盘、不做时区换算、不判业务日期口径（如交易日）
+surface: format_date_to_str(val)；make_timestamp()
+debt: 首行注释仍是 Factory/common 旧路径；format_date_to_str 兜底直接 str(val)，异常被吞
+"""
 import pandas as pd
 from datetime import date, datetime
 

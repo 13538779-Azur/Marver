@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """doctor.py —— 系统安全模式：只判连通
 
+role: 系统安全模式：只判连通——入口声明、前后端端口、两个必答接口、前端首页
+not_do: 不比对、不记账、不读基线（除 entry 一行展示）；不决定是否进 viteCheck
+surface: doctor(save=False)；main(argv)；退出码 0/1；python -m infra.support.doctor [--save]
+debt: 六项写死在 doctor() 里，不能配置；进程跑旧代码也只看到 200，分不出新旧
+
 六项，全部 system 归口：入口声明 + 前后端端口 + 两个必答接口 + 前端首页。
 全过 = 系统通了，之后才谈解析；不过 = 页面一定起不来。
 不比对、不记账、不读基线（除 entry 一行展示）——页面正常时它必须安静。

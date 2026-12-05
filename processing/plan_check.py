@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""plan_check.py —— 计划级校验的唯一实现处
+"""plan_check.py —— 静态校验（计划级）
 
-registry 判"契约合不合法"（按文件、单节点）；
-本文件判"计划合不合法"（跨节点、整张图）：结构 / 注册 / emit 冲突 / 依赖 / 必要参数。
-workflow.check_plan、workflow.run_dag、runner 都从这里取，不再各自判。
+role: 静态校验的唯一实现处：跨节点、整张图的检查（结构 / 注册 / emit 冲突 / 依赖 / 必要参数）
+not_do: 不判单文件契约（registry 管）、不执行算子、不读盘
+surface: check_plan(nodes, edges, meta, params_of)；check_order(plan, meta)
+debt: 与 workflow 互相依赖（INIT_FIELDS / build_plan）；检查项编号跳号（1、2、4、5，缺 3）
 """
 from __future__ import annotations
 

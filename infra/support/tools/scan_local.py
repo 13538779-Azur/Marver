@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """scan_local.py —— 全库唯一遍历器
 
-一次遍历，两形态：
-  tree  : 目录树（给 asset_rebuild 落 architect.json）
-  files : 扁平清单（给 registry / validate 用）
+role: 全库唯一遍历器：一次遍历同时出 tree（目录树）与 files（扁平清单）
+not_do: 不判契约、不做校验、不写盘（落盘归 split_join / store_domains）
+surface: scan_local(root=None, ignore=None) -> {generated_at, root, tree, files}；IGNORE
+debt: 头注释仍写"给 asset_rebuild 落 architect.json"，落盘早已交给 split_join
 
 规则：
-  1. 忽略表只此一处，想加就改 IGNORE
-  2. 调用方不得自己 walk
-  3. generated_at 最后插入，不参与比对
+1. 忽略表只此一处，想加就改 IGNORE
+2. 调用方不得自己 walk
+3. generated_at 最后插入，不参与比对
 """
 from __future__ import annotations
 

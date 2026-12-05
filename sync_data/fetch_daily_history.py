@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""临时补齐脚本 —— 与 fetch_daily.py 一致，仅交易日期固定 2026-12-01"""
+"""fetch_daily_history.py —— 临时补齐（交易日写死）
+
+role: 与 fetch_daily 同逻辑补一天数据，交易日固定 2026-12-01
+not_do: 不是通用下载器、不接受日期参数、不复用 fetch_daily（代码重复一份）
+surface: fetch_sina_data(symbols)；run_download_and_save(progress_cb=None)
+debt: 日期写死且大段重复 fetch_daily，用完即删
+"""
 import os
 import sys
 import time

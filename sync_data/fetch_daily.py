@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""
-Factory/datasync/fetch_daily.py —— 新浪行情数据下载与日线入库 (最终版)
-职责：
-  1. 自动判断并维护 交易日 表 (有交易且不在表内，则 MAX(日ID)+1)
-  2. 抓取新浪数据，存入带表头的本地文件
-  3. 只向 日线 表追加数据 (不碰概要等表)
+"""fetch_daily.py —— 新浪日线下载与入库
+
+role: 判断并维护交易日表、抓新浪行情、只向日线表追加
+not_do: 不碰概要等其它表、不补历史区间（用 fetch_daily_history）
+surface: fetch_sina_data(symbols)；run_download_and_save(progress_cb=None)
+debt: 头注释仍写 Factory/datasync 旧路径；交易日表由本脚本单点维护
 """
 import os
 import sys

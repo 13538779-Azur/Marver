@@ -1,4 +1,12 @@
 # -*- coding: utf-8 -*-
+
+"""task_control.py —— 全局停止信号
+
+role: 全局停止信号的唯一持有者：一个 threading.Event + 三个开关
+not_do: 不调度、不杀线程、不判业务；只管一个信号，谁想知道谁问
+surface: STOP_EVENT；request_stop()；clear_stop()；is_stop_requested()
+debt: 只有 api_sync_data 与 sync_data/task_runner 在用；processing 跑数据时尚未接入，信号覆盖不全
+"""
 import threading
 
 # 全局停止事件

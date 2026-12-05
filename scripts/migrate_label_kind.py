@@ -1,17 +1,10 @@
 # -*- coding: utf-8 -*-
-"""scripts/migrate_label_kind.py —— 定义文件词汇迁移（一次性，幂等）。
+"""migrate_label_kind.py —— 定义文件词汇迁移（一次性，幂等）
 
-旧 kind（price / volume / kline / morph / boolean）→ 四列事实：
-  kind      业务族：price / volume / kline / boolean
-  side      档位形状：both / up_only / fact
-  in_graph  是否进图
-  monotone  边界是否必须单调不增
-
-已迁移的组原样跳过；未知组名终止，不猜、不静默补。
-
-用法
-  python -m scripts.migrate_label_kind            # 迁移存在的那份/那几份
-  python -m scripts.migrate_label_kind 路径 ...   # 指定文件
+role: 把旧 kind 词汇改写成四列事实：kind / side / in_graph / monotone
+not_do: 不做通用迁移框架、不猜未知组名（遇到直接终止）、不参与运行时
+surface: 直接执行脚本，读定义文件后写回
+debt: 一次性脚本，已执行；留在仓库仅作过程留痕
 """
 import collections
 import json

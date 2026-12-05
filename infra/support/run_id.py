@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""run_id.py —— run_id 生成与运行档案落盘（不负责调度）"""
+"""run_id.py —— run_id 生成与运行档案落盘（不负责调度）
+
+role: run_id 生成与运行档案落盘的基元（不负责调度）
+not_do: 不调度、不判业务；只生成 id、建双轨目录、落 parquet 变更
+surface: gen_run_id(run_type="T")；create_run_dirs(run_id)；save_run_changes(run_id, changes)
+debt: 只有 gen_run_id 有外部消费（runner / workflow）；create_run_dirs 与 save_run_changes 当前零调用
+"""
 import json
 import os
 from pathlib import Path

@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
-"""infra/support/run_track.py —— 运行追踪（只写 log.log）
+"""run_track.py —— 运行追踪（只写 log.log）
 
-一份产物：data/run_track/log.log —— 全量时间流（io / step / api / frontend），按大小滚动。
-
-对外三件事：
-    boot()               进程装 trace / excepthook
-    get_logger(name)     拿 logger，只写 log.log
-    install(app)         FastAPI 请求中间件（只记边界，不做业务）
-
-不另立事故台账：抛到边界的异常由 excepthook 写成一条 ERROR 行，
-带 trace / 类型 / 消息 / 位置，跟请求日志在同一个时间流里。
+role: 进程级运行追踪：log.log 全量时间流（io/step/api/frontend）+ excepthook 兜边界异常
+not_do: 不写 scan.log（扫描状态条归 store_domains/rebuild）；不判业务、不做事故台账、不读基线
+surface: boot()；get_logger(name)；install(app)；new_trace / current_trace
+debt: 只有 api_server 装了一次中间件，其余模块基本不取 logger；与 scan.log 两条时间线并存
 """
 from __future__ import annotations
 

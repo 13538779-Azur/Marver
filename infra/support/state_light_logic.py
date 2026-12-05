@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""state_light_logic.py —— 状态灯状态流转逻辑"""
+"""state_light_logic.py —— 状态灯状态流转
+
+role: 状态灯状态机：按 action 在 active_tasks 上流转（modifying / hung / smoking / done）
+not_do: 不落盘、不读快照（save_snapshot 由调用方做）、不判树节点 status
+surface: StateLightLogic.process_action(tasks, path, action, node)
+debt: 与树节点 status 两套状态并行；tasks 体系暂未用上（设计保留），现唯一调用方是待退场的 asset_rebuild
+"""
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 

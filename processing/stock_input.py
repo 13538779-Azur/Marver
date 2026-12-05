@@ -1,7 +1,9 @@
-"""股票池（stock_input）。
+"""stock_input.py —— 股票池
 
-唯一入池/出池/查询入口；读写全部经 store_local，不直接碰文件。
-记录落 data/records/stock_input.json，一行一只股票（code 为键，tag 支持同名多池）。
+role: 股票池的唯一读写入口：一行一只股票（code 为键，tag 支持同名多池）
+not_do: 不直接碰文件（走 store_domains 的 load_records / save_records）、不做选股与行情
+surface: list_stocks(tag=None)；add_stock(code, name, tag, note)；remove_stock(code, tag)
+debt: import 别名仍写 store_local（实为 store_domains）；落盘路径写死在注释里，与 store 域易脱节
 """
 from infra.support.tools import store_domains as store_local
 

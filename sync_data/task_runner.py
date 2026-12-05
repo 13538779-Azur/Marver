@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
-"""task_runner.py —— 同步任务：进程内任务表 + 后台执行体
+"""task_runner.py —— 同步任务执行体
 
-路由只负责登记与转发，执行逻辑全部在这里。
+role: 进程内任务表 + 后台执行体：登记任务、跑下载/同步、回写状态与日志
+not_do: 不登记路由（api_sync_data）、不做 HTTP、任务表不持久化
+surface: enqueue(mode)；run_sync_task(task_id, mode)；TASKS_DB
+debt: TASKS_DB 只在内存，重启即失；与 task_control 的停止信号是唯一协作点
 """
 import time
 import uuid

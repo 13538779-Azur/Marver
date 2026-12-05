@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
-"""read_source.py —— processing 的唯一只读入口（行情 / 参数 / 股票池）
+"""read_source.py —— processing 的只读入口（行情 / 参数 / 股票池）
 
-只碰 db.query，不写任何东西。底层文件，改动频率低。
+role: 只读二传手：把 db.query 与配置读取转给上层，不做任何数据拼接
+not_do: 不拼表、不合并内存大对象、不写盘、不判业务
+surface: fetch_df(code)；fetch_summary(code)；load_params(group_name)；params_of_func(func)；resolve_stock_input(mode, codes, filepath)
+debt: resolve_stock_input 里带文件/目录解析，已超出"二传"；params 读取与 store 域的 latest_config 两套口径并存
 """
 from __future__ import annotations
 

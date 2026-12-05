@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
 """store_hash.py —— 函数基准哈希（只写不判）
 
-一份总表：data/rebuild/hashes.json
-  {"functions": {"<函数名>": {"hash", "path", "contract", "updated_at"}}}
-
-口径
-  1 hash 单元 = 一个函数条目：输入是「函数名 + 8 个契约字段」，与路径无关
-  2 索引键 = 函数名（全库唯一），换文件不改变它的 hash
-  3 只在该函数"注册成功"那一刻写一条；其余时间不动
-  4 只写不判：不比对、不报警、不判 drift（抬 active 时才拿它当基准）
-  5 独立于 registry.json：那份是可删可重建的派生物，这份是跨时间的基准
+role: 函数基准哈希台账：函数名 + 契约字段 → 稳定 hash，换文件也不变
+not_do: 不比对、不报警、不判 drift（只写不判）；不参与树与状态
+surface: func_hash(func, contract)；load_all()；register_batch(nodes, ts)
+debt: 消费侧未实现（抬 active 时才用），当前零调用；预留作数据库对接的基准
 """
 from __future__ import annotations
 
