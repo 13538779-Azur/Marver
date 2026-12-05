@@ -91,7 +91,7 @@ def load_registry():
 REGISTRY, META = load_registry()
 
 
-def _last_file(nodes) -> str:
+def last_file(nodes) -> str:
     """默认工单名取最后一步的 .py 文件名。"""
     for n in reversed(list(nodes)):
         fid = n.get("type") if isinstance(n, dict) else getattr(n, "type", None)
@@ -128,7 +128,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
         run_id = gen_run_id()
         saved_plan = store_local.save_plan(
             {"nodes": nodes, "edges": edges, "plan": plan},
-            name=(work_plan or "").strip(), last_file=_last_file(nodes), run_id=run_id,
+            name=(work_plan or "").strip(), last_file=last_file(nodes), run_id=run_id,
         )
         plan_name = saved_plan["plan_name"]
 

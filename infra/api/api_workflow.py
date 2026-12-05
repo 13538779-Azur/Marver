@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""infra/api/api_workflow.py —— 编排（图纸）+ 运行（执行）+ 股票池"""
+"""api_workflow.py —— 图纸校验 / 工单存取 / DAG 执行"""
 from typing import Any, Dict, List
 
 from fastapi import APIRouter
@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from processing import read_source, workflow
 from infra.support.tools import store_local
-from processing.workflow import REGISTRY, META
+from processing.workflow import REGISTRY, META, last_file
 from infra.support.run_id import gen_run_id
 from infra.support.run_track import get_logger
 
@@ -40,18 +40,9 @@ class PlanSaveRequest(BaseModel):
     name: str = ""
     description: str = ""
 
-def _last_file(nodes) -> str:
-    """默认工单名取最后一步的 .py 文件名。"""
-    for n in reversed(list(nodes)):
-        m = META.get(n.type if hasattr(n, "type") else n.get("type")) or {}
-        if m.get("file"):
-            return m["file"]
-    return "workflow"
-
 
 # ═══ 1. 执行 ═══
 @router.post("/api/workflow/run")
-@router.post("/api/dag/execute", include_in_schema=False)
 async def execute_dag_api(req: DagRequest):
     out = workflow.run_dag(
         [n.model_dump() for n in req.nodes],
@@ -63,8 +54,7 @@ async def execute_dag_api(req: DagRequest):
     return jsonable_encoder(out)
 
 
-# ═══ 2. 工单保存 / 列表 ═══
-# ═══ 1.6 静态校验（不跑数据） ═══
+# ═══ 2. 静态校验（不跑数据） ═══
 class CheckRequest(BaseModel):
     nodes: List[NodeModel]
     edges: List[EdgeModel]
@@ -81,6 +71,9 @@ async def check_workflow_api(req: CheckRequest):
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 
 
+
+# ═══ 3. 工单保存 / 列表 ═══
+
 @router.post("/api/workflow/save")
 async def save_plan_api(req: PlanSaveRequest):
     try:
@@ -89,7 +82,7 @@ async def save_plan_api(req: PlanSaveRequest):
         plan = workflow.build_plan(nodes, edges)
         r = store_local.save_plan(
             payload={"nodes": nodes, "edges": edges, "plan": plan},
-            name=req.name, last_file=_last_file(nodes),
+            name=req.name, last_file=last_file(nodes),
             description=req.description,
         )
         return {"status": "success",
