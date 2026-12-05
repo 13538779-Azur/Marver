@@ -14,8 +14,9 @@ import os
 import re
 from datetime import datetime
 
+from infra.core.paths import REBUILD_DIR
 from infra.support.tools.store_local import (
-    _append_jsonl, _ensure, _read, _read_jsonl, _write,
+    _append_jsonl, _ensure, _read, _read_jsonl, _read_text, _write, _write_text,
     OPS_PARAMS_FILE, WORK_PLAN_FILE, RUN_LOG_FILE,
     RUNS_DIR, STOCK_DIR, OUTPUT_DIR,
 )
@@ -487,3 +488,39 @@ def list_ops_params(func: str, slot: str) -> list[dict]:
     rows = _ops_rows(func, slot)
     rows.sort(key=lambda r: r.get("ops_params_stamp") or "", reverse=True)
     return rows
+
+
+# ═══ 资产域：扫描事实与扫描状态条 ═══
+OVERVIEW_FILE = os.path.join(REBUILD_DIR, "overview.json")
+SCAN_LOG_FILE = os.path.join(REBUILD_DIR, "scan.log")
+
+
+def save_overview(obj: dict) -> str:
+    """全量扫描事实快照。"""
+    return _write(OVERVIEW_FILE, obj)
+
+
+def load_overview() -> dict | None:
+    return _read(OVERVIEW_FILE)
+
+
+def _scan_line(files: int, errors) -> str:
+    return f"{_clock()}  files={files}  errors={'-' if errors is None else errors}"
+
+
+def append_scan_log(files: int, errors=None) -> str:
+    """第一拍：追加一行，errors 未知写 -。"""
+    rows = [l for l in _read_text(SCAN_LOG_FILE).split("\n") if l.strip()]
+    rows.append(_scan_line(files, errors))
+    return _write_text(SCAN_LOG_FILE, "\n".join(rows) + "\n")
+
+
+def rewrite_scan_log(files: int, errors: int) -> str:
+    """第二拍：改写最后一行，补真实错误数。"""
+    rows = [l for l in _read_text(SCAN_LOG_FILE).split("\n") if l.strip()]
+    line = _scan_line(files, errors)
+    if rows:
+        rows[-1] = line
+    else:
+        rows = [line]
+    return _write_text(SCAN_LOG_FILE, "\n".join(rows) + "\n")

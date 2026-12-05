@@ -68,3 +68,17 @@ def _read_jsonl(path: str) -> list[dict]:
             except json.JSONDecodeError:
                 continue
     return rows
+
+
+def _write_text(path: str, text: str) -> str:
+    _ensure(os.path.dirname(path))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
+
+
+def _read_text(path: str) -> str:
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
