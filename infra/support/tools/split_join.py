@@ -166,6 +166,29 @@ def assemble(overview: dict, result: dict) -> dict:
 
     paint(tree)
 
+    def _topic(label, items):
+        """一类问题的汇总支：名字带条数，一条一句（path:line msg），只做入口不摘节点。"""
+        kids = []
+        for it in items:
+            if isinstance(it, str):
+                kids.append({"name": it, "type": "problem_item", "level": "error"})
+                continue
+            loc = it.get("path") or ""
+            line = it.get("line") or 0
+            head = f"{loc}:{line} " if loc and line else (f"{loc} " if loc else "")
+            kids.append({
+                "name": head + (it.get("msg") or ""),
+                "type": "problem_item",
+                "level": it.get("level") or "warn",
+            })
+        return {"name": f"{label} {len(kids)}", "type": "problem_group", "children": kids}
+
+    tree["children"] = [
+        _topic("契约问题", problems),
+        _topic("四段问题", file_problems),
+        _topic("前端问题", frontend),
+    ] + (tree.get("children") or [])
+
     files = len(overview.get("files") or [])
     snapshot = {
         "generated_at": overview.get("generated_at"),

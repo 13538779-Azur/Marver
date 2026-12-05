@@ -13,8 +13,8 @@ import { useTaskBoard } from "@/pages/asset_rebuild/useTaskBoard";
 import { useCurrentTask } from "@/hooks/useCurrentTask";
 
 export function AssetsTree() {
-  const { treeData, loadingTreeData, rebuildTree } = useArchitectTree();
-  const { problem, loading: loadingProblem, fetchProblem } = useFrontendProblem();
+  const { treeData, summary, loadingTreeData, rebuildTree } = useArchitectTree();
+  const { loading: loadingProblem, fetchProblem } = useFrontendProblem();
   const taskBoard = useTaskBoard();
   const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
 
@@ -31,8 +31,8 @@ export function AssetsTree() {
           <RefreshButton
             loading={loadingTreeData || loadingProblem}
             onClick={async () => {
-              await rebuildTree();      // 后端 scan_local：遍历 + 契约 + 重落 architect.json
-              await fetchProblem(true); // 前端 npx tsc + uiSpector，唯一事实
+              await fetchProblem(true); // 前端 npx tsc + uiSpector，先落 frontend_problem.json
+              await rebuildTree(); // 后端读三源（含刚写的快照）→ 重落 architect.json
             }}
           />
         )
@@ -42,10 +42,10 @@ export function AssetsTree() {
 
       <ArchitectTree
         treeData={treeData}
+        summary={summary}
         taskData={currentTaskComputed.viewTaskData}
         onAction={(path, action) => { taskBoard.updateActiveTaskState(action, path); }}
         getMenuOptions={taskBoard.getArchitectMenuOptions}
-        problem={problem}
       />
     </Page>
   );

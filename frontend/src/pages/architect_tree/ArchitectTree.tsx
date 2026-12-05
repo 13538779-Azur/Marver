@@ -8,39 +8,29 @@ import { useState } from "react";
 import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
-import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildSummary, AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useCurrentTask";
-import { countUnder, listOf } from "@/pages/architect_tree/useFrontendProblem";
-import type { FrontendProblemData, FileProblem } from "@/pages/architect_tree/useFrontendProblem";
 
 // 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
 const ROOT_LABEL = "Marver";
 
 const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
   Boolean((node as any).contract ?? (node as any).slot);
-const isProblemRoot = (node: AssetRebuildTreeNodeData) => ["registry_problem", "frontend_problem"].includes((node as any).type);
-const isProblemItem = (node: AssetRebuildTreeNodeData) => ["registry_problem_item", "frontend_problem_item"].includes((node as any).type);
-const isProblemGroup = (node: AssetRebuildTreeNodeData) => (node as any).type === "frontend_problem_group";
+const isProblemRoot = (node: AssetRebuildTreeNodeData) => (node as any).type === "problem_group";
+const isProblemItem = (node: AssetRebuildTreeNodeData) => (node as any).type === "problem_item";
 // 契约问题的后端名带计数括号（契约问题（21）），渲染层统一成 契约问题 21
 // 目录层只报数：子树内契约问题条数逐层回卷（同一棵树，不另算一份）
 const contractUnder = (node: AssetRebuildTreeNodeData): number =>
   nodeProblems(node).length +
   ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + contractUnder(c), 0);
 
-const displayName = (node: AssetRebuildTreeNodeData): string =>
-  (node as any).type === "registry_problem"
-    ? node.name.replace(/（\s*(\d+)\s*）/g, " $1").trim()
-    : node.name;
-
+// 后端口径：problems = [{ line, code, level, msg }]；渲染层只要一句话
 const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
   const p = (node as any).problems;
-  return Array.isArray(p) ? p : [];
-};
-
-// 前端问题按 path 落到文件节点：文件上只显示 问题 + 出现的行数
-const frontOf = (node: AssetRebuildTreeNodeData, front?: Map<string, FileProblem>): FileProblem | null => {
-  if (!front || node.type !== "file" || !node.path) return null;
-  return front.get(node.path) ?? null;
+  if (!Array.isArray(p)) return [];
+  return p.map((x: any) =>
+    typeof x === "string" ? x : `${x.msg}${x.line ? `（第 ${x.line} 行）` : ""}`,
+  );
 };
 
 function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
@@ -50,33 +40,27 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
   return files;
 }
 
-function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem }: {
+function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   node: AssetRebuildTreeNodeData;
   level?: number;
   taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
-  problem?: FrontendProblemData | null;
 }) {
-  const front = problem?.byFile;
   const isDir = node.type === "directory";
-  const dirContract = isDir ? contractUnder(node) : 0;
-  const dirFront = isDir && node.path ? countUnder(problem ?? null, node.path) : 0;
+  const dirProblems = isDir ? contractUnder(node) : 0;
   const problemRoot = isProblemRoot(node);
-  const problemGroup = isProblemGroup(node);
   const problemItem = isProblemItem(node);
   const backendProblems = nodeProblems(node);
-  const fp = frontOf(node, front);
-  const frontHits = fp ? fp.hits.map((h) => `${h.rule} · ${h.lines.join(", ")}`) : [];
-  const hasProblems = backendProblems.length + frontHits.length > 0;
+  const hasProblems = backendProblems.length > 0;
   const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
-  const [expanded, setExpanded] = useState(!problemRoot && !problemGroup && (level < 2 || fnChildren.length > 0));
+  const [expanded, setExpanded] = useState(!problemRoot && (level < 2 || fnChildren.length > 0));
   const currentState = node.path ? taskData[node.path] : undefined;
   const isModuleTarget = currentState?.level === "module";
   const filesInDir = getFilesInDir(node);
   const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
-  const isExpanded = (node as any).type === "registry_problem" ? expanded : forceExpand ? true : expanded;
-  const toggleable = (node.type === "directory" || node.type === "file" || problemRoot || problemGroup) && !forceExpand;
+  const isExpanded = forceExpand ? true : expanded;
+  const toggleable = (node.type === "directory" || node.type === "file" || problemRoot) && !forceExpand;
 
   const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
   const lightConfig = problemRoot || problemItem ? undefined : currentState?.lightConfig;
@@ -115,19 +99,14 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
                   <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${backendProblems.length}`} />
                 </span>
               )}
-              {frontHits.length > 0 && (
-                <span className="inline-flex items-center ml-1 text-[10px]">
-                  <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${fp?.count ?? 0}`} />
-                </span>
-              )}
-            </div>
+                          </div>
           ) : (
             <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-sm">
               <div className="w-5 flex items-center justify-center shrink-0">
                 {problemItem ? null : isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-fg-3" /> : <ChevronRight className="w-3.5 h-3.5 text-fg-3" />}
               </div>
 
-              {problemRoot || problemGroup ? (
+              {problemRoot ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0" />
               ) : problemItem ? (
                 <span className="w-1 h-1 rounded-full bg-warning shrink-0" />
@@ -139,15 +118,12 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
                 <Folder className="w-icon h-icon shrink-0 text-fg-1" />
               )}
 
-              <span className={`text-sm truncate ${problemRoot || problemGroup ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
-                {level === 0 ? ROOT_LABEL : displayName(node)}
+              <span className={`text-sm truncate ${problemRoot ? "text-warning" : problemItem ? "text-xs font-mono text-fg-3" : "text-fg-1"}`}>
+                {level === 0 ? ROOT_LABEL : node.name}
               </span>
 
-              {dirContract > 0 && (
-                <span className="text-sm text-warning ml-1 whitespace-nowrap">{dirContract}</span>
-              )}
-              {dirFront > 0 && (
-                <span className="text-sm text-warning ml-1 whitespace-nowrap">{dirFront}</span>
+              {dirProblems > 0 && (
+                <span className="text-sm text-warning ml-1 whitespace-nowrap">{dirProblems}</span>
               )}
 
               {isModuleTarget && (
@@ -171,10 +147,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
           {backendProblems.map((p, i) => (
             <div key={`c${i}`} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
           ))}
-          {frontHits.map((p, i) => (
-            <div key={`f${i}`} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
-          ))}
-        </Panel>
+                  </Panel>
       )}
     </div>
   );
@@ -195,10 +168,10 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
       </div>
 
       {/* 子节点递归 */}
-      {(node.type === "directory" || problemRoot || problemGroup || fnChildren.length > 0) && isExpanded && node.children && (
+      {(node.type === "directory" || problemRoot || fnChildren.length > 0) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {(node.children as any[]).map((child, idx) => (
-            <TreeNode key={(child as any).path ?? (child as any).name ?? idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} problem={problem} />
+            <TreeNode key={(child as any).path ?? (child as any).name ?? idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
           ))}
         </div>
       )}
@@ -207,47 +180,29 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions, problem
 }
 
 export function ArchitectTree({
-  treeData, taskData, onAction, getMenuOptions, problem,
+  treeData, summary, taskData, onAction, getMenuOptions,
 }: {
   treeData: AssetRebuildTreeNodeData | null;
+  summary?: AssetRebuildSummary | null;
   taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
-  problem?: FrontendProblemData | null;
 }) {
-  // 树头合成节点：前端问题 → vite / rules / other，每组挂清单（渲染层生成，不进 architect.json）
-  const groupNode = (key: "vite" | "rules" | "other", label: string, n: number) => ({
-    name: `${label} ${n}`,
-    type: "frontend_problem_group",
-    children: listOf(problem, key).map((e) => ({
-      name: e.path != null && e.line != null ? `${e.path}: ${e.line}: ${e.rule}` : `${e.frame}｜${e.rule}`,
-      type: "frontend_problem_item",
-    })),
-  });
-
-  // 结构恒定：这条分支永远在，数字由检查结果填，查不到就写 0
-  const frontRoot = {
-    name: `前端问题 ${problem?.total ?? 0}`,
-    type: "frontend_problem",
-    children: [
-      groupNode("vite", "vite", problem?.vite ?? 0),
-      groupNode("rules", "rules", problem?.rules ?? 0),
-      groupNode("other", "other", problem?.other ?? 0),
-    ],
-  } as any;
-
-  const merged = treeData
-    ? ({ ...treeData, children: [frontRoot, ...((treeData as any).children ?? [])] } as AssetRebuildTreeNodeData)
-    : treeData;
-
   return (
     <div className="space-y-4">
-      {!merged && <div className="text-sm text-fg-3">暂无架构树</div>}
-      {merged && (
+      {summary && (
+        <div className="flex items-center gap-4 text-xs text-fg-3">
+          <span>文件 {summary.files}</span>
+          <span>函数 {summary.functions}</span>
+          <span className={summary.errors > 0 ? "text-warning" : ""}>问题 {summary.errors}</span>
+        </div>
+      )}
+      {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
+      {treeData && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto relative">
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border z-0 pointer-events-none" />
           <div className="relative z-10">
-            <TreeNode node={merged} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} problem={problem} />
+            <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
           </div>
         </div>
       )}

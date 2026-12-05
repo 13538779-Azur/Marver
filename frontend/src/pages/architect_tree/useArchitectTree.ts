@@ -5,7 +5,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { serviceArchitectTree } from "@/services/serviceArchitectTree";
 import { useToast } from "@/widgets";
-import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildSummary, AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 
 // 前端硬编码过滤名单（路径相对根目录）
 const EXCLUDE_PATHS = [
@@ -19,7 +19,8 @@ const EXCLUDE_PATHS = [
   "docs"
 ];
 
-function filterTree(node: AssetRebuildTreeNodeData): AssetRebuildTreeNodeData | null {
+function filterTree(node?: AssetRebuildTreeNodeData | null): AssetRebuildTreeNodeData | null {
+  if (!node) return null;
   if (node.path && EXCLUDE_PATHS.includes(node.path)) return null;
   if (node.children) {
     const filteredChildren = node.children
@@ -34,13 +35,20 @@ export function useArchitectTree() {
   const { showToast } = useToast();
   const [treeData, setTreeData] = useState<AssetRebuildTreeNodeData | null>(null);
   const [loadingTreeData, setLoadingTreeData] = useState(false);
+  const [summary, setSummary] = useState<AssetRebuildSummary | null>(null);
 
   const fetchTree = useCallback(async () => {
     setLoadingTreeData(true);
     try {
       const d = await serviceArchitectTree.fetchTree();
       if (d.status === "success") {
-        setTreeData(filterTree(d.tree));
+        const snap = d.snapshot || {};
+        if (!snap.tree) {
+          showToast({ type: "failed", title: "架构树快照为空", message: "请点刷新重跑扫描" });
+          return;
+        }
+        setTreeData(filterTree(snap.tree));
+        setSummary(snap.summary || null);
       } else {
         showToast({ type: "failed", title: "获取架构树失败", message: d.msg });
       }
@@ -59,7 +67,13 @@ export function useArchitectTree() {
         showToast({ type: "failed", title: "刷新失败", message: d.msg });
         return;
       }
-      await fetchTree();
+      const snap = d?.snapshot;
+      if (snap?.tree) {
+        setTreeData(filterTree(snap.tree));
+        setSummary(snap.summary || null);
+      } else {
+        await fetchTree();
+      }
     } catch (e: any) {
       showToast({ type: "failed", title: "刷新失败", message: e.message });
     } finally {
@@ -69,5 +83,5 @@ export function useArchitectTree() {
 
   useEffect(() => { void fetchTree(); }, [fetchTree]);
 
-  return { treeData, loadingTreeData, fetchTree, rebuildTree };
+  return { treeData, summary, loadingTreeData, fetchTree, rebuildTree };
 }
