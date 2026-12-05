@@ -52,7 +52,7 @@ export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?!0\b)\d+(?:\.\d+)?\b/g, hint: "禁止手写间距：用间距令牌（0 值豁免）" },
   // 圆角：只禁「裸 rounded」与未注册档（none/xl/2xl/3xl）；sm/md/lg/full 已在 config 注册，放行
   { id: "ui-specter:raw-style", re: /\brounded(?![\-\w])|\brounded(?:-[trbl]{1,2})?-(?:none|xl|2xl|3xl)\b/g, hint: "禁止手写圆角：用圆角令牌（sm/md/lg/full 已注册）" },
-  { id: "ui-specter:raw-style", re: /\bshadow(?:-(?:sm|md|lg|xl|2xl|inner|none))?\b/g, hint: "禁止手写阴影：用阴影令牌" },
+{ id: "ui-specter:raw-style", re: /\bshadow(?!-(?:sm|md|lg)\b)/g, hint: "禁止手写阴影：用阴影令牌（sm/md/lg 已注册）" },
   { id: "ui-specter:raw-style", re: /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g, hint: "禁止手写字重：用字体令牌" },
   { id: "ui-specter:cursor", re: /(?:^|[\s"'`])cursor-(?:auto|default|pointer|wait|text|move|help|not-allowed|progress|grab|grabbing|col-resize|row-resize|zoom-in|zoom-out)\b/g, hint: "禁止手写 cursor-*：用 config/cursor.css 的 cur-* 语义类" },
 ];

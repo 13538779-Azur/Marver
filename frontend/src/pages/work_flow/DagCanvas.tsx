@@ -19,9 +19,9 @@ const CustomNode = ({ id, data, onRemove }: any) => {
         if (action === "delete") onRemove(id);
       }}
     >
-      <div className="bg-card border border-border rounded-lg px-2.5 py-1.5 w-32 text-center cur-pointer hover:border-primary/70 transition-colors">
+      <div className="bg-card border border-border rounded-lg px-text py-inline w-32 text-center cur-pointer hover:border-primary/70 transition-colors">
         <Handle type="target" position={Position.Left} className="w-2 h-2 bg-primary -left-1" />
-        <div className="text-xs font-bold text-foreground truncate">{data.label}</div>
+        <div className="item-title truncate">{data.label}</div>
         <div className="sans-note truncate">{data.type}</div>
         <Handle type="source" position={Position.Right} className="w-2 h-2 bg-success -right-1" />
       </div>

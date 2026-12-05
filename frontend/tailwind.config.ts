@@ -74,6 +74,13 @@ export default {
 
       // ═══ 3. 高度阶梯（真值见 index.css :root 的 --h-*；出口 min-h-*）═══
       // maxWidth 阶梯（真值见 config/panel.css 的 --panel-w-*）
+      // 阴影阶梯（真值见 index.css :root 的 --shadow-*）
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+      },
+
       maxWidth: {
         "panel-sm": "var(--panel-w-sm)",
         "panel-md": "var(--panel-w-md)",
