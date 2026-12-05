@@ -1,9 +1,11 @@
 /**
- * widgets/display/AxisBar.tsx —— 五段轴（标准件，纯展示）
+ * widgets/display/AxisBar.tsx —— 一条轴的两个态（标准件）
  *
- * 四阈值切五段：对抗下 | 边缘下 | 合理 | 边缘上 | 对抗上
- * 业务判定归后端 valid_eval（adversarial / edge / valid / failed），
- * 这里只吃数：没有传 status 时按四阈值做区间算术，不认识任何业务键名。
+ * AxisBar   ：五段轴，纯展示。四阈值切五段，业务判定归后端 valid_eval。
+ * AxisFields：同一条轴的编辑态，四个边界均分交错，可直接改数。
+ *
+ * 编辑态为什么不按比例定位：边界之间没有公共量纲和刻度基准，按比例画会
+ * 假装成刻度尺、四个输入还会互相压住。展示态有实际值当锚点，才用比例。
  */
 import { Circle, AlertCircle, CheckCircle2, MinusCircle } from "lucide-react";
 
@@ -110,6 +112,61 @@ export function AxisBar({
           {vMax !== null && tick(vMaxPct, vMax, "mono-muted text-success/70")}
           {aMax !== null && tick(aMaxPct, aMax, "mono-muted text-danger/70")}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────── 编辑态：同一根轴，四个边界均分交错 ─────────────── */
+
+export interface AxisFieldsProps {
+  value: Record<string, number> | null;
+  /** 键序的唯一来源（契约 default 的 keys）；不给就听 value 自己的键序 */
+  keys?: string[];
+  onChange: (next: Record<string, number>) => void;
+  className?: string;
+}
+
+export function AxisFields({ value, keys, onChange, className = "" }: AxisFieldsProps) {
+  const v = value ?? {};
+  const order = keys && keys.length ? keys : Object.keys(v);
+  if (order.length === 0) return null;
+  const n = order.length;
+
+  const field = (k: string) => (
+    <div key={k} className="flex min-w-0 items-center justify-center gap-1">
+      <span className="truncate sans-note">{k}</span>
+      <input
+        type="number"
+        value={v[k] == null ? "" : String(v[k])}
+        onChange={(e) => {
+          const raw = e.target.value;
+          if (raw === "") return; // 清空不提交，保持旧值
+          const next = Number(raw);
+          if (!Number.isFinite(next)) return;
+          onChange({ ...v, [k]: next });
+        }}
+        className="area area-box w-14 shrink-0 bg-muted text-right font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
+      />
+    </div>
+  );
+
+  return (
+    <div className={`flex flex-col ${className}`}>
+      <div className="grid grid-cols-4 gap-2">
+        {order.map((k, i) => (i % 2 === 0 ? field(k) : <div key={k} />))}
+      </div>
+      <div className="relative my-1 h-0 border-t border-border">
+        {order.map((k, i) => (
+          <span
+            key={k}
+            className="absolute h-1.5 w-1.5 rounded-full bg-muted-foreground"
+            style={{ left: `${((i + 0.5) / n) * 100}%`, top: -3, transform: "translateX(-50%)" }}
+          />
+        ))}
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {order.map((k, i) => (i % 2 === 1 ? field(k) : <div key={k} />))}
       </div>
     </div>
   );

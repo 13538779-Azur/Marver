@@ -3,6 +3,7 @@ import { CodeTag, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
 import { saveOpsParams } from "@/services/serviceWorkFlow";
+import { AxisFields } from "@/widgets/display/AxisBar";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 
 const Num = NumberInput as any;
@@ -32,48 +33,16 @@ export function ParamsPane({
     const raw = params[f.key];
     const shown = raw ?? f.default ?? "";
     const isNum = f.type === "number" || typeof f.default === "number";
-    // object（阈值这类 dict）：子键从当前值里取，不写死；只展开一层
-    // 边界挂在一条轴上一上一下交错；纯均分摆位，不按数值比例（无公共量纲，按比例会假装成刻度）
+    // object（阈值这类 dict）：交给标准件 AxisFields —— 键序以契约 default 为准，不排序
     const isObj = f.type === "object" || (!!f.default && typeof f.default === "object");
     if (isObj) {
-      const cur = ((raw && typeof raw === "object" ? raw : f.default) || {}) as Record<string, any>;
-      // 键序以契约 default 为准（那是顺序的唯一事实源）；值里多出来的键按原序追加
-      const base = f.default && typeof f.default === "object" ? Object.keys(f.default) : [];
-      const keys = base.length
-        ? [...base, ...Object.keys(cur).filter((k) => !base.includes(k))]
-        : Object.keys(cur);
-      const cell = (sk: string) => {
-        const up = keys.indexOf(sk) % 2 === 0;
-        return (
-          <div key={sk} className="flex min-w-0 flex-col gap-1">
-            {up ? <span className="sans-note text-center">{sk}</span> : null}
-            <Num
-              value={cur[sk] == null || cur[sk] === "" ? null : Number(cur[sk])}
-              onChange={(v: any) => {
-                if (v === null || v === undefined || v === "") return;
-                onChange(f.key, { ...cur, [sk]: Number(v) });
-              }}
-            />
-            {up ? null : <span className="sans-note text-center">{sk}</span>}
-          </div>
-        );
-      };
+      const cur = ((raw && typeof raw === "object" ? raw : f.default) || {}) as Record<string, number>;
+      const dk = f.default && typeof f.default === "object" ? Object.keys(f.default) : [];
+      const keys = dk.length ? [...dk, ...Object.keys(cur).filter((k) => !dk.includes(k))] : undefined;
       return (
         <div key={f.key} className="flex flex-col gap-1">
           <span className="sans-note">{f.key}</span>
-          <div className="grid grid-cols-4 gap-2">
-            {keys.map((sk, i) => (i % 2 === 0 ? cell(sk) : <div key={sk} />))}
-          </div>
-          <div className="grid grid-cols-4 gap-2 border-t border-border">
-            {keys.map((sk) => (
-              <div key={sk} className="flex justify-center">
-                <span className="-mt-[5px] h-2 w-2 rounded-full bg-border" />
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {keys.map((sk, i) => (i % 2 === 1 ? cell(sk) : <div key={sk} />))}
-          </div>
+          <AxisFields value={cur} keys={keys} onChange={(next) => onChange(f.key, next)} />
         </div>
       );
     }
