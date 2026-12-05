@@ -27,7 +27,7 @@ export function useRunTrace(trace: TraceStep[]): ReactNode {
           <MultiLineText
             key={idx}
             primary={
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-text">
                 <span className="item-title text-fg-2">{item.operator}</span>
                 <span className={`sans-note ${isFail ? "text-danger" : "text-success"}`}>
                   {isFail ? "失败" : "成功"}
@@ -39,7 +39,7 @@ export function useRunTrace(trace: TraceStep[]): ReactNode {
               isFail ? (
                 <span className="text-danger font-mono text-xs">{item.error}</span>
               ) : (
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="flex items-center gap-inline flex-wrap">
                   <span className="sans-note">产出:</span>
                   {item.emit?.length ? item.emit.map((col: string) => (
                     <CodeTag key={col} tone="sub">{col}</CodeTag>
@@ -48,7 +48,7 @@ export function useRunTrace(trace: TraceStep[]): ReactNode {
               )
             }
             detail={
-              <div className="bg-muted/10 p-2 rounded border border-border/40 font-mono text-xs whitespace-pre-wrap leading-relaxed">
+              <div className="bg-muted/10 p-text rounded-sm border border-border/40 font-mono text-xs whitespace-pre-wrap leading-relaxed">
                 {isFail ? `Error: ${item.error}` : formattedOutput}
               </div>
             }

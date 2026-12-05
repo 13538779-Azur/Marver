@@ -44,7 +44,7 @@ export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
                   {item.files.map((file, idx) => (
                     <div
                       key={idx}
-                      className="relative flex items-stretch w-full hover:bg-foreground/5 rounded transition-colors min-h-xs"
+                      className="relative flex items-stretch w-full hover:bg-foreground/5 rounded-sm transition-colors min-h-xs"
                     >
                       <div className="flex items-center pl-lg pr-lg text-xs font-mono text-fg-3 truncate">
                         {file}
