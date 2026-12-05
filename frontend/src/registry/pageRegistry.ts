@@ -71,11 +71,6 @@ export const PAGES = {
     nav: "标签结果", title: "标签结果", describe: "已保存标签的只读视图",
     component: lazy(() => import("@/pages/label_def/LabelResult").then(m => ({ default: m.LabelResult }))),
   },
-  TrackLog: {
-    route: "/settings/track-log", group: "other",
-    nav: "运行台账", title: "运行追踪", describe: "系统运行状态及错误日志上传",
-    component: lazy(() => import("@/pages/track_log/TrackLog").then(m => ({ default: m.TrackLog }))),
-  },
 } satisfies Record<string, PageEntry>;
 
 export type PageKey = keyof typeof PAGES;

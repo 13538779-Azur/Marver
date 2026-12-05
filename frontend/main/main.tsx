@@ -5,10 +5,9 @@ import { RouterProvider } from "react-router-dom";
 import { router } from "./router";
 import { ToastProvider } from "@/widgets";
 import "./index.css";
-import { reportRuntime } from "@/services/serviceTrack";
 
-window.addEventListener("error", (e: any) => reportRuntime("window.error", e.error ?? e.message));
-window.addEventListener("unhandledrejection", (e: any) => reportRuntime("unhandledrejection", e.reason));
+window.addEventListener("error", (e: any) => console.error("[window.error]", e.error ?? e.message));
+window.addEventListener("unhandledrejection", (e: any) => console.error("[unhandledrejection]", e.reason));
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

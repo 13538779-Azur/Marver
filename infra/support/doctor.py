@@ -35,7 +35,7 @@ CHECKS = (
     ("entry", "system"),
     ("api.port", "system"),
     ("api.openapi", "system"),
-    ("api.track", "system"),
+    ("api.architect", "system"),
     ("web.port", "system"),
     ("web.page", "system"),
 )
@@ -104,10 +104,10 @@ def doctor(save: bool = False) -> dict[str, Any]:
     oa_detail = ("%d paths" % len(paths)) if paths else str(oa.get("_err", ""))
     add("api.openapi", bool(paths), oa_detail)
 
-    log_api = _http_json(API_BASE + "/api/log?n=1") if up else {"_err": "api down"}
-    ok_log = isinstance(log_api, dict) and log_api.get("status") == "success"
-    log_detail = "GET /api/log" if ok_log else str(log_api.get("_err", "bad payload"))
-    add("api.track", ok_log, log_detail)
+    tree = _http_json(API_BASE + "/api/assets/architect") if up else {"_err": "api down"}
+    ok_tree = isinstance(tree, dict) and tree.get("status") == "success"
+    tree_detail = "GET /api/assets/architect" if ok_tree else str(tree.get("_err", "bad payload"))
+    add("api.architect", ok_tree, tree_detail)
 
     whost = _port_open_any(WEB_PORT)
     add("web.port", bool(whost), "%s:%d" % (whost or "127.0.0.1", WEB_PORT))

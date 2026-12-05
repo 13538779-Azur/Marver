@@ -1,6 +1,5 @@
 import type { ComponentType, LazyExoticComponent } from "react";
 import { createBrowserRouter, Navigate, useRouteError } from "react-router-dom";
-import { reportRuntime } from "@/services/serviceTrack";
 import { Layout } from "@/layouts/Layout";
 import { PAGES } from "@/registry/pageRegistry";
 
@@ -11,11 +10,11 @@ function RouteError() {
   const msg = String(err?.statusText || err?.message || err || "未知错误");
   if (!routeReported.has(msg)) {
     routeReported.add(msg);
-    reportRuntime("route.error", err);
+    console.error("[route.error]", err);
   }
   return (
     <div className="page">
-      <div className="sans-note text-muted-foreground">页面出错：{msg}（已记入运行台账）</div>
+      <div className="sans-note text-muted-foreground">页面出错：{msg}</div>
     </div>
   );
 }
