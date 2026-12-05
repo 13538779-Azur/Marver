@@ -163,7 +163,7 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
   return (
     <div className={`flex flex-col ${className}`}>
       <div className="grid grid-cols-4 gap-x-1">{rowA}</div>
-      <div className="relative my-1 h-0 border-t border-border">
+      <div className="relative my-2 h-0 border-t border-border">
         {order.map((k, i) => (
           <span
             key={k}

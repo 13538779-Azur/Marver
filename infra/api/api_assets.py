@@ -162,7 +162,7 @@ async def get_assets_nodes():
             "status": "success",
             "nodes": [
                 {
-                    "key": n["func"],
+                    "key": str(n["file"]).rsplit(".py", 1)[0],
                     "display_name": n["contract"]["display_name"],
                     "label": n["contract"]["display_name"],
                     "slot": n["slot"],

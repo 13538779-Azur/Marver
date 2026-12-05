@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
-import { CodeTag, NumberInput, TextInput } from "@/widgets";
+import { NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
 import { saveOpsParams } from "@/services/serviceWorkFlow";
@@ -41,14 +41,17 @@ export function ParamsPane({
       const keys = dk.length ? [...dk, ...Object.keys(cur).filter((k) => !dk.includes(k))] : undefined;
       return (
         <div key={f.key} className="flex flex-col gap-1">
-          <span className="sans-note">{f.key}</span>
+          <span className="text-sm text-muted-foreground">{f.key}</span>
           <AxisFields value={cur} keys={keys} onChange={(next) => onChange(f.key, next)} />
         </div>
       );
     }
     return (
       <label key={f.key} className="flex flex-col gap-1">
-        <span className="sans-note">{f.key}</span>
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span className="text-sm truncate">{f.key}</span>
+          {f.desc && <span className="text-sm text-muted-foreground truncate">{f.desc}</span>}
+        </div>
         {isNum ? (
           <Num
             value={shown === "" || shown == null ? null : Number(shown)}
@@ -60,15 +63,18 @@ export function ParamsPane({
             onChange={(v: any) => onChange(f.key, v)}
           />
         )}
-        {f.desc && <span className="sans-note">{f.desc}</span>}
       </label>
     );
   };
 
   const renderGroup = (title: string, list: ParamField[]) => (
     <div className="flex flex-col gap-2">
-      <div className="sans-note">{title}</div>
-      <div className="flex flex-col gap-3">{list.map(renderField)}</div>
+      <div className="item-title">{title}</div>
+      {list.length === 0 ? (
+        <div className="sans-note text-muted-foreground">无</div>
+      ) : (
+        <div className="flex flex-col gap-3">{list.map(renderField)}</div>
+      )}
     </div>
   );
 
@@ -83,6 +89,7 @@ export function ParamsPane({
       });
       const r = await saveOpsParams(operator, slot, payload);
       showToast({ type: "done", title: "参数已保存", message: r.ops_params_stamp || operator });
+      onClose();
     } catch (e: any) {
       showToast({ type: "failed", title: "保存失败", message: e?.message || "未知错误" });
     }
@@ -97,29 +104,23 @@ export function ParamsPane({
       scrim 
       open={!!node} 
       onScrimClick={onClose}
-      className="flex max-h-full flex-col"
+      className="flex h-full flex-col"
     >
-      <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
-        <div className="flex items-center gap-2 truncate">
-          <SlidersHorizontal className="icon text-primary shrink-0" />
-          <span className="item-title truncate">{node ? `参数 · ${node.data?.label || node.id}` : "参数"}</span>
-        </div>
-        <button className="sans-note hover:text-foreground transition-colors" onClick={onClose}>关闭</button>
+      <div className="h-10 px-3 flex items-center gap-2 border-b border-border shrink-0">
+        <SlidersHorizontal className="icon text-primary shrink-0" />
+        <span className="item-title truncate text-foreground">{node ? (node.data?.label || node.id) : "参数"}</span>
+        {meta?.key && <span className="sans-note truncate text-muted-foreground">{meta.key}</span>}
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">
         {!node ? null : (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <CodeTag>{operator || node.data?.type || node.id}</CodeTag>
-              {meta?.slot && <span className="sans-note">{meta.slot}</span>}
-            </div>
-
+          <div className="flex flex-col gap-3">
             {fields.length === 0 && aux.length === 0 ? (
               <div className="text-xs text-muted-foreground">该节点没有可配参数</div>
             ) : null}
-            {fields.length > 0 ? renderGroup("主参数", fields) : null}
-            {aux.length > 0 ? renderGroup("评估参数", aux) : null}
+            {renderGroup("业务配置", fields)}
+            <div className="border-t border-border/60" />
+            {renderGroup("辅助配置", aux)}
 
             <button
               onClick={handleSave}
@@ -129,23 +130,7 @@ export function ParamsPane({
               保存参数
             </button>
 
-            {(meta?.emit?.length || meta?.depend_on?.length) ? (
-              <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
-                {meta?.depend_on?.length ? (
-                  <div>
-                    <div className="sans-note mb-1">依赖</div>
-                    <div className="flex flex-wrap gap-1">{meta.depend_on.map(c => <CodeTag key={c}>{c}</CodeTag>)}</div>
-                  </div>
-                ) : null}
-                {meta?.emit?.length ? (
-                  <div>
-                    <div className="sans-note mb-1">产出</div>
-                    <div className="flex flex-wrap gap-1">{meta.emit.map(c => <CodeTag key={c}>{c}</CodeTag>)}</div>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+</div>
         )}
       </div>
     </Panel>
