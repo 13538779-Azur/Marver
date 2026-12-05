@@ -133,9 +133,8 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
   if (order.length === 0) return null;
   const n = order.length;
 
-  const field = (k: string) => (
-    <div key={k} className="flex min-w-0 items-center justify-center gap-1">
-      <span className="truncate sans-note">{k}</span>
+  const cellIn = (k: string) => (
+    <div key={`${k}-in`} className="flex items-center justify-center">
       <input
         type="number"
         value={v[k] == null ? "" : String(v[k])}
@@ -146,16 +145,24 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
           if (!Number.isFinite(next)) return;
           onChange({ ...v, [k]: next });
         }}
-        className="area area-box w-14 shrink-0 bg-muted text-right font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
+        className="area area-box w-full bg-muted text-right font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
       />
     </div>
   );
 
+  const cellLb = (k: string, side: "left" | "right") => (
+    <div key={`${k}-lb`} className={`flex items-center ${side === "left" ? "justify-start pl-1" : "justify-end pr-1"}`}>
+      <span className="truncate sans-note">{k}</span>
+    </div>
+  );
+
+  // 上排：输入在奇数位、label 挂右邻列；下排：label 挂左邻列、输入在本列
+  const rowA = order.filter((_, i) => i % 2 === 0).flatMap((k) => [cellIn(k), cellLb(k, "left")]);
+  const rowB = order.filter((_, i) => i % 2 === 1).flatMap((k) => [cellLb(k, "right"), cellIn(k)]);
+
   return (
     <div className={`flex flex-col ${className}`}>
-      <div className="grid grid-cols-4 gap-2">
-        {order.map((k, i) => (i % 2 === 0 ? field(k) : <div key={k} />))}
-      </div>
+      <div className="grid grid-cols-4 gap-x-2">{rowA}</div>
       <div className="relative my-1 h-0 border-t border-border">
         {order.map((k, i) => (
           <span
@@ -165,9 +172,7 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
           />
         ))}
       </div>
-      <div className="grid grid-cols-4 gap-2">
-        {order.map((k, i) => (i % 2 === 1 ? field(k) : <div key={k} />))}
-      </div>
+      <div className="grid grid-cols-4 gap-x-2">{rowB}</div>
     </div>
   );
 }
