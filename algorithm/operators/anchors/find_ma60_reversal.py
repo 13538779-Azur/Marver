@@ -167,7 +167,7 @@ def _anchor_ma60_reversal(context, params):
 
 _anchor_ma60_reversal.__contract__ = {
     "display_name": "ma60 分段拐点",
-    "slot": "anchor.ma60_reversal",
+    "slot": "find_ma60_reversal",
     "status": "draft",
     "guard": "empty",
     "params": {"step": "采样步长（默认 5 根）"},

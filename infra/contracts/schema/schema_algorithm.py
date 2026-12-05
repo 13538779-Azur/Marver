@@ -8,7 +8,7 @@
 规则清单
   1 路径：algorithm/<type>/<group>/<file>.py，type ∈ TYPES，各段小写命名
   2 一对一：一个函数一份契约，直接绑在函数上；多一份、少一份都报
-  3 字段：必填 display_name/params/emit/depend_on（唯一键名=模块名，由文件名提供）；
+  3 字段：必填 params/emit/depend_on（display_name 缺失只告警，不判 fail）（唯一键名=模块名，由文件名提供）；
      可选 run_mode/slot/calls/emit_aux/params_aux/reads；status/guard/rules 已弃用，写了不报错；
      通用件（既无 emit 也无 depend_on）只登记事实，不参与必填校验
   4 取值：slot 正则或空串、params 字典、emit 非空字符串列表、其余列表不重复
@@ -24,7 +24,8 @@ TYPES = ("calculators", "operators", "pipeline", "labels", "analysis")
 CONFIG_TYPES = ("labels", "pipeline")
 NODE_TYPE = "operators"
 
-REQUIRED_KEYS = ("display_name", "params", "emit", "depend_on")
+REQUIRED_KEYS = ("params", "emit", "depend_on")
+WARN_KEYS = ("display_name",)
 OPTIONAL_KEYS = ("run_mode", "slot", "calls", "emit_aux", "params_aux", "reads")
 LEGACY_KEYS = ("status", "guard", "rules")          # 已弃用，写了不报错
 CONTRACT_KEYS = REQUIRED_KEYS + OPTIONAL_KEYS       # 兼容旧引用
@@ -123,12 +124,31 @@ def _check_reads(func: str, reads) -> list[str]:
     return p
 
 
+SCALAR_TYPES = ("number", "text")
+
+
+def _param_domain(func: str, key: str, value) -> list[str]:
+    """params 只收标量；params_aux 允许 dict，但 object 必须给 default（键序来源）。"""
+    p: list[str] = []
+    if not isinstance(value, dict):
+        return [f"{func}: {key} 必须是 dict"]
+    for k, spec in value.items():
+        if not isinstance(spec, dict):
+            continue  # 纯说明写法，留给 naming 采集
+        t = spec.get("type", "text")
+        if key == "params" and t not in SCALAR_TYPES:
+            p.append(f"{func}: params.{k} 类型是 {t}，主参数域只允许 {'/'.join(SCALAR_TYPES)}（dict 参数属于 analysis，写进 params_aux）")
+        if t == "object" and not isinstance(spec.get("default"), dict):
+            p.append(f"{func}: {key}.{k} 是 object，必须给 default（键序来源）")
+    return p
+
+
 def check_contract(func: str, contract) -> list[str]:
     if not isinstance(contract, dict):
         return [f"{func}: 契约不是 dict"]
 
     p: list[str] = []
-    allowed = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS) | set(LEGACY_KEYS)
+    allowed = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS) | set(LEGACY_KEYS) | set(WARN_KEYS)
     extra = set(contract) - allowed
     missing = set(REQUIRED_KEYS) - set(contract)
     for k in sorted(extra):
@@ -143,9 +163,12 @@ def check_contract(func: str, contract) -> list[str]:
     if p:
         return p
 
-    dn = contract["display_name"]
-    if not isinstance(dn, str) or not dn.strip():
-        p.append(f"{func}: display_name 必须是非空字符串")
+    if "display_name" in contract:
+        dn = contract["display_name"]
+        if not isinstance(dn, str) or not dn.strip():
+            p.append(f"{func}: display_name 必须是非空字符串")
+    else:
+        p.append(f"⚠ {func}: 建议填写 display_name（只影响 naming 与面板显示）")
 
     slot = contract.get("slot", "")
     if not isinstance(slot, str):
@@ -157,12 +180,11 @@ def check_contract(func: str, contract) -> list[str]:
     if run_mode is not None and not isinstance(run_mode, str):
         p.append(f"{func}: run_mode 必须是字符串")
 
-    if not isinstance(contract["params"], dict):
-        p.append(f"{func}: params 必须是 dict")
+    p += _param_domain(func, "params", contract["params"])
 
     params_aux = contract.get("params_aux")
-    if params_aux is not None and not isinstance(params_aux, dict):
-        p.append(f"{func}: params_aux 必须是 dict")
+    if params_aux is not None:
+        p += _param_domain(func, "params_aux", params_aux)
 
     if "reads" in contract:
         p += _check_reads(func, contract["reads"])

@@ -65,7 +65,7 @@ def _anchor_d0(context, params):
 
 _anchor_d0.__contract__ = {
     "display_name": "寻找 D0 锚点",
-    "slot": "d0",
+    "slot": "find_d0",
     "params": {
         "prior_days": {"type": "number", "default": 120, "desc": "寻找窗口根数"},
         "skip_days": {"type": "number", "default": 60, "desc": "尾部截断根数"},

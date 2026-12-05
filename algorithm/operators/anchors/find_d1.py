@@ -89,7 +89,7 @@ def _anchor_d1(context, params):
 
 _anchor_d1.__contract__ = {
     "display_name": "寻找 D1 锚点",
-    "slot": "anchor.d1",
+    "slot": "find_d1",
     "status": "draft",
     "guard": "empty",
     "params": {"lookback_days": "回溯窗口天数（默认 60）"},
