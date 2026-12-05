@@ -105,7 +105,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
     """图纸 → 计划 → 逐票执行 → 落盘，返回结果 dict（序列化交给调用方）。"""
     from infra.support.run_id import gen_run_id
     from infra.support.run_track import get_logger
-    from infra.support.tools import store_local
+    from infra.support.tools import store_domains as store_local
     from processing import read_source
     from processing.runner import run
 

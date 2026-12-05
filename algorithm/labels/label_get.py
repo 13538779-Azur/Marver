@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import os
 
-from infra.support.tools.store_local import CONFIG_DIR, latest_config_path
+from infra.support.tools.store_domains import CONFIG_DIR, latest_config_path
 
 def default_path() -> str:
     """路径口径唯一源：store_local 的最新版本文件；老目录退 latest.json。"""
