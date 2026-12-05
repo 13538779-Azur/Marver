@@ -1,9 +1,9 @@
 import { SlidersHorizontal } from "lucide-react";
-import { NumberInput, TextInput } from "@/widgets";
+import { Button, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
 import { saveOpsParams } from "@/services/serviceWorkFlow";
-import { AxisFields } from "@/widgets/display/AxisBar";
+import { AxisFields } from "@/widgets";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 
 const Num = NumberInput as any;
@@ -40,15 +40,15 @@ export function ParamsPane({
       const dk = f.default && typeof f.default === "object" ? Object.keys(f.default) : [];
       const keys = dk.length ? [...dk, ...Object.keys(cur).filter((k) => !dk.includes(k))] : undefined;
       return (
-        <div key={f.key} className="flex flex-col gap-1">
+        <div key={f.key} className="flex flex-col gap-micro">
           <span className="text-sm text-muted-foreground">{f.key}</span>
           <AxisFields value={cur} keys={keys} onChange={(next) => onChange(f.key, next)} />
         </div>
       );
     }
     return (
-      <label key={f.key} className="flex flex-col gap-1">
-        <div className="flex min-w-0 items-baseline gap-2">
+      <label key={f.key} className="flex flex-col gap-micro">
+        <div className="flex min-w-0 items-baseline gap-text">
           <span className="text-sm truncate">{f.key}</span>
           {f.desc && <span className="text-sm text-muted-foreground truncate">{f.desc}</span>}
         </div>
@@ -68,12 +68,12 @@ export function ParamsPane({
   };
 
   const renderGroup = (title: string, list: ParamField[]) => (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-text">
       <div className="item-title">{title}</div>
       {list.length === 0 ? (
         <div className="sans-note text-muted-foreground">无</div>
       ) : (
-        <div className="flex flex-col gap-3">{list.map(renderField)}</div>
+        <div className="flex flex-col gap-md">{list.map(renderField)}</div>
       )}
     </div>
   );
@@ -106,15 +106,15 @@ export function ParamsPane({
       onScrimClick={onClose}
       className="flex h-full flex-col"
     >
-      <div className="h-10 px-3 flex items-center gap-2 border-b border-border shrink-0">
+      <div className="h-10 px-md flex items-center gap-text border-b border-border shrink-0">
         <SlidersHorizontal className="icon text-primary shrink-0" />
         <span className="item-title truncate text-foreground">{node ? (node.data?.label || node.id) : "参数"}</span>
         {meta?.key && <span className="sans-note truncate text-muted-foreground">{meta.key}</span>}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto p-md">
         {!node ? null : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-md">
             {fields.length === 0 && aux.length === 0 ? (
               <div className="text-xs text-muted-foreground">该节点没有可配参数</div>
             ) : null}
@@ -122,13 +122,9 @@ export function ParamsPane({
             <div className="border-t border-border/60" />
             {renderGroup("辅助配置", aux)}
 
-            <button
-              onClick={handleSave}
-              disabled={!operator}
-              className="mt-3 h-8 rounded-md bg-primary text-primary-foreground sans-note hover:opacity-90 transition-opacity disabled:opacity-40"
-            >
+            <Button variant="primary" onClick={handleSave} disabled={!operator} className="mt-md">
               保存参数
-            </button>
+            </Button>
 
 </div>
         )}
