@@ -45,7 +45,6 @@ def load_params(group_name: str) -> dict:
 
 
 _SLOT: dict[str, str] = {}
-_STEM: dict[str, str] = {}  # 函数名 → 文件名（去 .py）；operator 一律用文件名
 
 
 def _slot_of(func: str) -> str:
@@ -54,25 +53,17 @@ def _slot_of(func: str) -> str:
         from infra.contracts.registry import build
 
         for n in build()["nodes"]:
-            f = n.get("func") or ""
             stem = os.path.basename(n.get("file") or "")
             stem = stem[:-3] if stem.endswith(".py") else stem
-            _SLOT[f] = n.get("slot") or stem
-            _STEM[f] = stem
+            _SLOT[stem] = n.get("slot") or stem
     return _SLOT.get(func, "")
-
-
-def _stem_of(func: str) -> str:
-    """函数名 → 文件名（去 .py）。ops_params 的 operator 一律是文件名，不是函数名。"""
-    _slot_of(func)  # 触发一次性扫描
-    return _STEM.get(func, func)
 
 
 def params_of_func(func: str) -> dict:
     """按函数名取本地参数（ops_params.jsonl），不读 params 表。"""
     from infra.support.tools.store_local import load_ops_params
 
-    return (load_ops_params(_stem_of(func), _slot_of(func)) or {}).get("params") or {}
+    return (load_ops_params(func, _slot_of(func)) or {}).get("params") or {}
 
 
 def resolve_stock_input(mode: str, codes=None, filepath=None) -> dict:

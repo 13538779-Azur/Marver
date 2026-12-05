@@ -6,7 +6,7 @@ from algorithm.calculators.indicators.derived_indicators import _cum_return
 from infra.support.tools.time_utils import format_date_to_str
 
 
-def _anchor_d1(context, params):
+def _run(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
 
@@ -87,7 +87,7 @@ def _anchor_d1(context, params):
     }
 
 
-_anchor_d1.__contract__ = {
+CONTRACT = {
     "display_name": "寻找 D1 锚点",
     "slot": "find_d1",
     "status": "draft",

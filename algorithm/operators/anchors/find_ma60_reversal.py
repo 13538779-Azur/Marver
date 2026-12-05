@@ -13,7 +13,7 @@ FLAT_PCT = 0.2      # 平盘门槛：每根平均变动绝对值（%）
 CONFIRM = 4         # 拐点前后确认根数
 
 
-def _anchor_ma60_reversal(context, params):
+def _run(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
 
@@ -165,7 +165,7 @@ def _anchor_ma60_reversal(context, params):
     }
 
 
-_anchor_ma60_reversal.__contract__ = {
+CONTRACT = {
     "display_name": "ma60 分段拐点",
     "slot": "find_ma60_reversal",
     "status": "draft",

@@ -26,8 +26,9 @@ def load_registry():
         if fn is None:
             get_logger("api.workflow").warning("cannot resolve %s in %s", node["func"], node["path"])
             continue
-        reg[node["func"]] = fn
-        meta[node["func"]] = node
+        key = node["name"] if node.get("is_node") else node["func"]
+        reg[key] = {"entry": fn, "contract": node.get("contract") or {}}
+        meta[key] = node
     return reg, meta
 
 

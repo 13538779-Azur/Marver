@@ -19,7 +19,7 @@ from infra.support.tools.time_utils import format_date_to_str
 from algorithm.analysis.bin_range import _bin_range as standard_stats
 
 
-def _anchor_d0(context, params):
+def _run(context, params):
     df = context.get("df")
     if df is None or df.empty:
         return {}
@@ -63,7 +63,7 @@ def _anchor_d0(context, params):
     return out
 
 
-_anchor_d0.__contract__ = {
+CONTRACT = {
     "display_name": "寻找 D0 锚点",
     "slot": "find_d0",
     "params": {

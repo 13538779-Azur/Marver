@@ -54,7 +54,7 @@ def check_path(rel: str) -> list[str]:
 
 
 # ── 2 一对一 ─────────────────────────────────────────────
-def check_pairing(pairs, func_names) -> list[str]:
+def check_pairing(pairs, func_names, kind: str = "") -> list[str]:
     """pairs = [(函数名, 该函数自己那一份契约)]
 
     没有集合、没有用函数名做键的索引：契约绑在函数上。
@@ -71,6 +71,10 @@ def check_pairing(pairs, func_names) -> list[str]:
     for func in sorted(set(seen) - actual):
         p.append(f"悬空契约：{func} 在文件里没有这个函数")
     for func in sorted(actual - set(seen)):
+        if kind == NODE_TYPE:
+            if func != "_run" and not func.startswith("_"):
+                p.append(f"节点文件只允许 _run 对外，辅助函数请以 _ 开头：{func}")
+            continue
         p.append(f"缺契约：函数 {func} 没有自己的契约")
     return p
 
@@ -83,7 +87,9 @@ def check_shape(rel: str, pairs) -> list[str]:
     p: list[str] = []
     if kind == NODE_TYPE:
         if len(pairs) != 1:
-            p.append(f"{rel}: 节点形态要求 1 个顶层函数（现有 {len(pairs)} 个，辅助函数请内置）")
+            p.append(f"{rel}: 节点形态要求 1 份契约（现有 {len(pairs)} 个）")
+        elif pairs and pairs[0][0] != "_run":
+            p.append(f"{rel}: 节点入口必须叫 _run（现有 {pairs[0][0]}）")
     else:
         for func, c in pairs:
             if isinstance(c, dict) and c.get("slot"):
@@ -232,7 +238,7 @@ def check(rel: str, pairs, func_names, decorators=(), imports=()) -> list[str]:
         return problems
     if rel.split("/")[0] in CONFIG_TYPES:
         return problems  # 配置域：只判路径，一对一/字段/隔离不适用
-    problems += check_pairing(pairs, func_names)
+    problems += check_pairing(pairs, func_names, rel.split("/")[0])
     for func, c in pairs:
         problems += check_contract(func, c)
     problems += check_shape(rel, pairs)

@@ -11,7 +11,7 @@ from __future__ import annotations
 from algorithm.analysis.evaluate_valid import _evaluate_valid
 
 
-def _base_assessment(context, params):
+def _run(context, params):
     d0_close = context.get("d0_close")
     code = context.get("code")
     if d0_close is None or code is None:
@@ -39,7 +39,7 @@ def _base_assessment(context, params):
     }
 
 
-_base_assessment.__contract__ = {
+CONTRACT = {
     "display_name": "基本面综合评估",
     "slot": "base_assessment",
     "params": {},

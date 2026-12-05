@@ -26,9 +26,20 @@ def _clock() -> str:
 _WHERE_COL = {"code": "pcode"}   # 声明里的 where → 表上真实列名（唯一一处翻译）
 
 
-def _reads_of(fn) -> list:
-    c = getattr(fn, "__contract__", {}) or {}
-    return c.get("reads") or []
+def _contract_of(rec) -> dict:
+    """记录形态 {entry, contract}；也兼容直接把函数传进来的旧调用。"""
+    if callable(rec):
+        return getattr(rec, "__contract__", {}) or {}
+    return (rec or {}).get("contract") or {}
+
+
+def _entry_of(rec):
+    """记录的入口函数：模块级契约下恒为 _run。"""
+    return rec if callable(rec) else (rec or {}).get("entry")
+
+
+def _reads_of(rec) -> list:
+    return _contract_of(rec).get("reads") or []
 
 
 def _collect_reads(order, registry) -> list[dict]:
@@ -104,7 +115,7 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
         fn = registry.get(f)
         if fn is None:
             raise ValueError(f"❌ 未注册的函数: {f}")
-        for col in (getattr(fn, "__contract__", {}) or {}).get("emit", []):
+        for col in _contract_of(fn).get("emit", []):
             if col in owner and owner[col] != f:
                 raise ValueError(f"❌ emit 冲突: {col} 同时由 {owner[col]} 与 {f} 产出")
             owner[col] = f
@@ -119,12 +130,17 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
     for f in order:
         base = params_of(f) if params_of else {}
         merged = {**base, **(node_params.get(f) or {})}
-        aux_keys = (getattr(registry[f], "__contract__", {}) or {}).get("params_aux") or {}
+        aux_keys = _contract_of(registry[f]).get("params_aux") or {}
+        aux_out = _contract_of(registry[f]).get("emit_aux") or {}
         if aux_keys:
             merged["aux"] = {k: merged[k] for k in aux_keys if k in merged}
         t0 = perf_counter()
         try:
-            out = registry[f](context, merged) or {}
+            out = _entry_of(registry[f])(context, merged) or {}
+            if aux_out:
+                moved = {k: out.pop(k) for k in list(out) if k in aux_out}
+                if moved:
+                    out["aux"] = {**(out.get("aux") or {}), **moved}
         except Exception as e:
             ms = round((perf_counter() - t0) * 1000, 1)
             trace.append({"func": f, "output": {}, "emit": [],

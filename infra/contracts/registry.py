@@ -23,7 +23,7 @@ import os
 from pathlib import Path
 
 from infra.support.tools.scan_local import scan_local
-from infra.contracts.schema.schema_algorithm import check, CONFIG_TYPES
+from infra.contracts.schema.schema_algorithm import check, CONFIG_TYPES, NODE_TYPE
 from infra.contracts import recorder
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +55,7 @@ def _facts(module):
       pairs = [(函数名, 该函数那份契约 或 None)]，顺序 = 文件里 def 的顺序
     """
     order, decorators, imports, problems = [], [], [], []
+    module_contract = None
     funcs, bound = set(), {}
 
     for stmt in module.body:
@@ -76,8 +77,21 @@ def _facts(module):
             continue
 
         target = _target(stmt)
+        if isinstance(target, ast.Name) and target.id == "CONTRACT":
+            if module_contract is not None:
+                problems.append("CONTRACT: 模块级契约只能有一份")
+                continue
+            if stmt.value is None:
+                problems.append("CONTRACT: 没有值")
+                continue
+            val, ok = _literal(stmt.value)
+            if not ok:
+                problems.append("CONTRACT: 不是纯字面量（出现变量/f-string/表达式）")
+                continue
+            module_contract = val
+            continue
         if isinstance(target, ast.Name) and target.id == "__contract__":
-            problems.append("旧写法：模块级 __contract__ 集合不被接受，改成 def X 后紧跟 X.__contract__ = {...}")
+            problems.append("旧写法：模块级 __contract__ 不再接受，请写成 CONTRACT = {...}")
             continue
         if not (isinstance(target, ast.Attribute) and target.attr == "__contract__"
                 and isinstance(target.value, ast.Name)):
@@ -100,7 +114,7 @@ def _facts(module):
         bound[name] = val
 
     pairs = [(f, bound.get(f)) for f in order]
-    return pairs, decorators, imports, problems
+    return pairs, decorators, imports, problems, module_contract
 
 
 def read_file(path: Path):
@@ -109,7 +123,7 @@ def read_file(path: Path):
         src = path.read_text(encoding="utf-8")
         module = ast.parse(src, filename=str(path))
     except SyntaxError as e:
-        return [], [], [], [f"语法错误：第 {e.lineno} 行 {e.msg}"]
+        return [], [], [], [f"语法错误：第 {e.lineno} 行 {e.msg}"], None
     return _facts(module)
 
 
@@ -135,7 +149,7 @@ def scan(files=None):
         stem = rel.rsplit("/", 1)[-1]
         rel_algo = rel[len(PREFIX):]
         parts = rel_algo.split("/")
-        pairs, decos, imps, local = read_file(ROOT / rel)
+        pairs, decos, imps, local, mod_contract = read_file(ROOT / rel)
 
         if not pairs:
             if local:
@@ -145,6 +159,11 @@ def scan(files=None):
             continue
 
         names = [f for f, _ in pairs]
+        if parts[0] == NODE_TYPE:
+            if mod_contract is None:
+                problems.append(f"{rel}: 节点文件缺少模块级契约 CONTRACT = {{...}}")
+                continue
+            pairs = [("_run", mod_contract)]
         local = local + check(rel_algo, pairs, names, decos, imps)
         if local:
             problems += [f"{rel}: {p}" for p in local]
@@ -156,6 +175,7 @@ def scan(files=None):
                 "type": parts[0],
                 "group": parts[1] if len(parts) == 3 else None,
                 "file": stem,
+                "name": stem[:-3] if stem.endswith(".py") else stem,
                 "func": func,
                 "domain": "config" if parts[0] in CONFIG_TYPES else "calc",
                 "slot": "" if parts[0] in CONFIG_TYPES else (contract.get("slot") or ""),
