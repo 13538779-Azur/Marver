@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict
 
 from processing import workflow, read_source, stock_input
 from infra.support.tools import store_local
-from processing.runner import run
 from processing.workflow import REGISTRY, META
 from infra.support.run_id import gen_run_id
 from infra.support.run_track import get_logger
@@ -61,111 +60,14 @@ def _last_file(nodes) -> str:
 @router.post("/api/workflow/run")
 @router.post("/api/dag/execute", include_in_schema=False)
 async def execute_dag_api(req: DagRequest):
-    try:
-        if not req.nodes and req.work_plan:
-            stored = store_local.load_plan(req.work_plan) or {}
-            payload = stored.get("payload") or stored
-            nodes = payload.get("nodes") or []
-            edges = payload.get("edges") or []
-            plan = payload.get("plan") or workflow.build_plan(nodes, edges)
-        else:
-            nodes = [n.model_dump() for n in req.nodes]
-            edges = [e.model_dump() for e in req.edges]
-            plan = workflow.build_plan(nodes, edges)
-
-        run_id = gen_run_id()
-        _saved = store_local.save_plan(
-            {"nodes": nodes, "edges": edges, "plan": plan},
-            name=req.work_plan.strip(),
-            last_file=_last_file(nodes), run_id=run_id,
-        )
-        plan_name = _saved["plan_name"]
-
-        universe = req.universe or "single"
-        if universe == "full_market":
-            codes = (read_source.resolve_stock_input("full_market") or {}).get("codes") or []
-        elif universe == "group":
-            codes = (store_local.load_pool("group") or {}).get("codes") or []
-        else:
-            codes = [req.code] if req.code else []
-        if not codes:
-            return {"status": "error", "msg": f"没有可运行的标的（universe={universe}）"}
-
-        results = []
-        for code in codes:
-            try:
-                initial_context = {
-                    "code": code,
-                    "df": read_source.fetch_df(code),
-                    "summary": read_source.fetch_summary(code),
-                }
-                r = run(plan, REGISTRY, initial_context,
-                        params_of=read_source.params_of_func,
-                        run_id=run_id, plan_name=plan_name, meta=META)
-                for _t in r["trace"]:
-                    _fn = _t.get("func") or ""
-                    _t["operator"] = str(((META.get(_fn) or {}).get("file") or _fn)).replace(".py", "")
-                results.append({
-                    "code": code,
-                    "status": r["status"],
-                    "trace": r["trace"],
-                    "failed_node": r.get("failed_at"),
-                    "context": r["context"],
-                    "snapshot": r.get("snapshot") or {},
-                    "error": None,
-                })
-            except Exception as _e:
-                _err = f"{type(_e).__name__}: {_e}"
-                results.append({
-                    "code": code,
-                    "status": "error",
-                    "trace": [{
-                        "func": "",
-                        "operator": "fetch",
-                        "status": "failed",
-                        "ms": 0,
-                        "emit": [],
-                        "error": _err,
-                    }],
-                    "failed_node": "fetch",
-                    "context": {},
-                    "snapshot": {},
-                    "error": _err,
-                })
-                print(f"[WARN] {code} 失败：{_err}")
-
-        snap = dict(results[0].get("snapshot") or {})
-        snap["universe"] = universe
-        snap["codes"] = codes
-        snap["params"] = {s["func"]: read_source.params_of_func(s["func"])
-                          for s in (snap.get("steps") or [])}
-        saved = store_local.save_run_batch(run_id, snap, results)
-
-        ok_results = [x for x in results if x.get("status") == "ok"] or results
-        final_context = ok_results[0]["context"]
-        if "df" in final_context:
-            final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
-
-        failed = saved.get("failed_codes") or []
-        return jsonable_encoder({
-            "status": "ok" if not failed else "error",
-            "msg": f"{len(codes) - len(failed)}/{len(codes)} 只成功" if failed else f"{len(codes)} 只全部成功",
-            "run_id": run_id,
-            "run_stamp": saved.get("run_stamp"),
-            "work_plan": plan_name,
-            "work_plan_stamp": _saved.get("work_plan_stamp"),
-            "plan_name": plan_name,
-            "run_dir": saved["run_dir"],
-            "files": [f.split("/")[-1] for f in saved["files"]],
-            "failed_at": saved.get("failed_node"),
-            "trace": ok_results[0]["trace"],
-            "codes": codes,
-            "failed_codes": failed,
-            "context": final_context,
-        })
-    except Exception as e:
-        get_logger("api.workflow").error("run failed", exc_info=True)
-        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+    out = workflow.run_dag(
+        [n.model_dump() for n in req.nodes],
+        [e.model_dump() for e in req.edges],
+        work_plan=(req.work_plan or "").strip(),
+        universe=req.universe or "single",
+        code=req.code or "",
+    )
+    return jsonable_encoder(out)
 
 
 # ═══ 2. 工单保存 / 列表 ═══

@@ -174,3 +174,112 @@ def load_registry():
 
 
 REGISTRY, META = load_registry()
+
+
+def _last_file(nodes) -> str:
+    """默认工单名取最后一步的 .py 文件名。"""
+    for n in reversed(list(nodes)):
+        fid = n.get("type") if isinstance(n, dict) else getattr(n, "type", None)
+        m = META.get(fid) or {}
+        if m.get("file"):
+            return m["file"]
+    return "workflow"
+
+
+def run_dag(nodes, edges, work_plan="", universe="single", code=""):
+    """图纸 → 计划 → 逐票执行 → 落盘，返回结果 dict（序列化交给调用方）。"""
+    from infra.support.run_id import gen_run_id
+    from infra.support.run_track import get_logger
+    from infra.support.tools import store_local
+    from processing import read_source
+    from processing.runner import run
+
+    log = get_logger("processing.workflow")
+    try:
+        if not nodes and work_plan:
+            stored = store_local.load_plan(work_plan) or {}
+            payload = stored.get("payload") or stored
+            nodes = payload.get("nodes") or []
+            edges = payload.get("edges") or []
+            plan = payload.get("plan") or build_plan(nodes, edges)
+        else:
+            plan = build_plan(nodes, edges)
+
+        run_id = gen_run_id()
+        saved_plan = store_local.save_plan(
+            {"nodes": nodes, "edges": edges, "plan": plan},
+            name=(work_plan or "").strip(), last_file=_last_file(nodes), run_id=run_id,
+        )
+        plan_name = saved_plan["plan_name"]
+
+        if universe == "full_market":
+            codes = (read_source.resolve_stock_input("full_market") or {}).get("codes") or []
+        elif universe == "group":
+            codes = (store_local.load_pool("group") or {}).get("codes") or []
+        else:
+            codes = [code] if code else []
+        if not codes:
+            return {"status": "error", "msg": f"没有可运行的标的（universe={universe}）"}
+
+        results = []
+        for c in codes:
+            try:
+                initial_context = {
+                    "code": c,
+                    "df": read_source.fetch_df(c),
+                    "summary": read_source.fetch_summary(c),
+                }
+                r = run(plan, REGISTRY, initial_context,
+                        params_of=read_source.params_of_func,
+                        run_id=run_id, plan_name=plan_name, meta=META)
+                for t in r["trace"]:
+                    fn = t.get("func") or ""
+                    t["operator"] = str(((META.get(fn) or {}).get("file") or fn)).replace(".py", "")
+                results.append({
+                    "code": c, "status": r["status"], "trace": r["trace"],
+                    "failed_node": r.get("failed_at"), "context": r["context"],
+                    "snapshot": r.get("snapshot") or {}, "error": None,
+                })
+            except Exception as e:
+                err = f"{type(e).__name__}: {e}"
+                results.append({
+                    "code": c, "status": "error", "failed_node": "fetch",
+                    "trace": [{"func": "", "operator": "fetch", "status": "failed",
+                               "ms": 0, "emit": [], "error": err}],
+                    "context": {}, "snapshot": {}, "error": err,
+                })
+                log.warning("%s 失败：%s", c, err)
+
+        snap = dict(results[0].get("snapshot") or {})
+        snap["universe"] = universe
+        snap["codes"] = codes
+        snap["params"] = {s["func"]: read_source.params_of_func(s["func"])
+                          for s in (snap.get("steps") or [])}
+        saved = store_local.save_run_batch(run_id, snap, results)
+
+        ok_results = [x for x in results if x.get("status") == "ok"] or results
+        final_context = ok_results[0]["context"]
+        if "df" in final_context:
+            final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
+
+        failed = saved.get("failed_codes") or []
+        return {
+            "status": "ok" if not failed else "error",
+            "msg": (f"{len(codes) - len(failed)}/{len(codes)} 只成功" if failed
+                    else f"{len(codes)} 只全部成功"),
+            "run_id": run_id,
+            "run_stamp": saved.get("run_stamp"),
+            "work_plan": plan_name,
+            "work_plan_stamp": saved_plan.get("work_plan_stamp"),
+            "plan_name": plan_name,
+            "run_dir": saved["run_dir"],
+            "files": [f.split("/")[-1] for f in saved["files"]],
+            "failed_at": saved.get("failed_node"),
+            "trace": ok_results[0]["trace"],
+            "codes": codes,
+            "failed_codes": failed,
+            "context": final_context,
+        }
+    except Exception as e:
+        log.error("run failed", exc_info=True)
+        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
