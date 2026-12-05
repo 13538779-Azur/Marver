@@ -23,7 +23,8 @@ import os
 from pathlib import Path
 
 from infra.support.tools.scan_local import scan_local
-from infra.contracts.schema.schema_calculator import check, CONFIG_TYPES, NODE_TYPE
+from infra.contracts.schema.schema_calculator import check, CONFIG_TYPES
+from infra.contracts.schema.schema_operator import NODE_TYPE
 from infra.contracts import recorder
 
 ROOT = Path(__file__).resolve().parents[2]

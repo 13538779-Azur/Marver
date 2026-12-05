@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""schema_calculator.py —— 算法契约的规则层（唯一立法处）
+"""schema_calculator.py —— 函数域（calculators/analysis）契约的规则层
+
+节点（operators/）的规则在 schema_operator.py，本文件不再判节点。
 
 只判定，不做 IO：不读文件、不写盘、不 import 装配器、不执行算法。
 输入是 registry 交来的事实（相对路径 + json 契约 + 顶层函数名清单），
@@ -25,10 +27,8 @@ import re
 TYPES = ("calculators", "operators", "pipeline", "labels", "analysis")
 # 配置域：物理进树，但不判算子契约（labels 的契约在 DB 的标签定义与参数里）
 CONFIG_TYPES = ("labels", "pipeline")
-NODE_TYPE = "operators"
 
 REQUIRED_KEYS = ("params", "emit", "depend_on")
-NODE_REQUIRED = ("reads",)                          # 节点必填，可写 []
 WARN_KEYS = ("display_name",)
 OPTIONAL_KEYS = ("run_mode", "slot", "calls", "emit_aux", "params_aux", "reads")
 LEGACY_KEYS = ("rules",)                             # 已弃用，写了不报错
@@ -58,7 +58,7 @@ def check_path(rel: str) -> list[str]:
 
 
 # ── 2 一对一 ─────────────────────────────────────────────
-def check_pairing(pairs, func_names, kind: str = "") -> list[str]:
+def check_pairing(pairs, func_names) -> list[str]:
     """pairs = [(函数名, 该函数自己那一份契约)]
 
     没有集合、没有用函数名做键的索引：契约绑在函数上。
@@ -75,10 +75,6 @@ def check_pairing(pairs, func_names, kind: str = "") -> list[str]:
     for func in sorted(set(seen) - actual):
         p.append(f"悬空契约：{func} 在文件里没有这个函数")
     for func in sorted(actual - set(seen)):
-        if kind == NODE_TYPE:
-            if func != "_run" and not func.startswith("_"):
-                p.append(f"节点文件只允许 _run 对外，辅助函数请以 _ 开头：{func}")
-            continue
         p.append(f"缺契约：函数 {func} 没有自己的契约")
     return p
 
@@ -89,19 +85,9 @@ def check_shape(rel: str, pairs) -> list[str]:
        函数形态（其他 type）：可多函数逐函数注册，slot 必须为空。"""
     kind = rel.split("/")[0]
     p: list[str] = []
-    if kind == NODE_TYPE:
-        if len(pairs) != 1:
-            p.append(f"{rel}: 节点形态要求 1 份契约（现有 {len(pairs)} 个）")
-        elif pairs and pairs[0][0] != "_run":
-            p.append(f"{rel}: 节点入口必须叫 _run（现有 {pairs[0][0]}）")
-        stem = rel.rsplit("/", 1)[-1][:-3]
-        for _f, c in pairs:
-            if isinstance(c, dict) and c.get("slot") != stem:
-                p.append(f"{rel}: slot 必须等于文件名 {stem}（现有 {c.get('slot')!r}）")
-    else:
-        for func, c in pairs:
-            if isinstance(c, dict) and c.get("slot"):
-                p.append(f"{func}: {kind} 是函数层，slot 必须为空（现有 {c['slot']}）")
+    for func, c in pairs:
+        if isinstance(c, dict) and c.get("slot"):
+            p.append(f"{func}: {kind} 是函数层，slot 必须为空（现有 {c['slot']}）")
     return p
 
 
@@ -141,33 +127,32 @@ def _check_reads(func: str, reads) -> list[str]:
 SCALAR_TYPES = ("number", "text")
 
 
-def _param_domain(func: str, key: str, value, kind: str = "") -> list[str]:
+def _param_domain(func: str, key: str, value, strict: bool = False) -> list[str]:
     """params 只收标量；params_aux 允许 dict，但 object 必须给 default（键序来源）。"""
     p: list[str] = []
     if not isinstance(value, dict):
         return [f"{func}: {key} 必须是 dict"]
     for k, spec in value.items():
         if not isinstance(spec, dict):
-            if kind == NODE_TYPE:
+            if strict:
                 p.append(f"{func}: {key}.{k} 必须是 {{type, default, desc}}，禁止裸值")
             continue
         t = spec.get("type", "text")
-        if key == "params" and t not in SCALAR_TYPES:
+        if key == "params" and strict and t not in SCALAR_TYPES:
             p.append(f"{func}: params.{k} 类型是 {t}，主参数域只允许 {'/'.join(SCALAR_TYPES)}（dict 参数属于 analysis，写进 params_aux）")
         if t == "object" and not isinstance(spec.get("default"), dict):
             p.append(f"{func}: {key}.{k} 是 object，必须给 default（键序来源）")
     return p
 
 
-def check_contract(func: str, contract, kind: str = "") -> list[str]:
+def check_contract(func: str, contract) -> list[str]:
     if not isinstance(contract, dict):
         return [f"{func}: 契约不是 dict"]
 
     p: list[str] = []
     allowed = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS) | set(LEGACY_KEYS) | set(WARN_KEYS)
     extra = set(contract) - allowed
-    need = set(REQUIRED_KEYS) | (set(NODE_REQUIRED) if kind == NODE_TYPE else set())
-    missing = need - set(contract)
+    missing = set(REQUIRED_KEYS) - set(contract)
     for k in sorted(extra):
         p.append(f"{func}: 越界字段 {k}")
 
@@ -197,11 +182,11 @@ def check_contract(func: str, contract, kind: str = "") -> list[str]:
     if run_mode is not None and not isinstance(run_mode, str):
         p.append(f"{func}: run_mode 必须是字符串")
 
-    p += _param_domain(func, "params", contract["params"], kind)
+    p += _param_domain(func, "params", contract["params"])
 
     params_aux = contract.get("params_aux")
     if params_aux is not None:
-        p += _param_domain(func, "params_aux", params_aux, kind)
+        p += _param_domain(func, "params_aux", params_aux)
 
     if "reads" in contract:
         p += _check_reads(func, contract["reads"])
@@ -247,12 +232,15 @@ def check(rel: str, pairs, func_names, decorators=(), imports=()) -> list[str]:
     problems = check_path(rel)
     if problems:
         return problems
-    if rel.split("/")[0] in CONFIG_TYPES:
-        return problems  # 配置域：只判路径，一对一/字段/隔离不适用
     kind = rel.split("/")[0]
-    problems += check_pairing(pairs, func_names, kind)
+    if kind == "operators":                      # 节点规则在 schema_operator
+        from infra.contracts.schema.schema_operator import check as check_node
+        return check_node(rel, pairs, func_names, decorators, imports)
+    if kind in CONFIG_TYPES:
+        return problems  # 配置域：只判路径，一对一/字段/隔离不适用
+    problems += check_pairing(pairs, func_names)
     for func, c in pairs:
-        problems += check_contract(func, c, kind)
+        problems += check_contract(func, c)
     problems += check_shape(rel, pairs)
     problems += check_decorators(decorators)
     problems += check_imports(imports)
