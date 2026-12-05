@@ -70,6 +70,14 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
     touch();
   }, [setNodes]);
 
+  // 批量回填：一次合并、一次渲染、一次标脏
+  const setParams = useCallback((nodeId: string, patch: Record<string, any>) => {
+    setNodes(nds => nds.map(n => n.id === nodeId
+      ? { ...n, data: { ...n.data, params: { ...n.data.params, ...patch } } }
+      : n));
+    touch();
+  }, [setNodes]);
+
   const reset = useCallback(() => {
     setNodes([]); setEdges([]); setSelectedId(null);
     touch();
@@ -85,6 +93,6 @@ export function useGraph({ onChange }: { onChange?: () => void } = {}) {
   return {
     nodes, edges, onNodesChange, onEdgesChange,
     selectedId, select, selected, // 👈 这里改回 select
-    load, connect, addNode, removeNode, setParam, reset,
+    load, connect, addNode, removeNode, setParam, setParams, reset,
   };
 }

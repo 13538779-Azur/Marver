@@ -14,6 +14,7 @@ import { useNodeLibrary } from "./useNodeLibrary";
 import { usePlans } from "./usePlans";
 import { usePlanCheck } from "./usePlanCheck";
 import { useGraph } from "./useGraph";
+import { listOpsParams } from "@/services/serviceWorkFlow";
 import { Button } from "@/widgets";
 
 function WorkflowEditor() {
@@ -34,6 +35,29 @@ function WorkflowEditor() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 选中节点即回填 ops_params 最新值：切节点 = 放弃未存的改动
+  const selId = graph.selected?.id || "";
+  const selKey = graph.selected ? String(graph.selected.data.type || "") : "";
+  useEffect(() => {
+    if (!selId) return;
+    const meta = lib.byKey(selKey);
+    const func = String(meta?.key || selKey);
+    const slot = meta?.slot || "";
+    let alive = true;
+    (async () => {
+      try {
+        const rows = await listOpsParams(func, slot);
+        const p = rows[0]?.params;
+        if (!alive || !p || typeof p !== "object") return;
+        graph.setParams(selId, p);
+      } catch {
+        // 读不到就用工单里的值，不打断画布
+      }
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selId, selKey]);
 
   const handleLoad = async (name: string) => {
     const payload = await plans.load(name);

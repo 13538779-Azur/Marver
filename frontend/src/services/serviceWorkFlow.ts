@@ -79,6 +79,19 @@ export async function saveOpsParams(
   return { ops_params_stamp: d.ops_params_stamp ?? d.data?.ops_params_stamp };
 }
 
+/** 读某算子某 slot 的全部版本（已按 stamp 倒序，[0] 即最新）；行内自带 params */
+export async function listOpsParams(
+  operator: string,
+  slot: string,
+): Promise<any[]> {
+  const s = slot || "empty";
+  const d = await request<any>(`/api/workflow/params/${operator}/${s}`, {
+    method: "GET",
+  });
+  const rows = d.data ?? d ?? [];
+  return Array.isArray(rows) ? rows : [];
+}
+
 export async function checkPlan(nodes: any[], edges: any[]): Promise<CheckReportData> {
   return request<CheckReportData>("/api/workflow/check", {
     method: "POST",

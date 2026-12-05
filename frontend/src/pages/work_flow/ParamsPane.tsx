@@ -32,6 +32,31 @@ export function ParamsPane({
     const raw = params[f.key];
     const shown = raw ?? f.default ?? "";
     const isNum = f.type === "number" || typeof f.default === "number";
+    // object（阈值这类 dict）：子键从当前值里取，不写死；只展开一层
+    const isObj = f.type === "object" || (!!f.default && typeof f.default === "object");
+    if (isObj) {
+      const cur = ((raw && typeof raw === "object" ? raw : f.default) || {}) as Record<string, any>;
+      return (
+        <div key={f.key} className="flex flex-col gap-1">
+          <span className="sans-note">{f.key}</span>
+          <div className="grid grid-cols-2 gap-2">
+            {Object.keys(cur).map((sk) => (
+              <label key={sk} className="flex flex-col gap-1">
+                <span className="sans-note">{sk}</span>
+                <Num
+                  value={cur[sk] == null || cur[sk] === "" ? null : Number(cur[sk])}
+                  onChange={(v: any) => {
+                    if (v === null || v === undefined || v === "") return;
+                    onChange(f.key, { ...cur, [sk]: Number(v) });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          {f.desc && <span className="sans-note">{f.desc}</span>}
+        </div>
+      );
+    }
     return (
       <label key={f.key} className="flex flex-col gap-1">
         <span className="sans-note">{f.key}</span>
@@ -61,7 +86,13 @@ export function ParamsPane({
   const handleSave = async () => {
     if (!operator) return;
     try {
-      const r = await saveOpsParams(operator, slot, params);
+      // 面板显示什么就存什么：没改过的键按默认值一起落盘，保证每行 ops_params 自洽
+      const payload: Record<string, any> = {};
+      [...fields, ...aux].forEach((f) => {
+        const v = params[f.key];
+        payload[f.key] = v !== undefined ? v : f.default;
+      });
+      const r = await saveOpsParams(operator, slot, payload);
       showToast({ type: "done", title: "参数已保存", message: r.ops_params_stamp || operator });
     } catch (e: any) {
       showToast({ type: "failed", title: "保存失败", message: e?.message || "未知错误" });
