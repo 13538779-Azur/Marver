@@ -53,6 +53,12 @@ export const serviceAssetRebuild = {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },
+  fetchWorktreeDiff: async () => {
+    const res = await fetch(`${BASE_URL}/git/diff`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  },
+
   executeGitCommit: async (lastHash: string = "", message: string = "") => {
     const res = await fetch(`${BASE_URL}/git/execute`, {
       method: "POST",

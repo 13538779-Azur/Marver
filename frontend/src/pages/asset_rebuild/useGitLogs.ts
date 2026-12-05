@@ -3,12 +3,34 @@ import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
 import { useToast } from "@/widgets";
 import type { AssetRebuildGitLogItem } from "@/types/typesAssetRebuild";
 
+export type WorktreeDiffItem = {
+  path: string;
+  status: string;
+  insertions: number;
+  deletions: number;
+  patch: string;
+};
+
 export function useGitLogs() {
   const { showToast } = useToast();
 
   const [gitLogsData, setGitLogsData] = useState<AssetRebuildGitLogItem[]>([]);
   const [loadingGitLogs, setLoadingGitLogs] = useState(false);
   const [executingGit, setExecutingGit] = useState(false);
+  const [worktreeDiff, setWorktreeDiff] = useState<WorktreeDiffItem[]>([]);
+  const [loadingDiff, setLoadingDiff] = useState(false);
+
+  const fetchDiff = useCallback(async () => {
+    setLoadingDiff(true);
+    try {
+      const d = await serviceAssetRebuild.fetchWorktreeDiff();
+      if (d.status === "success") setWorktreeDiff(d.data || []);
+    } catch (e: any) {
+      showToast({ type: "failed", title: "获取改动失败", message: e.message });
+    } finally {
+      setLoadingDiff(false);
+    }
+  }, [showToast]);
 
   const fetchGitLogs = useCallback(async () => {
     setLoadingGitLogs(true);
@@ -43,6 +65,9 @@ export function useGitLogs() {
 
   return {
     gitLogsData,
+    worktreeDiff,
+    loadingDiff,
+    fetchDiff,
     loadingGitLogs,
     executingGit,
     fetchGitLogs,

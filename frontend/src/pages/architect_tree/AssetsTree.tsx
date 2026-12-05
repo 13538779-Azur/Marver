@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Page } from "@/containers/Page";
 import { Button, ConfirmDialog, IconButton, Panel, RefreshButton, TextInput } from "@/widgets";
+import { MultiLineText } from "@/containers/MultiLineText";
+import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
 import { FileDiff, GitBranch, List } from "lucide-react";
 import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
@@ -14,10 +16,11 @@ import { useCurrentTask } from "@/hooks/useCurrentTask";
 export function AssetsTree() {
   const { treeData, summary, loadingTreeData, rebuildTree } = useArchitectTree();
   const { loading: loadingProblem, fetchProblem } = useFrontendProblem();
-  const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
+  const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit, worktreeDiff, loadingDiff, fetchDiff } = useGitLogs();
   const [gitOpen, setGitOpen] = useState(false);
   const [commitMsg, setCommitMsg] = useState("");
   const [commitOpen, setCommitOpen] = useState(false);
+  const [diffOpen, setDiffOpen] = useState(false);
   const gitHistory = useGitHistory(gitLogsData);
   const taskBoard = useTaskBoard();
   const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
@@ -52,7 +55,12 @@ export function AssetsTree() {
                 await rebuildTree(); // 后端读三源（含刚写的快照）→ 重落 architect.json
               }}
             />
-            <Button variant="ghost" icon={<FileDiff className="w-3.5 h-3.5" />}>查看修改</Button>
+            <Button
+              icon={<FileDiff className="w-3.5 h-3.5" />}
+              onClick={() => { setDiffOpen(true); void fetchDiff(); }}
+            >
+              查看修改
+            </Button>
             <Button
               icon={<GitBranch className="w-3.5 h-3.5" />}
               onClick={() => { setCommitMsg(""); setCommitOpen(true); }}
@@ -90,6 +98,42 @@ export function AssetsTree() {
       >
         <TextInput value={commitMsg} onChange={setCommitMsg} placeholder="提交信息，例如：architect_tree 页条重排" />
       </ConfirmDialog>
+
+      {diffOpen && (
+        <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setDiffOpen(false)} className="max-h-[70vh] overflow-auto">
+          <div className="subtitle px-3 pt-text pb-text border-b border-border">工作区改动</div>
+          {loadingDiff && <div className="sans-note text-fg-3 p-2">读取中…</div>}
+          {!loadingDiff && worktreeDiff.length === 0 && <div className="sans-note text-fg-3 p-2">工作区干净</div>}
+          {!loadingDiff && worktreeDiff.length > 0 && (
+            <MultiLineTextArea guide={false}>
+              {worktreeDiff.map((f) => (
+                <MultiLineText
+                  key={f.path}
+                  guide={false}
+                  primary={<><span className="item-title">{f.path}</span><code className="mono-faint">{f.status}</code></>}
+                  summary={<span className="mono-main">+{f.insertions} − {f.deletions}</span>}
+                  detail={f.patch ? (
+                    <div className="pl-lg pr-lg text-xs font-mono whitespace-pre-wrap">
+                      {f.patch.split("\n").map((ln, i) => (
+                        <div
+                          key={i}
+                          className={
+                            ln.startsWith("+") ? "text-success"
+                            : ln.startsWith("-") ? "text-danger"
+                            : "text-fg-3"
+                          }
+                        >
+                          {ln || " "}
+                        </div>
+                      ))}
+                    </div>
+                  ) : undefined}
+                />
+              ))}
+            </MultiLineTextArea>
+          )}
+        </Panel>
+      )}
 
       {gitOpen && (
         <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setGitOpen(false)} className="max-h-[70vh] overflow-auto">

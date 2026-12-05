@@ -12,6 +12,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from infra.support.assets.asset_rebuild import execute_git_logic, get_git_logs_data
+from infra.support.git_executor import get_worktree_diff
 
 router = APIRouter()
 
@@ -25,6 +26,14 @@ class GitExecuteRequest(BaseModel):
 async def read_git_logs(last_hash: str = ""):
     try:
         return {"status": "success", "data": get_git_logs_data(last_hash)}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+
+@router.get("/api/git/diff")
+async def read_worktree_diff():
+    try:
+        return {"status": "success", "data": get_worktree_diff()}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 

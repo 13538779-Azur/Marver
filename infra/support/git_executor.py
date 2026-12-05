@@ -80,6 +80,53 @@ def get_recent_logs(last_hash: str = "", limit: int = 20) -> list[dict]:
     except RuntimeError:
         return []
 
+def get_worktree_diff() -> list[dict]:
+    """工作区相对 HEAD 的改动清单：path / status / insertions / deletions / patch（未跟踪只报状态）。"""
+    rows: dict = {}
+
+    try:
+        for line in run_git(["status", "--porcelain"]).splitlines():
+            if not line.strip():
+                continue
+            code = line[:2].strip() or "M"
+            path = line[2:].lstrip().split(" -> ")[-1].strip()
+            if path:
+                rows[path] = {"path": path, "status": code,
+                              "insertions": 0, "deletions": 0, "patch": ""}
+    except RuntimeError:
+        return []
+
+    try:
+        numstat = run_git(["diff", "HEAD", "--numstat"])
+    except RuntimeError:
+        numstat = ""
+    for line in numstat.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 3:
+            continue
+        a, d, path = parts[0], parts[1], parts[2]
+        row = rows.setdefault(path, {"path": path, "status": "M",
+                                     "insertions": 0, "deletions": 0, "patch": ""})
+        row["insertions"] = int(a) if a.isdigit() else 0
+        row["deletions"] = int(d) if d.isdigit() else 0
+
+    try:
+        patch = run_git(["diff", "HEAD"])
+    except RuntimeError:
+        patch = ""
+    current = None
+    for line in patch.splitlines():
+        if line.startswith("diff --git "):
+            p = line[len("diff --git a/"):].split(" b/")[0].strip()
+            current = rows.setdefault(p, {"path": p, "status": "M",
+                                          "insertions": 0, "deletions": 0, "patch": ""})
+            current["patch"] = ""
+        elif current is not None:
+            current["patch"] += line + "\n"
+
+    return sorted(rows.values(), key=lambda r: r["path"])
+
+
 def commit_all(message: str) -> str:
     """执行 git add -A 和 git commit，返回新的 commit hash"""
     run_git(["add", "-A"])
