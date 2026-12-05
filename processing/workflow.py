@@ -146,3 +146,31 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
 
     ok = not any(p["level"] == "error" for p in problems)
     return {"ok": ok, "order": order, "problems": problems}
+
+
+# ═══ 装配：算子名 → {entry, contract}（磁盘 .py 是唯一事实） ═══
+def load_registry():
+    """按 build() 的节点表把磁盘模块装进内存。
+    key：节点用文件名（stem），函数域用函数名；值为 {entry, contract}。"""
+    import importlib
+
+    from infra.contracts.registry import build
+    from infra.support.run_track import get_logger
+
+    reg, meta = {}, {}
+    for node in build()["nodes"]:
+        if node.get("domain") == "config":
+            continue
+        mod = importlib.import_module(node["path"][:-3].replace("/", "."))
+        fn = getattr(mod, node["func"], None)
+        if fn is None:
+            get_logger("processing.workflow").warning(
+                "cannot resolve %s in %s", node["func"], node["path"])
+            continue
+        key = node["name"] if node.get("is_node") else node["func"]
+        reg[key] = {"entry": fn, "contract": node.get("contract") or {}}
+        meta[key] = node
+    return reg, meta
+
+
+REGISTRY, META = load_registry()

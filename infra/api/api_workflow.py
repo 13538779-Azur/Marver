@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """infra/api/api_workflow.py —— 编排（图纸）+ 运行（执行）+ 股票池"""
-import importlib
 from typing import Any, Dict, List
 
 from fastapi import APIRouter
@@ -10,29 +9,10 @@ from pydantic import BaseModel, ConfigDict
 from processing import workflow, read_source, stock_input
 from infra.support.tools import store_local
 from processing.runner import run
+from processing.workflow import REGISTRY, META
 from infra.support.run_id import gen_run_id
 from infra.support.run_track import get_logger
 
-
-# ═══ 函数名 → 函数对象 / 元信息（磁盘 .py 是唯一事实） ═══
-def load_registry():
-    from infra.contracts.registry import build
-    reg, meta = {}, {}
-    for node in build()["nodes"]:
-        if node.get("domain") == "config":
-            continue          # 配置域（labels/pipeline）进树但不执行、不 import
-        mod = importlib.import_module(node["path"][:-3].replace("/", "."))
-        fn = getattr(mod, node["func"], None)
-        if fn is None:
-            get_logger("api.workflow").warning("cannot resolve %s in %s", node["func"], node["path"])
-            continue
-        key = node["name"] if node.get("is_node") else node["func"]
-        reg[key] = {"entry": fn, "contract": node.get("contract") or {}}
-        meta[key] = node
-    return reg, meta
-
-
-REGISTRY, META = load_registry()
 
 router = APIRouter()
 
