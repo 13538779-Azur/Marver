@@ -13,6 +13,7 @@
 --panel-w-pop: 20rem;
   --panel-w-lg: 26.25rem;
   --panel-w-xl: 40rem;
+  --panel-w-2xl: 45rem;
   --panel-w-rail: 3rem;
   --panel-scrim: hsl(var(--background) / .7);
   --panel-z: 50;

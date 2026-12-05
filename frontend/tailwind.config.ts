@@ -73,6 +73,17 @@ export default {
       },
 
       // ═══ 3. 高度阶梯（真值见 index.css :root 的 --h-*；出口 min-h-*）═══
+      // maxWidth 阶梯（真值见 config/panel.css 的 --panel-w-*）
+      maxWidth: {
+        "panel-sm": "var(--panel-w-sm)",
+        "panel-md": "var(--panel-w-md)",
+        "panel-pop": "var(--panel-w-pop)",
+        "panel-lg": "var(--panel-w-lg)",
+        "panel-xl": "var(--panel-w-xl)",
+        "panel-2xl": "var(--panel-w-2xl)",
+        "panel-rail": "var(--panel-w-rail)",
+      },
+
       minHeight: {
         xs: "var(--h-xs)",     // 24px
         sm: "var(--h-sm)",     // 32px

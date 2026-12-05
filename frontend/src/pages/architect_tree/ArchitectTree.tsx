@@ -76,15 +76,15 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
           pickedClassName="bg-card"
         >
           {isFunctionNode(node) ? (
-            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-sm">
+            <div className="flex items-center gap-text overflow-hidden py-micro pl-md pr-2xl min-h-sm">
               <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-sm font-mono text-primary truncate">{node.name}</span>
               {(node as any).slot && (
-                <span className="text-[10px] text-fg-3 ml-1 whitespace-nowrap">{(node as any).slot}</span>
+                <span className="text-[10px] text-fg-3 ml-micro whitespace-nowrap">{(node as any).slot}</span>
               )}
             </div>
           ) : node.type === "file" ? (
-            <div className="flex items-center gap-2 overflow-hidden py-1 pl-3 pr-8 min-h-sm">
+            <div className="flex items-center gap-text overflow-hidden py-micro pl-md pr-2xl min-h-sm">
               {isFunctionNode(node) ? (
                 <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
@@ -92,16 +92,16 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               )}
               <span className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
               {fnChildren.length > 0 && (
-                <span className="text-sm text-primary ml-1 whitespace-nowrap">{fnChildren.length}</span>
+                <span className="text-sm text-primary ml-micro whitespace-nowrap">{fnChildren.length}</span>
               )}
               {backendProblems.length > 0 && (
-                <span className="inline-flex items-center ml-1 text-[10px]">
+                <span className="inline-flex items-center ml-micro text-[10px]">
                   <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${backendProblems.length}`} />
                 </span>
               )}
                           </div>
           ) : (
-            <div className="flex items-center gap-2 overflow-hidden py-1 pl-1 pr-8 min-h-sm">
+            <div className="flex items-center gap-text overflow-hidden py-micro pl-micro pr-2xl min-h-sm">
               <div className="w-5 flex items-center justify-center shrink-0">
                 {problemItem ? null : isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-fg-3" /> : <ChevronRight className="w-3.5 h-3.5 text-fg-3" />}
               </div>
@@ -123,11 +123,11 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               </span>
 
               {dirProblems > 0 && (
-                <span className="text-sm text-warning ml-1 whitespace-nowrap">{dirProblems}</span>
+                <span className="text-sm text-warning ml-micro whitespace-nowrap">{dirProblems}</span>
               )}
 
               {isModuleTarget && (
-                <span className="text-[10px] text-fg-3 border border-border px-1 rounded ml-2 whitespace-nowrap">锁定</span>
+                <span className="sans-note border border-border px-micro rounded-sm ml-text whitespace-nowrap">锁定</span>
               )}
             </div>
           )}
@@ -143,7 +143,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
 
       {/* 悬停浮层：该文件自己的问题明细 */}
       {hasProblems && (
-        <Panel placement="anchor" pad="tight" className="hidden group-hover:block max-w-[720px] space-y-0.5">
+        <Panel placement="anchor" pad="tight" className="hidden group-hover:block max-w-panel-2xl space-y-0.5">
           {backendProblems.map((p, i) => (
             <div key={`c${i}`} className="text-xs font-mono text-warning whitespace-nowrap">{p}</div>
           ))}
@@ -155,7 +155,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   return (
     <div className="w-full flex flex-col">
       <div
-        className={`relative flex items-stretch w-full rounded transition-colors min-h-sm ${toggleable ? "cur-pointer" : ""}`}
+        className={`relative flex items-stretch w-full rounded-sm transition-colors min-h-sm ${toggleable ? "cur-pointer" : ""}`}
         onClick={() => { if (toggleable) setExpanded(!expanded); }}
       >
         {/* 左侧缩进区：纯粹用来画线，永远透明 */}
@@ -191,7 +191,7 @@ export function ArchitectTree({
     <div className="space-y-4">
             {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
       {treeData && (
-        <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto relative">
+        <div className="border border-border rounded-lg bg-card p-block overflow-x-auto relative">
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border z-0 pointer-events-none" />
           <div className="relative z-10">
             <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
