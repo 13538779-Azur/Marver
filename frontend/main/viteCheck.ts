@@ -165,18 +165,33 @@ function runUiSpecter(pageArg: string): SpectorHit[] {
     if (wl?.skip) continue;
     const code = fs.readFileSync(abs, "utf8");
     const lines = code.split("\n");
+    const CLASSNAME_RE = /className\s*=\s*(?:"[^"]*"|\{`[^`]*`\})/g;
     for (const rule of SPECTOR_RULES) {
-      rule.re.lastIndex = 0;
-      const m = rule.re.exec(code);
-      if (!m) continue; // 每规则每文件只取首个命中，避免刷屏
       if (wl?.except?.includes(rule.id)) continue;
-      const line = code.slice(0, m.index).split("\n").length;
+      // scope=className：只在 className 属性的值内匹配，避免命中变量名
+      let hitLine = 0;
+      if (rule.scope === "className") {
+        CLASSNAME_RE.lastIndex = 0;
+        let cm: RegExpExecArray | null;
+        while ((cm = CLASSNAME_RE.exec(code))) {
+          rule.re.lastIndex = 0;
+          if (rule.re.exec(cm[0])) {
+            hitLine = code.slice(0, cm.index).split("\n").length;
+            break;
+          }
+        }
+      } else {
+        rule.re.lastIndex = 0;
+        const m = rule.re.exec(code);
+        if (m) hitLine = code.slice(0, m.index).split("\n").length;
+      }
+      if (!hitLine) continue; // 每规则每文件只取首个命中，避免刷屏
       hits.push({
         id: rule.id,
         file: relPath,
-        line: line,
+        line: hitLine,
         hint: rule.hint,
-        snippet: (lines[line - 1] || "").trim().slice(0, 80),
+        snippet: (lines[hitLine - 1] || "").trim().slice(0, 80),
       });
     }
   }

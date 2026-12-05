@@ -36,7 +36,7 @@ export const ERR_ZH: Record<string, { zh: string; layer: Layer; level: Level }> 
 export const UNKNOWN = { zh: "未分类", layer: "L2" as Layer, level: "error" as Level };
 
 // ── L3 （正则 + 提示）手写样式：凡有令牌定义处，禁止手写（字号/间距/圆角/阴影/字重）──
-export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
+export const SPECTOR_RULES: { id: string; re: RegExp; hint: string; scope?: "className" }[] = [
   { id: "ui-specter:primitive",   re: /<table\b/g,   hint: "禁止手写 <table>：用 containers/DataTable" },
   { id: "ui-specter:primitive",   re: /<input\b/g,   hint: "禁止手写 <input>：用 @/widgets 的输入件" },
   { id: "ui-specter:primitive",   re: /<button\b/g,  hint: "禁止手写 <button>：用 @/widgets/buttons" },
@@ -49,12 +49,12 @@ export const SPECTOR_RULES: { id: string; re: RegExp; hint: string }[] = [
   { id: "ui-specter:inline-color",re: /(?:color|background|backgroundColor|borderColor|fill|stroke)\s*:\s*["\x27\x60]?\s*(?:#|rgba?\(?:|hsla?\(\s*[\d.])/g, hint: "禁止行内字面量颜色：用令牌" },
   { id: "ui-specter:private-class", re: /className=(?:"|\{`)[^"`]*(?:item-cell|area-box|area-region|control-dot|switch-thumb|page-bar|page-head|page-tail|card-slot)/g, hint: "禁止直接用组件私有类" },
   // 间距：只禁「非 0」的原生档位（0 值豁免），两条重复规则合并为一条
-  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?!0\b)\d+(?:\.\d+)?\b/g, hint: "禁止手写间距：用间距令牌（0 值豁免）" },
+  { id: "ui-specter:raw-style", re: /\b(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y)-(?!0\b)\d+(?:\.\d+)?\b/g, hint: "禁止手写间距：用间距令牌（0 值豁免）", scope: "className" },
   // 圆角：只禁「裸 rounded」与未注册档（none/xl/2xl/3xl）；sm/md/lg/full 已在 config 注册，放行
-  { id: "ui-specter:raw-style", re: /\brounded(?![\-\w])|\brounded(?:-[trbl]{1,2})?-(?:none|xl|2xl|3xl)\b/g, hint: "禁止手写圆角：用圆角令牌（sm/md/lg/full 已注册）" },
-{ id: "ui-specter:raw-style", re: /\bshadow(?!-(?:sm|md|lg)\b)/g, hint: "禁止手写阴影：用阴影令牌（sm/md/lg 已注册）" },
-  { id: "ui-specter:raw-style", re: /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g, hint: "禁止手写字重：用字体令牌" },
-  { id: "ui-specter:cursor", re: /(?:^|[\s"'`])cursor-(?:auto|default|pointer|wait|text|move|help|not-allowed|progress|grab|grabbing|col-resize|row-resize|zoom-in|zoom-out)\b/g, hint: "禁止手写 cursor-*：用 config/cursor.css 的 cur-* 语义类" },
+  { id: "ui-specter:raw-style", re: /\brounded(?![\-\w])|\brounded(?:-[trbl]{1,2})?-(?:none|xl|2xl|3xl)\b/g, hint: "禁止手写圆角：用圆角令牌（sm/md/lg/full 已注册）", scope: "className" },
+{ id: "ui-specter:raw-style", re: /\bshadow(?!-(?:sm|md|lg)\b)/g, hint: "禁止手写阴影：用阴影令牌（sm/md/lg 已注册）", scope: "className" },
+  { id: "ui-specter:raw-style", re: /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g, hint: "禁止手写字重：用字体令牌", scope: "className" },
+  { id: "ui-specter:cursor", re: /(?:^|[\s"'`])cursor-(?:auto|default|pointer|wait|text|move|help|not-allowed|progress|grab|grabbing|col-resize|row-resize|zoom-in|zoom-out)\b/g, hint: "禁止手写 cursor-*：用 config/cursor.css 的 cur-* 语义类", scope: "className" },
 ];
 
 // ── 白名单：路径分层（按 rel 路径（含 frontend/ 前缀）前缀匹配，先命中先用）──

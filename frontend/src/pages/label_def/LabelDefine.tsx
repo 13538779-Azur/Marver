@@ -298,7 +298,7 @@ export function LabelDefine() {
   if (loading) {
     return (
       <div className="p-2xl flex items-center justify-center">
-        <Loader2 className="animate-spin mr-2" /> 加载参数中...
+        <Loader2 className="animate-spin mr-text" /> 加载参数中...
       </div>
     );
   }
@@ -315,7 +315,7 @@ export function LabelDefine() {
         </div>
 
         {!curSection ? (
-        <div className="text-xs text-muted-foreground px-1">该族下暂无可编辑的组</div>
+        <div className="text-xs text-muted-foreground px-micro">该族下暂无可编辑的组</div>
       ) : (
         <div className="flex flex-col gap-md">
           {currentSections.length > 1 && (
@@ -332,7 +332,7 @@ export function LabelDefine() {
                   const g = curSection.groups.find(x => x.name === rail);
                   return (
                     <div key={rail} className="min-w-0 space-y-micro">
-                      <div className="sans-note px-1">{g?.display_name ?? rail}</div>
+                      <div className="sans-note px-micro">{g?.display_name ?? rail}</div>
                       {g ? (
                         <DataTable cols={COLS_NARROW} rows={toRows(g)} />
                       ) : (
