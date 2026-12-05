@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from infra.contracts.registry import build
 from infra.contracts.schema.schema_param import schema_param
 from infra.support.assets.asset_plan_writer import write_asset_plan
-from infra.support.assets.asset_rebuild import get_architect_tree_data
+from infra.support.tools import split_join, store_domains as store
 
 router = APIRouter()
 
@@ -29,8 +29,11 @@ class ExportPlanRequest(BaseModel):
 
 @router.get("/api/assets/scan")
 async def scan_calculator_assets():
+    """重扫：采集 → 三口校验 → 组装，落 architect.json，回快照。"""
     try:
-        return {"status": "success", "tree": get_architect_tree_data(refresh=True)}
+        ov = split_join.read_overview(refresh=True)
+        snap = split_join.assemble(ov, split_join.run_checks(split_join.classify(ov)))
+        return {"status": "success", "snapshot": snap}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
@@ -46,9 +49,10 @@ async def export_asset_plan(req: ExportPlanRequest):
 
 @router.get("/api/assets/architect")
 async def get_architect_tree():
+    """只读快照（generated_at / summary / tree）。"""
     try:
-        tree = get_architect_tree_data()
-        return {"status": "success", "tree": tree} if tree else {"status": "empty", "msg": "尚未扫描，点右上刷新开始"}
+        snap = store.load_architect()
+        return {"status": "success", "snapshot": snap} if snap else {"status": "empty", "msg": "尚未扫描，点右上刷新开始"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
