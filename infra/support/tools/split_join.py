@@ -1,0 +1,153 @@
+# -*- coding: utf-8 -*-
+"""split_join.py —— 采集结果的拆分与装配
+
+role: 读 overview → 按路径拆两路 → 分发校验 → 组装挂树并落快照（判不过不摘，只打标）
+not_do: 不遍历磁盘（scan_local）、不解析规则（schema_*）、不直接写文件（store_domains）
+surface: read_overview / classify / dispatch / assemble
+debt: B 路（文件级四段）尚未接入，dispatch 返回空 problems；A 路 problems 仍是字符串
+"""
+from __future__ import annotations
+
+from infra.contracts import registry
+from infra.support.tools import store_domains as store
+from infra.support.tools.scan_local import scan_local
+
+A_ROOT = "algorithm"
+UI_ROOT = "frontend/"
+
+
+def read_overview(refresh: bool = False) -> dict:
+    """读 overview.json；refresh=True 才重扫并落盘（log 第一拍）。"""
+    if refresh:
+        scanned = scan_local()
+        overview = {
+            "generated_at": scanned.get("generated_at"),
+            "root": scanned.get("root"),
+            "tree": scanned.get("tree") or {},
+            "files": scanned.get("files") or [],
+        }
+        store.save_overview(overview)
+        store.append_scan_log(len(overview["files"]), None)
+        return overview
+    return store.load_overview() or {}
+
+
+def classify(overview: dict) -> dict:
+    """只按路径分三口：contract（algorithm 且 .py）/ frontend / file（其余）。"""
+    contract, frontend, file = [], [], []
+    for f in overview.get("files") or []:
+        p = f.get("path") or ""
+        if p.startswith(A_ROOT + "/") and p.endswith(".py"):
+            contract.append(f)
+        elif p.startswith(UI_ROOT):
+            frontend.append(f)
+        else:
+            file.append(f)
+    return {"contract": contract, "frontend": frontend, "file": file}
+
+
+def _frontend_problems() -> list:
+    """把 viteCheck 快照里 {path,line,rule,zh} 换成统一问题形状。"""
+    snap = store.load_frontend_problem() or {}
+    out = []
+    for kind in ("vite", "rules"):
+        for x in snap.get(kind) or []:
+            out.append({
+                "path": x.get("path") or "",
+                "line": x.get("line") or 0,
+                "code": x.get("rule") or "",
+                "level": "error",
+                "msg": x.get("zh") or "",
+            })
+    return out
+
+
+def run_checks(routes: dict) -> dict:
+    """contract 走 registry；frontend 读快照；file 待接。"""
+    nodes, problems = registry.scan(routes.get("contract") or [])
+    return {
+        "nodes": nodes,
+        "problems": problems,
+        "frontend": _frontend_problems(),
+        "file": [],
+    }
+
+
+def _collect(problems: list, frontend: list) -> dict:
+    """两源问题合成 {path: [{line,code,level,msg}]}。"""
+    per: dict = {}
+    for p in problems:
+        path, sep, msg = str(p).partition(": ")
+        if sep and path.endswith(".py"):
+            per.setdefault(path, []).append({"line": 0, "code": "", "level": "error", "msg": msg})
+        else:
+            per.setdefault("", []).append({"line": 0, "code": "", "level": "error", "msg": str(p)})
+    for x in frontend:
+        per.setdefault(x.get("path") or "", []).append(x)
+    return per
+
+
+def assemble(overview: dict, result: dict) -> dict:
+    """骨架 + 函数节点 + problems → 快照；唯一落盘点（architect.json + log 第二拍）。"""
+    tree = overview.get("tree") or {}
+    nodes = result.get("nodes") or []
+    problems = result.get("problems") or []
+    frontend = result.get("frontend") or []
+    per = _collect(problems, frontend)
+
+    index = {}
+
+    def walk(node):
+        p = node.get("path")
+        if p:
+            index[p] = node
+        for c in node.get("children") or []:
+            walk(c)
+
+    walk(tree)
+
+    for n in nodes:
+        fnode = index.get(n.get("path"))
+        if fnode is None:
+            continue
+        fnode.setdefault("children", []).append({
+            "name": n.get("func"),
+            "type": "function",
+            "path": f'{n.get("path")}#{n.get("func")}',
+            "slot": n.get("slot", ""),
+            "is_node": n.get("is_node", False),
+            "contract": n.get("contract"),
+            "status": "ok",
+        })
+
+    for path, items in per.items():
+        fnode = index.get(path)
+        if fnode is None:
+            continue
+        fnode["problems"] = items
+        fnode["status"] = "fail"
+
+    def paint(node):
+        for c in node.get("children") or []:
+            paint(c)
+        if node.get("type") == "function":
+            node.setdefault("status", "ok")
+        elif node.get("type") == "file" and node.get("status") != "fail":
+            bad = any(c.get("status") == "fail" for c in node.get("children") or [])
+            node["status"] = "fail" if bad else "ok"
+
+    paint(tree)
+
+    files = len(overview.get("files") or [])
+    snapshot = {
+        "generated_at": overview.get("generated_at"),
+        "summary": {
+            "files": files,
+            "functions": len(nodes),
+            "errors": len(problems) + len(frontend),
+        },
+        "tree": tree,
+    }
+    store.save_architect(snapshot)
+    store.rewrite_scan_log(files, len(problems) + len(frontend))
+    return snapshot

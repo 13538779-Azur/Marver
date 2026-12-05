@@ -14,7 +14,7 @@ import os
 import re
 from datetime import datetime
 
-from infra.core.paths import REBUILD_DIR
+from infra.core.paths import DATA_DIR, REBUILD_DIR
 from infra.support.tools.store_local import (
     _append_jsonl, _ensure, _read, _read_jsonl, _read_text, _write, _write_text,
     OPS_PARAMS_FILE, WORK_PLAN_FILE, RUN_LOG_FILE,
@@ -493,6 +493,8 @@ def list_ops_params(func: str, slot: str) -> list[dict]:
 # ═══ 资产域：扫描事实与扫描状态条 ═══
 OVERVIEW_FILE = os.path.join(REBUILD_DIR, "overview.json")
 SCAN_LOG_FILE = os.path.join(REBUILD_DIR, "scan.log")
+ARCHITECT_FILE = os.path.join(REBUILD_DIR, "architect.json")
+FRONTEND_PROBLEM_FILE = os.path.join(DATA_DIR, "run_track", "frontend_problem.json")
 
 
 def save_overview(obj: dict) -> str:
@@ -524,3 +526,17 @@ def rewrite_scan_log(files: int, errors: int) -> str:
     else:
         rows = [line]
     return _write_text(SCAN_LOG_FILE, "\n".join(rows) + "\n")
+
+
+def save_architect(obj: dict) -> str:
+    """资产总览快照（前端只读这一份）。"""
+    return _write(ARCHITECT_FILE, obj)
+
+
+def load_architect() -> dict | None:
+    return _read(ARCHITECT_FILE)
+
+
+def load_frontend_problem() -> dict:
+    """读 viteCheck 落的前端问题快照（不重算）。"""
+    return _read(FRONTEND_PROBLEM_FILE) or {}
