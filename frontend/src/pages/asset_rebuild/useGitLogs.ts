@@ -22,11 +22,11 @@ export function useGitLogs() {
     }
   }, [showToast]);
 
-  const executeGit = useCallback(async () => {
+  const executeGit = useCallback(async (message: string = "") => {
     setExecutingGit(true);
     try {
       const lastHash = gitLogsData[0]?.hash || "";
-      const d = await serviceAssetRebuild.executeGitCommit(lastHash);
+      const d = await serviceAssetRebuild.executeGitCommit(lastHash, message);
       if (d.status === "success") {
         const newLogs = d.data.logs || [];
         setGitLogsData(prev => [...newLogs, ...prev]);

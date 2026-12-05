@@ -18,6 +18,7 @@ router = APIRouter()
 
 class GitExecuteRequest(BaseModel):
     last_hash: str = ""
+    message: str = ""
 
 
 @router.get("/api/git/log")
@@ -31,6 +32,6 @@ async def read_git_logs(last_hash: str = ""):
 @router.post("/api/git/execute")
 async def execute_git_commit(req: GitExecuteRequest):
     try:
-        return {"status": "success", "data": execute_git_logic(req.last_hash)}
+        return {"status": "success", "data": execute_git_logic(req.last_hash, req.message)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

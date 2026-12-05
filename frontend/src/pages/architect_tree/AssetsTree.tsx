@@ -1,7 +1,7 @@
 /** 基础事实 / 资产树 —— 页面容器：骨架走 Page，取数下沉到 use，树由 ArchitectTree 纯渲染 */
 import { useEffect, useState } from "react";
 import { Page } from "@/containers/Page";
-import { Button, IconButton, Panel, RefreshButton } from "@/widgets";
+import { Button, ConfirmDialog, IconButton, Panel, RefreshButton, TextInput } from "@/widgets";
 import { FileDiff, GitBranch, List } from "lucide-react";
 import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
@@ -14,8 +14,10 @@ import { useCurrentTask } from "@/hooks/useCurrentTask";
 export function AssetsTree() {
   const { treeData, summary, loadingTreeData, rebuildTree } = useArchitectTree();
   const { loading: loadingProblem, fetchProblem } = useFrontendProblem();
-  const { gitLogsData, loadingGitLogs, fetchGitLogs } = useGitLogs();
+  const { gitLogsData, loadingGitLogs, executingGit, fetchGitLogs, executeGit } = useGitLogs();
   const [gitOpen, setGitOpen] = useState(false);
+  const [commitMsg, setCommitMsg] = useState("");
+  const [commitOpen, setCommitOpen] = useState(false);
   const gitHistory = useGitHistory(gitLogsData);
   const taskBoard = useTaskBoard();
   const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
@@ -51,7 +53,12 @@ export function AssetsTree() {
               }}
             />
             <Button variant="ghost" icon={<FileDiff className="w-3.5 h-3.5" />}>查看修改</Button>
-            <Button variant="ghost" icon={<GitBranch className="w-3.5 h-3.5" />}>手动 git</Button>
+            <Button
+              icon={<GitBranch className="w-3.5 h-3.5" />}
+              onClick={() => { setCommitMsg(""); setCommitOpen(true); }}
+            >
+              手动 git
+            </Button>
             <IconButton
               title="git 历史"
               onClick={() => {
@@ -66,6 +73,23 @@ export function AssetsTree() {
       }}
     >
 
+
+      <ConfirmDialog
+        open={commitOpen}
+        title="手动 git 提交"
+        description="会对全部改动执行 git add -A 与 git commit"
+        confirmLabel={executingGit ? "提交中…" : "提交"}
+        cancelLabel="取消"
+        confirmDisabled={!commitMsg.trim() || executingGit}
+        onConfirm={async () => {
+          await executeGit(commitMsg.trim());
+          setCommitOpen(false);
+          if (gitOpen) void fetchGitLogs();
+        }}
+        onCancel={() => setCommitOpen(false)}
+      >
+        <TextInput value={commitMsg} onChange={setCommitMsg} placeholder="提交信息，例如：architect_tree 页条重排" />
+      </ConfirmDialog>
 
       {gitOpen && (
         <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setGitOpen(false)} className="max-h-[70vh] overflow-auto">

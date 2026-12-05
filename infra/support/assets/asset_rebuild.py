@@ -224,9 +224,9 @@ def get_git_logs_data(last_hash: str) -> list:
     """获取 Git 日志（唯一的 git 调用口）"""
     return get_recent_logs(last_hash)
 
-def execute_git_logic(last_hash: str) -> dict:
+def execute_git_logic(last_hash: str, message: str = "") -> dict:
     """执行 Git 提交，并更新快照（唯一的 git 调用口）"""
-    new_hash = commit_all("auto commit")
+    new_hash = commit_all(message or "auto commit")
     
     snapshot = get_latest_snapshot()
     board = snapshot.get("board", {})

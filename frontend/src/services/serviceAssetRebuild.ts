@@ -53,11 +53,11 @@ export const serviceAssetRebuild = {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   },
-  executeGitCommit: async (lastHash: string = "") => {
+  executeGitCommit: async (lastHash: string = "", message: string = "") => {
     const res = await fetch(`${BASE_URL}/git/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ last_hash: lastHash }),
+      body: JSON.stringify({ last_hash: lastHash, message }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
