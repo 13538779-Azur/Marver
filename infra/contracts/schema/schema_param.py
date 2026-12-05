@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""schema_param.py —— 契约 params → 前端字段描述
+"""schema_param.py —— params 结构校验
 
-节点契约的 `params` / `params_aux` 是 {key: {type, default, desc}}，
-面板与接口都从这里取字段，不各自解析。键序即显示顺序。
+role: params 的统一校验出口：{type, default, desc} 三键与裸值判定
+not_do: 不判路径、不判 slot、不判 emit（归 schema_calculator / schema_operator）
+surface: schema_param(params) -> list
+debt: 与两套 schema_* 的字段校验有重叠，尚未被它们统一调用
 """
 
 

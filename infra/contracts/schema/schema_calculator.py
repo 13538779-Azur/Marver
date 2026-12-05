@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """schema_calculator.py —— 函数域（calculators/analysis）契约的规则层
 
+role: 函数域（calculators / analysis）契约的规则层，只判定不做 IO
+not_do: 不判节点（schema_operator 管）、不读文件、不写盘、不执行算法
+surface: check_path(rel)；TYPES / CONFIG_TYPES / REQUIRED_KEYS / OPTIONAL_KEYS / LEGACY_KEYS
+debt: rules 键已弃用仍兼容；status/guard 已删仅报越界；通用件不参与必填校验
+
 节点（operators/）的规则在 schema_operator.py，本文件不再判节点。
 
 只判定，不做 IO：不读文件、不写盘、不 import 装配器、不执行算法。

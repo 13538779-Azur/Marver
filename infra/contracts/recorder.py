@@ -1,8 +1,9 @@
 """recorder.py —— 命名台账（快照）
 
-机制 1：全量最新。每次 build 用当前全貌覆盖 data/rebuild/naming.json，
-写 tmp 再 os.replace，和 registry.json 同一写法。不追加、不版本。
-只记录事实：不判断、不去重、不阻断。
+role: 命名台账：把本次 build 的算子全貌写成 naming.json 快照（只记事实）
+not_do: 不判断、不去重、不阻断；不做增量与版本，每次全量覆盖
+surface: record(nodes) -> dict
+debt: 自带路径常量与写盘，按分工应走 store_domains；registry.build 里仍以副作用方式调用
 """
 from __future__ import annotations
 

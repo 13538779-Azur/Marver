@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""name_mapping.py —— 字段中文名（常量数据层）
+"""
+name_mapping.py —— 字段中文名（常量数据层）
 
-只放数据，不放规则。naming.py 可以读这里，这里不读任何东西。
-一个字段全仓库只有一个中文名：同一字段在不同算子里出现，显示名必须一致；
-语境差异由算子自己的 display_name 承担，不在字段名上分叉。
-查不到就返回 None，由调用方决定退化成原名还是报错。
+role: 字段英文名到中文显示名的唯一常量表（纯数据）
+not_do: 不放规则、不做校验、不读任何模块（naming.py 只能单向读这里）
+surface: FIELDS；label(name)；missing(names)
+debt: 查不到时返回 None 由调用方兜底，缺一套"字段是否有中文名"的完整性校验
 """
 from __future__ import annotations
 

@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """schema_operator.py —— 节点（operators/）契约的规则层
 
+role: 节点（operators/）契约的规则层：一文件一算子、入口 _run、契约挂 CONTRACT
+not_do: 不判 calculators（在 schema_calculator）、不做 IO、不读文件、不执行算子
+surface: check(rel, pairs, func_names, decorators, imports)；check_pairing；check_contract；NODE_REQUIRED
+debt: 与 schema_calculator 两套规则并行，底层字符串/列表校验各写一份
+
 只判定，不做 IO。与 schema_calculator 的分工：
   operator   一文件一算子，契约挂模块级 CONTRACT，入口恒为 _run，slot = 文件名
   calculator 一文件多函数，契约挂函数，slot 必须为空

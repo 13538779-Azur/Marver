@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Infra/contracts/name_mapping.py —— 数据库列名映射字典
-职责：将 MySQL 源表的中文列名，统一映射为标准的英文字段名（用于 Qlib 和 Pandas）。
-规则：任何新加的源表字段，必须在此处登记，否则一律不认。
+db_columns.py —— 数据库中文列名映射
+
+role: 中文列名到标准英文字段名的唯一映射（Qlib / Pandas 同用）
+not_do: 不读库、不改值；translate_df_columns 只替换列名，取数在 core/db
+surface: DB_TO_EN；translate_df_columns(df)
+debt: 新源表字段必须在此登记；未登记的一律不认（无兜底）
 """
 
 # 数据库中文名 -> 标准英文字段名

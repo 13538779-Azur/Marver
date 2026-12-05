@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """naming.py —— 命名规则层（纯函数，不读盘、不判断业务）
 
+role: 命名规则层：判断名字、路径、slot 是否合规（纯函数）
+not_do: 不改名、不做别名映射（ALIASES 在 naming_map）、不读盘、不判业务
+surface: NAME_RE / FUNC_RE / SLOT_RE；TYPES / KEY_SUFFIX / PARAM_SUFFIX / BANNED_SUFFIX
+debt: 头注释仍写 naming.py；七条规则只活在注释里，没有可机读的规则项
+
 规则来源：2026-12-04 定稿
   1 一切 snake_case；文件名即算子名
       calculators 多函数、各自绑契约；operators/analysis/pipeline 文件级契约

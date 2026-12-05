@@ -1,19 +1,10 @@
 # -*- coding: utf-8 -*-
-"""registry.py —— 契约装配器（流程层）
+"""registry.py —— 算法契约装配
 
-链：scan_local（唯一遍历器）→ AST 读事实 → schema_calculator.check（唯一立法）→ 装配
-
-一个函数一份契约，契约绑在函数身上：def X 之后紧跟 X.__contract__ = {...}
-没有集合、没有模块级 __contract__、没有用函数名做键的索引。
-
-  1 挑出 algorithm/ 下的 .py（跳过 _ 开头与 __init__.py）
-  2 AST 读事实：顶层函数名、每个函数自己那份契约、装饰器、import
-  3 交给 schema 判，判过就装配；判不过进 problems，整文件不进树
-  4 派生 type / group / file / is_node（operators/ 下即节点；slot 只是候选位点，可为空）
-  5 配置域（labels）同样进树，记 domain=config、slot 为空，不取契约
-
-判过的函数一律进 nodes：注册了就得进树，不存在"文件在树里、函数不在"。
-不判：hash / drift / status / diff（观察期）
+role: 算法契约装配：扫 algorithm/ 源码，组装 nodes（算子事实）与 problems（契约违规）
+not_do: 不判文件四段（file_check）、不组装树（split_join）、不做 HTTP
+surface: scan(files)；build()；常量与进程内 slot 缓存
+debt: build() 里仍带 recorder.record 副作用与自写 registry.json；slot 缓存要重启后端才刷新
 """
 from __future__ import annotations
 

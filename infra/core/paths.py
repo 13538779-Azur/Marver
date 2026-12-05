@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""core/paths.py —— 路径常量（全项目唯一）"""
+"""core/paths.py —— 路径常量（全项目唯一）
+
+role: 全项目唯一路径常量表：BASE / CORE / DOCS / DATA 及各子目录
+not_do: 不做业务写盘、不做路径解析（仅在 import 时确保 rebuild 目录存在）
+surface: BASE_DIR / CORE_DIR / DOCS_DIR / DATA_DIR；REBUILD_DIR / DATA_RUNS / OUTPUT_DIR；NAMED_RULES_CSV / SNIPPETS_DIR
+debt: import 时 makedirs 是副作用；与 store_domains 的目录常量并存，同一件事两处定义
+"""
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

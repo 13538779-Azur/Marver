@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """core/db.py —— 数据底座（全局唯一读写 MySQL 的地方）
 
+role: 全仓唯一读写 MySQL 的地方：连接、纯 SQL 执行、异常分类
+not_do: 不出现业务表名与读写策略、不转置、不做权限与数据转换、不管 date 格式
+surface: get_conn / get_cursor；query(sql, params, as_df)；execute(sql, params, many)；DBDataError / DBIOError
+debt: query 对二维参数的自动识别只是兼容，批量写必须显式 many=True，全靠人守
+
 职责：
 1. 建立连接、执行纯 SQL（查询、写入、更新）。
 2. 异常分类：数据异常（DBDataError）与读写异常（DBIOError）。

@@ -1,30 +1,19 @@
 # -*- coding: utf-8 -*-
-"""api_assets.py —— 资产域：扫描 / 导出计划 / 架构树 / 节点库
+"""api_assets.py —— 资产域：扫描 / 架构树 / 节点库
 
-  GET  /api/assets/scan        扫描算法资产
-  POST /api/assets/export-plan 导出资产计划
-  GET  /api/assets/architect   架构树数据
-  GET  /api/assets/nodes       可进 DAG 的算子（唯一来源 registry）
+role: 资产域的 HTTP 出口：重扫、读快照、算子清单、导出计划
+not_do: 不遍历磁盘、不解析规则、不组装树（scan_local / schema_* / split_join 各管一段）
+surface: GET /api/assets/scan；GET /api/assets/architect；GET /api/assets/nodes
+debt: nodes 的字段投影应收进 schema_node
 """
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 from infra.contracts.registry import build
 from infra.contracts.schema.schema_param import schema_param
-from infra.support.assets.asset_plan_writer import write_asset_plan
 from infra.support.tools import split_join, store_domains as store
 
 router = APIRouter()
-
-
-class AssetItem(BaseModel):
-    category: str
-    file: str
-    func: str
-
-
-class ExportPlanRequest(BaseModel):
-    items: list[AssetItem]
 
 
 @router.get("/api/assets/scan")
@@ -34,15 +23,6 @@ async def scan_calculator_assets():
         ov = split_join.read_overview(refresh=True)
         snap = split_join.assemble(ov, split_join.run_checks(split_join.classify(ov)))
         return {"status": "success", "snapshot": snap}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-
-@router.post("/api/assets/export-plan")
-async def export_asset_plan(req: ExportPlanRequest):
-    try:
-        items = [i.model_dump() for i in req.items]
-        return {"status": "success", "path": write_asset_plan(items), "count": len(items)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
