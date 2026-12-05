@@ -168,8 +168,11 @@ async def get_assets_nodes():
                     "slot": n["slot"],
                     "path": n["path"],
                     "schema": _param_schema(n["contract"]["params"]),
+                    "schema_aux": _param_schema(n["contract"].get("params_aux") or {}),
                     "emit": n["contract"]["emit"],
-                    "depend_on": n["contract"]["depend_on"],
+                    "emit_aux": n["contract"].get("emit_aux") or [],
+                    "depend_on": n["contract"].get("depend_on") or [],
+                    "reads": n["contract"].get("reads") or [],
                 }
                 for n in nodes
             ],

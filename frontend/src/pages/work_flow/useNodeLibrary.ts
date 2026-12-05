@@ -22,8 +22,11 @@ export type NodeMeta = {
   path?: string;
   file?: string;
   schema: ParamField[];
+  schema_aux: ParamField[];
   emit: string[];
+  emit_aux: string[];
   depend_on: string[];
+  reads: unknown[];
 };
 
 /** contract.params 可能是 {k: {type, default, desc}} 也可能是 {k: 10}，两种都铺平 */
@@ -59,8 +62,11 @@ function normalize(n: any): NodeMeta {
     path,
     file,
     schema: Array.isArray(n.schema) ? n.schema : flattenParams(n.params ?? c.params),
+    schema_aux: Array.isArray(n.schema_aux) ? n.schema_aux : flattenParams(c.params_aux),
     emit: n.emit ?? c.emit ?? [],
+    emit_aux: n.emit_aux ?? c.emit_aux ?? [],
     depend_on: n.depend_on ?? c.depend_on ?? [],
+    reads: n.reads ?? c.reads ?? [],
   };
 }
 

@@ -23,10 +23,40 @@ export function ParamsPane({
 }) {
   const { showToast } = useToast();
   const params = (node?.data?.params || {}) as Record<string, any>;
-  const operator = meta?.file
-    ? String(meta.file).replace(/\.py$/, "")
-    : String(node?.data?.type || "").replace(/^_+/, "");
+  // key 就是 func（带下划线），ops_params 以它作 operator；不能用文件名 stem
+  const operator = String(meta?.key || node?.data?.type || "");
   const slot = meta?.slot || "";
+  const aux = (meta?.schema_aux || []) as ParamField[];
+
+  const renderField = (f: ParamField) => {
+    const raw = params[f.key];
+    const shown = raw ?? f.default ?? "";
+    const isNum = f.type === "number" || typeof f.default === "number";
+    return (
+      <label key={f.key} className="flex flex-col gap-1">
+        <span className="sans-note">{f.key}</span>
+        {isNum ? (
+          <Num
+            value={shown === "" || shown == null ? null : Number(shown)}
+            onChange={(v: any) => onChange(f.key, v)}
+          />
+        ) : (
+          <Txt
+            value={shown == null ? "" : String(shown)}
+            onChange={(v: any) => onChange(f.key, v)}
+          />
+        )}
+        {f.desc && <span className="sans-note">{f.desc}</span>}
+      </label>
+    );
+  };
+
+  const renderGroup = (title: string, list: ParamField[]) => (
+    <div className="flex flex-col gap-2">
+      <div className="sans-note">{title}</div>
+      <div className="flex flex-col gap-3">{list.map(renderField)}</div>
+    </div>
+  );
 
   const handleSave = async () => {
     if (!operator) return;
@@ -65,34 +95,11 @@ export function ParamsPane({
               {meta?.slot && <span className="sans-note">{meta.slot}</span>}
             </div>
 
-            {fields.length === 0 ? (
+            {fields.length === 0 && aux.length === 0 ? (
               <div className="text-xs text-muted-foreground">该节点没有可配参数</div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {fields.map((f) => {
-                  const raw = params[f.key];
-                  const shown = raw ?? f.default ?? "";
-                  const isNum = f.type === "number" || typeof f.default === "number";
-                  return (
-                    <label key={f.key} className="flex flex-col gap-1">
-                      <span className="sans-note">{f.key}</span>
-                      {isNum ? (
-                        <Num
-                          value={shown === "" || shown == null ? null : Number(shown)}
-                          onChange={(v: any) => onChange(f.key, v)}
-                        />
-                      ) : (
-                        <Txt
-                          value={shown == null ? "" : String(shown)}
-                          onChange={(v: any) => onChange(f.key, v)}
-                        />
-                      )}
-                      {f.desc && <span className="sans-note">{f.desc}</span>}
-                    </label>
-                  );
-                })}
-              </div>
-            )}
+            ) : null}
+            {fields.length > 0 ? renderGroup("主参数", fields) : null}
+            {aux.length > 0 ? renderGroup("评估参数", aux) : null}
 
             <button
               onClick={handleSave}
