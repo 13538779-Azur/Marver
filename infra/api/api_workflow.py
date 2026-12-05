@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict
 
-from processing import workflow, read_source, stock_input
+from processing import read_source, workflow
 from infra.support.tools import store_local
 from processing.workflow import REGISTRY, META
 from infra.support.run_id import gen_run_id
@@ -39,13 +39,6 @@ class PlanSaveRequest(BaseModel):
     edges: List[EdgeModel]
     name: str = ""
     description: str = ""
-
-class StockRequest(BaseModel):
-    code: str
-    name: str
-    tag: str = "default"
-    note: str = ""
-
 
 def _last_file(nodes) -> str:
     """默认工单名取最后一步的 .py 文件名。"""
@@ -131,102 +124,3 @@ async def load_plan_api(name: str):
     if not body:
         return {"status": "error", "msg": "工单不存在"}
     return {"status": "success", "data": body}
-
-
-# ═══ 1.5 键值配置（label_params 等非图纸配置） ═══
-class ConfigSaveRequest(BaseModel):
-    payload: Dict[str, Any]
-    description: str = ""
-
-
-@router.get("/api/config/{name}/latest")
-async def get_latest_config(name: str):
-    r = store_local.latest_config(name)
-    return {"status": "success", **r}
-
-
-@router.post("/api/config/{name}")
-async def save_config_api(name: str, req: ConfigSaveRequest):
-    r = store_local.save_config(name, req.payload, req.description)
-    return {"status": "success", **r}
-
-
-# ═══ 3. 股票池 ═══
-class PoolRequest(BaseModel):
-    name: str = "group"
-    codes: List[str] = []
-
-
-@router.post("/api/stock_input/pool")
-async def save_pool_api(payload: PoolRequest):
-    try:
-        return {"status": "success", "data": store_local.save_pool(payload.name, payload.codes)}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-
-@router.get("/api/stock_input/pool")
-async def load_pool_api(name: str = "group"):
-    try:
-        return {"status": "success", "data": store_local.load_pool(name)}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-
-@router.post("/api/stock_input")
-async def add_stock_api(payload: StockRequest):
-    try:
-        return {"status": "success", "data": stock_input.add_stock(
-            payload.code, payload.name, payload.tag, payload.note)}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-
-@router.get("/api/stock_input")
-async def list_stocks_api(tag: str = None):
-    try:
-        return {"status": "success", "data": stock_input.list_stocks(tag)}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-
-
-@router.delete("/api/stock_input/{code}")
-async def remove_stock_api(code: str, tag: str = "default"):
-    try:
-        return {"status": "success", "data": stock_input.remove_stock(code, tag)}
-    except Exception as e:
-        return {"status": "error", "msg": str(e)}
-        
-# ═══ 4. 算子参数 / 阈值（独立版本化） ═══
-
-class OpsParamsSaveRequest(BaseModel):
-    func: str
-    slot: str = ""
-    payload: Dict[str, Any]
-
-
-@router.post("/api/workflow/params")
-async def save_ops_params_api(req: OpsParamsSaveRequest):
-    try:
-        r = store_local.save_ops_params(req.func, req.slot, req.payload)
-        return {"status": "success", **r}
-    except Exception as e:
-        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
-
-
-@router.get("/api/workflow/params/{func}/{slot}")
-async def list_ops_params_api(func: str, slot: str = "empty"):
-    try:
-        actual_slot = "" if slot == "empty" else slot
-        return {"status": "success", "data": store_local.list_ops_params(func, actual_slot)}
-    except Exception as e:
-        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
-
-
-@router.get("/api/workflow/params/{func}/{slot}/{version}")
-async def load_ops_params_api(func: str, slot: str, version: str):
-    try:
-        actual_slot = "" if slot == "empty" else slot
-        return {"status": "success", "data": store_local.load_ops_params(func, actual_slot, version)}
-    except Exception as e:
-        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
