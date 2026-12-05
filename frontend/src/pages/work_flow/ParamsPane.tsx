@@ -93,11 +93,11 @@ export function ParamsPane({
     <Panel 
       placement="side" 
       side="left" 
-      size="sm" 
+      size="pop"
       scrim 
       open={!!node} 
       onScrimClick={onClose}
-      className="flex flex-col w-64"
+      className="flex max-h-full flex-col"
     >
       <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
         <div className="flex items-center gap-2 truncate">

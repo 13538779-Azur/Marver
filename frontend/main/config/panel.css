@@ -10,6 +10,7 @@
   --panel-pad-tight: 0.25rem;
   --panel-w-sm: 13.75rem;
   --panel-w-md: 20rem;
+--panel-w-pop: 20rem;
   --panel-w-lg: 26.25rem;
   --panel-w-rail: 3rem;
   --panel-scrim: hsl(var(--background) / .7);
@@ -33,6 +34,7 @@
 /* 宽（如果外层没有指定宽度，这里提供标准档位） */
 .panel-shell--sm { width: var(--panel-w-sm); }
 .panel-shell--md { width: var(--panel-w-md); }
+.panel-shell--pop { width: var(--panel-w-pop); }
 .panel-shell--lg { width: var(--panel-w-lg); }
 .panel-shell--rail { width: var(--panel-w-rail); }
 

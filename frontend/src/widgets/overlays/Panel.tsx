@@ -11,7 +11,7 @@ export type PanelPlacement = "anchor" | "center" | "side" | "inline" | "floating
 export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   placement?: PanelPlacement;
   side?: "left" | "right";
-  size?: "sm" | "md" | "lg" | "auto";
+  size?: "sm" | "md" | "lg" | "pop" | "auto";
   pad?: "normal" | "tight" | "none";
   collapsed?: boolean;
   scrim?: boolean;
