@@ -23,6 +23,61 @@ def _clock() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+_WHERE_COL = {"code": "pcode"}   # 声明里的 where → 表上真实列名（唯一一处翻译）
+
+
+def _reads_of(fn) -> list:
+    c = getattr(fn, "__contract__", {}) or {}
+    return c.get("reads") or []
+
+
+def _collect_reads(order, registry) -> list[dict]:
+    """整张计划的数据需求：按 (table, cols, where) 去重，保序。"""
+    seen, out = set(), []
+    for f in order:
+        for r in _reads_of(registry.get(f)):
+            if not isinstance(r, dict):
+                raise ValueError(f"❌ {f}: reads 项必须是 dict")
+            table = r.get("table")
+            cols = list(r.get("cols") or [])
+            where = r.get("where") or ""
+            key = (table, tuple(cols), where)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append({"table": table, "cols": cols, "where": where})
+    return out
+
+
+def _fetch_reads(order, registry, context) -> dict:
+    """按 reads 声明读表，键名 <table>.<col>。只支持 where=code 的单行。"""
+    needs = _collect_reads(order, registry)
+    if not needs:
+        return {}
+    from infra.core import db  # 延迟导入：runner 其余部分不碰数据库
+
+    code = context.get("code")
+    got = {}
+    for r in needs:
+        table, cols, where = r["table"], r["cols"], r["where"]
+        col = _WHERE_COL.get(where)
+        if not col:
+            raise ValueError(f"❌ reads 暂时只支持 where=code，收到：{table}.{where}")
+        if code is None:
+            raise ValueError(f"❌ 缺少 code，无法读表 {table}")
+        sql = "SELECT %s FROM `%s` WHERE `%s` = %%s LIMIT 1" % (
+            ", ".join("`%s`" % c for c in cols), table, col)
+        rows = db.query(sql, (code,))
+        if not rows:
+            raise ValueError(f"❌ {table} 没有该票的行：{code}")
+        row = rows[0]
+        for c in cols:
+            if c not in row:
+                raise ValueError(f"❌ {table} 没有列 {c}：{code}")
+            got[f"{table}.{c}"] = row[c]
+    return got
+
+
 def run(plan: dict, registry: dict, initial_context: dict | None = None,
         params_of=None, run_id: str | None = None,
         plan_name: str | None = None, meta: dict | None = None) -> dict:
@@ -56,6 +111,7 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
 
     started_at = _clock()
     context = dict(initial_context or {})
+    context.update(_fetch_reads(order, registry, context))
     trace = []
     failed_at = None
     status = "ok"
@@ -63,6 +119,9 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
     for f in order:
         base = params_of(f) if params_of else {}
         merged = {**base, **(node_params.get(f) or {})}
+        aux_keys = (getattr(registry[f], "__contract__", {}) or {}).get("params_aux") or {}
+        if aux_keys:
+            merged["aux"] = {k: merged[k] for k in aux_keys if k in merged}
         t0 = perf_counter()
         try:
             out = registry[f](context, merged) or {}

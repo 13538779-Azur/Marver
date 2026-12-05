@@ -44,12 +44,26 @@ def load_params(group_name: str) -> dict:
     return out
 
 
-def params_of_func(func: str) -> dict:
-    """按函数名取表参数：组名 = 函数所在文件 stem（去掉 .py）"""
-    from infra.contracts.registry import build
+_SLOT: dict[str, str] = {}
 
-    stem = next((n["file"] for n in build()["nodes"] if n["func"] == func), None)
-    return load_params(stem[:-3]) if stem else {}
+
+def _slot_of(func: str) -> str:
+    """函数名 → 插槽名（契约 slot；为空就用文件名）。只扫一次，注册信息变了重启生效。"""
+    if not _SLOT:
+        from infra.contracts.registry import build
+
+        for n in build()["nodes"]:
+            f = n.get("func") or ""
+            stem = os.path.basename(n.get("file") or "")
+            _SLOT[f] = n.get("slot") or (stem[:-3] if stem.endswith(".py") else stem)
+    return _SLOT.get(func, "")
+
+
+def params_of_func(func: str) -> dict:
+    """按函数名取本地参数（ops_params.jsonl），不读 params 表。"""
+    from infra.support.tools.store_local import load_ops_params
+
+    return (load_ops_params(func, _slot_of(func)) or {}).get("params") or {}
 
 
 def resolve_stock_input(mode: str, codes=None, filepath=None) -> dict:

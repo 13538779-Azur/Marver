@@ -9,7 +9,7 @@
   1 路径：algorithm/<type>/<group>/<file>.py，type ∈ TYPES，各段小写命名
   2 一对一：一个函数一份契约，直接绑在函数上；多一份、少一份都报
   3 字段：必填 display_name/params/emit/depend_on（唯一键名=模块名，由文件名提供）；
-     可选 run_mode/slot/calls/emit_aux/params_aux；status/guard/rules 已弃用，写了不报错；
+     可选 run_mode/slot/calls/emit_aux/params_aux/reads；status/guard/rules 已弃用，写了不报错；
      通用件（既无 emit 也无 depend_on）只登记事实，不参与必填校验
   4 取值：slot 正则或空串、params 字典、emit 非空字符串列表、其余列表不重复
   5 隔离：函数上禁止装饰器；文件里禁止 import 装配器（契约写在函数自己的 __contract__ 上）
@@ -25,7 +25,7 @@ CONFIG_TYPES = ("labels", "pipeline")
 NODE_TYPE = "operators"
 
 REQUIRED_KEYS = ("display_name", "params", "emit", "depend_on")
-OPTIONAL_KEYS = ("run_mode", "slot", "calls", "emit_aux", "params_aux")
+OPTIONAL_KEYS = ("run_mode", "slot", "calls", "emit_aux", "params_aux", "reads")
 LEGACY_KEYS = ("status", "guard", "rules")          # 已弃用，写了不报错
 CONTRACT_KEYS = REQUIRED_KEYS + OPTIONAL_KEYS       # 兼容旧引用
 
@@ -99,6 +99,30 @@ def _str_list(func: str, key: str, value) -> list[str]:
     return []
 
 
+READS_KEYS = ("table", "cols", "where")
+
+
+def _check_reads(func: str, reads) -> list[str]:
+    """reads：声明要读的表，[{table, cols, where}]；where 写 context 键名。"""
+    if not isinstance(reads, list):
+        return [f"{func}: reads 必须是列表"]
+    p: list[str] = []
+    for i, r in enumerate(reads):
+        if not isinstance(r, dict):
+            p.append(f"{func}: reads[{i}] 必须是 dict")
+            continue
+        for k in sorted(set(r) - set(READS_KEYS)):
+            p.append(f"{func}: reads[{i}] 越界字段 {k}")
+        if not isinstance(r.get("table"), str) or not r.get("table"):
+            p.append(f"{func}: reads[{i}].table 必须是非空字符串")
+        cols = r.get("cols")
+        if not isinstance(cols, list) or not cols or not all(isinstance(c, str) and c for c in cols):
+            p.append(f"{func}: reads[{i}].cols 必须是非空字符串列表")
+        if not isinstance(r.get("where"), str) or not r.get("where"):
+            p.append(f"{func}: reads[{i}].where 必须是非空字符串")
+    return p
+
+
 def check_contract(func: str, contract) -> list[str]:
     if not isinstance(contract, dict):
         return [f"{func}: 契约不是 dict"]
@@ -139,6 +163,9 @@ def check_contract(func: str, contract) -> list[str]:
     params_aux = contract.get("params_aux")
     if params_aux is not None and not isinstance(params_aux, dict):
         p.append(f"{func}: params_aux 必须是 dict")
+
+    if "reads" in contract:
+        p += _check_reads(func, contract["reads"])
 
     # emit 写全且不允许为空——不产列的工具也要给它产出的那个值起名
     emit = contract["emit"]
