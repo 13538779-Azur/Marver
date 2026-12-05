@@ -25,7 +25,7 @@ export function NodePicker({
         <span className="item-title">可选节点</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-md flex flex-col gap-text">
+      <div className="flex-1 overflow-y-auto p-micro flex flex-col gap-text">
         {loading && <div className="sans-note">加载中…</div>}
         {error && <div className="sans-note text-destructive">{error}</div>}
         {!loading && !error && nodes.length === 0 && <div className="sans-note">没有可选节点</div>}
