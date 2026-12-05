@@ -101,24 +101,7 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
     edges = plan.get("edges") or []
     if not order:
         raise ValueError("❌ plan 为空：order 没有节点")
-
-    pos = {f: i for i, f in enumerate(order)}
-    for e in edges:
-        s, t = e.get("source"), e.get("target")
-        if s not in pos or t not in pos:
-            raise ValueError(f"❌ 边 {s} → {t} 的节点不在 order 内")
-        if pos[s] >= pos[t]:
-            raise ValueError(f"❌ 边 {s} → {t} 逆序：拓扑序不合法或成环")
-
-    owner = {}
-    for f in order:
-        fn = registry.get(f)
-        if fn is None:
-            raise ValueError(f"❌ 未注册的函数: {f}")
-        for col in _contract_of(fn).get("emit", []):
-            if col in owner and owner[col] != f:
-                raise ValueError(f"❌ emit 冲突: {col} 同时由 {owner[col]} 与 {f} 产出")
-            owner[col] = f
+    # 计划级校验只有一个实现处：processing.plan_check.check_order（在 run_dag 里已判）
 
     started_at = _clock()
     context = dict(initial_context or {})
