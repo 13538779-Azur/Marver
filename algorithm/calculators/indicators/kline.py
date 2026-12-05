@@ -22,8 +22,6 @@ def _gap(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _gap.__contract__ = {
     "display_name": "跳空",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["gap"],
     "depend_on": [],
@@ -46,8 +44,6 @@ def _upper_shadow(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _upper_shadow.__contract__ = {
     "display_name": "上影线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["upper_shadow"],
     "depend_on": [],
@@ -70,8 +66,6 @@ def _upper_shadow_ratio(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFra
 _upper_shadow_ratio.__contract__ = {
     "display_name": "上影线占振幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["upper_shadow_ratio"],
     "depend_on": ["_upper_shadow", "_amplitude"],
@@ -94,8 +88,6 @@ def _lower_shadow(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _lower_shadow.__contract__ = {
     "display_name": "下影线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["lower_shadow"],
     "depend_on": [],
@@ -118,8 +110,6 @@ def _lower_shadow_ratio(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFra
 _lower_shadow_ratio.__contract__ = {
     "display_name": "下影线占振幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["lower_shadow_ratio"],
     "depend_on": ["_lower_shadow", "_amplitude"],
@@ -142,8 +132,6 @@ def _body_change(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _body_change.__contract__ = {
     "display_name": "实体涨跌",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["body_change"],
     "depend_on": [],
@@ -166,8 +154,6 @@ def _body_change_ratio(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFram
 _body_change_ratio.__contract__ = {
     "display_name": "实体占振幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["body_change_ratio"],
     "depend_on": ["_body_change", "_amplitude"],
@@ -189,8 +175,6 @@ def _high_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _high_pct.__contract__ = {
     "display_name": "最高涨幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["high_pct"],
     "depend_on": [],
@@ -212,8 +196,6 @@ def _low_pct(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _low_pct.__contract__ = {
     "display_name": "最低跌幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["low_pct"],
     "depend_on": [],

@@ -16,8 +16,6 @@ def _template_helper(df: pd.DataFrame, n: int = 5) -> pd.DataFrame:
 _template_helper.__contract__ = {
     "display_name": "模板工具",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {"n": "窗口长度，默认 5"},
     "emit": ["helper_value"],
     "depend_on": [],

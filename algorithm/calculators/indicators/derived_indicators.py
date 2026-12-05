@@ -22,8 +22,6 @@ def _cum_return(df: pd.DataFrame, start_idx, end_idx) -> float:
 _cum_return.__contract__ = {
     "display_name": "区间累计收益",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {"start_idx": "区间起点", "end_idx": "区间终点"},
     "emit": ["cum_return"],
     "depend_on": [],
@@ -41,8 +39,6 @@ def _run_days(df: pd.DataFrame, start_idx, end_idx) -> int:
 _run_days.__contract__ = {
     "display_name": "区间运行天数",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {"start_idx": "区间起点", "end_idx": "区间终点"},
     "emit": ["run_days"],
     "depend_on": [],
@@ -68,8 +64,6 @@ def _avg_daily_return(df: pd.DataFrame, start_idx, end_idx) -> float:
 _avg_daily_return.__contract__ = {
     "display_name": "区间日均收益",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {"start_idx": "区间起点", "end_idx": "区间终点"},
     "emit": ["avg_daily_return"],
     "depend_on": ["_run_days", "_cum_return"],

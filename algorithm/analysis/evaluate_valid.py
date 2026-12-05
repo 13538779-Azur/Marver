@@ -74,8 +74,6 @@ def _evaluate_valid_distribution(values, thresholds: dict) -> list:
 _evaluate_valid_distribution.__contract__ = {
     "display_name": "区间分布",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {"values": "待统计的序列", "thresholds": "四个阈值"},
     "emit": ["bins"],
     "depend_on": [],

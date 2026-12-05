@@ -10,8 +10,6 @@ def _bin_range(value, bin_size):
 _bin_range.__contract__ = {
     "display_name": "分档区间",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {},
     "emit": ["bin_start", "bin_end"],
     "depend_on": [],

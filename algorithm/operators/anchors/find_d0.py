@@ -26,8 +26,8 @@ def _run(context, params):
 
     df = df.reset_index(drop=True)
 
-    prior_days = int(params.get("prior_days", 120))
-    skip_days = int(params.get("skip_days", 60))
+    prior_days = int(params["prior_days"])
+    skip_days = int(params["skip_days"])
     aux = params.get("aux") or {}
     bin_size_days = aux.get("bin_size_days")
 
@@ -75,6 +75,7 @@ CONTRACT = {
     },
     "emit": ["d0_idx", "d0_date", "d0_close", "d0_ma60", "d0_end_count"],
     "emit_aux": ["d0_stats"],
+    "reads": [],
     "depend_on": [],
     "calls": ["bin_range"],
 }

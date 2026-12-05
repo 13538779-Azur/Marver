@@ -16,8 +16,6 @@
 CONTRACT = {
     "display_name": "模板节点",
     "slot": "_template_operator",
-    "status": "draft",
-    "guard": "raise",
     "params": {
         "window": {"type": "number", "default": 5, "desc": "滚动窗口根数"},
     },
@@ -39,7 +37,7 @@ def _run(context, params):
     if df is None or df.empty:
         return {}
 
-    window = int(params.get("window", 5))
+    window = int(params["window"])
     aux = params.get("aux") or {}
     bin_size = aux.get("bin_size")
 

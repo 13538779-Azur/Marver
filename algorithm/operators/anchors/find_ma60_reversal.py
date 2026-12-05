@@ -168,10 +168,9 @@ def _run(context, params):
 CONTRACT = {
     "display_name": "ma60 分段拐点",
     "slot": "find_ma60_reversal",
-    "status": "draft",
-    "guard": "empty",
-    "params": {"step": "采样步长（默认 5 根）"},
+    "params": {"step": {"type": "number", "default": 5, "desc": "采样步长（根）"}},
     "emit": ["ma60_pivots", "ma60_segments", "ma60_d0_stage", "ma60_prev_stage"],
+    "reads": [],
     "depend_on": [],
     "rules": [
         "每 step 根取一个差分；连续同号合并为一段",

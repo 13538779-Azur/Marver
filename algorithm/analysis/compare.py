@@ -80,8 +80,6 @@ def _compare(a, b):
 _compare.__contract__ = {
     "display_name": "产物对比",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {},
     "emit": ["same", "only_a", "only_b", "scalar_diff", "seq_diff"],
     "depend_on": [],

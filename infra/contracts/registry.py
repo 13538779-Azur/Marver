@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """registry.py —— 契约装配器（流程层）
 
-链：scan_local（唯一遍历器）→ AST 读事实 → schema_algorithm.check（唯一立法）→ 装配
+链：scan_local（唯一遍历器）→ AST 读事实 → schema_calculator.check（唯一立法）→ 装配
 
 一个函数一份契约，契约绑在函数身上：def X 之后紧跟 X.__contract__ = {...}
 没有集合、没有模块级 __contract__、没有用函数名做键的索引。
@@ -23,7 +23,7 @@ import os
 from pathlib import Path
 
 from infra.support.tools.scan_local import scan_local
-from infra.contracts.schema.schema_algorithm import check, CONFIG_TYPES, NODE_TYPE
+from infra.contracts.schema.schema_calculator import check, CONFIG_TYPES, NODE_TYPE
 from infra.contracts import recorder
 
 ROOT = Path(__file__).resolve().parents[2]

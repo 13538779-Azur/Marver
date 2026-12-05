@@ -49,8 +49,6 @@ def _classify_wave(df, d0_pos: int, t_pos: int, daily_avg: float, mdd_1lang: flo
 _classify_wave.__contract__ = {
     "display_name": "浪型判定",
     "slot": "",
-    "status": "draft",
-    "guard": "empty",
     "params": {
         "daily_avg": {"type": "number", "default": None, "desc": "强涨日均阈值（%）"},
         "mdd_1lang": {"type": "number", "default": -10.0, "desc": "1 浪回撤阈值（%）"},

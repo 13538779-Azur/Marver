@@ -11,7 +11,7 @@ def _run(context, params):
     d0_idx = context.get("d0_idx")
 
     # 窗口期，默认60
-    lookback_days = params.get("lookback_days", 60)
+    lookback_days = int(params["lookback_days"])
 
     if df is None or df.empty or d0_idx is None or d0_idx < lookback_days:
         return {"main_class": "unknown", "reason": "D0之前数据不足"}
@@ -90,10 +90,9 @@ def _run(context, params):
 CONTRACT = {
     "display_name": "寻找 D1 锚点",
     "slot": "find_d1",
-    "status": "draft",
-    "guard": "empty",
-    "params": {"lookback_days": "回溯窗口天数（默认 60）"},
+    "params": {"lookback_days": {"type": "number", "default": 60, "desc": "回溯窗口天数"}},
     "emit": ["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain"],
+    "reads": [],
     "depend_on": ["_cum_return"],
     "rules": [
         "A = d0 前 lookback_days 处的 ma60，C = d0 处的 ma60",

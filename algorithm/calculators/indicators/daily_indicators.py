@@ -26,8 +26,6 @@ def _turnover_ratio(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _turnover_ratio.__contract__ = {
     "display_name": "换手率",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["turnover_ratio"],
     "depend_on": [],
@@ -48,8 +46,6 @@ def _typical_price(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _typical_price.__contract__ = {
     "display_name": "典型价格",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["typical_price"],
     "depend_on": [],
@@ -71,8 +67,6 @@ def _daily_return(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _daily_return.__contract__ = {
     "display_name": "日涨跌幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["daily_return"],
     "depend_on": [],
@@ -94,8 +88,6 @@ def _amplitude(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _amplitude.__contract__ = {
     "display_name": "振幅",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["amplitude"],
     "depend_on": [],
@@ -119,8 +111,6 @@ def _ma(df: pd.DataFrame, n: int, overwrite: bool = False) -> pd.DataFrame:
 _ma.__contract__ = {
     "display_name": "价格均线（参数载体）",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"n": "窗口长度", "overwrite": "是否覆盖已有列"},
     "emit": ["ma"],
     "depend_on": [],
@@ -136,8 +126,6 @@ def _ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _ma5.__contract__ = {
     "display_name": "5日均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["ma5"],
     "depend_on": ["_ma"],
@@ -153,8 +141,6 @@ def _ma10(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _ma10.__contract__ = {
     "display_name": "10日均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["ma10"],
     "depend_on": ["_ma"],
@@ -170,8 +156,6 @@ def _ma20(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _ma20.__contract__ = {
     "display_name": "20日均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["ma20"],
     "depend_on": ["_ma"],
@@ -187,8 +171,6 @@ def _ma40(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _ma40.__contract__ = {
     "display_name": "40日均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["ma40"],
     "depend_on": ["_ma"],
@@ -204,8 +186,6 @@ def _ma60(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _ma60.__contract__ = {
     "display_name": "60日均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["ma60"],
     "depend_on": ["_ma"],
@@ -229,8 +209,6 @@ def _turnover_ma(df: pd.DataFrame, n: int, overwrite: bool = False) -> pd.DataFr
 _turnover_ma.__contract__ = {
     "display_name": "换手率均线（参数载体）",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"n": "窗口长度", "overwrite": "是否覆盖已有列"},
     "emit": ["turnover_ma"],
     "depend_on": ["_turnover_ratio"],
@@ -246,8 +224,6 @@ def _turnover_ma3(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _turnover_ma3.__contract__ = {
     "display_name": "3日换手率均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["turnover_ma3"],
     "depend_on": ["_turnover_ma"],
@@ -263,8 +239,6 @@ def _turnover_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _turnover_ma5.__contract__ = {
     "display_name": "5日换手率均线",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["turnover_ma5"],
     "depend_on": ["_turnover_ma"],
@@ -285,8 +259,6 @@ def _turnover_vs_dod(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _turnover_vs_dod.__contract__ = {
     "display_name": "换手率环比",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["turnover_vs_dod"],
     "depend_on": ["_turnover_ratio"],
@@ -304,8 +276,6 @@ def _turnover_vs_ma5(df: pd.DataFrame, overwrite: bool = False) -> pd.DataFrame:
 _turnover_vs_ma5.__contract__ = {
     "display_name": "换手率对5日均量",
     "slot": "",
-    "status": "draft",
-    "guard": "raise",
     "params": {"overwrite": "是否覆盖已有列"},
     "emit": ["turnover_vs_ma5"],
     "depend_on": ["_turnover_ratio", "_turnover_ma5"],
