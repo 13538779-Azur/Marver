@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/components/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
-import type { AssetRebuildSummary, AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
+import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
 import type { AssetRebuildViewData } from "@/hooks/useCurrentTask";
 
 // 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
@@ -180,24 +180,16 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
 }
 
 export function ArchitectTree({
-  treeData, summary, taskData, onAction, getMenuOptions,
+  treeData, taskData, onAction, getMenuOptions,
 }: {
   treeData: AssetRebuildTreeNodeData | null;
-  summary?: AssetRebuildSummary | null;
   taskData: AssetRebuildViewData;
   onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
   return (
     <div className="space-y-4">
-      {summary && (
-        <div className="flex items-center gap-4 text-xs text-fg-3">
-          <span>文件 {summary.files}</span>
-          <span>函数 {summary.functions}</span>
-          <span className={summary.errors > 0 ? "text-warning" : ""}>问题 {summary.errors}</span>
-        </div>
-      )}
-      {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
+            {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
       {treeData && (
         <div className="border border-border rounded-lg bg-card p-4 overflow-x-auto relative">
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border z-0 pointer-events-none" />
