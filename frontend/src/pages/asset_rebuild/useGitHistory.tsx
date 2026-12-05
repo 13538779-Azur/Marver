@@ -24,11 +24,12 @@ export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
   }
 
   return (
-    <MultiLineTextArea>
+    <MultiLineTextArea guide={false}>
       {data.map((item) => {
         const hasFiles = !!(item.files && item.files.length > 0);
         return (
           <MultiLineText
+            guide={false}
             key={item.hash}
             primary={
               <>
@@ -36,13 +37,7 @@ export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
                 <code className="mono-faint">{item.time}</code>
               </>
             }
-            summary={
-              <code className="mono-main">
-                {item.stats.files_changed} files changed,{" "}
-                {item.stats.insertions} insertions(+),{" "}
-                {item.stats.deletions} deletions(-)
-              </code>
-            }
+            summary={<span className="sans-main">{item.message}</span>}
             detail={
               hasFiles ? (
                 <div>
@@ -51,10 +46,7 @@ export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
                       key={idx}
                       className="relative flex items-stretch w-full hover:bg-foreground/5 rounded transition-colors min-h-xs"
                     >
-                      <div className="relative shrink-0 w-[40px]">
-                        <div className="absolute top-0 bottom-0 w-px bg-border/60 left-[30px]" />
-                      </div>
-                      <div className="flex items-center px-2 text-sm font-mono text-muted-foreground truncate">
+                      <div className="flex items-center pl-lg pr-lg text-xs font-mono text-fg-3 truncate">
                         {file}
                       </div>
                     </div>

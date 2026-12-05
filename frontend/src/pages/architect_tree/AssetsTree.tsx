@@ -7,6 +7,7 @@ import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
 import { useFrontendProblem } from "@/pages/architect_tree/useFrontendProblem";
 import { useGitLogs } from "@/pages/asset_rebuild/useGitLogs";
+import { useGitHistory } from "@/pages/asset_rebuild/useGitHistory";
 import { useTaskBoard } from "@/pages/asset_rebuild/useTaskBoard";
 import { useCurrentTask } from "@/hooks/useCurrentTask";
 
@@ -15,6 +16,7 @@ export function AssetsTree() {
   const { loading: loadingProblem, fetchProblem } = useFrontendProblem();
   const { gitLogsData, loadingGitLogs, fetchGitLogs } = useGitLogs();
   const [gitOpen, setGitOpen] = useState(false);
+  const gitHistory = useGitHistory(gitLogsData);
   const taskBoard = useTaskBoard();
   const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
 
@@ -67,16 +69,8 @@ export function AssetsTree() {
 
       {gitOpen && (
         <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setGitOpen(false)} className="max-h-[70vh] overflow-auto">
-          {loadingGitLogs && <div className="sans-note text-fg-3 p-2">读取中…</div>}
-          {!loadingGitLogs && gitLogsData.length === 0 && <div className="sans-note text-fg-3 p-2">暂无提交记录</div>}
-          {!loadingGitLogs && gitLogsData.map((g) => (
-            <div key={g.hash} className="flex items-baseline gap-3 px-2 py-1">
-              <span className="mono-faint shrink-0">{g.hash.slice(0, 7)}</span>
-              <span className="mono-faint shrink-0">{g.time}</span>
-              <span className="sans-note truncate">{g.message}</span>
-              <span className="mono-faint ml-auto shrink-0">+{g.stats.insertions} −{g.stats.deletions}</span>
-            </div>
-          ))}
+          <div className="subtitle px-3 pt-text pb-text border-b border-border">Git历史</div>
+          {loadingGitLogs ? <div className="sans-note text-fg-3 p-2">读取中…</div> : gitHistory}
         </Panel>
       )}
 

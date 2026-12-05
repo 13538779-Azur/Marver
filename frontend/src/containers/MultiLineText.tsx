@@ -17,17 +17,20 @@ type Props = {
   primary: React.ReactNode;
   summary?: React.ReactNode;
   detail?: React.ReactNode;
+  guide?: boolean;
 };
 
-export function MultiLineText({ primary, summary, detail }: Props) {
+export function MultiLineText({ primary, summary, detail, guide = true }: Props) {
   const [open, setOpen] = useState(false);
   const hasSummary = summary !== undefined && summary !== null;
   const hasDetail = hasSummary && detail !== undefined && detail !== null;
 
   return (
     <div className="w-full mb-md relative">
-      {/* 左侧贯穿引导主线 */}
-      <div className="absolute left-0 top-0 bottom-0 w-guide bg-border/50 rounded-full z-0 pointer-events-none -translate-x-1/2" />
+      {/* 左侧贯穿引导主线（guide=false 时不画） */}
+      {guide && (
+        <div className="absolute left-0 top-0 bottom-0 w-guide bg-border/50 rounded-full z-0 pointer-events-none -translate-x-1/2" />
+      )}
 
       <div className="pl-block relative z-10">
         {/* 第1行：主行 */}
@@ -38,7 +41,7 @@ export function MultiLineText({ primary, summary, detail }: Props) {
         {/* 第2行：摘要 + 箭头（可选） */}
         {hasSummary && (
           <div
-            className={`flex items-start gap-micro pl-lg mt-micro ${
+            className={`flex items-start gap-micro pl-micro mt-micro ${
               hasDetail ? "cur-pointer hover-text transition-colors" : ""
             }`}
             onClick={() => hasDetail && setOpen(!open)}
