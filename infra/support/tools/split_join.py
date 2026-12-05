@@ -8,7 +8,7 @@ debt: B 路（文件级四段）尚未接入，dispatch 返回空 problems；A �
 """
 from __future__ import annotations
 
-from infra.contracts import registry
+from infra.contracts import file_check, registry
 from infra.support.tools import store_domains as store
 from infra.support.tools.scan_local import scan_local
 
@@ -65,16 +65,30 @@ def _frontend_problems() -> list:
 def run_checks(routes: dict) -> dict:
     """contract 走 registry；frontend 读快照；file 待接。"""
     nodes, problems = registry.scan(routes.get("contract") or [])
+    fc = file_check.check(routes.get("file") or [])
     return {
         "nodes": nodes,
         "problems": problems,
         "frontend": _frontend_problems(),
-        "file": [],
+        "file": fc.get("problems") or [],
+        "docs": fc.get("docs") or {},
     }
 
 
-def _collect(problems: list, frontend: list) -> dict:
-    """两源问题合成 {path: [{line,code,level,msg}]}。"""
+ORDER = {"ok": 0, "warn": 1, "fail": 2}
+
+
+def _status(items) -> str:
+    levels = {x.get("level") for x in (items or [])}
+    if "error" in levels:
+        return "fail"
+    if "warn" in levels:
+        return "warn"
+    return "ok"
+
+
+def _collect(problems: list, frontend: list, file_problems: list) -> dict:
+    """三源问题合成 {path: [{line,code,level,msg}]}。"""
     per: dict = {}
     for p in problems:
         path, sep, msg = str(p).partition(": ")
@@ -83,6 +97,8 @@ def _collect(problems: list, frontend: list) -> dict:
         else:
             per.setdefault("", []).append({"line": 0, "code": "", "level": "error", "msg": str(p)})
     for x in frontend:
+        per.setdefault(x.get("path") or "", []).append(x)
+    for x in file_problems:
         per.setdefault(x.get("path") or "", []).append(x)
     return per
 
@@ -93,7 +109,9 @@ def assemble(overview: dict, result: dict) -> dict:
     nodes = result.get("nodes") or []
     problems = result.get("problems") or []
     frontend = result.get("frontend") or []
-    per = _collect(problems, frontend)
+    file_problems = result.get("file") or []
+    docs = result.get("docs") or {}
+    per = _collect(problems, frontend, file_problems)
 
     index = {}
 
@@ -125,16 +143,26 @@ def assemble(overview: dict, result: dict) -> dict:
         if fnode is None:
             continue
         fnode["problems"] = items
-        fnode["status"] = "fail"
+        fnode["status"] = _status(items)
+
+    for path, four in docs.items():
+        fnode = index.get(path)
+        if fnode is None:
+            continue
+        for k in ("role", "not_do", "surface", "debt"):
+            if four.get(k):
+                fnode[k] = four[k]
 
     def paint(node):
         for c in node.get("children") or []:
             paint(c)
         if node.get("type") == "function":
             node.setdefault("status", "ok")
-        elif node.get("type") == "file" and node.get("status") != "fail":
-            bad = any(c.get("status") == "fail" for c in node.get("children") or [])
-            node["status"] = "fail" if bad else "ok"
+        elif node.get("type") == "file":
+            worst = ORDER.get(node.get("status") or "ok", 0)
+            for c in node.get("children") or []:
+                worst = max(worst, ORDER.get(c.get("status") or "ok", 0))
+            node["status"] = ["ok", "warn", "fail"][worst]
 
     paint(tree)
 
@@ -144,7 +172,7 @@ def assemble(overview: dict, result: dict) -> dict:
         "summary": {
             "files": files,
             "functions": len(nodes),
-            "errors": len(problems) + len(frontend),
+            "errors": len(problems) + len(frontend) + len(file_problems),
         },
         "tree": tree,
     }
