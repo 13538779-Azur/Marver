@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
-import { SetAs, SetAsOption } from "@/widgets";
+import { SetAs, SetAsOption, Textarea } from "@/widgets";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
 import "../../../main/config/markdown.css"
 
@@ -19,7 +19,6 @@ interface MarkdownTextProps {
   contextMenuOptions?: (node: MarkdownNode) => SetAsOption[];
   onContextMenuSelect?: (action: string, node: MarkdownNode) => void;
   renderRight?: (node: MarkdownNode) => ReactNode;
-  textareaRef?: React.RefObject<HTMLTextAreaElement>;
 }
 
 export function MarkdownText({
@@ -34,8 +33,7 @@ export function MarkdownText({
   onToggleExpand,
   contextMenuOptions,
   onContextMenuSelect,
-  renderRight,
-  textareaRef
+  renderRight
 }: MarkdownTextProps) {
 
   const renderNodeItem = (node: MarkdownNode) => {
@@ -49,12 +47,12 @@ export function MarkdownText({
 
     // 文字区域（高亮只包裹这里）
     const textContent = (
-      <div className="flex items-center px-2 pr-8 cur-text w-full h-full md-row" onClick={onEnterEditMode}>
+      <div className="flex items-center px-text pr-2xl cur-text w-full h-full md-row" onClick={onEnterEditMode}>
         {node.level === 0 ? (
            <span className="subtitle truncate">{node.text}</span>
         ) : (
           <>
-            {node.prefix && <span className="mono-faint mr-2 shrink-0">{node.prefix}</span>}
+            {node.prefix && <span className="mono-faint mr-text shrink-0">{node.prefix}</span>}
             <span className="mono-main truncate">{node.text}</span>
           </>
         )}
@@ -121,30 +119,29 @@ export function MarkdownText({
   const renderEditArea = () => {
     return (
       <div className="relative w-full">
-        <textarea
-          ref={textareaRef}
+        <Textarea
           autoFocus
           value={draftText}
-          onChange={(e) => onDraftTextChange(e.target.value)}
+          onChange={onDraftTextChange}
           onBlur={onBlur}
           spellCheck={false}
-          className="md-area area area-region area-box mono-main w-full p-4 minh-md-editor"
+          className="md-area mono-main w-full p-block minh-md-editor"
         />
       </div>
     );
   };
 
   return (
-    <div className="relative py-2">
+    <div className="relative py-text">
       {isEditing ? (
         renderEditArea()
       ) : (
         <div className="relative min-h-2xl cur-text" onClick={onEnterEditMode}>
           {/* 最外层贯穿的大竖线，已经去掉了 top/bottom 限制，直接用 full 撑开 */}
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
-          <div className="pl-4 relative z-10">
+          <div className="pl-block relative z-10">
             {treeData.length === 0 ? (
-              <div className="text-sm text-fg-3 py-8">点击此处开始输入...</div>
+              <div className="text-sm text-fg-3 py-2xl">点击此处开始输入...</div>
             ) : (
               treeData.map(renderNodeItem)
             )}
