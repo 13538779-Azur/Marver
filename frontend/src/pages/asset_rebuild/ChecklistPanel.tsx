@@ -12,7 +12,7 @@ interface ChecklistPanelProps {
 function ChecklistRow({ item, checkedMap, toggle, depth = 0 }: ChecklistPanelProps) {
   const hasChild = item.children && item.children.length > 0;
   return (
-    <div className={`flex flex-col ${depth > 0 ? "pl-6" : ""}`}>
+    <div className={`flex flex-col ${depth > 0 ? "pl-lg" : ""}`}>
       <div className="flex items-center gap-2 py-1">
         <Checkbox
           picked={!!checkedMap[item.id]}
@@ -39,7 +39,7 @@ export function ChecklistPanel() {
       {root.map((item) => (
         <ChecklistRow key={item.id} item={item} checkedMap={checkedMap} toggle={toggle} />
       ))}
-      <div className="mt-4 p-2 faint border rounded">
+      <div className="mt-block p-text faint border rounded-sm">
         <div className="font-bold">📌 全局约束备忘</div>
         <div>1. 源数据链路不动，作为比对基线</div>
         <div>2. 产出物：本地为唯一事实，稳定后投影入库</div>
