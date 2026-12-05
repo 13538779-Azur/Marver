@@ -92,7 +92,7 @@ export function ParamsPane({
     // 👈 恢复标准弹出模式：side 右侧弹出，带遮罩，默认宽度
     <Panel 
       placement="side" 
-      side="right" 
+      side="left" 
       size="sm" 
       scrim 
       open={!!node} 

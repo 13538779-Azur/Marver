@@ -122,13 +122,22 @@ function WorkflowEditor() {
       {/* 核心布局区：增加 overflow-hidden 防止撑开页面，min-h-0 确保 flex-1 子元素能正确收缩 */}
       <div className="flex flex-1 min-h-0 gap-md w-full">
         {/* 左侧：定宽包裹，防止 Panel inline 撑满 */}
-        <div className="w-panel shrink-0 h-full min-h-0 flex flex-col">
+        <div className="relative w-panel shrink-0 h-full min-h-0 flex flex-col">
           <NodePicker
             nodes={lib.nodes}
             loading={lib.loading}
             error={lib.error}
             onAdd={handleAdd}
             inCanvas={k => graph.nodes.some(n => n.id === k)}
+          />
+          <ParamsPane
+            node={graph.selected}
+            meta={graph.selected ? lib.byKey(graph.selected.data.type) : undefined}
+            fields={graph.selected ? lib.schemaOf(graph.selected.data.type) : []}
+            onChange={(k: string, v: any) => {
+              if (graph.selected) graph.setParam(graph.selected.id, k, v);
+            }}
+            onClose={() => graph.select(null)}
           />
         </div>
 
@@ -151,15 +160,6 @@ function WorkflowEditor() {
             onNodeRemove={graph.removeNode}
           />
           
-          <ParamsPane
-            node={graph.selected}
-            meta={graph.selected ? lib.byKey(graph.selected.data.type) : undefined}
-            fields={graph.selected ? lib.schemaOf(graph.selected.data.type) : []}
-            onChange={(k: string, v: any) => {
-              if (graph.selected) graph.setParam(graph.selected.id, k, v);
-            }}
-            onClose={() => graph.select(null)}
-          />
         </div>
       </div>
       
