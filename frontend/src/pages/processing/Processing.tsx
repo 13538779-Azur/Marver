@@ -9,6 +9,7 @@ import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";
 import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 import { listNodes } from "@/services/serviceWorkFlow";
+import type { ColDef, StepDefs } from "./RunTables";
 
 export function Processing() {
   const [workPlan, setWorkPlan] = useState("");
@@ -21,23 +22,22 @@ export function Processing() {
 
   const universe = mode;
 
-  // 列中文名：slot → {key: label}
-  const [labelMap, setLabelMap] = useState<Record<string, Record<string, string>>>({});
+  // 列定义：slot → 主列 / 辅助列（中文名 + key）
+  const [stepDefs, setStepDefs] = useState<StepDefs>({});
   useEffect(() => {
+    const pick = (v: any): ColDef[] =>
+      (v || []).map((it: any) =>
+        typeof it === "string" ? { key: it, label: it } : { key: it.key, label: it.label || it.key });
     listNodes()
       .then(rows => {
-        const m: Record<string, Record<string, string>> = {};
+        const m: StepDefs = {};
         for (const n of rows) {
-          const c = n.contract || {};
+          const c = n.contract || n;
           const slot = n.slot ?? c.slot ?? "";
-          const cols = c.emit ?? n.emit ?? [];
-          const kv: Record<string, string> = {};
-          for (const it of cols) {
-            if (it && typeof it === "object" && it.key) kv[it.key] = it.label || it.key;
-          }
-          if (slot) m[slot] = kv;
+          if (!slot) continue;
+          m[slot] = { emit: pick(c.emit ?? n.emit), emit_aux: pick(c.emit_aux ?? n.emit_aux) };
         }
-        setLabelMap(m);
+        setStepDefs(m);
       })
       .catch(() => {});
   }, []);
@@ -46,7 +46,7 @@ export function Processing() {
   const traceNode = useRunTrace(trace, {
     code: meta?.codes?.[0],
     runs: (meta as any)?.traces,
-    labels: labelMap,
+    defs: stepDefs,
     multi: universe !== "single",
   });
 

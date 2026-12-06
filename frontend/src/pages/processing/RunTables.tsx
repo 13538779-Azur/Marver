@@ -1,10 +1,8 @@
 /**
  * RunTables.tsx —— 运行结果的宽表视图（每步一张表，纵向堆叠）
  *
- * 数据形态是一张宽表，显示时按步截断：每张表的列 = 该步 emit 的字段，
- * 行 = 股票（第一列固定代码）。辅助输出每步一块，始终渲染，为空显示「无」。
- *
- * 只做呈现：字体/间距一律走语义令牌，不写原生字号与字色；列宽等分。
+ * 列一律按契约分：主表只放 emit 主列，统计/辅助一律进辅助输出区。
+ * 列宽统一栅格：代码列固定 120px，其后 5 槽等分（所有表同一口径）。
  */
 import type { TraceStep } from "./useRun";
 
@@ -15,12 +13,15 @@ export type RunRow = {
   error?: string | null;
 };
 
+export type ColDef = { key: string; label: string };
+export type StepDefs = Record<string, { emit: ColDef[]; emit_aux: ColDef[] }>;
+
 type Props = {
   trace?: TraceStep[];
   code?: string;
   runs?: RunRow[];
-  labels?: Record<string, Record<string, string>>;   // slot → {key: 中文名}
-  multi?: boolean;     // 多票 / 全市场才出统计
+  defs?: StepDefs;     // slot → 主列 / 辅助列定义
+  multi?: boolean;
 };
 
 function cellValue(v: any): string {
@@ -31,23 +32,21 @@ function cellValue(v: any): string {
   return String(v);
 }
 
-function stepCols(item: TraceStep): string[] {
-  const out = item.output || {};
-  const keys = (item.emit || []).filter((k: string) => k !== "aux" && k in out);
-  return keys.length ? keys : Object.keys(out).filter(k => k !== "aux");
-}
-
 const CELL = "px-text py-micro whitespace-nowrap border-r border-border/40 overflow-hidden text-ellipsis";
-const HEAD = "mono-muted text-left px-text py-micro whitespace-nowrap border-b border-r border-border/50";
+const HEAD = "text-left px-text py-micro whitespace-nowrap border-b border-r border-border/50 bg-card/60";
 const ROW = "border-b border-border/40";
 
-export function RunTables({ trace = [], code, runs, labels, multi = false }: Props) {
+// 统一列宽栅格：代码列固定，其后 5 槽等分
+const CODE_W = 120;
+const SLOT_N = 5;
+const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
+const padSlots = (n: number) => Math.max(0, SLOT_N - n);
+
+export function RunTables({ trace = [], code, runs, defs, multi = false }: Props) {
   const rows: RunRow[] = runs && runs.length ? runs : [{ code, status: "ok", trace }];
   const steps = rows.reduce((n, r) => Math.max(n, r.trace?.length || 0), 0);
 
-  if (steps === 0) {
-    return <div className="sans-note">尚未运行</div>;
-  }
+  if (steps === 0) return <div className="sans-note">尚未运行</div>;
 
   return (
     <div className="space-y-block">
@@ -55,14 +54,23 @@ export function RunTables({ trace = [], code, runs, labels, multi = false }: Pro
         const ref = rows.map(r => r.trace?.[i]).find(Boolean);
         if (!ref) return null;
 
-        const cols = stepCols(ref);
-        const lm = labels?.[ref.operator] || {};
         const out = ref.output || {};
-        const aux = (out.aux || {}) as Record<string, any>;
-        const auxEntries = Object.entries(aux);
+        const d = defs?.[ref.operator];
+        const auxObj = (out.aux || {}) as Record<string, any>;
+
+        const auxCols: ColDef[] = d?.emit_aux?.length
+          ? d.emit_aux
+          : Object.keys(auxObj).map(k => ({ key: k, label: k }));
+        const auxSet = new Set(auxCols.map(c => c.key));
+
+        const mainCols: ColDef[] = d?.emit?.length
+          ? d.emit.filter(c => !auxSet.has(c.key))
+          : Object.keys(out).filter(k => k !== "aux" && !auxSet.has(k)).map(k => ({ key: k, label: k }));
+
         const okCount = rows.filter(r => r.trace?.[i]?.status !== "fail").length;
         const failCount = rows.length - okCount;
-        const w = 100 / (cols.length + 1);
+        const pads = padSlots(mainCols.length);
+        const auxRows = auxCols.map(c => ({ ...c, value: auxObj[c.key] ?? out[c.key] }));
 
         return (
           <div key={i} className="space-y-micro pb-block border-b border-border/50 last:border-b-0 last:pb-0">
@@ -73,27 +81,29 @@ export function RunTables({ trace = [], code, runs, labels, multi = false }: Pro
               <span className="mono-faint">{ref.ms}ms</span>
             </div>
 
-            <div className="overflow-x-auto border border-border/50 rounded-sm">
-              <table className="w-full table-fixed border-collapse">
+            <div className="overflow-x-auto border border-border/50 rounded-sm" style={{ containerType: "inline-size" } as any}>
+              <table className="table-fixed border-collapse" style={{ width: "100%" }}>
                 <colgroup>
-                  <col style={{ width: `${w}%` }} />
-                  {cols.map(c => <col key={c} style={{ width: `${w}%` }} />)}
+                  <col style={{ width: `${CODE_W}px` }} />
+                  {mainCols.map(c => <col key={c.key} style={{ width: SLOT_W }} />)}
+                  {Array.from({ length: pads }, (_, k) => <col key={`pad${k}`} style={{ width: SLOT_W }} />)}
                 </colgroup>
                 <thead>
                   <tr>
-                    <th className={HEAD}>代码</th>
-                    {cols.map(c => (
-                      <th key={c} className={HEAD}>
-                        <span className="mono-muted">{lm[c] || c}</span>
-                        <span className="mono-faint">　{c}</span>
+                    <th className={HEAD}><span className="mono-muted">代码</span></th>
+                    {mainCols.map(c => (
+                      <th key={c.key} className={HEAD}>
+                        <span className="mono-muted">{c.label}</span>
+                        <span className="mono-faint">　{c.key}</span>
                       </th>
                     ))}
+                    {Array.from({ length: pads }, (_, k) => <th key={`pad${k}`} className={`${HEAD} border-b`} />)}
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r, ri) => {
                     const it = r.trace?.[i];
-                    const span = cols.length || 1;
+                    const span = (mainCols.length || 1) + pads;
                     if (!it) {
                       return (
                         <tr key={ri} className={ROW}>
@@ -113,9 +123,10 @@ export function RunTables({ trace = [], code, runs, labels, multi = false }: Pro
                     return (
                       <tr key={ri} className={ROW}>
                         <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
-                        {cols.map(c => (
-                          <td key={c} className={`${CELL} mono-muted`}>{cellValue(it.output?.[c])}</td>
+                        {mainCols.map(c => (
+                          <td key={c.key} className={`${CELL} mono-muted`}>{cellValue(it.output?.[c.key])}</td>
                         ))}
+                        {Array.from({ length: pads }, (_, k) => <td key={`pad${k}`} className="px-text py-micro border-r border-border/40" />)}
                       </tr>
                     );
                   })}
@@ -125,20 +136,20 @@ export function RunTables({ trace = [], code, runs, labels, multi = false }: Pro
 
             <div className="space-y-micro">
               <div className="sans-note">辅助输出</div>
-              {!multi || auxEntries.length === 0 ? (
+              {!multi || auxRows.length === 0 ? (
                 <div className="sans-note">无</div>
               ) : (
                 <div className="overflow-x-auto border border-border/50 rounded-sm">
-                  <table className="w-full table-fixed border-collapse">
+                  <table className="table-fixed border-collapse" style={{ width: "100%" }}>
                     <colgroup>
-                      <col style={{ width: "50%" }} />
-                      <col style={{ width: "50%" }} />
+                      <col style={{ width: `${CODE_W}px` }} />
+                      {Array.from({ length: SLOT_N }, (_, k) => <col key={`pad${k}`} style={{ width: SLOT_W }} />)}
                     </colgroup>
                     <tbody>
-                      {auxEntries.map(([k, v]) => (
-                        <tr key={k} className={ROW}>
-                          <td className={`${CELL} mono-faint`}>{k}</td>
-                          <td className={`${CELL} mono-muted border-r-0`}>{cellValue(v)}</td>
+                      {auxRows.map(c => (
+                        <tr key={c.key} className={ROW}>
+                          <td className={`${CELL} mono-faint`}>{c.label}</td>
+                          <td colSpan={SLOT_N} className={`${CELL} mono-muted border-r-0`}>{cellValue(c.value)}</td>
                         </tr>
                       ))}
                     </tbody>
