@@ -73,7 +73,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         const auxRows = auxCols.map(c => ({ ...c, value: auxObj[c.key] ?? out[c.key] }));
 
         return (
-          <div key={i} className="space-y-text pb-block border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto">
+          <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto">
             <div className="flex items-center gap-text">
               <span className="subtitle">{ref.operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>
@@ -134,7 +134,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               </table>
             </div>
 
-            <div className="space-y-micro">
+            <div className="space-y-text">
               <div className="item-title">辅助输出</div>
               {!multi || auxRows.length === 0 ? (
                 <div className="sans-note">无</div>
@@ -148,7 +148,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                     <tbody>
                       {auxRows.map(c => (
                         <tr key={c.key} className={ROW}>
-                          <td className={`${CELL} mono-faint`}>{c.label}</td>
+                          <td className={`${CELL} mono-main`}>{c.label}</td>
                           <td colSpan={SLOT_N} className={`${CELL} mono-muted border-r-0`}>{cellValue(c.value)}</td>
                         </tr>
                       ))}
