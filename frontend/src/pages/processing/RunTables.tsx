@@ -135,7 +135,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
             </div>
 
             <div className="space-y-micro">
-              <div className="sans-note">辅助输出</div>
+              <div className="item-title">辅助输出</div>
               {!multi || auxRows.length === 0 ? (
                 <div className="sans-note">无</div>
               ) : (

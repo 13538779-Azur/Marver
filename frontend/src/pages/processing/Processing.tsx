@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Table2 } from "lucide-react";
-import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
+import { useToast, RunButton, Dropdown } from "@/widgets";
 
 import { Page } from "@/containers/Page";
 import { OutputPanel } from "@/containers/OutputPanel";
@@ -125,16 +125,6 @@ export function Processing() {
             {meta?.run_stamp && <span className="mono-faint"> · {meta.run_stamp}</span>}
           </span>
         }
-        end={
-          universe === "full_market" ? undefined : (
-            <CodeTag tone="sub" className="whitespace-nowrap">
-              {universe === "single"
-                ? `单票 ${meta?.codes?.[0] || "待抽"}`
-                : `清单 ${pool.length} 只`}
-            </CodeTag>
-          )
-        }
-        status={running ? "doing" : trace.length && !msg ? "done" : trace.length ? "failed" : "idle"}
       >
         {traceNode}
       </OutputPanel>

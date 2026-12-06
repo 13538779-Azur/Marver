@@ -17,28 +17,26 @@ type Props = {
 export function OutputPanel({
   title = "输出",
   end,
-  status = "idle",
+  status,
   className = "",
   children,
 }: Props) {
   return (
     <div className={`flex flex-col flex-1 overflow-hidden ${className}`}>
-      <div className="shrink-0 pb-text mb-text">
+      <div className="shrink-0 pb-micro mb-micro">
         <PageSection
           title={title}
           end={
             <div className="flex items-center gap-text shrink-0">
               {end}
-              {status === "doing" ? (
+              {status === "doing" && (
                 <>
                   <span className="sans-note">运行中</span>
                   <span className="animate-pulse inline-block w-text h-text rounded-full bg-success" />
                 </>
-              ) : (
-                <span className="sans-note opacity-50">
-                  {status === "done" ? "已完成" : status === "failed" ? "失败" : "等待"}
-                </span>
               )}
+              {status === "done" && <span className="sans-note opacity-50">已完成</span>}
+              {status === "failed" && <span className="sans-note opacity-50">失败</span>}
             </div>
           }
         />
