@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""asset_rebuild.py —— 资产扫描、重构快照读写、核心业务支撑"""
+"""asset_rebuild.py —— 资产扫描、重构快照读写、核心业务支撑
+
+role: 资产域旧实现：扫资产、读写重构快照、把函数与问题装配进树，并承载看板与任务相关逻辑
+not_do: 不承担 HTTP 出入口（api_assets / api_git）、不判契约（registry）、不判四段（file_check）
+surface: get_architect_tree_data(refresh=False) / scan_assets() / get_latest_snapshot() / save_snapshot(board_data, active_tasks_data) / update_board_logic(data) / set_current_task_logic(line_content) / get_git_logs_data(last_hash) / execute_git_logic(last_hash, message) / update_task_state_logic(action, path, node)
+debt: 看板体系退场在即（api_task / state_light_logic / 树上的 taskData 与状态灯），本文件随同批下线，其间不演进
+"""
 import ast
 import glob
 import json
