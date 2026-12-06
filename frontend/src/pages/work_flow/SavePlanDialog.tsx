@@ -32,12 +32,12 @@ export function SavePlanDialog({
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/70" onClick={onCancel}>
       <div
-        className="w-96 bg-card border border-border rounded-lg p-4 flex flex-col gap-3"
+        className="w-96 bg-card border border-border rounded-lg p-block flex flex-col gap-md"
         onClick={e => e.stopPropagation()}
       >
-        <div className="text-xs font-bold text-foreground">存储工单</div>
+        <div className="item-title">存储工单</div>
         <TextInput value={name} onChange={setName} placeholder="工单名" />
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-text">
           <Button variant="ghost" onClick={onCancel}>取消</Button>
           <Button variant="primary" disabled={saving} onClick={() => onConfirm(name)}>
             {saving ? "保存中…" : "确认存储"}
