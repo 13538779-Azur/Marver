@@ -4,7 +4,7 @@
 role: 读 overview → 按路径拆两路 → 分发校验 → 组装挂树并落快照（判不过不摘，只打标）
 not_do: 不遍历磁盘（scan_local）、不解析规则（schema_*）、不直接写文件（store_domains）
 surface: read_overview / classify / run_checks / assemble
-debt: contract 口仍是整个 algorithm/，pipeline、labels 未下放 file 口；scan.log 第二拍未计 file 口
+debt: scan.log 第二拍未计 file 口
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from infra.contracts import file_check, registry
 from infra.support.tools import store_domains as store
 from infra.support.tools.scan_local import scan_local
 
-A_ROOT = "algorithm"
+REG_ROOTS = ("algorithm/calculators/", "algorithm/operators/")
 UI_ROOT = "frontend/"
 
 
@@ -33,11 +33,11 @@ def read_overview(refresh: bool = False) -> dict:
 
 
 def classify(overview: dict) -> dict:
-    """只按路径分三口：contract（algorithm 且 .py）/ frontend / file（其余）。"""
+    """只按路径分三口：contract（calculators、operators 下的 .py）/ frontend / file（其余 .py）。"""
     contract, frontend, file = [], [], []
     for f in overview.get("files") or []:
         p = f.get("path") or ""
-        if p.startswith(A_ROOT + "/") and p.endswith(".py"):
+        if p.endswith(".py") and p.startswith(REG_ROOTS):
             contract.append(f)
         elif p.startswith(UI_ROOT):
             frontend.append(f)
