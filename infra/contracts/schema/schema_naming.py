@@ -125,8 +125,10 @@ def check_slot(slot: str, group: str | None = None, module: str | None = None) -
 def check_contract(contract: dict) -> list[str]:
     """契约层一次体检：键名 / 参数名 / slot"""
     p: list[str] = []
-    for k in list(contract.get("emit") or []) + list(contract.get("emit_side") or []):
-        p += check_key(k)
+    for it in list(contract.get("emit") or []) + list(contract.get("emit_side") or []):
+        k = it.get("key") if isinstance(it, dict) else it
+        if isinstance(k, str) and k:
+            p += check_key(k)
     for k in (contract.get("params") or {}):
         p += check_param(k)
     slot = contract.get("slot")

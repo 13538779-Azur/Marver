@@ -28,6 +28,11 @@ export type CheckReportData = {
   problems?: Problem[];
 };
 
+export async function listNodes(): Promise<any[]> {
+  const d = await request<any>("/api/assets/nodes");
+  return (d.nodes ?? d.data ?? []) as any[];
+}
+
 export async function listPlans(): Promise<PlanBrief[]> {
   const d = await request<any>("/api/workflow/plans");
   return d.data ?? [];

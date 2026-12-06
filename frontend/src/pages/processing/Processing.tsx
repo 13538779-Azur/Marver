@@ -8,6 +8,7 @@ import { StockInput, type StockMode } from "@/components/StockInput";
 import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";
 import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
+import { listNodes } from "@/services/serviceWorkFlow";
 
 export function Processing() {
   const [workPlan, setWorkPlan] = useState("");
@@ -20,10 +21,32 @@ export function Processing() {
 
   const universe = mode;
 
+  // 列中文名：slot → {key: label}
+  const [labelMap, setLabelMap] = useState<Record<string, Record<string, string>>>({});
+  useEffect(() => {
+    listNodes()
+      .then(rows => {
+        const m: Record<string, Record<string, string>> = {};
+        for (const n of rows) {
+          const c = n.contract || {};
+          const slot = n.slot ?? c.slot ?? "";
+          const cols = c.emit ?? n.emit ?? [];
+          const kv: Record<string, string> = {};
+          for (const it of cols) {
+            if (it && typeof it === "object" && it.key) kv[it.key] = it.label || it.key;
+          }
+          if (slot) m[slot] = kv;
+        }
+        setLabelMap(m);
+      })
+      .catch(() => {});
+  }, []);
+
   // 宽表视图：每步一张表，单票一行
   const traceNode = useRunTrace(trace, {
     code: meta?.codes?.[0],
     runs: (meta as any)?.traces,
+    labels: labelMap,
     multi: universe !== "single",
   });
 

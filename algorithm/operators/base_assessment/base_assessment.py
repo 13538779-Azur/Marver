@@ -49,7 +49,10 @@ CONTRACT = {
     ],
     "depend_on": ["d0_close"],
     "params": {},
-    "emit": ["share_cap", "mkt_cap"],
+    "emit": [
+        {"key": "share_cap", "label": "流通股本"},
+        {"key": "mkt_cap", "label": "总市值"},
+    ],
 
     # ── 可选块 3 键 ──
     "calls": ["evaluate_valid"],
@@ -61,5 +64,9 @@ CONTRACT = {
         "mkt_cap_thresholds": {"type": "object", "desc": "市值阈值",
             "default": {"min_edge": 3, "min_valid": 10, "max_valid": 60, "max_edge": 120}},
     },
-    "emit_aux": ["share_cap_zone", "low_price_zone", "mkt_cap_zone"],
+    "emit_aux": [
+        {"key": "share_cap_zone", "label": "股本档位"},
+        {"key": "low_price_zone", "label": "低价档位"},
+        {"key": "mkt_cap_zone", "label": "市值档位"},
+    ],
 }

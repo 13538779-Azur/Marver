@@ -198,5 +198,9 @@ CONTRACT = {
         "flat_pct": {"type": "number", "default": 0.2, "desc": "平盘门槛：每根平均变动绝对值（%）"},
         "confirm": {"type": "number", "default": 4, "desc": "拐点前后确认根数"},
     },
-    "emit": ["pre_stage_segments", "pre_stage_pivots", "pre_stage_label"],
+    "emit": [
+        {"key": "pre_stage_segments", "label": "D0 前段列表"},
+        {"key": "pre_stage_pivots", "label": "D0 前拐点链"},
+        {"key": "pre_stage_label", "label": "D0 前段形态"},
+    ],
 }

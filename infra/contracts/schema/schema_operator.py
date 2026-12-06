@@ -41,6 +41,30 @@ RUN_MODES = (RunMode.PREV_TEST, RunMode.BACK_TEST, RunMode.FORE_CAST, RunMode.LI
 EXPECTED_ORDER = NODE_REQUIRED + ("calls", "params_aux", "emit_aux")   # 主干预设的书写顺序
 
 
+def _col_list(func: str, key: str, value, required: bool = False) -> list[str]:
+    """产出列一律 {key, label}：key 是 context 列名，label 是中文名。"""
+    p: list[str] = []
+    if not isinstance(value, list):
+        return [f"{func}: {key} 必须是列表"]
+    if required and not value:
+        p.append(f"{func}: {key} 不能为空（产出列要起中文名）")
+    seen: set[str] = set()
+    for i, it in enumerate(value):
+        if not isinstance(it, dict):
+            p.append(f"{func}: {key}[{i}] 必须是 {{key, label}}")
+            continue
+        k, lab = it.get("key"), it.get("label")
+        if not isinstance(k, str) or not k:
+            p.append(f"{func}: {key}[{i}] 缺 key")
+            continue
+        if not isinstance(lab, str) or not lab.strip():
+            p.append(f"{func}: {key}[{i}].{k} 缺中文名 label")
+        if k in seen:
+            p.append(f"{func}: {key} 重复列 {k}")
+        seen.add(k)
+    return p
+
+
 def check_pairing(pairs, func_names) -> list[str]:
     p: list[str] = []
     if len(pairs) != 1:
@@ -90,11 +114,10 @@ def check_contract(func: str, contract, rel: str) -> list[str]:
 
     p += _check_reads(func, contract["reads"])
 
-    emit = contract["emit"]
-    p += _str_list(func, "emit", emit)
-    if isinstance(emit, list) and not emit:
-        p.append(f"{func}: emit 不能为空（工具也要给产出值起名）")
-    for key in ("emit_aux", "depend_on", "calls"):
+    p += _col_list(func, "emit", contract["emit"], required=True)
+    if contract.get("emit_aux") is not None:
+        p += _col_list(func, "emit_aux", contract["emit_aux"])
+    for key in ("depend_on", "calls"):
         if key in contract:
             p += _str_list(func, key, contract[key])
     return p

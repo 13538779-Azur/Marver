@@ -42,7 +42,7 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
             continue
         if not m.get("is_node"):
             add("error", f, "type", f"{f} 不是节点（type={m.get('type')}），不能进图")
-        for col in (m.get("contract") or {}).get("emit", []):
+        for col in _emit_keys(m.get("contract")):
             owners.setdefault(col, []).append(f)
     for col, fs in owners.items():
         if len(fs) > 1:
@@ -63,8 +63,21 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
             ancestors(p, seen)
         return seen
 
+def _emit_keys(contract) -> list:
+    """产出列取键名；兼容对象式 {key,label} 与旧的字符串写法。"""
+    out = []
+    for it in (contract or {}).get("emit") or []:
+        if isinstance(it, dict):
+            k = it.get("key")
+            if isinstance(k, str) and k:
+                out.append(k)
+        elif isinstance(it, str):
+            out.append(it)
+    return out
+
+
     def _emits(f):
-        return set(((meta.get(f) or {}).get("contract") or {}).get("emit") or [])
+        return set(_emit_keys((meta.get(f) or {}).get("contract")))
 
     for f in order:
         need = set(((meta.get(f) or {}).get("contract") or {}).get("depend_on") or [])
@@ -121,7 +134,10 @@ def check_order(plan, meta) -> list[str]:
         if not m:
             problems.append(f"未注册：registry 里没有 {f}")
             continue
-        for col in (m.get("contract") or {}).get("emit", []):
+        for it in (m.get("contract") or {}).get("emit", []) or []:
+            col = it.get("key") if isinstance(it, dict) else it
+            if not isinstance(col, str) or not col:
+                continue
             if col in owners and owners[col] != f:
                 problems.append(f"emit 冲突：{col} 同时由 {owners[col]} 与 {f} 产出")
             owners[col] = f

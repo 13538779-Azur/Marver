@@ -191,9 +191,12 @@ def check_depend_on(nodes) -> list:
     """depend_on 每一列必须是全量 emit 并集里的列名；只判节点，calc 口径另议"""
     pool = set()
     for n in nodes:
-        emit = (n.get("contract") or {}).get("emit") or []
-        if isinstance(emit, list):
-            pool |= {e for e in emit if isinstance(e, str)}
+        for e in ((n.get("contract") or {}).get("emit") or []):
+            if isinstance(e, dict):
+                if isinstance(e.get("key"), str):
+                    pool.add(e["key"])
+            elif isinstance(e, str):
+                pool.add(e)
     out = []
     for n in nodes:
         if not n.get("is_node"):

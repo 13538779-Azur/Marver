@@ -22,6 +22,19 @@ def _stamp() -> str:
     return time.strftime("%y%m%d_%H%M")
 
 
+def _emit_keys(v) -> list:
+    """产出列记键名；兼容旧的字符串写法。"""
+    out = []
+    for it in (v or []):
+        if isinstance(it, dict):
+            k = it.get("key")
+            if isinstance(k, str) and k:
+                out.append(k)
+        elif isinstance(it, str):
+            out.append(it)
+    return out
+
+
 def _row(node: dict, ts: str) -> dict:
     c = node.get("contract")
     c = c if isinstance(c, dict) else {}
@@ -36,8 +49,8 @@ def _row(node: dict, ts: str) -> dict:
         "group": node.get("group"),
         "func": node.get("func"),
         "slot": node.get("slot"),
-        "emit": list(c.get("emit") or []),
-        "emit_aux": list(c.get("emit_aux") or []),
+        "emit": _emit_keys(c.get("emit")),
+        "emit_aux": _emit_keys(c.get("emit_aux")),
         "params": keys_of(c.get("params")),
         "params_aux": keys_of(c.get("params_aux")),
         "calls": list(c.get("calls") or []),

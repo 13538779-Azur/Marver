@@ -74,12 +74,18 @@ CONTRACT = {
         "prior_days": {"type": "number", "default": 120, "desc": "寻找窗口根数"},
         "skip_days": {"type": "number", "default": 60, "desc": "尾部截断根数"},
     },
-    "emit": ["d0_idx", "d0_date", "d0_close", "d0_ma60", "d0_end_count"],
+    "emit": [
+        {"key": "d0_idx", "label": "D0 位置"},
+        {"key": "d0_date", "label": "D0 日期"},
+        {"key": "d0_close", "label": "D0 收盘价"},
+        {"key": "d0_ma60", "label": "D0 MA60"},
+        {"key": "d0_end_count", "label": "D0 距窗尾根数"},
+    ],
 
     # ── 可选块 3 键 ──
     "calls": ["bin_range"],
     "params_aux": {
         "bin_size_days": {"type": "number", "default": 20, "desc": "统计分箱天数"},
     },
-    "emit_aux": ["d0_stats"],
+    "emit_aux": [{"key": "d0_stats", "label": "D0 分箱统计"}],
 }
