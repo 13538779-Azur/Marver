@@ -82,7 +82,10 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
             </div>
 
             <div className="border border-border/50 rounded-sm">
-              <table className="table-fixed border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
+              <table
+                className="table-fixed border-collapse"
+                style={{ width: "max-content", minWidth: "100%" }}
+              >
                 <colgroup>
                   <col style={{ width: `${CODE_W}px` }} />
                   {mainCols.map(c => <col key={c.key} style={{ width: SLOT_W }} />)}
