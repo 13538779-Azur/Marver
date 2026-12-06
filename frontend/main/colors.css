@@ -15,7 +15,7 @@
   --fg-1: 220 10% 90%;
   --fg-2: 220 10% 66%;
   --fg-3: 220 10% 52%;
-  --muted-foreground: 220 10% 66%;  /* 别名 = fg-2，供旧 muted 类 */
+  --muted-foreground: var(--fg-2);  /* 别名 = fg-2，供旧 muted 类 */
   /* ===== 强调 / 状态 ===== */
   --primary: 212 83% 66%;
   --primary-foreground: 0 0% 100%;
