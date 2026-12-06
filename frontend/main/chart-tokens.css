@@ -8,6 +8,6 @@
   --chart-grid: 220 20% 14%;
   --chart-text: 220 10% 55%;
   --chart-axis: 220 20% 26%;
-  --chart-compare-a: 212 83% 66%;
+  --chart-compare-a: var(--primary);  /* 同 primary */
   --chart-compare-b: 43 96% 58%;
 }
