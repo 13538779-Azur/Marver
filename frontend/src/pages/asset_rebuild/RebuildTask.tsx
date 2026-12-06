@@ -38,15 +38,15 @@ export function RebuildTask({
   const [bottomTab, setBottomTab] = useState<"related" | "memo">("related");
   const gitHistoryContent = useGitHistory(gitLogsData);
 
-  if (loading) return <div className="text-sm text-fg-2 py-8 text-center">加载看板数据中...</div>;
+  if (loading) return <div className="text-sm text-fg-2 py-2xl text-center">加载看板数据中...</div>;
 
   return (
-    <div className="space-y-8 py-4">
+    <div className="space-y-8 py-block">
       {/* ① 任务规划 + 导航 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <PageSection title={PAGES.AssetRebuild.words?.plan} />
-          <div className="flex gap-2">
+          <div className="flex gap-text">
             <Button variant="secondary" onClick={onLoadPrev} disabled={!currentTaskLine}>上一条</Button>
             <Button variant="secondary" onClick={onLoadNext} disabled={!currentTaskLine}>下一条</Button>
             <Button variant="primary" onClick={() => onSetCurrentTask(currentTaskLine)}>载入</Button>
@@ -75,7 +75,7 @@ export function RebuildTask({
       </div>
 
       {/* ② 标的 / 备忘 列表区 */}
-      <div className="space-y-3 pt-4 border-t border-border/50">
+      <div className="space-y-3 pt-block border-t border-border/50">
         <TabBar
           items={[
             { key: "related", label: `当前标的 (${relatedFiles.length})` },
@@ -95,9 +95,9 @@ export function RebuildTask({
                   {relatedFiles.map((item: any, idx: number) => {
                     const { fileName, dirPath } = formatPath(item.path);
                     return (
-                      <div key={idx} className="flex items-center gap-3">
+                      <div key={idx} className="flex items-center gap-md">
                         <LightSlot config={item.lightConfig} />
-                        <span className="text-fg-1 font-medium">{fileName}</span>
+                        <span className="sans-main">{fileName}</span>
                         <span className="sans-note text-fg-3">{dirPath}</span>
                       </div>
                     );
@@ -117,12 +117,12 @@ export function RebuildTask({
                     const { fileName, dirPath } = formatPath(f.path);
                     return (
                       <div key={f.path} className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-md">
                           <LightSlot config={f.lightConfig} />
-                          <span className="text-fg-1 font-medium">{fileName}</span>
+                          <span className="sans-main">{fileName}</span>
                           <span className="sans-note text-fg-3">{dirPath}</span>
                         </div>
-                        <div className="flex gap-2 opacity-0 group-hover:opacity-100">
+                        <div className="flex gap-text opacity-0 group-hover:opacity-100">
                           <Button variant="ghost" className="btn-bare sans-note text-success" onClick={() => onMemoDone(f.path)}>完成</Button>
                           <Button variant="ghost" className="btn-bare sans-note text-danger" onClick={() => onRemoveMemo(f.path)}>移除</Button>
                         </div>
@@ -137,10 +137,10 @@ export function RebuildTask({
       </div>
 
       {/* ③ Git 记录 */}
-      <div className="space-y-3 pt-4 border-t border-border/50">
+      <div className="space-y-3 pt-block border-t border-border/50">
         <div className="flex items-center justify-between">
           <PageSection title={PAGES.AssetRebuild.words?.git} />
-          <div className="flex gap-2">
+          <div className="flex gap-text">
             <RefreshButton loading={loadingGitLogs} onClick={onFetchGitLogs} />
             <Button type="button" variant="primary" icon={<GitCommit className="w-icon h-icon shrink-0" />} onClick={onExecuteGit} disabled={executingGit}>
               {executingGit ? "执行中..." : "执行 Git"}
