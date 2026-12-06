@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import { Button, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
@@ -23,6 +23,7 @@ export function ParamsPane({
   onClose: () => void;
 }) {
   const { showToast } = useToast();
+  const [tab, setTab] = useState<"main" | "aux">("main");
   const params = (node?.data?.params || {}) as Record<string, any>;
   // key 就是 func（带下划线），ops_params 以它作 operator；不能用文件名 stem
   const operator = String(meta?.key || node?.data?.type || "");
@@ -67,16 +68,12 @@ export function ParamsPane({
     );
   };
 
-  const renderGroup = (title: string, list: ParamField[]) => (
-    <div className="flex flex-col gap-text">
-      <div className="item-title">{title}</div>
-      {list.length === 0 ? (
-        <div className="sans-note text-muted-foreground">无</div>
-      ) : (
-        <div className="flex flex-col gap-md">{list.map(renderField)}</div>
-      )}
-    </div>
-  );
+  const renderList = (list: ParamField[]) =>
+    list.length === 0 ? (
+      <div className="sans-note text-muted-foreground">无</div>
+    ) : (
+      <div className="flex flex-col gap-md">{list.map(renderField)}</div>
+    );
 
   const handleSave = async () => {
     if (!operator) return;
@@ -97,37 +94,47 @@ export function ParamsPane({
 
   return (
     // 👈 恢复标准弹出模式：side 右侧弹出，带遮罩，默认宽度
-    <Panel 
-      placement="side" 
-      side="left" 
-      size="pop"
-      scrim 
-      open={!!node} 
+    <Panel
+      placement="side"
+      side="left"
+      size="auto"
+      scrim
+      open={!!node}
       onScrimClick={onClose}
-      className="flex h-full flex-col"
+      className="!w-64 flex h-full flex-col"
     >
-      <div className="h-10 px-md flex items-center gap-text border-b border-border shrink-0">
-        <SlidersHorizontal className="icon text-primary shrink-0" />
+      <div className="h-10 px-md flex items-center gap-text shrink-0">
         <span className="item-title truncate text-foreground">{node ? (node.data?.label || node.id) : "参数"}</span>
-        {meta?.key && <span className="sans-note truncate text-muted-foreground">{meta.key}</span>}
+        {meta?.key && <span className="mono-faint truncate">{meta.key}</span>}
+      </div>
+
+      <div className="shrink-0 flex items-stretch border-b border-border">
+        <button
+          onClick={() => setTab("main")}
+          className={`page-tab flex-1 h-9 -mb-px border-b-2 ${
+            tab === "main" ? "text-foreground border-primary" : "text-muted-foreground border-transparent"
+          }`}
+        >业务配置</button>
+        <button
+          onClick={() => setTab("aux")}
+          className={`page-tab flex-1 h-9 -mb-px border-b-2 ${
+            tab === "aux" ? "text-foreground border-primary" : "text-muted-foreground border-transparent"
+          }`}
+        >辅助阈值</button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-md">
         {!node ? null : (
-          <div className="flex flex-col gap-md">
-            {fields.length === 0 && aux.length === 0 ? (
-              <div className="text-xs text-muted-foreground">该节点没有可配参数</div>
-            ) : null}
-            {renderGroup("业务配置", fields)}
-            <div className="border-t border-border/60" />
-            {renderGroup("辅助配置", aux)}
-
-            <Button variant="primary" onClick={handleSave} disabled={!operator} className="mt-md">
-              保存参数
-            </Button>
-
-</div>
+          fields.length === 0 && aux.length === 0
+            ? <div className="sans-note text-muted-foreground">该节点没有可配参数</div>
+            : renderList(tab === "main" ? fields : aux)
         )}
+      </div>
+
+      <div className="shrink-0 border-t border-border p-md">
+        <Button variant="primary" onClick={handleSave} disabled={!operator} className="w-full">
+          保存参数
+        </Button>
       </div>
     </Panel>
   );
