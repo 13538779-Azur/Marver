@@ -3,7 +3,7 @@
 role: 命名台账：把本次 build 的算子全貌写成 naming.json 快照（只记事实）
 not_do: 不判断、不去重、不阻断；不做增量与版本，每次全量覆盖
 surface: record(nodes) -> dict
-debt: 自带路径常量与写盘，按分工应走 store_domains；registry.build 里仍以副作用方式调用
+debt: 写盘仍在本文件（按分工应走 store_domains）；registry.build 里仍以副作用方式调用
 """
 from __future__ import annotations
 
@@ -12,8 +12,10 @@ import os
 import time
 from pathlib import Path
 
+from infra.core.paths import NAMING_FILE
+
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "data" / "rebuild" / "naming.json"
+OUTPUT = Path(NAMING_FILE)
 
 
 def _stamp() -> str:

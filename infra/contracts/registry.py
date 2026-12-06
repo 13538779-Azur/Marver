@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 
+from infra.core.paths import REGISTRY_FILE
 from infra.support.tools.scan_local import scan_local
 from infra.contracts.schema.schema_calculator import check, CONFIG_TYPES
 from infra.contracts.schema.schema_operator import NODE_TYPE
@@ -20,7 +21,7 @@ from infra.contracts import recorder
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "algorithm/"
-OUTPUT = ROOT / "data" / "rebuild" / "registry.json"
+OUTPUT = Path(REGISTRY_FILE)
 
 
 # ── 读事实：AST，不 import、不执行 ────────────────────────

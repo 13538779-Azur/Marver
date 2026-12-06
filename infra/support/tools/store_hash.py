@@ -13,8 +13,10 @@ import json
 import os
 from pathlib import Path
 
+from infra.core.paths import HASHES_FILE
+
 ROOT = Path(__file__).resolve().parents[3]
-STORE = ROOT / "data" / "rebuild" / "hashes.json"
+STORE = Path(HASHES_FILE)
 
 
 def func_hash(func: str, contract: dict) -> str:
