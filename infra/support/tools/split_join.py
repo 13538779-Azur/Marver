@@ -4,7 +4,7 @@
 role: 读 overview → 按路径拆两路 → 分发校验 → 组装挂树并落快照（判不过不摘，只打标）
 not_do: 不遍历磁盘（scan_local）、不解析规则（schema_*）、不直接写文件（store_domains）
 surface: read_overview / classify / run_checks / assemble
-debt: scan.log 第二拍未计 file 口
+debt: 未见
 """
 from __future__ import annotations
 
@@ -211,5 +211,5 @@ def assemble(overview: dict, result: dict) -> dict:
         "tree": tree,
     }
     store.save_architect(snapshot)
-    store.rewrite_scan_log(files, len(problems) + len(frontend))
+    store.rewrite_scan_log(files, len(problems) + len(frontend) + len(file_problems))
     return snapshot
