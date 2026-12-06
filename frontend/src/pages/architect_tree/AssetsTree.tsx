@@ -35,10 +35,10 @@ export function AssetsTree() {
       page="AssetsTree"
       bar={{
         start: (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-block">
             <span className="subtitle">架构树</span>
             {summary && (
-              <span className="flex items-center gap-3 text-xs text-fg-3">
+              <span className="flex items-center gap-md text-xs text-fg-3">
                 <span>文件 {summary.files}</span>
                 <span>函数 {summary.functions}</span>
                 <span className={summary.errors > 0 ? "text-warning" : ""}>问题 {summary.errors}</span>
@@ -100,10 +100,10 @@ export function AssetsTree() {
       </ConfirmDialog>
 
       {diffOpen && (
-        <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setDiffOpen(false)} className="max-h-[70vh] overflow-auto">
-          <div className="subtitle px-3 pt-text pb-text border-b border-border">工作区改动</div>
-          {loadingDiff && <div className="sans-note text-fg-3 p-2">读取中…</div>}
-          {!loadingDiff && worktreeDiff.length === 0 && <div className="sans-note text-fg-3 p-2">工作区干净</div>}
+        <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setDiffOpen(false)} className="max-h-60vh overflow-auto">
+          <div className="subtitle px-md pt-text pb-text border-b border-border">工作区改动</div>
+          {loadingDiff && <div className="sans-note text-fg-3 p-md">读取中…</div>}
+          {!loadingDiff && worktreeDiff.length === 0 && <div className="sans-note text-fg-3 p-md">工作区干净</div>}
           {!loadingDiff && worktreeDiff.length > 0 && (
             <MultiLineTextArea guide={false}>
               {worktreeDiff.map((f) => (
@@ -136,9 +136,9 @@ export function AssetsTree() {
       )}
 
       {gitOpen && (
-        <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setGitOpen(false)} className="max-h-[70vh] overflow-auto">
-          <div className="subtitle px-3 pt-text pb-text border-b border-border">Git历史</div>
-          {loadingGitLogs ? <div className="sans-note text-fg-3 p-2">读取中…</div> : gitHistory}
+        <Panel placement="center" scrim size="xl" pad="tight" onScrimClick={() => setGitOpen(false)} className="max-h-60vh overflow-auto">
+          <div className="subtitle px-md pt-text pb-text border-b border-border">Git历史</div>
+          {loadingGitLogs ? <div className="sans-note text-fg-3 p-md">读取中…</div> : gitHistory}
         </Panel>
       )}
 
