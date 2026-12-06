@@ -30,13 +30,15 @@ from infra.contracts.schema.schema_calculator import (
     check_decorators, check_imports,
     REQUIRED_KEYS, WARN_KEYS, OPTIONAL_KEYS, LEGACY_KEYS,
 )
+from processing.run_mode import RunMode      # 运行模式唯一真值源
 
 NODE_TYPE = "operators"
 NODE_REQUIRED = (                    # 节点主干 7 键，缺一即报
     "display_name", "slot", "run_mode",
     "reads", "depend_on", "params", "emit",
 )
-RUN_MODES = ("prev_test", "back_test", "fore_cast", "live_trade")
+RUN_MODES = (RunMode.PREV_TEST, RunMode.BACK_TEST, RunMode.FORE_CAST, RunMode.LIVE_TRADE)
+EXPECTED_ORDER = NODE_REQUIRED + ("calls", "params_aux", "emit_aux")   # 主干预设的书写顺序
 
 
 def check_pairing(pairs, func_names) -> list[str]:
@@ -64,6 +66,11 @@ def check_contract(func: str, contract, rel: str) -> list[str]:
         p.append(f"{func}: 缺字段 {k}")
     if p:
         return p
+
+    present = [k for k in contract if k in EXPECTED_ORDER]
+    expect = [k for k in EXPECTED_ORDER if k in contract]
+    if present != expect:
+        p.append(f"{func}: 键序应为 {' / '.join(expect)}（现有 {' / '.join(present)}）")
 
     stem = rel.rsplit("/", 1)[-1][:-3]
     if contract.get("slot") != stem:

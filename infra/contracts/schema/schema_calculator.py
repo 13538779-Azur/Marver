@@ -133,7 +133,7 @@ SCALAR_TYPES = ("number", "text")
 
 
 def _param_domain(func: str, key: str, value, strict: bool = False) -> list[str]:
-    """params 只收标量；params_aux 允许 dict，但 object 必须给 default（键序来源）。"""
+    """params 只收标量；params_aux 允许 dict；缺值由调用方报错，此处不判 default。"""
     p: list[str] = []
     if not isinstance(value, dict):
         return [f"{func}: {key} 必须是 dict"]
@@ -145,8 +145,6 @@ def _param_domain(func: str, key: str, value, strict: bool = False) -> list[str]
         t = spec.get("type", "text")
         if key == "params" and strict and t not in SCALAR_TYPES:
             p.append(f"{func}: params.{k} 类型是 {t}，主参数域只允许 {'/'.join(SCALAR_TYPES)}（dict 参数属于 analysis，写进 params_aux）")
-        if t == "object" and not isinstance(spec.get("default"), dict):
-            p.append(f"{func}: {key}.{k} 是 object，必须给 default（键序来源）")
     return p
 
 
