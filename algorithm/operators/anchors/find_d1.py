@@ -90,10 +90,18 @@ def _run(context, params):
 CONTRACT = {
     "display_name": "寻找 D1 锚点",
     "slot": "find_d1",
-    "params": {"lookback_days": {"type": "number", "default": 60, "desc": "回溯窗口天数"}},
-    "emit": ["d1_idx", "d1_date", "d1_ma60", "d1_d0_days", "main_class", "d0_d1_gain"],
+    "run_mode": "prev_test",
     "reads": [],
-    "depend_on": ["_cum_return"],
+    "depend_on": ["d0_idx"],
+    "params": {"lookback_days": {"type": "number", "default": 60, "desc": "回溯窗口天数"}},
+    "emit": [
+        {"key": "d1_idx", "label": "D1 位置"},
+        {"key": "d1_date", "label": "D1 日期"},
+        {"key": "d1_ma60", "label": "D1 MA60"},
+        {"key": "d1_d0_days", "label": "D1 距 D0"},
+        {"key": "main_class", "label": "方向类别"},
+        {"key": "d0_d1_gain", "label": "D1 到 D0 累计"},
+    ],
     "rules": [
         "A = d0 前 lookback_days 处的 ma60，C = d0 处的 ma60",
         "A>C：区间最高点突破 A 则 D1 取该高点，否则向左回溯找 ma60 企稳点",
