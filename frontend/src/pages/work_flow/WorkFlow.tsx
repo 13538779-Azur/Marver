@@ -15,7 +15,6 @@ import { usePlans } from "./usePlans";
 import { usePlanCheck } from "./usePlanCheck";
 import { useGraph } from "./useGraph";
 import { listOpsParams } from "@/services/serviceWorkFlow";
-import { Button } from "@/widgets";
 
 function WorkflowEditor() {
   const lib = useNodeLibrary();
@@ -164,15 +163,16 @@ function WorkflowEditor() {
       </div>
       
       {/* 居中校验结果弹窗 */}
-      <Panel placement="center" size="md" scrim open={checkOpen} onScrimClick={() => setCheckOpen(false)}>
-        <div className="flex justify-between items-center mb-block border-b border-border/50 pb-text">
-          <span className="item-title">静态校验报告</span>
-          <Button variant="ghost" onClick={() => setCheckOpen(false)}>关闭</Button>
-        </div>
-        {/* 👈 限制最大高度并允许纵向滚动，报告太长就能滑动 */}
-        <div className="max-h-60vh overflow-y-auto pr-micro">
-          <CheckReport report={report} />
-        </div>
+      <Panel
+        placement="center"
+        scrim
+        size="md"
+        pad="tight"
+        open={checkOpen}
+        onScrimClick={() => setCheckOpen(false)}
+        className="max-h-60vh overflow-auto"
+      >
+        <CheckReport report={report} name={plans.workPlan} />
       </Panel>
 
 

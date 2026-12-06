@@ -1,64 +1,66 @@
 /**
  * CheckReport —— 静态校验反馈区（纯显示）
- * 用标准 OutputPanel 呈现：一行一条问题，自动滚底、运行态光标。
- * 不折叠、不大字号、不写死列宽；状态与计数只体现在标题里。
+ * 上行「静态校验 · 工单名 · 通过/未通过」，分割线，下行四项判别逐条列出。
+ * 只做分组与呈现，不改校验结果、不跑数据。
  */
-import { OutputPanel } from "@/containers/OutputPanel";
 import type { Problem } from "@/services/serviceWorkFlow";
 export type { Problem };
 
-const CODE_LABEL: Record<string, string> = {
-  structure: "结构",
-  registry: "注册",
-  type: "身份",
-  emit: "产出冲突",
-  depend: "依赖字段",
-  params: "参数",
-  api: "接口",
-};
+const GROUPS: { key: string; label: string; codes: string[] }[] = [
+  { key: "structure", label: "结构无环", codes: ["structure"] },
+  { key: "registry", label: "注册通顺", codes: ["registry", "type"] },
+  { key: "depend", label: "依赖字段齐备", codes: ["depend", "emit"] },
+  { key: "params", label: "必要参数已设", codes: ["params"] },
+];
+
+const MARK = (p: Problem) => (p.level === "error" ? "✗" : "!");
 
 export function CheckReport({
   report,
+  name,
 }: {
   report?: { ok?: boolean; order?: string[]; problems?: Problem[] } | null;
+  name?: string;
 }) {
   const problems = report?.problems || [];
-  const errors = problems.filter(p => p.level === "error").length;
-  const warns = problems.filter(p => p.level === "warn").length;
+  const grouped = new Set(GROUPS.flatMap(g => g.codes));
+  const rest = problems.filter(p => !grouped.has(p.code));
 
-  const status: "idle" | "done" | "failed" = !report
-    ? "idle"
-    : report.ok
-      ? "done"
-      : "failed";
-
-  const title = !report
-    ? "校验结果 · 尚未校验"
-    : report.ok
-      ? `校验结果 · 通过${report.order?.length ? ` · 拓扑 ${report.order.length} 步` : ""}`
-      : `校验结果 · ${errors} 错 / ${warns} 警`;
-
-  const logs = !report
-    ? ["点「静态校验」后在此列出问题（不跑数据）"]
-    : problems.length === 0
-      ? ["结构无环、注册通顺、依赖字段齐备、必要参数已设。"]
-      : problems.map(p => {
-        const mark = p.level === "error" ? "✗" : "!";
-        const kind = CODE_LABEL[p.code] || p.code;
-        return `${mark} [${kind}] ${p.func || "-"}  ${p.msg}`;
-      });
+  const status = !report ? "尚未校验" : report.ok ? "通过" : "未通过";
+  const statusCls = !report ? "text-fg-3" : report.ok ? "text-success" : "text-danger";
 
   return (
-    <OutputPanel
-      title={title}
-      status={status}
-      className="h-24 max-h-24"
-    >
-      <div className="space-y-1">
-        {logs.map((log, idx) => (
-          <div key={idx} className="font-mono text-sm whitespace-pre-wrap">{log}</div>
+    <div className="px-md">
+      <div className="flex items-center justify-between gap-md pt-text pb-text border-b border-border">
+        <div className="flex items-center gap-md min-w-0">
+          <span className="subtitle">静态校验</span>
+          {name && <span className="text-sm text-fg-3 truncate">{name}</span>}
+        </div>
+        <span className={`text-sm ${statusCls}`}>{status}</span>
+      </div>
+
+      <div className="pt-text pb-text space-y-1">
+        {!report && <div className="text-sm text-fg-3">点「静态校验」后在此列出结果（不跑数据）</div>}
+
+        {report && GROUPS.map(g => {
+          const hit = problems.filter(p => g.codes.includes(p.code));
+          return (
+            <div key={g.key}>
+              <div className="flex items-center gap-md text-sm">
+                <span className={hit.length ? "text-danger" : "text-success"}>{hit.length ? "✗" : "✓"}</span>
+                <span className="text-fg-3">{g.label}</span>
+              </div>
+              {hit.map((p, i) => (
+                <div key={i} className="pl-md text-xs text-fg-3 whitespace-pre-wrap">{`${MARK(p)} ${p.func || "-"}  ${p.msg}`}</div>
+              ))}
+            </div>
+          );
+        })}
+
+        {report && rest.map((p, i) => (
+          <div key={i} className="text-xs text-fg-3 whitespace-pre-wrap">{`${MARK(p)} [${p.code}] ${p.func || "-"}  ${p.msg}`}</div>
         ))}
       </div>
-    </OutputPanel>
+    </div>
   );
 }
