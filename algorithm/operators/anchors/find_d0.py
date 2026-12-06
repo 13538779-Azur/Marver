@@ -64,18 +64,22 @@ def _run(context, params):
 
 
 CONTRACT = {
+    # ── 主干 7 键 ──
     "display_name": "寻找 D0 锚点",
     "slot": "find_d0",
+    "run_mode": "prev_test",
+    "reads": [],
+    "depend_on": [],
     "params": {
         "prior_days": {"type": "number", "default": 120, "desc": "寻找窗口根数"},
         "skip_days": {"type": "number", "default": 60, "desc": "尾部截断根数"},
     },
+    "emit": ["d0_idx", "d0_date", "d0_close", "d0_ma60", "d0_end_count"],
+
+    # ── 可选块 3 键 ──
+    "calls": ["bin_range"],
     "params_aux": {
         "bin_size_days": {"type": "number", "default": 20, "desc": "统计分箱天数"},
     },
-    "emit": ["d0_idx", "d0_date", "d0_close", "d0_ma60", "d0_end_count"],
     "emit_aux": ["d0_stats"],
-    "reads": [],
-    "depend_on": [],
-    "calls": ["bin_range"],
 }

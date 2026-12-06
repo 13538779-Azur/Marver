@@ -40,12 +40,19 @@ def _run(context, params):
 
 
 CONTRACT = {
+    # ── 主干 7 键 ──
     "display_name": "基本面综合评估",
     "slot": "base_assessment",
-    "params": {},
+    "run_mode": "prev_test",
     "reads": [
         {"table": "概要", "cols": ["float_share"], "where": "code"},
     ],
+    "depend_on": ["d0_close"],
+    "params": {},
+    "emit": ["share_cap", "mkt_cap"],
+
+    # ── 可选块 3 键 ──
+    "calls": ["evaluate_valid"],
     "params_aux": {
         "share_cap_thresholds": {"type": "object", "desc": "股本阈值",
             "default": {"min_edge": 1, "min_valid": 3, "max_valid": 12, "max_edge": 24}},
@@ -54,8 +61,5 @@ CONTRACT = {
         "mkt_cap_thresholds": {"type": "object", "desc": "市值阈值",
             "default": {"min_edge": 3, "min_valid": 10, "max_valid": 60, "max_edge": 120}},
     },
-    "emit": ["share_cap", "mkt_cap"],
     "emit_aux": ["share_cap_zone", "low_price_zone", "mkt_cap_zone"],
-    "depend_on": ["d0_close"],
-    "calls": ["evaluate_valid"],
 }

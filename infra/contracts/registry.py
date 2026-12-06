@@ -161,6 +161,9 @@ def scan(files=None):
             if mod_contract is None:
                 problems.append(_problem(rel, "node-contract-missing", "节点文件缺少模块级契约 CONTRACT = {...}"))
                 continue
+            if "_run" not in names:
+                problems.append(_problem(rel, "node-entry-missing", "节点文件缺少入口函数 _run"))
+                continue
             pairs = [("_run", mod_contract)]
         local = local + check(rel_algo, pairs, names, decos, imps)
         if local:
@@ -184,9 +187,29 @@ def scan(files=None):
     return nodes, problems
 
 
+def check_depend_on(nodes) -> list:
+    """depend_on 每一列必须是全量 emit 并集里的列名（跨文件，静态判）"""
+    pool = set()
+    for n in nodes:
+        emit = (n.get("contract") or {}).get("emit") or []
+        if isinstance(emit, list):
+            pool |= {e for e in emit if isinstance(e, str)}
+    out = []
+    for n in nodes:
+        dep = (n.get("contract") or {}).get("depend_on") or []
+        if not isinstance(dep, list):
+            continue
+        for d in dep:
+            if isinstance(d, str) and d not in pool:
+                out.append(_problem(n["path"], "depend-on-missing",
+                                    f"depend_on 里的 {d} 不在任何 emit 里"))
+    return out
+
+
 def build():
     scanned = scan_local()
     nodes, problems = scan(scanned["files"])
+    problems += check_depend_on(nodes)
     recorder.record(nodes)  # 命名台账：快照覆盖，失败直接抛
     return {
         "root": "algorithm",

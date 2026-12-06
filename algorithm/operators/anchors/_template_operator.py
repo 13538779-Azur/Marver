@@ -8,27 +8,36 @@
   1 契约挂模块级 CONTRACT = {...}（纯字面量），不挂到函数上
   2 入口恒为 _run(context, params) -> dict，返回 {列名: 值}，由 runner 更新进 context
   3 本文件其余顶层函数一律 `_` 前缀，它们不进注册表
-  4 params 只放标量；一组配置写 params_aux，type=object 必须给 default（键序来源）
-  5 reads 必须列到列（table + cols）；df 由 runner 每票注入，不写进 reads
-  6 辅助产物写 emit_aux，主流程不依赖；runner 会把它们收进 out["aux"]
+  4 主干 7 键必填：display_name / slot / run_mode / reads / depend_on / params / emit
+  5 可选块 3 键：calls / params_aux / emit_aux，有则写、无则整块不写
+  6 params 只放标量；一组配置写 params_aux；缺值由调用方报错，本层不兜默认
+  7 reads 每行 {table, cols, where}，where 写 context 键名；df 由 runner 每票注入，不写进 reads
+  8 辅助产物写 emit_aux，主流程不依赖；runner 会把它们收进 out["aux"]
 """
 
 CONTRACT = {
+    # ── 主干 7 键：必填 ──
     "display_name": "模板节点",
-    "slot": "_template_operator",
+    "slot": "_template_operator",          # 恒等于文件名 stem
+    "run_mode": "prev_test",               # prev_test / back_test / fore_cast / live_trade
+    "reads": [
+        # 每行一张表，where 写 context 键名；df 不写进来
+        # {"table": "user_daily", "cols": ["close"], "where": "stock"},
+    ],
+    "depend_on": [],                       # 上游 emit 过的列名
     "params": {
         "window": {"type": "number", "default": 5, "desc": "滚动窗口根数"},
     },
+    "emit": ["sample_value"],
+
+    # ── 可选块 3 键：不用就整块删 ──
+    "calls": [],                           # 依赖的 analysis 名
     "params_aux": {
         "bin_size": {"type": "number", "default": 20, "desc": "统计分箱根数"},
-        # 一组配置的样子（object 必须给 default）：
+        # 一组配置的样子（default 是键序来源）：
         # "bands": {"type": "object", "default": {"low": 5, "high": 30}, "desc": "档位边界"},
     },
-    "emit": ["sample_value"],
     "emit_aux": ["sample_stats"],
-    "depend_on": [],
-    "reads": [],
-    "calls": [],
 }
 
 

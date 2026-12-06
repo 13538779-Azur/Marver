@@ -16,10 +16,12 @@ debt: 与 schema_calculator 两套规则并行，底层字符串/列表校验各
   2 一文件恰好一份 CONTRACT，入口必须叫 _run
   3 其余顶层函数一律 _ 前缀
   4 slot 必须等于文件名
-  5 必填 params/emit/depend_on/reads（reads 可写 []）
-  6 params 一律 {type,default,desc}，裸值判 fail；params_aux 的 object 必带 default
-  7 emit 非空；emit_aux/depend_on/calls 无重复
-  8 禁装饰器、禁 import 装配器
+  5 主干 7 键必填：display_name/slot/run_mode/reads/depend_on/params/emit
+  6 可选块 3 键：calls/params_aux/emit_aux，有则写、无则整块不写
+  7 params 一律 {type,default,desc}，裸值判 fail；缺值由调用方报错，不在此判
+  8 run_mode 只取 prev_test/back_test/fore_cast/live_trade
+  9 emit 非空；emit_aux/depend_on/calls 无重复
+ 10 禁装饰器、禁 import 装配器
 """
 from __future__ import annotations
 
@@ -30,7 +32,11 @@ from infra.contracts.schema.schema_calculator import (
 )
 
 NODE_TYPE = "operators"
-NODE_REQUIRED = ("reads",)          # 节点必填，可写 []
+NODE_REQUIRED = (                    # 节点主干 7 键，缺一即报
+    "display_name", "slot", "run_mode",
+    "reads", "depend_on", "params", "emit",
+)
+RUN_MODES = ("prev_test", "back_test", "fore_cast", "live_trade")
 
 
 def check_pairing(pairs, func_names) -> list[str]:
@@ -63,10 +69,12 @@ def check_contract(func: str, contract, rel: str) -> list[str]:
     if contract.get("slot") != stem:
         p.append(f"{func}: slot 必须等于文件名 {stem}（现有 {contract.get('slot')!r}）")
 
+    rm = contract.get("run_mode")
+    if rm is not None and rm not in RUN_MODES:
+        p.append(f"{func}: run_mode 只能取 {'/'.join(RUN_MODES)}（现有 {rm!r}）")
+
     dn = contract.get("display_name")
-    if dn is None:
-        p.append(f"⚠ {func}: 建议填写 display_name（只影响 naming 与面板显示）")
-    elif not isinstance(dn, str) or not dn.strip():
+    if dn is not None and (not isinstance(dn, str) or not dn.strip()):
         p.append(f"{func}: display_name 必须是非空字符串")
 
     p += _param_domain(func, "params", contract["params"], strict=True)
