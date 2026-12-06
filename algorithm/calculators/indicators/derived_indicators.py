@@ -7,16 +7,18 @@
 import pandas as pd
 
 
-def _cum_return(df: pd.DataFrame, start_idx, end_idx) -> float:
-    """计算 start_idx → end_idx 的累计收益率。
+def _cum_return(df: pd.DataFrame, start_idx, end_idx, col: str = "close") -> float:
+    """计算 start_idx → end_idx 的累计变化（默认收盘价，可指定列）。
     返回百分数口径：5.2 表示 5.2%，不是 0.052。
-    保留 2 位小数；start_idx/end_idx 缺失或相等时返回 None。
+    保留 2 位小数；区间无效或起点为 0 时返回 None。
     """
     if start_idx is None or end_idx is None or end_idx == start_idx:
         return None
-    start_close = float(df.loc[start_idx, 'close'])
-    end_close = float(df.loc[end_idx, 'close'])
-    return round((end_close / start_close - 1) * 100, 2)
+    start_v = float(df.loc[start_idx, col])
+    end_v = float(df.loc[end_idx, col])
+    if start_v == 0:
+        return None
+    return round((end_v / start_v - 1) * 100, 2)
 
 
 _cum_return.__contract__ = {
@@ -46,7 +48,7 @@ _run_days.__contract__ = {
 }
 
 
-def _avg_daily_return(df: pd.DataFrame, start_idx, end_idx) -> float:
+def _avg_daily_return(df: pd.DataFrame, start_idx, end_idx, col: str = "close") -> float:
     """计算区间内的日均收益率。
     返回百分数口径，保留 2 位小数。
     计算公式 = _cum_return / _run_days。
@@ -55,7 +57,7 @@ def _avg_daily_return(df: pd.DataFrame, start_idx, end_idx) -> float:
     days = _run_days(df, start_idx, end_idx)
     if days <= 0:
         return 0.0
-    cum_ret = _cum_return(df, start_idx, end_idx)
+    cum_ret = _cum_return(df, start_idx, end_idx, col)
     if cum_ret is None:
         return 0.0
     return round(cum_ret / days, 2)
