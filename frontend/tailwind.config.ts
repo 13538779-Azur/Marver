@@ -91,6 +91,11 @@ export default {
         "panel-rail": "var(--panel-w-rail)",
       },
 
+      // maxHeight 阶梯（视口比例）
+      maxHeight: {
+        "60vh": "60vh",
+      },
+
       minHeight: {
         xs: "var(--h-xs)",     // 24px
         sm: "var(--h-sm)",     // 32px

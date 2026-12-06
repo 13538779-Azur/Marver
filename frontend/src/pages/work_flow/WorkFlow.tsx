@@ -165,12 +165,12 @@ function WorkflowEditor() {
       
       {/* 居中校验结果弹窗 */}
       <Panel placement="center" size="md" scrim open={checkOpen} onScrimClick={() => setCheckOpen(false)}>
-        <div className="flex justify-between items-center mb-4 border-b border-border/50 pb-2">
+        <div className="flex justify-between items-center mb-block border-b border-border/50 pb-text">
           <span className="item-title">静态校验报告</span>
           <Button variant="ghost" onClick={() => setCheckOpen(false)}>关闭</Button>
         </div>
-        {/* 👈 加 max-h-[60vh] 和 overflow-y-auto，报告太长就能滑动 */}
-        <div className="max-h-[60vh] overflow-y-auto pr-1">
+        {/* 👈 限制最大高度并允许纵向滚动，报告太长就能滑动 */}
+        <div className="max-h-60vh overflow-y-auto pr-micro">
           <CheckReport report={report} />
         </div>
       </Panel>
