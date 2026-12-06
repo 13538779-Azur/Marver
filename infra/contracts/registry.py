@@ -134,6 +134,11 @@ def algorithm_files(files=None) -> list:
     return out
 
 
+def _problem(rel: str, code: str, msg: str) -> dict:
+    """契约问题的统一形状：与 file_check、前端同一副字段。"""
+    return {"path": rel, "line": 0, "code": code, "level": "error", "msg": msg}
+
+
 def scan(files=None):
     """返回 (nodes, problems)：nodes 每条 = 一个注册成功的函数"""
     nodes, problems = [], []
@@ -145,20 +150,20 @@ def scan(files=None):
 
         if not pairs:
             if local:
-                problems += [f"{rel}: {p}" for p in local]
+                problems += [_problem(rel, "contract-invalid", p) for p in local]
             else:
-                problems.append(f"{rel}: 没有顶层函数")
+                problems.append(_problem(rel, "no-function", "没有顶层函数"))
             continue
 
         names = [f for f, _ in pairs]
         if parts[0] == NODE_TYPE:
             if mod_contract is None:
-                problems.append(f"{rel}: 节点文件缺少模块级契约 CONTRACT = {{...}}")
+                problems.append(_problem(rel, "node-contract-missing", "节点文件缺少模块级契约 CONTRACT = {...}"))
                 continue
             pairs = [("_run", mod_contract)]
         local = local + check(rel_algo, pairs, names, decos, imps)
         if local:
-            problems += [f"{rel}: {p}" for p in local]
+            problems += [_problem(rel, "contract-invalid", p) for p in local]
             continue
 
         for func, contract in pairs:
