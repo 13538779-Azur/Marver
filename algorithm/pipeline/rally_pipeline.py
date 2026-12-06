@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Rally 次级调度器"""
+"""Rally 次级调度器
+
+role: Rally 次级调度器：按股票取用户日线，依次跑 baseline → zigzag → high_structure → peak_correction 四步
+not_do: 不取源数据（db 提供）、不做算法内部计算（各 step 自算）、不写盘、不调度 DAG
+surface: get_stock_df(code) / run_rally_pipeline()
+debt: 股票清单写死（STOCKS 7 只）；import 指向 calculators.operate.rally，靠 sys.path 注入，仓内同名包是否成立未核
+"""
 import sys, os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../..")))
 import pandas as pd
