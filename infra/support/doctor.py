@@ -28,13 +28,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from infra.core.paths import RUNTIME_FILE as RUNTIME_FILE_PATH
 
 _ROOT = Path(__file__).resolve().parents[2]
 API_PORT = int(os.getenv("MARVER_API_PORT", "8899"))
 WEB_PORT = int(os.getenv("MARVER_WEB_PORT", "5899"))
 API_BASE = os.getenv("MARVER_API_BASE", "http://127.0.0.1:%d" % API_PORT)
-TRACK_DIR = Path(os.getenv("MARVER_TRACK_DIR", _ROOT / "data" / "run_track"))
-RUNTIME_FILE = TRACK_DIR / "runtime.json"
+RUNTIME_FILE = Path(RUNTIME_FILE_PATH)
 
 CHECKS = (
     ("entry", "system"),
