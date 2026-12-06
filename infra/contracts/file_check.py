@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""file_check.py —— 文件级校验（四段齐全）
+"""file_check.py —— 文件级校验（职责 / 债两支）
 
-role: 对 file 口的 .py 检查头部四段 role / not_do / surface / debt 是否齐全，出统一形状 problems
+role: 对 file 口的 .py 判 role / not_do（职责）与 debt（债），surface 只收不判，出统一形状 problems
 not_do: 不判算法契约（registry）、不判前端（viteCheck）、不写盘
 surface: check(files) -> {"problems": [...], "docs": {path: 四段}}
 debt: 按文本找模块 docstring（不走 AST）；非 .py 直接放过；内容读取是第二次 IO
@@ -13,7 +13,8 @@ import re
 
 from infra.core.paths import BASE_DIR
 
-KEYS = ("role", "not_do", "surface", "debt")
+DUTY_KEYS = ("role", "not_do")
+DEBT_KEYS = ("debt",)
 _KEY_RE = re.compile(r"^\s*(role|not_do|surface|debt)\s*:\s*(.*?)\s*$")
 
 
@@ -72,8 +73,12 @@ def check(files) -> dict:
             continue
         got = _four(doc)
         docs[rel] = got
-        miss = [k for k in KEYS if not got.get(k)]
-        if miss:
-            problems.append({"path": rel, "line": 1, "code": "doc-key-missing",
-                             "level": "warn", "msg": "四段缺: " + ", ".join(miss)})
+        miss_duty = [k for k in DUTY_KEYS if not got.get(k)]
+        if miss_duty:
+            problems.append({"path": rel, "line": 1, "code": "doc-duty-missing",
+                             "level": "warn", "msg": "职责缺: " + ", ".join(miss_duty)})
+        miss_debt = [k for k in DEBT_KEYS if not got.get(k)]
+        if miss_debt:
+            problems.append({"path": rel, "line": 1, "code": "doc-debt-missing",
+                             "level": "warn", "msg": "债缺: " + ", ".join(miss_debt)})
     return {"problems": problems, "docs": docs}

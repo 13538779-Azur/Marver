@@ -183,9 +183,12 @@ def assemble(overview: dict, result: dict) -> dict:
             })
         return {"name": f"{label} {len(kids)}", "type": "problem_group", "children": kids}
 
+    debt = [p for p in file_problems if p.get("code") == "doc-debt-missing"]
+    duty = [p for p in file_problems if p.get("code") != "doc-debt-missing"]
     tree["children"] = [
         _topic("契约问题", problems),
-        _topic("四段问题", file_problems),
+        _topic("职责问题", duty),
+        _topic("债问题", debt),
         _topic("前端问题", frontend),
     ] + (tree.get("children") or [])
 
