@@ -18,10 +18,15 @@ const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
   Boolean((node as any).contract ?? (node as any).slot);
 const isProblemRoot = (node: AssetRebuildTreeNodeData) => (node as any).type === "problem_group";
 const isProblemItem = (node: AssetRebuildTreeNodeData) => (node as any).type === "problem_item";
-// 契约问题的后端名带计数括号（契约问题（21）），渲染层统一成 契约问题 21
+// 契约问题的组名由后端给「契约问题 N」，渲染层不加工
 // 目录层只报数：子树内契约问题条数逐层回卷（同一棵树，不另算一份）
+const countContract = (node: AssetRebuildTreeNodeData): number => {
+  const p = (node as any).problems;
+  if (!Array.isArray(p)) return 0;
+  return p.filter((x: any) => typeof x === "object" && x && x.kind === "contract").length;
+};
 const contractUnder = (node: AssetRebuildTreeNodeData): number =>
-  nodeProblems(node).length +
+  countContract(node) +
   ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + contractUnder(c), 0);
 
 // 后端口径：problems = [{ line, code, level, msg }]；渲染层只要一句话

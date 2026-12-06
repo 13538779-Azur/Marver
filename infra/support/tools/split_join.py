@@ -88,18 +88,26 @@ def _status(items) -> str:
 
 
 def _collect(problems: list, frontend: list, file_problems: list) -> dict:
-    """三源问题合成 {path: [{line,code,level,msg}]}。"""
+    """三源问题合成 {path: [{line,code,level,msg,kind}]}；kind 由来源定。"""
     per: dict = {}
     for p in problems:
-        path, sep, msg = str(p).partition(": ")
-        if sep and path.endswith(".py"):
-            per.setdefault(path, []).append({"line": 0, "code": "", "level": "error", "msg": msg})
+        if isinstance(p, dict):
+            item = dict(p)
         else:
-            per.setdefault("", []).append({"line": 0, "code": "", "level": "error", "msg": str(p)})
+            path, sep, msg = str(p).partition(": ")
+            item = {"path": path if sep and path.endswith(".py") else "",
+                    "line": 0, "code": "", "level": "error",
+                    "msg": msg if sep else str(p)}
+        item["kind"] = "contract"
+        per.setdefault(item.get("path") or "", []).append(item)
     for x in frontend:
-        per.setdefault(x.get("path") or "", []).append(x)
+        item = dict(x)
+        item["kind"] = "frontend"
+        per.setdefault(item.get("path") or "", []).append(item)
     for x in file_problems:
-        per.setdefault(x.get("path") or "", []).append(x)
+        item = dict(x)
+        item["kind"] = "debt" if item.get("code") == "doc-debt-missing" else "duty"
+        per.setdefault(item.get("path") or "", []).append(item)
     return per
 
 
