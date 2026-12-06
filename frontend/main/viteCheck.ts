@@ -16,7 +16,7 @@ import { ERR_ZH, UNKNOWN, SPECTOR_RULES, matchWhitelist } from "./specter.config
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND = path.resolve(HERE, "..");
 const REPO = path.resolve(FRONTEND, "..");
-const TRACK_DIR = process.env.MARVER_TRACK_DIR
+const TRACK_DIR = process.env.MARVER_TRACK_DIR || path.join(REPO, 'data', 'rebuild');
   ? path.resolve(process.env.MARVER_TRACK_DIR)
   : path.join(REPO, "data", "run_track");
 const ERR_FILE = path.join(TRACK_DIR, "error.jsonl");

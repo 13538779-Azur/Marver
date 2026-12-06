@@ -13,6 +13,7 @@ import json
 import os
 import re
 from datetime import datetime
+from infra.core.paths import PROBLEM_FILE as FRONTEND_PROBLEM_FILE
 
 from infra.core.paths import DATA_DIR, REBUILD_DIR
 from infra.support.tools.store_local import (
@@ -494,8 +495,6 @@ def list_ops_params(func: str, slot: str) -> list[dict]:
 OVERVIEW_FILE = os.path.join(REBUILD_DIR, "overview.json")
 SCAN_LOG_FILE = os.path.join(REBUILD_DIR, "scan.log")
 ARCHITECT_FILE = os.path.join(REBUILD_DIR, "architect.json")
-FRONTEND_PROBLEM_FILE = os.path.join(DATA_DIR, "run_track", "frontend_problem.json")
-
 
 def save_overview(obj: dict) -> str:
     """全量扫描事实快照。"""

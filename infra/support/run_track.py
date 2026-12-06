@@ -20,6 +20,7 @@ import threading
 import time
 import traceback as _tb
 from pathlib import Path
+from infra.core.paths import REBUILD_DIR
 
 try:  # FastAPI 注解解析只查模块全局，不能放在 install() 里局部导入
     from fastapi import Request
@@ -27,9 +28,8 @@ except Exception:  # noqa: BLE001
     Request = None  # type: ignore[assignment]
 
 _ROOT = Path(__file__).resolve().parents[2]
-TRACK_DIR = Path(os.getenv("MARVER_TRACK_DIR", _ROOT / "data" / "run_track"))
+TRACK_DIR = Path(os.getenv("MARVER_TRACK_DIR", REBUILD_DIR))
 LOG_FILE = TRACK_DIR / "log.log"
-
 LEVEL = os.getenv("MARVER_TRACK_LEVEL", "INFO").upper()
 _MAX_BYTES = 5 * 1024 * 1024
 _BACKUPS = 3
