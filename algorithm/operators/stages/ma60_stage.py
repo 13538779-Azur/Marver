@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""find_ma60_reversal.py —— 编排：以参考点判方向，上涨继续往左找 l，判到下降才出 h"""
+"""ma60_stage.py —— ma60 阶段划分：采样差分 → 合并分段 → 去毛刺 → 确认拐点 → 段标签 → 定位 d0 所在段"""
 
 
 import pandas as pd
@@ -166,18 +166,21 @@ def _run(context, params):
 
 
 CONTRACT = {
-    "display_name": "ma60 分段拐点",
-    "slot": "find_ma60_reversal",
-    "params": {"step": {"type": "number", "default": 5, "desc": "采样步长（根）"}},
-    "emit": ["ma60_pivots", "ma60_segments", "ma60_d0_stage", "ma60_prev_stage"],
+    # ── 主干 7 键 ──
+    "display_name": "ma60 阶段划分",
+    "slot": "ma60_stage",
+    "run_mode": "prev_test",
     "reads": [],
-    "depend_on": [],
-    "rules": [
-        "每 step 根取一个差分；连续同号合并为一段",
-        "孤立反号单段且 |累计差分| < 1.0% → 毛刺，并入前段",
-        "正负分别累积，每次符号转换即出一个标记点：升段之后是 h、跌段之后是 l",
-        "标记点在前、后各 4 根内确认真极值",
-        "相邻标记点之间每根平均变动：>=0.2% up、<=-0.2% down、(0,0.2%) flatup、(-0.2%,0) flatdown",
-        "h/l 只是高低标记，不代表实质意义；平盘由段标签标识，不作废点",
-    ],
+    "depend_on": ["d0_idx"],
+    "params": {
+        "step": {"type": "number", "default": 5, "desc": "采样步长（根）"},
+    },
+    "emit": ["ma60_pivots", "ma60_segments", "ma60_d0_stage", "ma60_prev_stage"],
+
+    # ── 可选块 3 键 ──
+    "params_aux": {
+        "despike_pct": {"type": "number", "default": 1.0, "desc": "毛刺门槛：step 根差分绝对值（%）"},
+        "flat_pct": {"type": "number", "default": 0.2, "desc": "平盘门槛：每根平均变动绝对值（%）"},
+        "confirm": {"type": "number", "default": 4, "desc": "拐点前后确认根数"},
+    },
 }
