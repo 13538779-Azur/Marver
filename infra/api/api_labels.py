@@ -3,7 +3,7 @@
 """api_labels.py —— 标签定义域出口
 
 role: 定义域事实(graph)、三条换算、参数保存
-not_do: 配置名与 build/check/graph 次序(processing.labels)
+not_do: 配置名与 build/check/graph 次序(processing.assemble_label)
 surface: GET /api/labels/graph、/convert/turnover、/convert/shadow_ratio；POST /convert/ratio_blocked、/labels/params
 debt: 两条 convert 直接 import algorithm 纯函数(豁免)
 """
@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from algorithm.labels.utils.volume_convert import turnover_convert
 from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_convert
-from processing import labels as label_svc
+from processing import assemble_label as label_svc
 
 router = APIRouter()
 
