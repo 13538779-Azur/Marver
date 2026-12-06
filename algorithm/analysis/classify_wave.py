@@ -9,6 +9,11 @@
   1 用位置切片（iloc），不再依赖 df 的索引恰好是整数
   2 日均涨幅与 1 浪阈值作为显式入参，不从 params 字典里猜键名
   3 最长连续段的收尾用哨兵判断，去掉重复的尾部分支
+
+role: 浪型判定：按位置切片判 wave，并算出 max_dd、strong_days
+not_do: 不取数（df 由调用方传入）、不读 params 字典、不产出文案
+surface: _classify_wave(df, d0_pos, t_pos, daily_avg, mdd_1lang=-10.0) -> {"wave", "max_dd", "strong_days"}
+debt: 注释自述“从 operators/rally/classify.py 抽出”，两处是否并存未核
 """
 import pandas as pd
 

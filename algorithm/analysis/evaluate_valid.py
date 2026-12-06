@@ -6,6 +6,11 @@
   落在 valid 区间  -> valid
   夹在中间        -> edge
 val 为空按 adversarial 处理。只做比较，不关心阈值从哪来，也不产出任何文案。
+
+role: 四值五区划分：按 min_edge / min_valid / max_valid / max_edge 判 valid / edge / adversarial
+not_do: 不取数、不产出文案、不关心阈值来源
+surface: _evaluate_valid(val, thresholds) -> str；_evaluate_valid_distribution(values, thresholds) -> list
+debt: 未见（81 行，纯比较，无 IO）
 """
 from __future__ import annotations
 

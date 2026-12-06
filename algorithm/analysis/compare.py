@@ -5,6 +5,11 @@
   1 同一算法、不同配置
   2 不同算法、同一配置
 输入可以是统计函数的输出物（dict），也可以是 json 文本。只报差异，不做裁决。
+
+role: 两份产物对比：只报差异，不做裁决
+not_do: 不取数、不评优劣、不产出文案
+surface: _compare(a, b) -> dict（a、b 可为 dict 或 json 文本）
+debt: 未见（91 行，仅 json 解析与数值比较）
 """
 import json
 from numbers import Number
