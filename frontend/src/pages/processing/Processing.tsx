@@ -18,10 +18,14 @@ export function Processing() {
   const { running, trace, msg, meta, run, stop } = useRun();
   const { showToast } = useToast();
 
-  // 👈 直接使用 Hook，删除了内联的 renderTrace
-  const traceNode = useRunTrace(trace);
-
   const universe = mode;
+
+  // 宽表视图：每步一张表，单票一行
+  const traceNode = useRunTrace(trace, {
+    code: meta?.codes?.[0],
+    runs: (meta as any)?.traces,
+    multi: universe !== "single",
+  });
 
   // 默认选中最近一次工单（按工单戳倒序，不依赖后端返回顺序）
   useEffect(() => {

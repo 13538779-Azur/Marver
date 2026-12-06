@@ -198,6 +198,9 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
             "files": [f.split("/")[-1] for f in saved["files"]],
             "failed_at": saved.get("failed_node"),
             "trace": ok_results[0]["trace"],
+        "traces": [{"code": x.get("code"), "status": x.get("status"),
+                    "trace": x.get("trace") or [], "error": x.get("error")}
+                   for x in results],
             "codes": codes,
             "failed_codes": failed,
             "context": final_context,

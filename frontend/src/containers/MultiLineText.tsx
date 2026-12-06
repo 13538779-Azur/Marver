@@ -18,10 +18,11 @@ type Props = {
   summary?: React.ReactNode;
   detail?: React.ReactNode;
   guide?: boolean;
+  defaultOpen?: boolean;
 };
 
-export function MultiLineText({ primary, summary, detail, guide = true }: Props) {
-  const [open, setOpen] = useState(false);
+export function MultiLineText({ primary, summary, detail, guide = true, defaultOpen = false }: Props) {
+  const [open, setOpen] = useState(defaultOpen);
   const hasSummary = summary !== undefined && summary !== null;
   const hasDetail = hasSummary && detail !== undefined && detail !== null;
 
