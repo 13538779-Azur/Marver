@@ -136,7 +136,6 @@ def doctor(save: bool = False) -> dict[str, Any]:
                                     len(rows) - len(bad), len(rows)))
 
     if save:
-        TRACK_DIR.mkdir(parents=True, exist_ok=True)
         doc: dict[str, Any] = {}
         if RUNTIME_FILE.exists():
             try:
