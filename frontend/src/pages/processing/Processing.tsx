@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Table2 } from "lucide-react";
 import { useToast, RunButton, Dropdown, CodeTag } from "@/widgets";
 
 import { Page } from "@/containers/Page";
@@ -118,10 +119,11 @@ export function Processing() {
 
       <OutputPanel
         title={
-          <>
+          <span className="subtitle-soft inline-flex items-center gap-inline">
+            <Table2 size={16} strokeWidth={1.75} />
             逐步中间结果
             {meta?.run_stamp && <span className="mono-faint"> · {meta.run_stamp}</span>}
-          </>
+          </span>
         }
         end={
           universe === "full_market" ? undefined : (

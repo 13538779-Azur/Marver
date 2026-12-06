@@ -75,7 +75,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         return (
           <div key={i} className="space-y-micro pb-block border-b border-border/50 last:border-b-0 last:pb-0">
             <div className="flex items-center gap-text">
-              <span className="item-title">{ref.operator}</span>
+              <span className="subtitle">{ref.operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>
               {failCount > 0 && <span className="sans-note text-danger">失败 {failCount}</span>}
               <span className="mono-faint">{ref.ms}ms</span>

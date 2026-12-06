@@ -1,6 +1,6 @@
 /**
  * typography.css — 排版语义层
- * 职责: 13 个语义字体类的唯一定义处
+ * 职责: 语义字体类的唯一定义处
  * 真值依赖: main/index.css :root 的字号/行高/字重/颜色令牌
  * 边界: 只管字体规格；交互态颜色由 interactive.css 独占
  * 说明: Markdown prose 覆写见 prose.css
@@ -33,6 +33,11 @@
 .subtitle {
   font-size: var(--text-base); line-height: var(--lh-base);
   font-weight: var(--fw-bold); color: hsl(var(--fg-1));
+}
+/* 2b 区块标题辅色 16/20 bold 辅色（subtitle 的弱化态，标题不再抢主层级） */
+.subtitle-soft {
+  font-size: var(--text-base); line-height: var(--lh-base);
+  font-weight: var(--fw-bold); color: hsl(var(--fg-soft));
 }
 /* 3 对象标题 14/20 bold 辅色（辅色只有一阶：--fg-soft） */
 .item-title {
