@@ -27,7 +27,13 @@ const countContract = (node: AssetRebuildTreeNodeData): number => {
 };
 const contractUnder = (node: AssetRebuildTreeNodeData): number =>
   countContract(node) +
-  ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + contractUnder(c), 0);
+  ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + contractUnder(c), 0)
+// 根节点只给总数：子树内全部问题条数（四支相加），目录层仍只数契约
+const countAll = (node: AssetRebuildTreeNodeData): number => {
+  const p = (node as any).problems;
+  const own = Array.isArray(p) ? p.length : 0;
+  return own + ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + countAll(c), 0);
+};;
 
 // 后端口径：problems = [{ line, code, level, msg }]；渲染层只要一句话
 const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
@@ -53,7 +59,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
   const isDir = node.type === "directory";
-  const dirProblems = isDir ? contractUnder(node) : 0;
+  const dirProblems = isDir ? (level === 0 ? countAll(node) : contractUnder(node)) : 0;
   const problemRoot = isProblemRoot(node);
   const problemItem = isProblemItem(node);
   const backendProblems = nodeProblems(node);
