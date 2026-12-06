@@ -19,6 +19,13 @@ from datetime import datetime
 from time import perf_counter
 
 
+def err_text(e: BaseException) -> str:
+    """异常转可读文案：缺参数给键名，其他按 类型: 消息。"""
+    if isinstance(e, KeyError):
+        k = e.args[0] if e.args else ""
+        return f"未配置参数：{k}"
+    return f"{type(e).__name__}: {e}"
+
 def _clock() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -128,7 +135,7 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
             ms = round((perf_counter() - t0) * 1000, 1)
             trace.append({"func": f, "output": {}, "emit": [],
                           "status": "fail", "ms": ms,
-                          "error": f"{type(e).__name__}: {e}"})
+                          "error": err_text(e)})
             failed_at = f
             status = "fail"
             break

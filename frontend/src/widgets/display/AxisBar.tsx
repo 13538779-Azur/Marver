@@ -145,30 +145,46 @@ export function AxisFields({ value, keys, onChange, className = "" }: AxisFields
           if (!Number.isFinite(next)) return;
           onChange({ ...v, [k]: next });
         }}
-        className="area area-box w-16 shrink-0 bg-muted text-right font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
+        className="area area-box w-full min-w-0 bg-muted text-center font-mono text-foreground outline-none focus:ring-1 focus:ring-primary"
       />
     </div>
   );
 
+  const shortName = (k: string) => k.replace(/^(min|max)[_-]?/i, "") || k;
+
   const name = (k: string) => (
     <div key={`${k}-lb`} className="flex min-w-0 justify-center">
-      <span className="truncate sans-note">{k}</span>
+      <span className="truncate sans-note" title={k}>{shortName(k)}</span>
     </div>
   );
 
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
-      <div className="grid grid-cols-4 gap-2">{order.map(box)}</div>
-      <div className="relative h-0 border-t border-border">
-        {order.map((k, i) => (
-          <span
-            key={k}
-            className="absolute h-1.5 w-1.5 rounded-full bg-muted-foreground"
-            style={{ left: `${((i + 0.5) / n) * 100}%`, top: -3, transform: "translateX(-50%)" }}
-          />
-        ))}
+    <div className={`flex flex-col gap-micro ${className}`}>
+      <div className="grid grid-cols-4 gap-micro">{order.map(box)}</div>
+
+      <div className="flex items-center gap-micro">
+        <span className="mono-faint shrink-0">min</span>
+        <div className="relative flex-1 h-0 border-t border-border">
+          {order.map((k, i) => (
+            <span
+              key={k}
+              className="absolute h-1.5 w-1.5 rounded-full bg-muted-foreground"
+              style={{ left: `${((i + 0.5) / n) * 100}%`, top: -3, transform: "translateX(-50%)" }}
+            />
+          ))}
+        </div>
+        <span className="mono-faint shrink-0">max</span>
       </div>
-      <div className="grid grid-cols-4 gap-2">{order.map(name)}</div>
+
+      {n === 4 ? (
+        <div className="grid grid-cols-5 gap-micro">
+          {["adversarial", "edge", "valid", "edge", "adversarial"].map((t, i) => (
+            <div key={i} className="truncate sans-note text-center">{t}</div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-4 gap-micro">{order.map(name)}</div>
+      )}
     </div>
   );
 }

@@ -72,7 +72,7 @@ export function ParamsPane({
     list.length === 0 ? (
       <div className="sans-note text-muted-foreground">无</div>
     ) : (
-      <div className="flex flex-col gap-md">{list.map(renderField)}</div>
+      <div className="flex flex-col gap-lg">{list.map(renderField)}</div>
     );
 
   const handleSave = async () => {
@@ -103,24 +103,24 @@ export function ParamsPane({
       onScrimClick={onClose}
       className="!w-64 flex h-full flex-col"
     >
-      <div className="h-10 px-md flex items-center gap-text shrink-0">
-        <span className="item-title truncate text-foreground">{node ? (node.data?.label || node.id) : "参数"}</span>
-        {meta?.key && <span className="mono-faint truncate">{meta.key}</span>}
-      </div>
-
       <div className="shrink-0 flex items-stretch border-b border-border">
         <button
           onClick={() => setTab("main")}
           className={`page-tab flex-1 h-9 -mb-px border-b-2 ${
-            tab === "main" ? "text-foreground border-primary" : "text-muted-foreground border-transparent"
+            tab === "main" ? "text-foreground border-b-primary" : "text-muted-foreground border-b-transparent"
           }`}
         >业务配置</button>
         <button
           onClick={() => setTab("aux")}
-          className={`page-tab flex-1 h-9 -mb-px border-b-2 ${
-            tab === "aux" ? "text-foreground border-primary" : "text-muted-foreground border-transparent"
+          className={`page-tab flex-1 h-9 -mb-px border-b-2 border-l border-l-border ${
+            tab === "aux" ? "text-foreground border-b-primary" : "text-muted-foreground border-b-transparent"
           }`}
         >辅助阈值</button>
+      </div>
+
+      <div className="shrink-0 px-md py-text flex items-center gap-text">
+        <span className="sans-faint truncate">{node ? (node.data?.label || node.id) : "参数"}</span>
+        {meta?.key && <span className="mono-faint truncate">{meta.key}</span>}
       </div>
 
       <div className="flex-1 overflow-y-auto p-md">

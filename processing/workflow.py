@@ -13,6 +13,8 @@ edges  [{source, target}]
 """
 from __future__ import annotations
 
+from processing.runner import err_text
+
 # 初始上下文里天然可用的列（由 Processing 在运行前注入）
 INIT_FIELDS = {"code", "df", "summary"}
 
@@ -163,7 +165,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
                     "snapshot": r.get("snapshot") or {}, "error": None,
                 })
             except Exception as e:
-                err = f"{type(e).__name__}: {e}"
+                err = err_text(e)
                 results.append({
                     "code": c, "status": "error", "failed_node": "fetch",
                     "trace": [{"func": "", "operator": "fetch", "status": "failed",
@@ -207,4 +209,4 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
         }
     except Exception as e:
         log.error("run failed", exc_info=True)
-        return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
+        return {"status": "error", "msg": err_text(e)}
