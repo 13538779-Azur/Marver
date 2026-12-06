@@ -39,7 +39,7 @@ const ROW = "border-b border-border/40";
 // 统一列宽栅格：代码列固定，其后 5 槽等分
 const CODE_W = 120;
 const SLOT_N = 5;
-const SLOT_W = `calc((100% - ${CODE_W}px) / ${SLOT_N})`;
+const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
 const padSlots = (n: number) => Math.max(0, SLOT_N - n);
 
 export function RunTables({ trace = [], code, runs, defs, multi = false }: Props) {
@@ -73,7 +73,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         const auxRows = auxCols.map(c => ({ ...c, value: auxObj[c.key] ?? out[c.key] }));
 
         return (
-          <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto">
+          <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto [container-type:inline-size]">
             <div className="flex items-center gap-text">
               <span className="subtitle">{ref.operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>
@@ -82,7 +82,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
             </div>
 
             <div className="border border-border/50 rounded-sm">
-              <table className="table-fixed border-collapse" style={{ width: "100%" }}>
+              <table className="table-fixed border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
                 <colgroup>
                   <col style={{ width: `${CODE_W}px` }} />
                   {mainCols.map(c => <col key={c.key} style={{ width: SLOT_W }} />)}
@@ -140,7 +140,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                 <div className="sans-note">无</div>
               ) : (
                 <div className="border border-b-0 border-border/50 rounded-sm">
-                  <table className="table-fixed border-collapse" style={{ width: "100%" }}>
+                  <table className="table-fixed border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
                     <colgroup>
                       <col style={{ width: `${CODE_W}px` }} />
                       {Array.from({ length: SLOT_N }, (_, k) => <col key={`pad${k}`} style={{ width: SLOT_W }} />)}
