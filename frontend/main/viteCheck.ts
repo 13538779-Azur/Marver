@@ -155,6 +155,41 @@ function walkSource(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+// 剥离注释（保持行数与字符串字面量），避免规则命中注释文字
+function stripComments(src: string): string {
+  const out = src.split("");
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === '"' || c === "'" || c === "`") {
+      const q = c;
+      i++;
+      while (i < n) {
+        if (src[i] === "\\") { i += 2; continue; }
+        if (src[i] === q) { i++; break; }
+        i++;
+      }
+      continue;
+    }
+    if (c === "/" && src[i + 1] === "/") {
+      while (i < n && src[i] !== "\n") { out[i] = " "; i++; }
+      continue;
+    }
+    if (c === "/" && src[i + 1] === "*") {
+      out[i] = " "; out[i + 1] = " "; i += 2;
+      while (i < n && !(src[i] === "*" && src[i + 1] === "/")) {
+        if (src[i] !== "\n") out[i] = " ";
+        i++;
+      }
+      if (i < n) { out[i] = " "; out[i + 1] = " "; i += 2; }
+      continue;
+    }
+    i++;
+  }
+  return out.join("");
+}
+
 function runUiSpecter(pageArg: string): SpectorHit[] {
   const hits: SpectorHit[] = [];
   for (const abs of walkSource(FRONTEND)) {
@@ -163,8 +198,10 @@ function runUiSpecter(pageArg: string): SpectorHit[] {
     // 白名单（唯一出口 specter.config）
     const wl = matchWhitelist(relPath);
     if (wl?.skip) continue;
-    const code = fs.readFileSync(abs, "utf8");
-    const lines = code.split("\n");
+    const raw = fs.readFileSync(abs, "utf8");
+    // 剥离注释后再做规则匹配，避免注释文字被误报；行数保持不变
+    const code = stripComments(raw);
+    const lines = raw.split("\n");
     const CLASSNAME_RE = /className\s*=\s*(?:"[^"]*"|\{`[^`]*`\})/g;
     for (const rule of SPECTOR_RULES) {
       if (wl?.except?.includes(rule.id)) continue;
