@@ -5,7 +5,8 @@ role: 把本地行情文件算成指标与概要，批量写库
 not_do: 不下载行情（fetch_daily）、不建表、不调度
 surface: run_metrics_sync(progress_cb=None)
 debt: sys.path 里写死 ~/Desktop/Marver；日期校验散在 _check_date
-"""import os
+"""
+import os
 import sys
 import time
 import glob
