@@ -3,8 +3,8 @@
 
 role: 读 overview → 按路径拆两路 → 分发校验 → 组装挂树并落快照（判不过不摘，只打标）
 not_do: 不遍历磁盘（scan_local）、不解析规则（schema_*）、不直接写文件（store_domains）
-surface: read_overview / classify / dispatch / assemble
-debt: B 路（文件级四段）尚未接入，dispatch 返回空 problems；A 路 problems 仍是字符串
+surface: read_overview / classify / run_checks / assemble
+debt: contract 口仍是整个 algorithm/，pipeline、labels 未下放 file 口；scan.log 第二拍未计 file 口
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def _frontend_problems() -> list:
 
 
 def run_checks(routes: dict) -> dict:
-    """contract 走 registry；frontend 读快照；file 待接。"""
+    """contract 走 registry；frontend 读快照；file 走 file_check。"""
     nodes, problems = registry.scan(routes.get("contract") or [])
     fc = file_check.check(routes.get("file") or [])
     return {
