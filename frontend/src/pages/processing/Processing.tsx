@@ -119,7 +119,7 @@ export function Processing() {
 
       <OutputPanel
         title={
-          <span className="subtitle-soft inline-flex items-center gap-inline">
+          <span className="subtitle-soft inline-flex items-center gap-inline pb-text" style={{ borderBottom: "2px solid hsl(var(--primary))" }}>
             <Table2 size={16} strokeWidth={1.75} />
             逐步中间结果
             {meta?.run_stamp && <span className="mono-faint"> · {meta.run_stamp}</span>}

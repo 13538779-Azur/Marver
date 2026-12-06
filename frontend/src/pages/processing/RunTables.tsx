@@ -73,7 +73,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         const auxRows = auxCols.map(c => ({ ...c, value: auxObj[c.key] ?? out[c.key] }));
 
         return (
-          <div key={i} className="space-y-micro pb-block border-b border-border/50 last:border-b-0 last:pb-0">
+          <div key={i} className="space-y-text pb-block border-b border-border/50 last:border-b-0 last:pb-0">
             <div className="flex items-center gap-text">
               <span className="subtitle">{ref.operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>

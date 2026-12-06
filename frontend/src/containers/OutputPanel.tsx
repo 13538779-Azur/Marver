@@ -23,7 +23,7 @@ export function OutputPanel({
 }: Props) {
   return (
     <div className={`flex flex-col flex-1 overflow-hidden ${className}`}>
-      <div className="shrink-0 border-b border-border/50 pb-text mb-text">
+      <div className="shrink-0 pb-text mb-text">
         <PageSection
           title={title}
           end={
