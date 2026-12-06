@@ -33,7 +33,7 @@ function cellValue(v: any): string {
 }
 
 const CELL = "px-text py-micro whitespace-nowrap border-r border-border/40 overflow-hidden text-ellipsis";
-const HEAD = "text-left px-text py-micro whitespace-nowrap border-b border-r border-border/50 bg-card/60";
+const HEAD = "text-left align-top px-text py-micro border-b border-r border-border/50 bg-card/60 overflow-hidden";
 const ROW = "border-b border-border/40";
 
 // 统一列宽栅格：代码列固定，其后 5 槽等分
@@ -92,9 +92,9 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                   <tr>
                     <th className={HEAD}><span className="mono-muted">代码</span></th>
                     {mainCols.map(c => (
-                      <th key={c.key} className={HEAD}>
-                        <span className="mono-muted">{c.label}</span>
-                        <span className="mono-faint">　{c.key}</span>
+                      <th key={c.key} className={HEAD} title={`${c.label}　${c.key}`}>
+                        <div className="mono-muted truncate">{c.label}</div>
+                        <div className="mono-faint truncate">{c.key}</div>
                       </th>
                     ))}
                     {Array.from({ length: pads }, (_, k) => <th key={`pad${k}`} className={`${HEAD} border-b`} />)}
@@ -124,7 +124,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                       <tr key={ri} className={ROW}>
                         <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                         {mainCols.map(c => (
-                          <td key={c.key} className={`${CELL} mono-muted`}>{cellValue(it.output?.[c.key])}</td>
+                          <td key={c.key} className={`${CELL} mono-muted`} title={cellValue(it.output?.[c.key])}>{cellValue(it.output?.[c.key])}</td>
                         ))}
                         {Array.from({ length: pads }, (_, k) => <td key={`pad${k}`} className="px-text py-micro border-r border-border/40" />)}
                       </tr>
