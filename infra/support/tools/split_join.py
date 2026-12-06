@@ -106,7 +106,7 @@ def _collect(problems: list, frontend: list, file_problems: list) -> dict:
         per.setdefault(item.get("path") or "", []).append(item)
     for x in file_problems:
         item = dict(x)
-        item["kind"] = "debt" if item.get("code") == "doc-debt-missing" else "duty"
+        item["kind"] = "debt" if item.get("code") == "doc-debt-open" else "duty"
         per.setdefault(item.get("path") or "", []).append(item)
     return per
 
@@ -191,12 +191,12 @@ def assemble(overview: dict, result: dict) -> dict:
             })
         return {"name": f"{label} {len(kids)}", "type": "problem_group", "children": kids}
 
-    debt = [p for p in file_problems if p.get("code") == "doc-debt-missing"]
-    duty = [p for p in file_problems if p.get("code") != "doc-debt-missing"]
+    debt = [p for p in file_problems if p.get("code") == "doc-debt-open"]
+    duty = [p for p in file_problems if p.get("code") != "doc-debt-open"]
     tree["children"] = [
         _topic("契约问题", problems),
         _topic("职责问题", duty),
-        _topic("债问题", debt),
+        _topic("技术债", debt),
         _topic("前端问题", frontend),
     ] + (tree.get("children") or [])
 
@@ -206,10 +206,12 @@ def assemble(overview: dict, result: dict) -> dict:
         "summary": {
             "files": files,
             "functions": len(nodes),
-            "errors": len(problems) + len(frontend) + len(file_problems),
+            "errors": sum(1 for x in list(problems) + list(frontend) + list(file_problems)
+                             if x.get("level") in ("error", "warn")),
         },
         "tree": tree,
     }
     store.save_architect(snapshot)
-    store.rewrite_scan_log(files, len(problems) + len(frontend) + len(file_problems))
+    store.rewrite_scan_log(files, sum(1 for x in list(problems) + list(frontend) + list(file_problems)
+                                        if x.get("level") in ("error", "warn")))
     return snapshot

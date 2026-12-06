@@ -14,7 +14,7 @@ import re
 from infra.core.paths import BASE_DIR
 
 DUTY_KEYS = ("role", "not_do")
-DEBT_KEYS = ("debt",)
+DEBT_NONE = ("未见", "无")
 _KEY_RE = re.compile(r"^\s*(role|not_do|surface|debt)\s*:\s*(.*?)\s*$")
 
 
@@ -77,8 +77,8 @@ def check(files) -> dict:
         if miss_duty:
             problems.append({"path": rel, "line": 1, "code": "doc-duty-missing",
                              "level": "warn", "msg": "职责缺: " + ", ".join(miss_duty)})
-        miss_debt = [k for k in DEBT_KEYS if not got.get(k)]
-        if miss_debt:
-            problems.append({"path": rel, "line": 1, "code": "doc-debt-missing",
-                             "level": "warn", "msg": "债缺: " + ", ".join(miss_debt)})
+        debt = (got.get("debt") or "").strip()
+        if debt and not any(w in debt for w in DEBT_NONE):
+            problems.append({"path": rel, "line": 1, "code": "doc-debt-open",
+                             "level": "info", "msg": debt})
     return {"problems": problems, "docs": docs}
