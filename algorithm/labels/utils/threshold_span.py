@@ -14,6 +14,11 @@
     开放端（档 0 上方的 > / 末档下方的 <）用 outer=None 表达，由调用方自行解释。
 
 纯函数：不读文件、不产数据列、不碰业务表。
+
+role: 档位阈值区间合并：已选档位 → 一段连续区间，升序降序都按数据决定
+not_do: 不取数、不判业务族、不写盘
+surface: normalize_tiers(tiers) / merge_span(selected, tiers) / span_bounds(selected, tiers, bottom=None)
+debt: 未见（122 行纯几何）
 """
 from __future__ import annotations
 

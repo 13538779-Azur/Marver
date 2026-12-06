@@ -13,6 +13,11 @@
 rule 形状（五叶子只留两种）
   {"all": [...]} | {"any": [...]} | {"not": {...}} | {"rail","tier"} | {"label": <key>}
   atom / valid 叶子已废：valid 属算子域，布尔事实由 rail_boolean 组的 tier 承担。
+
+role: 数值折档（fold）+ 规则树求值（rule）+ 叶子计数分级（grade）+ 依赖排序（topo）
+not_do: 不读文件（label_get）、不校验定义域不画图（label_defs）、不批量跑表（label_apply）
+surface: fold(value, rail, defs) / rule(node, vals, label_results) / grade(node, defs) / topo(labels)
+debt: 未见（146 行纯计算）
 """
 from __future__ import annotations
 

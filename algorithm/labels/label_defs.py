@@ -24,6 +24,11 @@
 中间档按位置取开闭。同一数值出现两次是有意的边界共用，禁止拆成区间。
 
 画布口径（哪一档画在第几行、平盘在哪）不在本文件 —— 属前端 graphToLadder.slotOf。
+
+role: 定义域装配：把 label_get 原文整理成 rails / labels、校验它、投影成 Echarts 的 nodes/edges，并支持 merge 补丁
+not_do: 不碰数值（label_classify）、不跑标签（label_apply）、不读文件（label_get）、不碰业务数据表
+surface: build(raw) / check(defs) / graph(defs) / merge(current, patch)
+debt: 未见（319 行，纯内存装配）
 """
 from __future__ import annotations
 

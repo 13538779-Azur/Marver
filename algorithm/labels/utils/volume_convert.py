@@ -10,6 +10,11 @@
 
 搬迁说明：三个函数都是纯标量工具，不产数据列，emit 全为空；
 原 `_convert_volume_params` 里调用不带下划线的名字（NameError），已修正为 _ma_to_dod / _dod_to_ma。
+
+role: 5 日均量比(ma) 与单日环比(dod) 互算
+not_do: 不取数、不判档、不写盘
+surface: turnover_convert(value, src, dst)（_dod_to_ma / _ma_to_dod 为内部）
+debt: 未见（43 行纯换算）
 """
 from __future__ import annotations
 

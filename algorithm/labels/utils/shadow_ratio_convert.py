@@ -11,6 +11,11 @@
 
 区间合并的唯一来源是 threshold_span.merge_span，本文件不再自己相加档位阈值，
 也不重复实现"哪一档算外沿"。容差 ±0.02。
+
+role: 实体 / 上影 / 下影三组占比的剩余上限换算：按区间上界取各轨上限、算剩余、校验三组约束
+not_do: 不取数、不判业务档、不出画布口径、不写盘
+surface: upper_of_span / shadow_ratio_remaining / shadow_ratio_from_selections / shadow_ratio_convert / tier_caps / display_upper / shadow_ratio_blocked
+debt: 未见（172 行纯函数）
 """
 from __future__ import annotations
 

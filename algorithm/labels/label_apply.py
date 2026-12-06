@@ -14,6 +14,11 @@
 
 输出
   [ {label_key: bool} , ... ]   —— 一行一条，键就是标签 key；level < 2 的标签不输出。
+
+role: 打标签冒烟：把定义域作用到一小批行上，算出每条标签的真假
+not_do: 不落表、不写盘、不校验定义域（label_defs.check）、不读文件、不碰业务数据表
+surface: apply(rows, defs) -> list[dict]
+debt: 未见（58 行，只做内存计算）
 """
 from __future__ import annotations
 

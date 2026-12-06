@@ -10,6 +10,11 @@ algorithm/labels/label_get.py —— 取数：本地定义文件 → 定义原�
 返回
 {"def_version": str|None, "payload": {...原样透传...}}
 payload 不做字段白名单：定义文件里有什么就带什么，上层自己校验。
+
+role: 取数：定位本地定义文件、读、返回定义原文
+not_do: 不校验（label_defs）、不分档（label_classify）、不碰数据库或业务数据
+surface: default_path() ；get(path=None) -> dict
+debt: 当前只读本地 JSON；换表时只改这一处，签名与返回形状不变
 """
 from __future__ import annotations
 
