@@ -51,18 +51,18 @@ export function ResultPanel({
 
   return (
     <aside className="flex flex-1 flex-col min-h-0 rounded-lg border border-border bg-background overflow-hidden">
-      <div className="flex-1 min-h-0 flex flex-col gap-4 p-4 overflow-auto">
-        <label className="flex flex-col gap-1">
+      <div className="flex-1 min-h-0 flex flex-col gap-block p-block overflow-auto">
+        <label className="flex flex-col gap-micro">
           <span className="item-title">英文 Key</span>
           <TextInput value={labelKey} onChange={onKey} placeholder="留空自动生成" />
         </label>
 
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-micro">
           <span className="item-title">中文名</span>
           <TextInput value={name} onChange={onName} placeholder="例：涨停且放量" />
         </label>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-micro">
           <span className="item-title">分组</span>
           <Dropdown
             value={userGroup}
@@ -102,16 +102,16 @@ export function ResultPanel({
         </div>
 
         {pickBlocks.length > 0 && (
-          <div className="border-l border-border/60 pl-3 flex flex-col gap-3">
+          <div className="border-l border-border/60 pl-md flex flex-col gap-md">
             {pickBlocks.map((b, i) => (
-              <div key={i} className="flex flex-col gap-1">
-                <div className="flex items-baseline gap-2">
+              <div key={i} className="flex flex-col gap-micro">
+                <div className="flex items-baseline gap-text">
                   <span className="sans-main">{b.rail}</span>
                   {b.bound && <span className="mono-muted">{b.bound}</span>}
                 </div>
                 {b.lines.map((l, j) =>
                   j === 1 ? (
-                    <div key={j} className="flex items-center gap-2 self-start whitespace-nowrap">
+                    <div key={j} className="flex items-center gap-text self-start whitespace-nowrap">
                       {l.split(" / ").map((part, idx) => (
                         <CodeTag key={idx} tone="sub">{part}</CodeTag>
                       ))}
