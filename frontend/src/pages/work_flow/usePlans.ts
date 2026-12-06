@@ -4,10 +4,10 @@
  */
 import { useCallback, useState } from "react";
 
-import { listPlans, loadPlan, latestPlan, savePlan, type PlanPayload } from "@/services/serviceWorkFlow";
+import { deletePlan, listPlans, loadPlan, latestPlan, savePlan, type PlanBrief, type PlanPayload } from "@/services/serviceWorkFlow";
 
 export function usePlans() {
-  const [plans, setPlans] = useState<string[]>([]);
+  const [plans, setPlans] = useState<PlanBrief[]>([]);
   const [workPlan, setWorkPlan] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -17,7 +17,7 @@ export function usePlans() {
   const reload = useCallback(async () => {
     try {
       const list = await listPlans();
-      setPlans(list.map(p => p.work_plan));
+      setPlans(list);
     } catch { /* 清单失败不阻断画布 */ }
   }, []);
 
@@ -70,7 +70,14 @@ export function usePlans() {
     }
   }, [workPlan, reload]);
 
+  const remove = useCallback(async (name: string) => {
+    const r = await deletePlan(name);
+    if (name === workPlan) { setWorkPlan(""); setDirty(false); }
+    await reload();
+    return r;
+  }, [workPlan, reload]);
+
   const rename = useCallback((name: string) => { setWorkPlan(name); setDirty(true); }, []);
 
-  return { plans, workPlan, dirty, saving, markDirty, rename, reload, latest, load, createNew, save };
+  return { plans, workPlan, dirty, saving, markDirty, rename, reload, latest, load, createNew, save, remove };
 }

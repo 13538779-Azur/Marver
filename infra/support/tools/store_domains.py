@@ -3,7 +3,7 @@
 
 role: 工单 / 运行 / 配置 / 股票池 / 算子参数五个域的读写，写盘只经 store_local 原语
 not_do: 不再持有写盘原语与路径常量（在 store_local）
-surface: save_plan·load_plan·list_plans；save_run·save_run_batch；save_config·latest_config；save_pool·list_pools；save_ops_params·load_ops_params
+surface: save_plan·load_plan·list_plans·delete_plan；save_run·save_run_batch；save_config·latest_config；save_pool·list_pools；save_ops_params·load_ops_params
 debt: 临时整包，下一步按域切五份；save_pool 绕过原语；latest.json 是死路径；save_records / save_module / run_dir 为兼容壳
 """
 from __future__ import annotations
@@ -162,6 +162,22 @@ def list_plans() -> list[dict]:
             "path": WORK_PLAN_FILE,
         })
     return sorted(rows, key=lambda r: r.get("work_plan_stamp") or "")
+
+
+def delete_plan(name: str) -> dict:
+    """软删一张工单：把它的所有行标成 deleted，整文件重写。"""
+    wp = _safe_name(name)
+    rows = _read_jsonl(WORK_PLAN_FILE)
+    hit = 0
+    for r in rows:
+        if r.get("work_plan") == wp and r.get("status") != "deleted":
+            r["status"] = "deleted"
+            hit += 1
+    if not hit:
+        return {"work_plan": wp, "deleted": 0}
+    _write_text(WORK_PLAN_FILE, "".join(
+        json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    return {"work_plan": wp, "deleted": hit}
 
 
 # 兼容旧名

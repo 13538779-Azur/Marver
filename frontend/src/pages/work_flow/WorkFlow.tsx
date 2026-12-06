@@ -3,7 +3,8 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { useToast } from "@/widgets";
 
 import { Page } from "@/containers/Page";
-import { Panel } from "@/widgets";
+import { ConfirmDialog, IconButton, Panel } from "@/widgets";
+import { Trash } from "lucide-react";
 import { DagCanvas } from "./DagCanvas";
 import { PlanBar } from "./PlanBar";
 import { SavePlanDialog } from "./SavePlanDialog";
@@ -24,6 +25,8 @@ function WorkflowEditor() {
 
   const [saveOpen, setSaveOpen] = useState(false);
   const [checkOpen, setCheckOpen] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
+  const [pendingDel, setPendingDel] = useState<string | null>(null);
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -96,6 +99,11 @@ function WorkflowEditor() {
 
   const lastNode = graph.nodes[graph.nodes.length - 1];
   const lastMeta: any = lastNode ? lib.byKey(lastNode.data.type) : null;
+  const curPlan = plans.plans.find(p => p.work_plan === plans.workPlan);
+  const planLabel = curPlan?.work_plan_stamp
+    ? `${curPlan.work_plan} · ${curPlan.work_plan_stamp}`
+    : plans.workPlan;
+
   const defaultPlanName =
     (lastMeta?.file ? String(lastMeta.file).replace(/\.py$/, "") : lastNode?.data?.type) || plans.workPlan;
 
@@ -114,6 +122,7 @@ function WorkflowEditor() {
             onSave={() => setSaveOpen(true)}
             onCheck={handleCheck}
             onCreate={handleCreate}
+            onManage={() => setPlansOpen(true)}
           />
         )
       }}
@@ -172,10 +181,53 @@ function WorkflowEditor() {
         onScrimClick={() => setCheckOpen(false)}
         className="max-h-60vh overflow-auto"
       >
-        <CheckReport report={report} name={plans.workPlan} />
+        <CheckReport report={report} name={planLabel} />
       </Panel>
 
 
+
+      <Panel
+        placement="center"
+        scrim
+        size="md"
+        pad="tight"
+        open={plansOpen}
+        onScrimClick={() => setPlansOpen(false)}
+        className="max-h-60vh overflow-auto"
+      >
+        <div className="subtitle px-md pt-text pb-text border-b border-border">工单</div>
+        {plans.plans.length === 0 && <div className="sans-note text-fg-3 p-md">还没有工单</div>}
+        {plans.plans.map(p => (
+          <div key={p.work_plan} className="flex items-center justify-between gap-md px-md py-text">
+            <span className="text-sm text-fg-3 truncate">
+              {p.work_plan_stamp ? `${p.work_plan} · ${p.work_plan_stamp}` : p.work_plan}
+            </span>
+            <IconButton title="删除工单" onClick={() => setPendingDel(p.work_plan)}>
+              <Trash className="w-3.5 h-3.5" />
+            </IconButton>
+          </div>
+        ))}
+      </Panel>
+
+      <ConfirmDialog
+        open={!!pendingDel}
+        title="删除工单"
+        description={pendingDel ? `会移除 ${pendingDel} 的全部版本，不可撤销` : ""}
+        confirmLabel="删除"
+        cancelLabel="取消"
+        onConfirm={async () => {
+          const name = pendingDel;
+          setPendingDel(null);
+          if (!name) return;
+          try {
+            await plans.remove(name);
+            showToast({ type: "done", title: "已删除", message: name });
+          } catch (e: any) {
+            showToast({ type: "failed", title: "删除失败", message: e?.message || "未知错误" });
+          }
+        }}
+        onCancel={() => setPendingDel(null)}
+      />
 
       <SavePlanDialog
         open={saveOpen}

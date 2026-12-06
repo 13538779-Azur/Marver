@@ -33,6 +33,10 @@ export async function listPlans(): Promise<PlanBrief[]> {
   return d.data ?? [];
 }
 
+export async function deletePlan(name: string): Promise<{ work_plan: string; deleted: number }> {
+  return request<any>(`/api/workflow/plans/${encodeURIComponent(name)}`, { method: "DELETE" });
+}
+
 export async function latestPlan(): Promise<{ work_plan: string; work_plan_stamp: string; payload: PlanPayload } | null> {
   const d = await request<any>("/api/workflow/plan/latest");
   const rawPayload = d.payload ?? d.data?.payload;
