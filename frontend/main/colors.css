@@ -1,0 +1,32 @@
+/**
+ * colors.css — 全局颜色令牌真值
+ * 唯一入口: index.css @import
+ * 注册: tailwind.config.ts colors
+ * 引用: 同语义禁字面复制，用 var()
+ */
+:root {
+  /* ===== 表面 3 色: background → card → border ===== */
+  --background: 220 20% 5%;
+  --card: 220 18% 10%;
+  --border: 220 14% 24%;
+  --foreground: 220 10% 90%;
+  --card-foreground: 220 10% 90%;
+  /* ===== 文字色 3 档（别名，真值同上）===== */
+  --fg-1: 220 10% 90%;
+  --fg-2: 220 10% 66%;
+  --fg-3: 220 10% 52%;
+  --muted-foreground: 220 10% 66%;  /* 别名 = fg-2，供旧 muted 类 */
+  /* ===== 强调 / 状态 ===== */
+  --primary: 212 83% 66%;
+  --primary-foreground: 0 0% 100%;
+  --primary-strong: 211 57% 33%;
+  --primary-muted: 214 51% 65%;
+  --info: var(--primary);
+  --waiting: var(--primary-strong);
+  --success: 142 71% 45%;
+  --danger: 0 62% 50%;
+  --danger-foreground: 0 0% 100%;
+  --destructive: var(--danger);
+  --destructive-foreground: var(--danger-foreground);
+  --warning: 30 100% 50%;
+}

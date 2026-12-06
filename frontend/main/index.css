@@ -1,16 +1,25 @@
 /**
- * index.css — 全局样式入口 + 令牌真值库
- * 层级分工: 数值唯一真值 = 本文件 :root; 注册映射唯一入口 = tailwind.config.ts
- * 结构: @import → @tailwind 指令 → :root 令牌（裸规则,无 @layer）
- * 语义类归属: 排版 → typography.css;  状态 → interactive.css
- * 禁止: 在此硬编码十六进制色值
+ * index.css — 全局样式入口（纯入口，无令牌定义）
+ * 层级分工:
+ *   全局令牌真值 → main/{colors,typography,radius,spacing,size,shadow,chart-tokens,interactive}.css
+ *   业务域真值   → config/*.css
+ *   注册映射     → tailwind.config.ts（唯一）
+ * 结构: @import → @tailwind 指令
+ * 禁止: 本文件出现任何 `--x:` 定义
  */
+@import "./colors.css";
+@import "./typography.css";
+@import "./radius.css";
+@import "./spacing.css";
+@import "./size.css";
+@import "./shadow.css";
+@import "./chart-tokens.css";
+@import "./interactive.css";
+
 @import "./config/common_style.css";
 @import "./config/button.css";
-@import "./config/typography.css";
 @import "./config/chart-colors.css";
 @import "./config/prose.css";
-@import "./config/interactive.css";
 @import "./config/item.css";
 @import "./config/panel.css";
 @import "./config/toast.css";
@@ -20,94 +29,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root {
-  /* ===== 表面 3 色: background → card → border ===== */
-  --background: 220 20% 5%;
-  --card: 220 18% 10%;
-  --border: 220 14% 24%;
-  --border-w: 0.0625rem;      /* 1px */
-  --foreground: 220 10% 90%;
-  --card-foreground: 220 10% 90%;
-  /* ===== 文字色 3 档（别名，真值同上）===== */
-  --fg-1: 220 10% 90%;
-  --fg-2: 220 10% 66%;
-  --fg-3: 220 10% 52%;
-  --muted-foreground: 220 10% 66%;  /* 别名 = fg-2，供旧 muted 类 */
-  --fg-soft: 220 10% 66% / .8;   /* fg-2 的 80%（第二档弱文） */
-  --fg-weak: 220 10% 52% / .5;   /* fg-3 的 50%（最弱文） */
-  /* ===== 强调 / 状态 ===== */
-  --primary: 212 83% 66%;
-  --primary-foreground: 0 0% 100%;
-  --primary-strong: 211 57% 33%;
-  --primary-muted: 214 51% 65%;   /* 按钮文字色，勿删 */
-  --info: var(--primary);              /* 语义别名：同 primary，只引用不复制 */
-  --waiting: var(--primary-strong);    /* 甲案: 复用 primary-strong，修断链 */
-  --success: 142 71% 45%;
-  --danger: 0 62% 50%;
-  --danger-foreground: 0 0% 100%;
-  --destructive: var(--danger);                  /* 兼容旧名（注册层已归一，仅语义备份） */
-  --destructive-foreground: var(--danger-foreground);
-  --warning: 30 100% 50%;
-  /* ===== 字号 / 行高（唯一真值）===== */
-  --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
-  --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
-  --text-sm: 0.875rem;    --lh-sm: 1.25rem;    /* 14 / 20 */
-  --text-xs: 0.75rem;     --lh-xs: 1rem;       /* 12 / 16 */
-  /* ===== 字重 ===== */
-  --fw-bold: 700;
-  --fw-medium: 500;
-  --fw-normal: 400;
-  --fw-light: 300;
-  /* ===== 字体族 ===== */
-  --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* ===== 圆角 ===== */
-  --radius: 0.5rem;
-  --radius-md: calc(var(--radius) - 2px); /* 中圆角 */
-  --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
-  --radius-full: 9999px;  /* 全圆：圆点/胶囊 */
-  /* ===== 尺寸 ===== */
-  --row: 1.75rem;   /* 行/控件统一高度 28px（依赖根字号 16） */
-  /* ===== 间距阶梯 6 档（唯一真值）=====
-     micro 4 / inline 6 / text 8 / md 12 / block 16 / lg 24 */
-  --gap-micro: 0.25rem;    /* 4px  微距：定位偏移、分隔线间隙 */
-  --gap-inline: 0.375rem;  /* 6px  行内：图标与文字、按钮内 */
-  --gap-text: 0.5rem;      /* 8px  文间：块内相邻文字 */
-  --gap-md: 0.75rem;       /* 12px 中距：同组控件 */
-  --gap-block: 1rem;       /* 16px 块距：区块之间 */
-  --gap-lg: 1.5rem;        /* 24px 大距：页面级留白 */
-  --gap-2xl: 2rem;         /* 32px 页面块级间距 */
-  /* ===== 高度阶梯 7 档（唯一真值）===== */
-  --h-xs: 1.5rem;    /* 24px */
-  --h-sm: 2rem;      /* 32px */
-  --h-md: 2.25rem;   /* 36px */
-  --h-lg: 2.5rem;    /* 40px */
-  --h-xl: 5rem;      /* 80px */
-  --h-2xl: 12.5rem;  /* 200px */
-  --h-3xl: 22.5rem;  /* 360px */
-  /* ===== 页面骨架（page.css 唯一取用）===== */
-  --page-max: 72rem;
-  /* ===== 图标边长 ===== */
-  --icon: 1rem;          /* 图标边长 16px；.icon(common_style) 为唯一出口 */
-  --icon-sm: 0.75rem;     /* 12px 行内紧凑 */
-  --icon-lg: 1.25rem;     /* 20px 强调 */  
-  --icon-xs: 0.875rem;    /* 14px 小图标 */
-  --w-thin: 2px;            /* 2px 极细分隔线 */
-  --w-guide: 2px;           /* 2px 时序引导线 */
-  --w-sidebar: 12rem;       /* 192px 侧边栏 */
-  --w-panel: 16rem;         /* 256px 侧边面板 */
-  --w-sidebar-collapsed: 60px; /* 60px 折叠侧边栏 */
-  /* ===== 阴影三档（几何参数用 px，豁免 rem；色一律引 --background）===== */
-  --shadow-sm: 0 0.25rem 0.375rem hsl(var(--background) / .3);          /* 来自 common_style 原 rgba 值 */
-  --shadow-md: 0 0.625rem 1.875rem -0.75rem hsl(var(--background) / .9);  /* 来自 panel 壳 */
-  --shadow-lg: 0 1.25rem 2.75rem -1.25rem hsl(var(--background) / .95); /* 来自 toast */
-  /* ===== Chart ===== */
-  --chart-grid: 220 20% 14%;
-  --chart-text: 220 10% 55%;
-  --chart-axis: 220 20% 26%;
-  --chart-compare-a: 212 83% 66%;
-  --chart-compare-b: 43 96% 58%;
-}
+
 * { @apply border-border; }
 body { @apply bg-background text-foreground font-sans; }
-

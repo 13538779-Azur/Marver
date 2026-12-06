@@ -1,0 +1,30 @@
+/**
+ * size.css — 全局尺寸令牌真值（高度/线宽/宽度/图标/页面骨架）
+ * 唯一入口: index.css @import
+ * 注册: tailwind.config.ts height/minHeight/width/borderWidth/maxWidth
+ */
+:root {
+  --border-w: 0.0625rem;      /* 1px */
+  /* ===== 尺寸 ===== */
+  --row: 1.75rem;   /* 行/控件统一高度 28px（依赖根字号 16） */
+  /* ===== 高度阶梯（唯一真值）===== */
+  --h-xs: 1.5rem;    /* 24px */
+  --h-sm: 2rem;      /* 32px */
+  --h-md: 2.25rem;   /* 36px */
+  --h-lg: 2.5rem;    /* 40px */
+  --h-xl: 5rem;      /* 80px */
+  --h-2xl: 12.5rem;  /* 200px */
+  --h-3xl: 22.5rem;  /* 360px */
+  /* ===== 页面骨架（page.css 唯一取用）===== */
+  --page-max: 72rem;
+  /* ===== 图标边长 ===== */
+  --icon: 1rem;          /* 图标边长 16px；.icon(common_style) 为唯一出口 */
+  --icon-sm: 0.75rem;     /* 12px 行内紧凑 */
+  --icon-lg: 1.25rem;     /* 20px 强调 */
+  --icon-xs: 0.875rem;    /* 14px 小图标 */
+  --w-thin: 2px;            /* 2px 极细分隔线 */
+  --w-guide: 2px;           /* 2px 时序引导线 */
+  --w-sidebar: 12rem;       /* 192px 侧边栏 */
+  --w-panel: 16rem;         /* 256px 侧边面板 */
+  --w-sidebar-collapsed: 60px; /* 60px 折叠侧边栏 */
+}

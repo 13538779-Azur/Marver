@@ -1,0 +1,12 @@
+/**
+ * radius.css — 全局圆角令牌真值
+ * 唯一入口: index.css @import
+ * 注册: tailwind.config.ts borderRadius
+ */
+:root {
+  /* ===== 圆角 ===== */
+  --radius: 0.5rem;
+  --radius-md: calc(var(--radius) - 2px); /* 中圆角 */
+  --radius-sm: 0.25rem;   /* 最小圆角: SansLabel 用 */
+  --radius-full: 9999px;  /* 全圆：圆点/胶囊 */
+}

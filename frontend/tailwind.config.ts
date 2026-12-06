@@ -132,7 +132,12 @@ export default {
         mono: ["var(--font-mono)"],
       },
 
-      // ═══ 5. 圆角令牌 ═══
+      // ═══ 6. 线宽令牌 ═══
+      borderWidth: {
+        DEFAULT: "var(--border-w)",
+      },
+
+      // ═══ 7. 圆角令牌 ═══
       borderRadius: {
         lg: "var(--radius)",
         md: "var(--radius-md)",

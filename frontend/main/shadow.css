@@ -1,0 +1,12 @@
+/**
+ * shadow.css — 全局阴影令牌真值
+ * 唯一入口: index.css @import
+ * 注册: tailwind.config.ts boxShadow
+ * 几何参数用 px，豁免 rem；色一律引 --background
+ */
+:root {
+  /* ===== 阴影三档 ===== */
+  --shadow-sm: 0 0.25rem 0.375rem hsl(var(--background) / .3);
+  --shadow-md: 0 0.625rem 1.875rem -0.75rem hsl(var(--background) / .9);
+  --shadow-lg: 0 1.25rem 2.75rem -1.25rem hsl(var(--background) / .95);
+}

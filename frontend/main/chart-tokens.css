@@ -1,0 +1,13 @@
+/**
+ * chart-tokens.css — 全局图表颜色令牌真值
+ * 唯一入口: index.css @import
+ * 注册: tailwind.config.ts colors.chart
+ */
+:root {
+  /* ===== Chart ===== */
+  --chart-grid: 220 20% 14%;
+  --chart-text: 220 10% 55%;
+  --chart-axis: 220 20% 26%;
+  --chart-compare-a: 212 83% 66%;
+  --chart-compare-b: 43 96% 58%;
+}

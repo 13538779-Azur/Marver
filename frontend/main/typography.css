@@ -6,6 +6,23 @@
  * 说明: Markdown prose 覆写见 prose.css
  */
 
+:root {
+  /* ===== 字号 / 行高（唯一真值）===== */
+  --text-lg: 1.125rem;    --lh-lg: 1.5rem;     /* 18 / 24 */
+  --text-base: 1rem;      --lh-base: 1.25rem;  /* 16 / 20 */
+  --text-sm: 0.875rem;    --lh-sm: 1.25rem;    /* 14 / 20 */
+  --text-xs: 0.75rem;     --lh-xs: 1rem;       /* 12 / 16 */
+  /* ===== 字重 ===== */
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --fw-light: 300;
+  /* ===== 字体族 ===== */
+  --font-sans: ui-sans-serif, -apple-system, "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* ===== 弱文两档（typography 域私有）===== */
+  --fg-soft: 220 10% 66% / .8;
+  --fg-weak: 220 10% 52% / .5;
+}
 /* ========== 语义字体规格（10 级）========== */
 /* 1 页面标题 18/24 bold 主色 */
 .page-title {
