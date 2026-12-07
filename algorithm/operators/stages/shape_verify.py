@@ -125,10 +125,10 @@ def _run(context, params):
         label, highs, lows = "mono_up", [ri], [li]
     elif l_high and r_high:
         mid = min(gap, key=lambda k: m[k]) if gap else a
-        label, highs, lows = "V", [a, b], [mid]
+        label, highs, lows = "shape_V", [a, b], [mid]
     else:
         mid = max(gap, key=lambda k: m[k]) if gap else a
-        label, highs, lows = "A", [mid], [a, b]
+        label, highs, lows = "shape_A", [mid], [a, b]
 
     return {
         "ma60_pivot_high": [_point(df, col, k) for k in sorted(highs)],
