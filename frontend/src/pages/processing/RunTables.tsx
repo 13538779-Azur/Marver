@@ -4,8 +4,9 @@
  * 列一律按契约分：主表只放 emit 主列，统计/辅助一律进辅助输出区。
  * 列宽统一栅格：代码列固定 120px，其后 5 槽等分（所有表同一口径）。
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { TraceStep } from "./useRun";
+import { request } from "../../services/serviceTrack";
 
 export type RunRow = {
   code?: string;
@@ -68,37 +69,73 @@ const SLOT_N = 5;
 const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
 const padSlots = (n: number) => Math.max(0, SLOT_N - n);
 
+const PASS_W = 88;
 const DCELL = "px-text py-micro whitespace-nowrap border-r border-border/40 border-b border-border/30";
 const DHEAD = "text-left px-text py-micro border-r border-border/50 border-b border-border/50 bg-card";
 
-function DetailTable({ trace }: { trace?: TraceStep[] }) {
+function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   const steps = (trace || []).filter(t => t.status !== "fail");
   const marks = steps.map(t => marksOf((t.output || {}) as Record<string, any>));
   const seen = new Set<string>();
   marks.forEach(ms => ms.forEach(m => seen.add(m.date)));
-  const dates = Array.from(seen).sort();
+  const labs = Array.from(seen).sort();
+
+  const [daily, setDaily] = useState<any[]>([]);
+  useEffect(() => {
+    if (!code) { setDaily([]); return; }
+    let alive = true;
+    request<any>(`/api/market/rows?code=${encodeURIComponent(code)}`)
+      .then(d => { if (alive) setDaily((d && d.data) || []); })
+      .catch(() => { if (alive) setDaily([]); });
+    return () => { alive = false; };
+  }, [code]);
+
+  const all = daily.map(r => String(r.date));
+  let lo = 0;
+  let hi = all.length - 1;
+  if (all.length && labs.length) {
+    const fi = all.indexOf(labs[0]);
+    const li = all.lastIndexOf(labs[labs.length - 1]);
+    lo = Math.max(0, (fi >= 0 ? fi : 0) - 5);
+    hi = Math.min(all.length - 1, (li >= 0 ? li : all.length - 1) + 5);
+  }
+  const win = lo <= hi ? all.slice(lo, hi + 1) : [];
+  const merged = win.slice();
+  labs.forEach(d => { if (merged.indexOf(d) < 0) merged.push(d); });
+  const dates = merged.sort();
   if (!dates.length) return <div className="sans-note">无可展开的中间结果</div>;
-  const ncol = Math.max(1, steps.length);
-  const sw = `calc((100% - ${CODE_W}px) / ${ncol})`;
+
+  const passCols = daily.length
+    ? Object.keys(daily[0]).filter(k => k !== "code" && k !== "date" && k !== "day_id")
+    : [];
+  const byDate = new Map(daily.map(r => [String(r.date), r]));
   const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
+
   return (
     <div className="overflow-auto border border-border/60 rounded-sm bg-card shadow-sm" style={{ maxHeight: 420 }}>
-      <table className="table-fixed border-collapse w-full">
+      <table className="table-fixed border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
         <colgroup>
           <col style={{ width: `${CODE_W}px` }} />
-          {steps.map(t => <col key={t.operator} style={{ width: sw }} />)}
+          {steps.map(t => <col key={t.operator} style={{ width: SLOT_W }} />)}
+          {passCols.map(k => <col key={k} style={{ width: `${PASS_W}px` }} />)}
         </colgroup>
         <thead className="sticky top-0 z-20">
           <tr>
             <th className={`${DHEAD} sticky left-0 z-30`}>日期</th>
             {steps.map(t => <th key={t.operator} className={DHEAD}>{t.operator}</th>)}
+            {passCols.map(k => <th key={k} className={DHEAD}>{k}</th>)}
           </tr>
         </thead>
         <tbody>
           {dates.map(d => (
             <tr key={d} className="border-b border-border/30">
               <td className={`${DCELL} sticky left-0 z-10 bg-card mono-main`}>{d}</td>
-              {steps.map((t, si) => <td key={t.operator} className={`${DCELL} mono-muted`} title={cell(si, d)}>{cell(si, d)}</td>)}
+              {steps.map((t, si) => (
+                <td key={t.operator} className={`${DCELL} mono-muted`} title={cell(si, d)}>{cell(si, d)}</td>
+              ))}
+              {passCols.map(k => (
+                <td key={k} className={`${DCELL} mono-muted`}>{cellValue(byDate.get(d)?.[k])}</td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -181,7 +218,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                           <td className={`${CELL} mono-faint`} colSpan={span}>—</td>
                         </tr>,
                       isOpen ? (
-                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable trace={r.trace} /></td></tr>
+                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable code={r.code} trace={r.trace} /></td></tr>
                       ) : null,
                       ];
                     }
@@ -192,7 +229,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                           <td className={`${CELL} mono-faint text-danger`} colSpan={span}>{it.error || "失败"}</td>
                         </tr>,
                       isOpen ? (
-                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable trace={r.trace} /></td></tr>
+                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable code={r.code} trace={r.trace} /></td></tr>
                       ) : null,
                       ];
                     }
@@ -205,7 +242,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                         {Array.from({ length: pads }, (_, k) => <td key={`pad${k}`} className="px-text py-micro border-r border-border/40" />)}
                       </tr>,
                     isOpen ? (
-                      <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable trace={r.trace} /></td></tr>
+                      <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable code={r.code} trace={r.trace} /></td></tr>
                     ) : null,
                     ];
                   })}
