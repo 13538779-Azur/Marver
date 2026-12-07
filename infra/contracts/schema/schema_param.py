@@ -14,7 +14,7 @@ def schema_param(params: dict) -> list:
     for k, v in (params or {}).items():
         if isinstance(v, dict):
             out.append({"key": k, "type": v.get("type", "text"),
-                        "default": v.get("default"), "desc": v.get("desc", "")})
+                        "params_keys": v.get("params_keys") or [], "desc": v.get("desc", "")})
         else:
-            out.append({"key": k, "type": "text", "default": None, "desc": str(v)})
+            out.append({"key": k, "type": "text", "params_keys": [], "desc": str(v)})
     return out

@@ -8,11 +8,14 @@ import { useCallback, useEffect, useState } from "react";
 
 export type ParamField = {
   key: string;
-  type: string;          // text | number | ...
-  default: any;
+  type: string;          // text | number | object
+  params_keys: string[]; // object 类型的键序（无默认值，只给形状）
   desc: string;
   required: boolean;
 };
+
+/** 产出列：后端可能给字符串或 {key,label}，前端一律归一成对象 */
+export type EmitCol = { key: string; label: string };
 
 export type NodeMeta = {
   key: string;           // func
@@ -23,8 +26,8 @@ export type NodeMeta = {
   file?: string;
   schema: ParamField[];
   schema_aux: ParamField[];
-  emit: string[];
-  emit_aux: string[];
+  emit: EmitCol[];
+  emit_aux: EmitCol[];
   depend_on: string[];
   reads: unknown[];
 };
@@ -34,21 +37,29 @@ function flattenParams(p: any): ParamField[] {
   if (!p || typeof p !== "object" || Array.isArray(p)) return [];
   return Object.entries(p).map(([key, v]: [string, any]) => {
     if (v && typeof v === "object" && !Array.isArray(v)) {
-      const d = v.default ?? null;
       return {
         key,
-        type: v.type ?? (typeof d === "number" ? "number" : "text"),
-        default: d,
+        type: v.type ?? "text",
+        params_keys: Array.isArray(v.params_keys) ? v.params_keys : [],
         desc: v.desc ?? v.description ?? "",
-        required: v.required ?? (d === null),
+        required: true,
       };
     }
     // 纯值写法：数字=默认值；字符串=说明文字（不作为默认值）
     if (typeof v === "number") {
-      return { key, type: "number", default: v, desc: "", required: false };
+      return { key, type: "number", params_keys: [], desc: "", required: true };
     }
-    return { key, type: "text", default: null, desc: v == null ? "" : String(v), required: false };
+    return { key, type: "text", params_keys: [], desc: v == null ? "" : String(v), required: true };
   });
+}
+
+function toEmitCols(v: any): EmitCol[] {
+  if (!Array.isArray(v)) return [];
+  return v.map((it: any) =>
+    typeof it === "string"
+      ? { key: it, label: it }
+      : { key: it?.key ?? "", label: it?.label || it?.key || "" },
+  ).filter((c: EmitCol) => c.key);
 }
 
 function normalize(n: any): NodeMeta {
@@ -63,8 +74,8 @@ function normalize(n: any): NodeMeta {
     file,
     schema: Array.isArray(n.schema) ? n.schema : flattenParams(n.params ?? c.params),
     schema_aux: Array.isArray(n.schema_aux) ? n.schema_aux : flattenParams(c.params_aux),
-    emit: n.emit ?? c.emit ?? [],
-    emit_aux: n.emit_aux ?? c.emit_aux ?? [],
+    emit: toEmitCols(n.emit ?? c.emit),
+    emit_aux: toEmitCols(n.emit_aux ?? c.emit_aux),
     depend_on: n.depend_on ?? c.depend_on ?? [],
     reads: n.reads ?? c.reads ?? [],
   };

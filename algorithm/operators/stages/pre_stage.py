@@ -142,9 +142,9 @@ CONTRACT = {
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {
-        "strides": {"type": "number", "default": 5, "desc": "采样步长（根）"},
-        "confirm": {"type": "number", "default": 4, "desc": "停止点前后修正根数"},
-        "flat_pct": {"type": "number", "default": 0.2, "desc": "平盘门槛：每根平均变动（%）"},
+        "strides": {"type": "number", "desc": "采样步长（根）"},
+        "confirm": {"type": "number", "desc": "停止点前后修正根数"},
+        "flat_pct": {"type": "number", "desc": "平盘门槛：每根平均变动（%）"},
     },
     "emit": [
         {"key": "pre_stage_d1_idx", "label": "D1 位置"},

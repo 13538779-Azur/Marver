@@ -59,7 +59,7 @@ CONTRACT = {
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {
-        "max_forward_days": {"type": "number", "default": 120, "desc": "前瞻窗口根数"},
+        "max_forward_days": {"type": "number", "desc": "前瞻窗口根数"},
     },
     "emit": [
         {"key": "d2_idx", "label": "D2 位置"},

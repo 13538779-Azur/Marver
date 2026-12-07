@@ -173,7 +173,7 @@ CONTRACT = {
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {
-        "step": {"type": "number", "default": 5, "desc": "采样步长（根）"},
+        "step": {"type": "number", "desc": "采样步长（根）"},
     },
     "emit": [
         {"key": "ma60_pivots", "label": "ma60 拐点"},
@@ -184,8 +184,8 @@ CONTRACT = {
 
     # ── 可选块 3 键 ──
     "params_aux": {
-        "despike_pct": {"type": "number", "default": 1.0, "desc": "毛刺门槛：step 根差分绝对值（%）"},
-        "flat_pct": {"type": "number", "default": 0.2, "desc": "平盘门槛：每根平均变动绝对值（%）"},
-        "confirm": {"type": "number", "default": 4, "desc": "拐点前后确认根数"},
+        "despike_pct": {"type": "number", "desc": "毛刺门槛：step 根差分绝对值（%）"},
+        "flat_pct": {"type": "number", "desc": "平盘门槛：每根平均变动绝对值（%）"},
+        "confirm": {"type": "number", "desc": "拐点前后确认根数"},
     },
 }

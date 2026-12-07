@@ -32,13 +32,13 @@ export function ParamsPane({
 
   const renderField = (f: ParamField) => {
     const raw = params[f.key];
-    const shown = raw ?? f.default ?? "";
-    const isNum = f.type === "number" || typeof f.default === "number";
-    // object（阈值这类 dict）：交给标准件 AxisFields —— 键序以契约 default 为准，不排序
-    const isObj = f.type === "object" || (!!f.default && typeof f.default === "object");
+    const shown = raw ?? "";
+    const isNum = f.type === "number";
+    // object（阈值这类 dict）：交给标准件 AxisFields —— 键序以契约 params_keys 为准，不排序
+    const isObj = f.type === "object";
     if (isObj) {
-      const cur = ((raw && typeof raw === "object" ? raw : f.default) || {}) as Record<string, number>;
-      const dk = f.default && typeof f.default === "object" ? Object.keys(f.default) : [];
+      const cur = ((raw && typeof raw === "object" ? raw : {}) || {}) as Record<string, number>;
+      const dk = f.params_keys || [];
       const keys = dk.length ? [...dk, ...Object.keys(cur).filter((k) => !dk.includes(k))] : undefined;
       return (
         <div key={f.key} className="flex flex-col gap-micro">
@@ -78,11 +78,13 @@ export function ParamsPane({
   const handleSave = async () => {
     if (!operator) return;
     try {
-      // 面板显示什么就存什么：没改过的键按默认值一起落盘，保证每行 ops_params 自洽
+      // 只提交真正填过的值；空值一律不落盘，交给校验报「未配置」
       const payload: Record<string, any> = {};
       [...fields, ...aux].forEach((f) => {
         const v = params[f.key];
-        payload[f.key] = v !== undefined ? v : f.default;
+        if (v === undefined || v === null || v === "") return;
+        if (typeof v === "object" && Object.keys(v as object).length === 0) return;
+        payload[f.key] = v;
       });
       const r = await saveOpsParams(operator, slot, payload);
       showToast({ type: "done", title: "参数已保存", message: r.ops_params_stamp || operator });

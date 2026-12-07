@@ -58,11 +58,11 @@ CONTRACT = {
     "calls": ["evaluate_valid"],
     "params_aux": {
         "share_cap_thresholds": {"type": "object", "desc": "股本阈值",
-            "default": {"min_edge": 1, "min_valid": 3, "max_valid": 12, "max_edge": 24}},
+        "params_keys": ["min_edge", "min_valid", "max_valid", "max_edge"]},
         "low_price_thresholds": {"type": "object", "desc": "低价阈值",
-            "default": {"min_edge": 2, "min_valid": 2.5, "max_valid": 25, "max_edge": 30}},
+        "params_keys": ["min_edge", "min_valid", "max_valid", "max_edge"]},
         "mkt_cap_thresholds": {"type": "object", "desc": "市值阈值",
-            "default": {"min_edge": 3, "min_valid": 10, "max_valid": 60, "max_edge": 120}},
+        "params_keys": ["min_edge", "min_valid", "max_valid", "max_edge"]},
     },
     "emit_aux": [
         {"key": "share_cap_zone", "label": "股本档位"},

@@ -105,10 +105,7 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
             for k, v in spec.items():
                 if pack.get(k) is not None:
                     continue
-                default = v.get("default") if isinstance(v, dict) else None
-                if default is not None:
-                    continue
-                add("error", f, code, f"{name} {k} 未设值且无默认值")
+                add("error", f, code, f"{name} {k} 未配置")
 
     ok = not any(p["level"] == "error" for p in problems)
     return {"ok": ok, "order": order, "problems": problems}

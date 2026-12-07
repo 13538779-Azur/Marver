@@ -55,8 +55,8 @@ _classify_wave.__contract__ = {
     "display_name": "浪型判定",
     "slot": "",
     "params": {
-        "daily_avg": {"type": "number", "default": None, "desc": "强涨日均阈值（%）"},
-        "mdd_1lang": {"type": "number", "default": -10.0, "desc": "1 浪回撤阈值（%）"},
+        "daily_avg": {"type": "number", "desc": "强涨日均阈值（%）"},
+        "mdd_1lang": {"type": "number", "desc": "1 浪回撤阈值（%）"},
     },
     "emit": ["wave", "max_dd", "strong_days"],
     "depend_on": [],

@@ -93,7 +93,7 @@ CONTRACT = {
     "run_mode": "prev_test",
     "reads": [],
     "depend_on": ["d0_idx"],
-    "params": {"lookback_days": {"type": "number", "default": 60, "desc": "回溯窗口天数"}},
+    "params": {"lookback_days": {"type": "number", "desc": "回溯窗口天数"}},
     "emit": [
         {"key": "d1_idx", "label": "D1 位置"},
         {"key": "d1_date", "label": "D1 日期"},

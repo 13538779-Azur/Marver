@@ -71,8 +71,8 @@ CONTRACT = {
     "reads": [],
     "depend_on": [],
     "params": {
-        "prior_days": {"type": "number", "default": 120, "desc": "寻找窗口根数"},
-        "skip_days": {"type": "number", "default": 60, "desc": "尾部截断根数"},
+        "prior_days": {"type": "number", "desc": "寻找窗口根数"},
+        "skip_days": {"type": "number", "desc": "尾部截断根数"},
     },
     "emit": [
         {"key": "d0_idx", "label": "D0 位置"},
@@ -85,7 +85,7 @@ CONTRACT = {
     # ── 可选块 3 键 ──
     "calls": ["bin_range"],
     "params_aux": {
-        "bin_size_days": {"type": "number", "default": 20, "desc": "统计分箱天数"},
+        "bin_size_days": {"type": "number", "desc": "统计分箱天数"},
     },
     "emit_aux": [{"key": "d0_stats", "label": "D0 分箱统计"}],
 }

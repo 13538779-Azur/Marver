@@ -26,14 +26,14 @@ CONTRACT = {
     ],
     "depend_on": [],                       # 上游 emit 过的列名
     "params": {
-        "window": {"type": "number", "default": 5, "desc": "滚动窗口根数"},
+        "window": {"type": "number", "desc": "滚动窗口根数"},
     },
     "emit": [{"key": "sample_value", "label": "样例值"}],
 
     # ── 可选块 3 键：不用就整块删 ──
     "calls": [],                           # 依赖的 analysis 名
     "params_aux": {
-        "bin_size": {"type": "number", "default": 20, "desc": "统计分箱根数"},
+        "bin_size": {"type": "number", "desc": "统计分箱根数"},
         # 一组配置的样子（default 是键序来源）：
         # "bands": {"type": "object", "default": {"low": 5, "high": 30}, "desc": "档位边界"},
     },
