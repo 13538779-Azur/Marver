@@ -1,89 +1,60 @@
 # -*- coding: utf-8 -*-
-"""find_d1.py —— D1 锚点：A-B-C 双窗口极值对抗"""
+"""find_d1.py —— D1 锚点：以 ma60 拐点为基准，向左找日线极值
+
+前提：ma60 滞后于日线。
+    取 shape_verify 的 start（左侧最靠左的 ma60 拐点）
+    以该拐点日为右端，向左 back_days 根为窗口
+    拐点是 low → 窗口内最低收盘价；是 high → 窗口内最高收盘价 → d1
+
+role: 把 ma60 拐点换算成日线级别的极值锚点
+not_do: 不判形态、不找 ma60 拐点（归 shape_verify）、不落盘
+surface: _run(context, params)
+"""
 import pandas as pd
 
-from algorithm.calculators.indicators.derived_indicators import _cum_return
 from infra.support.tools.time_utils import format_date_to_str
 
 
 def _run(context, params):
     df = context.get("df")
     d0_idx = context.get("d0_idx")
+    highs = context.get("ma60_pivot_high") or []
+    lows = context.get("ma60_pivot_low") or []
 
-    # 窗口期，默认60
-    lookback_days = int(params["lookback_days"])
+    if df is None or df.empty:
+        raise ValueError("❌ find_d1 入参 df 为空")
+    if d0_idx is None:
+        raise ValueError("❌ find_d1 缺少 d0_idx")
+    if not highs and not lows:
+        raise ValueError("❌ find_d1 缺少 shape_verify 的拐点")
+    if "back_days" not in params:
+        raise ValueError("❌ 缺少参数：back_days")
 
-    if df is None or df.empty or d0_idx is None or d0_idx < lookback_days:
-        return {"main_class": "unknown", "reason": "D0之前数据不足"}
+    back = int(params["back_days"])
 
-    df = df.copy()
-    ma60_col = 'ma60' if 'ma60' in df.columns else 'MA60'
+    df = df.copy().reset_index(drop=True)
+    close = pd.to_numeric(df["close"], errors="coerce").tolist()
 
-    A_val = float(df.loc[d0_idx - lookback_days, ma60_col])
-    C_val = float(df.loc[d0_idx, ma60_col])
+    pts = [("high", p) for p in highs] + [("low", p) for p in lows]
+    pts.sort(key=lambda x: x[1]["idx"])
+    kind, start = pts[0]
+    s_idx = int(start["idx"])
 
-    if pd.isna(A_val) or pd.isna(C_val):
-        return {"main_class": "unknown", "reason": "MA60 缺失"}
-
-    # 提取 A 和 C 之间的区间数据
-    interval = df.iloc[d0_idx - (lookback_days - 1): d0_idx]
-
-    d1_idx = None
-    reason = ""
-    main_class = ""
-
-    if A_val > C_val:
-        main_class = "V_reversal"
-        max_b_val = float(interval[ma60_col].max())
-        idx_max_b = interval[ma60_col].idxmax()
-
-        if max_b_val > A_val:
-            # 突破了A，真反抗，高点即D1
-            d1_idx = idx_max_b
-            reason = "A>C, 区间最高点突破A (真反抗高点)"
-        else:
-            # 没突破A，纯单边阴跌，继续回溯找企稳点
-            reason = "A>C, 单边阴跌无反抗 (继续回溯)"
-            curr_idx = d0_idx - lookback_days
-            while curr_idx > 0:
-                curr_val = float(df.loc[curr_idx, ma60_col])
-                prev_val = float(df.loc[curr_idx - 1, ma60_col])
-                if prev_val <= curr_val:
-                    d1_idx = curr_idx
-                    break
-                curr_idx -= 1
+    a = max(s_idx - back, 0)
+    win = range(a, s_idx + 1)
+    if kind == "low":
+        best = min(win, key=lambda k: close[k])
     else:
-        main_class = "Up_trend"
-        min_b_val = float(interval[ma60_col].min())
-        idx_min_b = interval[ma60_col].idxmin()
+        best = max(win, key=lambda k: close[k])
 
-        if min_b_val < A_val:
-            # 跌破了A，真砸坑，低点即D1
-            d1_idx = idx_min_b
-            reason = "A<C, 区间最低点跌破A (真砸坑低点)"
-        else:
-            # 没跌破A，纯单边狂涨，继续回溯找拐头点
-            reason = "A<C, 单边狂涨未跌破A (继续回溯)"
-            curr_idx = d0_idx - lookback_days
-            while curr_idx > 0:
-                curr_val = float(df.loc[curr_idx, ma60_col])
-                prev_val = float(df.loc[curr_idx - 1, ma60_col])
-                if prev_val >= curr_val:
-                    d1_idx = curr_idx
-                    break
-                curr_idx -= 1
-
-    if d1_idx is None:
-        return {"main_class": main_class, "reason": reason + " (未找到拐点)"}
-
+    d0 = int(d0_idx)
     return {
-        "d1_idx": d1_idx,
-        "d1_date": format_date_to_str(df.loc[d1_idx, 'date']),
-        "d1_ma60": float(df.loc[d1_idx, ma60_col]),
-        "d1_d0_days": int(d0_idx - d1_idx),
-        "main_class": main_class,
-        "reason": reason,
-        "d0_d1_gain": _cum_return(df, d1_idx, d0_idx)
+        "d1_idx": int(best),
+        "d1_date": format_date_to_str(df.loc[best, "date"]),
+        "d1_close": close[best],
+        "d1_d0_days": int(d0 - best),
+        "d1_class": kind,
+        "d0_d1_gain": (close[d0] / close[best] - 1) * 100,
     }
 
 
@@ -93,20 +64,16 @@ CONTRACT = {
     "run_mode": "prev_test",
     "flow_verify": "main_pipeline",
     "reads": [],
-    "depend_on": ["d0_idx"],
-    "params": {"lookback_days": {"type": "number", "desc": "回溯窗口天数"}},
+    "depend_on": ["ma60_pivot_high", "ma60_pivot_low"],
+    "params": {
+        "back_days": {"type": "number", "desc": "从 ma60 拐点向左回溯的根数"},
+    },
     "emit": [
         {"key": "d1_idx", "label": "D1 位置"},
         {"key": "d1_date", "label": "D1 日期"},
-        {"key": "d1_ma60", "label": "D1 MA60"},
+        {"key": "d1_close", "label": "D1 收盘"},
         {"key": "d1_d0_days", "label": "D1 距 D0"},
-        {"key": "main_class", "label": "方向类别"},
+        {"key": "d1_class", "label": "拐点类型"},
         {"key": "d0_d1_gain", "label": "D1 到 D0 累计"},
-    ],
-    "rules": [
-        "A = d0 前 lookback_days 处的 ma60，C = d0 处的 ma60",
-        "A>C：区间最高点突破 A 则 D1 取该高点，否则向左回溯找 ma60 企稳点",
-        "A<C：区间最低点跌破 A 则 D1 取该低点，否则向左回溯找 ma60 拐头点",
-        "d0 之前不足 lookback_days 或 ma60 缺失时返回 unknown",
     ],
 }
