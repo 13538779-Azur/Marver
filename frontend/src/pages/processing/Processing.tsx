@@ -115,7 +115,6 @@ export function Processing() {
       }}
     >
       {error && <div className="sans-note text-danger">{error}</div>}
-      {msg && <div className="sans-note text-danger">{msg}</div>}
 
       <OutputPanel
         title={
@@ -123,7 +122,10 @@ export function Processing() {
             <Table2 size={16} strokeWidth={1.75} />
             逐步中间结果
             {meta?.restored && <span className="mono-faint"> · 上次运行</span>}
-            {meta?.run_stamp && <span className="mono-faint"> · {meta.run_stamp}</span>}
+            {(meta?.run_id || meta?.run_stamp) && (
+              <span className="mono-faint"> · {meta.run_id ?? meta.run_stamp}</span>
+            )}
+            {msg && <span className="sans-note text-danger"> · {msg}</span>}
           </span>
         }
       >
