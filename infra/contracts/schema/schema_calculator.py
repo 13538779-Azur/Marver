@@ -35,7 +35,7 @@ CONFIG_TYPES = ("labels", "pipeline")
 
 REQUIRED_KEYS = ("params", "emit", "depend_on")
 WARN_KEYS = ("display_name",)
-OPTIONAL_KEYS = ("run_mode", "flow_verify", "slot", "calls", "emit_aux", "params_aux", "reads")
+OPTIONAL_KEYS = ("run_mode", "flow_verify", "params_from", "slot", "calls", "emit_aux", "params_aux", "reads")
 LEGACY_KEYS = ("rules",)                             # 已弃用，写了不报错
 CONTRACT_KEYS = REQUIRED_KEYS + OPTIONAL_KEYS       # 兼容旧引用
 

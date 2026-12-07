@@ -22,6 +22,7 @@ export type NodeMeta = {
   display_name: string;
   label?: string;
   slot?: string;
+  params_from?: string;   // 参数沿用哪个算子（空=自己配）
   path?: string;
   file?: string;
   schema: ParamField[];
@@ -74,6 +75,7 @@ function normalize(n: any): NodeMeta {
     file,
     schema: Array.isArray(n.schema) ? n.schema : flattenParams(n.params ?? c.params),
     schema_aux: Array.isArray(n.schema_aux) ? n.schema_aux : flattenParams(c.params_aux),
+    params_from: n.params_from ?? c.params_from ?? "",
     emit: toEmitCols(n.emit ?? c.emit),
     emit_aux: toEmitCols(n.emit_aux ?? c.emit_aux),
     depend_on: n.depend_on ?? c.depend_on ?? [],

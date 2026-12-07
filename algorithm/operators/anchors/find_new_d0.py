@@ -61,14 +61,15 @@ CONTRACT = {
     "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": ["d2_idx"],
+    "params_from": "find_d0",
     "params": {
-        "recent_days": {"type": "number", "desc": "近期窗口根数"},
+        "recent_days": {"type": "number", "desc": "近期窗口天数"},
     },
     "emit": [
         {"key": "new_d0_idx", "label": "新 D0 位置"},
         {"key": "new_d0_date", "label": "新 D0 日期"},
         {"key": "new_d0_close", "label": "新 D0 收盘价"},
         {"key": "new_d0_ma60", "label": "新 D0 MA60"},
-        {"key": "new_d0_end_count", "label": "新 D0 距末根数"},
+        {"key": "new_d0_end_count", "label": "新 D0 距末天数"},
     ],
 }

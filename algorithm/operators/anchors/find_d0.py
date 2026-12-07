@@ -72,15 +72,15 @@ CONTRACT = {
     "reads": [],
     "depend_on": [],
     "params": {
-        "prior_days": {"type": "number", "desc": "寻找窗口根数"},
-        "recent_days": {"type": "number", "desc": "近期窗口根数（末尾不参与计算）"},
+        "prior_days": {"type": "number", "desc": "远期窗口天数"},
+        "recent_days": {"type": "number", "desc": "近期窗口天数"},
     },
     "emit": [
         {"key": "d0_idx", "label": "D0 位置"},
         {"key": "d0_date", "label": "D0 日期"},
         {"key": "d0_close", "label": "D0 收盘价"},
         {"key": "d0_ma60", "label": "D0 MA60"},
-        {"key": "d0_end_count", "label": "D0 距窗尾根数"},
+        {"key": "d0_end_count", "label": "D0 距窗尾天数"},
     ],
 
     # ── 可选块 3 键 ──

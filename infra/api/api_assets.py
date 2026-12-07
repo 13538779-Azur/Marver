@@ -58,6 +58,7 @@ async def get_assets_nodes():
                     "depend_on": n["contract"].get("depend_on") or [],
                     "reads": n["contract"].get("reads") or [],
                     "flow_verify": n["contract"].get("flow_verify") or "",
+                    "params_from": n["contract"].get("params_from") or "",
                 }
                 for n in nodes
             ],

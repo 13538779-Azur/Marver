@@ -177,8 +177,15 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
         snap = dict(results[0].get("snapshot") or {})
         snap["universe"] = universe
         snap["codes"] = codes
-        snap["params"] = {s["func"]: read_source.params_of_func(s["func"])
-                          for s in (snap.get("steps") or [])}
+        steps = snap.get("steps") or []
+        own = {s["func"]: read_source.params_of_func(s["func"]) for s in steps}
+        # 声明了 params_from 的算子：直接沿用来源算子的参数，不读自己那份
+        for s in steps:
+            c = (META.get(s["func"]) or {}).get("contract") or {}
+            src = c.get("params_from") or ""
+            if src and src in own:
+                own[s["func"]] = dict(own[src])
+        snap["params"] = own
         saved = store_local.save_run_batch(run_id, snap, results)
 
         ok_results = [x for x in results if x.get("status") == "ok"] or results

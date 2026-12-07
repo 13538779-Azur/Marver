@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
-import { saveOpsParams } from "@/services/serviceWorkFlow";
+import { saveOpsParams, listOpsParams } from "@/services/serviceWorkFlow";
 import { AxisFields } from "@/widgets";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 
@@ -24,10 +24,41 @@ export function ParamsPane({
 }) {
   const { showToast } = useToast();
   const [tab, setTab] = useState<"main" | "aux">("main");
-  const params = (node?.data?.params || {}) as Record<string, any>;
+  const [saved, setSaved] = useState<Record<string, any>>({});
   // key 就是 func（带下划线），ops_params 以它作 operator；不能用文件名 stem
   const operator = String(meta?.key || node?.data?.type || "");
   const slot = meta?.slot || "";
+  // 参数沿用来源算子时，面板只读显示来源的值
+  const from = (meta?.params_from || "").trim();
+  const [inherited, setInherited] = useState<Record<string, any>>({});
+  // 显示值 = 已存参数 + 节点上的编辑值（节点优先）
+  const params: Record<string, any> = from
+    ? inherited
+    : { ...saved, ...((node?.data?.params || {}) as Record<string, any>) };
+
+  // 打开面板时回填已存参数（ops_params 最新一版）；无记录就保持空
+  useEffect(() => {
+    if (!operator) return;
+    let alive = true;
+    listOpsParams(operator, slot)
+      .then((rows) => {
+        if (alive) setSaved((rows[0]?.params as Record<string, any>) || {});
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [operator, slot]);
+
+  // 来源算子的参数：只读展示，不参与本节点的保存
+  useEffect(() => {
+    if (!from) return;
+    let alive = true;
+    listOpsParams(from, from)
+      .then((rows) => {
+        if (alive) setInherited((rows[0]?.params as Record<string, any>) || {});
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [from]);
   const aux = (meta?.schema_aux || []) as ParamField[];
 
   const renderField = (f: ParamField) => {
@@ -57,11 +88,13 @@ export function ParamsPane({
           <Num
             value={shown === "" || shown == null ? null : Number(shown)}
             onChange={(v: any) => onChange(f.key, v)}
+            disabled={!!from}
           />
         ) : (
           <Txt
             value={shown == null ? "" : String(shown)}
             onChange={(v: any) => onChange(f.key, v)}
+            disabled={!!from}
           />
         )}
       </label>
@@ -87,6 +120,7 @@ export function ParamsPane({
         payload[f.key] = v;
       });
       const r = await saveOpsParams(operator, slot, payload);
+      setSaved(payload);
       showToast({ type: "done", title: "参数已保存", message: r.ops_params_stamp || operator });
       onClose();
     } catch (e: any) {
@@ -134,7 +168,7 @@ export function ParamsPane({
       </div>
 
       <div className="shrink-0 border-t border-border p-md">
-        <Button variant="primary" onClick={handleSave} disabled={!operator} className="w-full">
+        <Button variant="primary" onClick={handleSave} disabled={!operator || !!from} className="w-full">
           保存参数
         </Button>
       </div>
