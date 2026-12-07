@@ -47,7 +47,7 @@ def _run(context, params):
         return {}
 
     window = int(params["window"])
-    aux = params.get("aux") or {}
+    aux = params          # aux 参数与主参数同层扁平存放
     bin_size = aux.get("bin_size")
 
     series = _smooth(df, window)

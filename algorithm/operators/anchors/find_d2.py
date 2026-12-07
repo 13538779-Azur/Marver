@@ -3,10 +3,10 @@
 
 时间轴（末根为最新）：
 
-[ d0 ]  [ 前瞻窗口 max_forward_days 根 ]
+[ d0 ]  [ d0 之后到末根 ]
 起点       在窗口内取收盘最高
 
-1 D2 = d0 之后窗口内收盘价最高的一根，主输出 d2_date
+1 D2 = d0 之后（到末根）收盘价最高的一根，主输出 d2_date
 2 d0_d2_gain = d0 → D2 的累计涨幅（百分数口径）
 3 与 find_d5 同口径改名：老字段 d5_* / d0_d5_gain 一律换成 d2_* / d0_d2_gain
 
@@ -30,11 +30,10 @@ def _run(context, params):
     df = df.reset_index(drop=True)
     df["close"] = pd.to_numeric(df["close"], errors="coerce")
 
-    max_forward_days = int(params["max_forward_days"])
     d0_idx = int(d0_idx)
 
     lo = d0_idx + 1
-    hi = min(len(df), lo + max_forward_days)
+    hi = len(df)
     if lo >= hi:
         return {}
 
@@ -59,9 +58,7 @@ CONTRACT = {
     "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": ["d0_idx"],
-    "params": {
-        "max_forward_days": {"type": "number", "desc": "前瞻窗口根数"},
-    },
+    "params": {},
     "emit": [
         {"key": "d2_idx", "label": "D2 位置"},
         {"key": "d2_date", "label": "D2 日期"},
@@ -72,7 +69,7 @@ CONTRACT = {
     # ── 可选块 3 键 ──
     "calls": ["cum_return"],
     "rules": [
-        "窗口 = d0 之后 max_forward_days 根，d0 本身不参与候选",
+        "窗口 = d0 之后到末根，d0 本身不参与候选",
         "D2 取窗口内收盘价最高的一根",
         "d0 之后无数据或窗口全空时返回 {}",
     ],

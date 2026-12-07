@@ -28,7 +28,7 @@ def _run(context, params):
 
     prior_days = int(params["prior_days"])
     recent_days = int(params["recent_days"])
-    aux = params.get("aux") or {}
+    aux = params          # aux 参数与主参数同层扁平存放
     bin_size_days = aux.get("bin_size_days")
 
     end_pos = len(df) - 1

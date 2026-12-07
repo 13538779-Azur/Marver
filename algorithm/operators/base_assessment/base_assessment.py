@@ -22,7 +22,7 @@ def _run(context, params):
         raise ValueError(f"❌ 概要表没有流通股本：{code}")
     float_share = float(float_share)
 
-    aux = params.get("aux") or {}
+    aux = params          # aux 参数与主参数同层扁平存放
     for k in ("share_cap_thresholds", "low_price_thresholds", "mkt_cap_thresholds"):
         if k not in aux:
             raise ValueError(f"❌ 缺少阈值：params_aux.{k}")

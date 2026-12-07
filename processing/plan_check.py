@@ -96,7 +96,7 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
         base = (params_of(f) if params_of else {}) or {}
         node = node_map.get(f) or {}
         given = {**base, **(node.get("params") or {})}
-        aux_given = given.get("aux") or {}
+        aux_given = given          # aux 参数扁平存放，不再嵌在 aux 键下
 
         for code, spec, name, pack in (
             ("params", c.get("params") or {}, "参数", given),
