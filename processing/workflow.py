@@ -110,7 +110,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
     from infra.support.run_id import gen_run_id
     from infra.support.run_track import get_logger
     from infra.support.tools import store_domains as store_local
-    from processing import read_source
+    from infra.core import read_source
     from processing.runner import run
 
     log = get_logger("processing.workflow")

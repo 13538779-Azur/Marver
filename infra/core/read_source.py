@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""read_source.py —— processing 的只读入口（行情 / 参数 / 股票池）
+"""read_source.py —— core 的唯一只读入口（行情 / 参数 / 股票池）
 
 role: 只读二传手：把 db.query 与配置读取转给上层，不做任何数据拼接
 not_do: 不拼表、不合并内存大对象、不写盘、不判业务

@@ -13,7 +13,8 @@ from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict
 
-from processing import read_source, workflow
+from infra.core import read_source
+from processing import workflow
 from infra.support.tools import store_domains as store_local
 from processing.workflow import REGISTRY, META, last_file
 
