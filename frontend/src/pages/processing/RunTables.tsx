@@ -78,10 +78,16 @@ function DetailTable({ trace }: { trace?: TraceStep[] }) {
   marks.forEach(ms => ms.forEach(m => seen.add(m.date)));
   const dates = Array.from(seen).sort();
   if (!dates.length) return <div className="sans-note">无可展开的中间结果</div>;
+  const ncol = Math.max(1, steps.length);
+  const sw = `calc((100% - ${CODE_W}px) / ${ncol})`;
   const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
   return (
-    <div className="overflow-auto border border-border/50 rounded-sm bg-card/30" style={{ maxHeight: 420 }}>
-      <table className="border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
+    <div className="overflow-auto border border-border/60 rounded-sm bg-card shadow-sm" style={{ maxHeight: 420 }}>
+      <table className="table-fixed border-collapse w-full">
+        <colgroup>
+          <col style={{ width: `${CODE_W}px` }} />
+          {steps.map(t => <col key={t.operator} style={{ width: sw }} />)}
+        </colgroup>
         <thead className="sticky top-0 z-20">
           <tr>
             <th className={`${DHEAD} sticky left-0 z-30`}>日期</th>
@@ -92,7 +98,7 @@ function DetailTable({ trace }: { trace?: TraceStep[] }) {
           {dates.map(d => (
             <tr key={d} className="border-b border-border/30">
               <td className={`${DCELL} sticky left-0 z-10 bg-card mono-main`}>{d}</td>
-              {steps.map((t, si) => <td key={t.operator} className={`${DCELL} mono-muted`}>{cell(si, d)}</td>)}
+              {steps.map((t, si) => <td key={t.operator} className={`${DCELL} mono-muted`} title={cell(si, d)}>{cell(si, d)}</td>)}
             </tr>
           ))}
         </tbody>
