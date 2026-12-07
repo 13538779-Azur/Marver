@@ -6,7 +6,7 @@
     [ d2 ]   [ 近期 recent_days 根 ∩ d2 之后 ]   末根
              在窗口内取最低
 
-1 窗口 = 同时满足「在 d2 之后」「最近 recent_days 根」「不超过 prior_days 根」三者的交集
+1 窗口 = 「在 d2 之后」与「最近 recent_days 根」的交集（只有一个窗口，无远期参数）
 2 new_d0 = 窗口内最低价的一根，主输出 new_d0_date
 3 new_d0_end_count = new_d0 到末根的序号，末根那根 = 1、往前递增
 
@@ -26,15 +26,10 @@ def _run(context, params):
 
     df = df.reset_index(drop=True)
 
-    prior_days = int(params["prior_days"])
     recent_days = int(params["recent_days"])
 
     end_pos = len(df) - 1
-    start = max(
-        int(d2_idx) + 1,
-        end_pos - (recent_days - 1),
-        end_pos - (prior_days - 1),
-    )
+    start = max(int(d2_idx) + 1, end_pos - (recent_days - 1))
     if start > end_pos:
         return {}
 
@@ -67,8 +62,7 @@ CONTRACT = {
     "reads": [],
     "depend_on": ["d2_idx"],
     "params": {
-        "prior_days": {"type": "number", "desc": "远期窗口根数"},
-        "recent_days": {"type": "number", "desc": "近期窗口根数（末尾不参与计算）"},
+        "recent_days": {"type": "number", "desc": "近期窗口根数"},
     },
     "emit": [
         {"key": "new_d0_idx", "label": "新 D0 位置"},
