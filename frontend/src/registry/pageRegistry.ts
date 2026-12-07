@@ -8,14 +8,13 @@
  * 增页：新建容器文件 + 这里加一条。删页：删这一条，菜单与路由同时消失。
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
-import { Play, Tags, FolderTree, Settings, type LucideIcon } from "lucide-react";
+import { Play, Tags, Settings, type LucideIcon } from "lucide-react";
 
 export type GroupEntry = { key: string; name: string; icon: LucideIcon };
 
 export const GROUPS: GroupEntry[] = [
-  { key: "run", name: "运行中心", icon: Play },
-  { key: "config", name: "标签设定", icon: Tags },
-  { key: "asset", name: "资产重构", icon: FolderTree },
+  { key: "run", name: "回测研究", icon: Play },
+  { key: "config", name: "标签管理", icon: Tags },
   { key: "other", name: "其他设置", icon: Settings },
 ];
 
@@ -40,9 +39,14 @@ export const PAGES = {
     nav: "流程编排", title: "流程编排", describe: "自定义业务流程",
     component: lazy(() => import("@/pages/work_flow/WorkFlow").then(m => ({ default: m.WorkFlow }))),
   },
+  Strategies: {
+    route: "/run/strategy", group: "run",
+    nav: "策略中心", title: "策略中心", describe: "策略统一入口，待开发",
+    component: lazy(() => import("@/pages/Strategies/Strategies").then(m => ({ default: m.Strategies }))),
+  },
   LabelDefine: {
     route: "/labels/define", group: "config",
-    nav: "标签定义", title: "标签定义", describe: "基础标签阈值设置",
+    nav: "标签设定", title: "标签设定", describe: "基础标签阈值设置",
     component: lazy(() => import("@/pages/label_def/LabelDefine").then(m => ({ default: m.LabelDefine }))),
   },
   LabelEdit: {
@@ -51,12 +55,12 @@ export const PAGES = {
     component: lazy(() => import("@/pages/label_def/LabelEdit").then(m => ({ default: m.LabelEdit }))),
   },
   AssetsTree: {
-    route: "/architect-tree", group: "asset",
+    route: "/architect-tree", group: "other",
     nav: "现状盘点", title: "现状盘点", describe: "磁盘事实的唯一视图",
     component: lazy(() => import("@/pages/architect_tree/AssetsTree").then(m => ({ default: m.AssetsTree }))),
   },
   AssetRebuild: {
-    route: "/settings/asset-rebuild", group: "asset",
+    route: "/settings/asset-rebuild", group: "other",
     nav: "任务看板", title: "重构看板", describe: "资产重构的过程管理看板",
     words: { plan: "任务规划", git: "Git 记录" },
     component: lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild }))),
