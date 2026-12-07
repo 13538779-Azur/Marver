@@ -55,6 +55,7 @@ def _row(node: dict, ts: str) -> dict:
         "params_aux": keys_of(c.get("params_aux")),
         "calls": list(c.get("calls") or []),
         "depend_on": list(c.get("depend_on") or []),
+        "flow_verify": c.get("flow_verify"),
     }
 
 

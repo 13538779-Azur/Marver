@@ -56,6 +56,7 @@ CONTRACT = {
     "display_name": "寻找 D2 锚点",
     "slot": "find_d2",
     "run_mode": "fore_cast",
+    "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {

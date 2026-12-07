@@ -139,6 +139,7 @@ CONTRACT = {
     "display_name": "d0 前 ma60 形态",
     "slot": "pre_stage",
     "run_mode": "prev_test",
+    "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {

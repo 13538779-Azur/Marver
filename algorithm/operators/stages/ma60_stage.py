@@ -170,6 +170,7 @@ CONTRACT = {
     "display_name": "ma60 阶段划分",
     "slot": "ma60_stage",
     "run_mode": "prev_test",
+    "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {

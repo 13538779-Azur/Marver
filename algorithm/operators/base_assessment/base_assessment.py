@@ -44,6 +44,7 @@ CONTRACT = {
     "display_name": "基本面综合评估",
     "slot": "base_assessment",
     "run_mode": "prev_test",
+    "flow_verify": "aux_pipeline",
     "reads": [
         {"table": "概要", "cols": ["float_share"], "where": "code"},
     ],

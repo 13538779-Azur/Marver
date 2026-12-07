@@ -68,6 +68,7 @@ CONTRACT = {
     "display_name": "寻找 D0 锚点",
     "slot": "find_d0",
     "run_mode": "prev_test",
+    "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": [],
     "params": {

@@ -91,6 +91,7 @@ CONTRACT = {
     "display_name": "寻找 D1 锚点",
     "slot": "find_d1",
     "run_mode": "prev_test",
+    "flow_verify": "main_pipeline",
     "reads": [],
     "depend_on": ["d0_idx"],
     "params": {"lookback_days": {"type": "number", "desc": "回溯窗口天数"}},

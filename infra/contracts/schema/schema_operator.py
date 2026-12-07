@@ -33,11 +33,12 @@ from infra.contracts.schema.schema_calculator import (
 from processing.run_mode import RunMode      # 运行模式唯一真值源
 
 NODE_TYPE = "operators"
-NODE_REQUIRED = (                    # 节点主干 7 键，缺一即报
-    "display_name", "slot", "run_mode",
+NODE_REQUIRED = (                    # 节点主干 8 键，缺一即报
+    "display_name", "slot", "run_mode", "flow_verify",
     "reads", "depend_on", "params", "emit",
 )
 RUN_MODES = (RunMode.PREV_TEST, RunMode.BACK_TEST, RunMode.FORE_CAST, RunMode.LIVE_TRADE)
+FLOW_VERIFY = ("main_pipeline", "aux_pipeline")   # 主流程 / 辅流程
 EXPECTED_ORDER = NODE_REQUIRED + ("calls", "params_aux", "emit_aux")   # 主干预设的书写顺序
 
 
@@ -103,6 +104,10 @@ def check_contract(func: str, contract, rel: str) -> list[str]:
     rm = contract.get("run_mode")
     if rm is not None and rm not in RUN_MODES:
         p.append(f"{func}: run_mode 只能取 {'/'.join(RUN_MODES)}（现有 {rm!r}）")
+
+    fv = contract.get("flow_verify")
+    if fv is not None and fv not in FLOW_VERIFY:
+        p.append(f"{func}: flow_verify 只能取 {'/'.join(FLOW_VERIFY)}（现有 {fv!r}）")
 
     dn = contract.get("display_name")
     if dn is not None and (not isinstance(dn, str) or not dn.strip()):
