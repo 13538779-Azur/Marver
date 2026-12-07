@@ -22,7 +22,7 @@ export function StockInput({
   onPool?: (codes: string[]) => void;
   onMode?: (mode: StockMode) => void;
 }) {
-  const [mode, setMode] = useState<StockMode>("single");
+  const [mode, setMode] = useState<StockMode>("group");
   const [pool, setPool] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
 
