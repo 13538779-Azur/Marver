@@ -24,6 +24,18 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
     def add(level, func, code, msg):
         problems.append({"level": level, "func": func, "code": code, "msg": msg})
 
+    def _emit_keys(contract) -> list:
+        """产出列取键名；兼容对象式 {key,label} 与旧的字符串写法。"""
+        out = []
+        for it in (contract or {}).get("emit") or []:
+            if isinstance(it, dict):
+                k = it.get("key")
+                if isinstance(k, str) and k:
+                    out.append(k)
+            elif isinstance(it, str):
+                out.append(it)
+        return out
+
     try:
         plan = build_plan(nodes, edges)
     except ValueError as e:
@@ -63,17 +75,6 @@ def check_plan(nodes, edges, meta: dict, params_of=None) -> dict:
             ancestors(p, seen)
         return seen
 
-def _emit_keys(contract) -> list:
-    """产出列取键名；兼容对象式 {key,label} 与旧的字符串写法。"""
-    out = []
-    for it in (contract or {}).get("emit") or []:
-        if isinstance(it, dict):
-            k = it.get("key")
-            if isinstance(k, str) and k:
-                out.append(k)
-        elif isinstance(it, str):
-            out.append(it)
-    return out
 
 
     def _emits(f):
