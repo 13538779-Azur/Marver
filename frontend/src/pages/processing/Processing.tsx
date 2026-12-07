@@ -48,7 +48,7 @@ export function Processing() {
     code: meta?.codes?.[0],
     runs: (meta as any)?.traces,
     defs: stepDefs,
-    multi: universe !== "single",
+    multi: universe !== "single" || ((meta as any)?.traces?.length ?? 0) > 1,
   });
 
   // 默认选中最近一次工单（按工单戳倒序，不依赖后端返回顺序）
@@ -122,6 +122,7 @@ export function Processing() {
           <span className="subtitle-soft inline-flex items-center gap-inline pb-text" style={{ borderBottom: "2px solid hsl(var(--primary))" }}>
             <Table2 size={16} strokeWidth={1.75} />
             逐步中间结果
+            {meta?.restored && <span className="mono-faint"> · 上次运行</span>}
             {meta?.run_stamp && <span className="mono-faint"> · {meta.run_stamp}</span>}
           </span>
         }

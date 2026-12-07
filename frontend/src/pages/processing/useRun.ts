@@ -3,8 +3,8 @@
  * 只发 plan_name + universe + codes；nodes/edges 由后端读 runs/workflow/<plan>.json。
  * 支持中止（AbortController），因此可以安全地驱动 RunButton 的 running 态。
  */
-import { useCallback, useRef, useState } from "react";
-import { runPlan } from "@/services/serviceWorkFlow";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { runPlan, latestRun } from "@/services/serviceWorkFlow";
 
 export type TraceStep = {
   operator: string;
@@ -21,6 +21,27 @@ export function useRun() {
   const [msg, setMsg] = useState("");
   const [meta, setMeta] = useState<any>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // 首屏恢复上次运行结果（全库最新一批）：只填 trace/meta，不触发运行
+  useEffect(() => {
+    let alive = true;
+    latestRun().then((d: any) => {
+      if (!alive || !d) return;
+      const traces = (d.traces || []).map((t: any) => ({
+        code: t.code,
+        status: t.status,
+        error: t.error,
+        trace: (t.steps || []).map((s: any) => ({
+          ...s,
+          status: s.status === "ok" ? "ok" : "fail",
+          output: (t.outputs || {})[s.operator],
+        })),
+      }));
+      setTrace((traces[0]?.trace || []) as TraceStep[]);
+      setMeta({ ...d.meta, traces, restored: true });
+    });
+    return () => { alive = false; };
+  }, []);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -42,6 +63,7 @@ export function useRun() {
     setRunning(true);
     setMsg("");
     setTrace([]);
+    setMeta(null);
 
     try {
       const d = await runPlan({

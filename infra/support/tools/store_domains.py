@@ -357,7 +357,8 @@ def save_run_batch(run_id: str, snapshot: dict | None = None, results=None) -> d
             os.path.join(out_dir, f"{_safe_name(code) or 'all'}.json"),
             {"run_id": full_run_id, "code": code,
              "status": _normalize_status(r.get("status") or "ok"),
-             "outputs": outputs, "error": r.get("error")},
+             "outputs": outputs, "steps": steps_norm,
+             "error": r.get("error")},
         ))
 
     bindings = []
@@ -395,6 +396,61 @@ def save_run_batch(run_id: str, snapshot: dict | None = None, results=None) -> d
     return {"run_id": full_run_id, "run_stamp": st, "run_dir": out_dir,
             "output_path": out_dir, "files": files + [RUN_LOG_FILE],
             "failed_codes": failed_codes}
+
+
+def load_run_latest(run_id: str | None = None) -> dict | None:
+    """读最近一次运行结果，供前端首屏恢复（不改任何写盘口径）。
+
+    run_id 为空取全库最新一批：优先按 run.jsonl 末行回溯到第一个仍有输出目录的批次，
+    没有日志时回退到 output 目录名排序。返回 {"run","traces","meta"}；无记录返回 None。
+    """
+    rows = _read_jsonl(RUN_LOG_FILE)
+    hit = None
+    for row in reversed(rows):
+        rid = row.get("run_id") or ""
+        if run_id:
+            if rid == run_id:
+                hit = row
+                break
+        elif rid and os.path.isdir(os.path.join(OUTPUT_DIR, rid)):
+            hit = row
+            break
+    if hit is None and not run_id and os.path.isdir(OUTPUT_DIR):
+        names = sorted(
+            d for d in os.listdir(OUTPUT_DIR)
+            if d.startswith("run_") and os.path.isdir(os.path.join(OUTPUT_DIR, d))
+        )
+        if names:
+            hit = {"run_id": names[-1]}
+    if not hit:
+        return None
+
+    rid = hit.get("run_id") or ""
+    base = os.path.join(OUTPUT_DIR, rid)
+    traces = []
+    for fp in sorted(glob.glob(os.path.join(base, "*.json"))):
+        item = _read(fp) or {}
+        traces.append({
+            "code": item.get("code") or os.path.splitext(os.path.basename(fp))[0],
+            "status": item.get("status") or "ok",
+            "steps": item.get("steps") or hit.get("steps") or [],
+            "outputs": item.get("outputs") or {},
+            "error": item.get("error"),
+        })
+
+    return {
+        "run": hit,
+        "traces": traces,
+        "meta": {
+            "run_id": rid,
+            "run_stamp": hit.get("run_stamp") or "",
+            "work_plan": (hit.get("work_plan_ref") or {}).get("work_plan"),
+            "status": hit.get("status"),
+            "codes": hit.get("codes") or [t["code"] for t in traces],
+            "created_at": hit.get("created_at"),
+            "is_restored": True,
+        },
+    }
 
 
 # ═══ 键值配置（label_params 这类非图纸配置，未改动） ═══

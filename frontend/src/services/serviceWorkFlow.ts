@@ -53,6 +53,18 @@ export async function latestPlan(): Promise<{ work_plan: string; work_plan_stamp
   };
 }
 
+/** 上次运行结果（默认全库最新一批），首屏恢复用；无记录返回 null */
+export async function latestRun(runId?: string): Promise<any | null> {
+  try {
+    const q = runId ? `?run_id=${encodeURIComponent(runId)}` : "";
+    const d = await request<any>(`/api/workflow/run/latest${q}`);
+    if (!d?.traces?.length) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+
 export async function loadPlan(name: string): Promise<{ work_plan: string; work_plan_stamp: string; payload: PlanPayload }> {
   const d = await request<any>(`/api/workflow/plan/${encodeURIComponent(name)}`);
   const raw = d.data || d || {};

@@ -124,6 +124,15 @@ async def load_latest_plan():
             "saved_at": body.get("saved_at"), "payload": body.get("payload")}
 
 
+@router.get("/api/workflow/run/latest")
+async def load_latest_run(run_id: str = ""):
+    """最近一次运行结果（默认全库最新一批），前端首屏恢复用。"""
+    body = store_local.load_run_latest(run_id or None)
+    if not body:
+        return {"status": "error", "msg": "还没有运行记录"}
+    return {"status": "success", **body}
+
+
 @router.get("/api/workflow/plan/{name}")
 async def load_plan_api(name: str):
     body = store_local.load_plan(name)
