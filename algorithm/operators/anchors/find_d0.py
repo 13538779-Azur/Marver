@@ -3,7 +3,7 @@
 
 时间轴（末根为最新）：
 
-    [ prior_days 根 ]        [ skip_days 根 ]
+    [ prior_days 根 ]        [ recent_days 根 ]
     在窗口内取最低           截断，不参与任何计算
 
 1 d0 = prior_days 根内最低价的低点，主输出为日期（d0_date），d0_idx 仅作位置
@@ -27,12 +27,12 @@ def _run(context, params):
     df = df.reset_index(drop=True)
 
     prior_days = int(params["prior_days"])
-    skip_days = int(params["skip_days"])
+    recent_days = int(params["recent_days"])
     aux = params.get("aux") or {}
     bin_size_days = aux.get("bin_size_days")
 
     end_pos = len(df) - 1
-    usable_end = end_pos - skip_days          # 尾部 skip_days 根整段截断
+    usable_end = end_pos - recent_days          # 尾部 recent_days 根整段截断
     if usable_end < 0:
         return {}
 
@@ -73,7 +73,7 @@ CONTRACT = {
     "depend_on": [],
     "params": {
         "prior_days": {"type": "number", "desc": "寻找窗口根数"},
-        "skip_days": {"type": "number", "desc": "尾部截断根数"},
+        "recent_days": {"type": "number", "desc": "近期窗口根数（末尾不参与计算）"},
     },
     "emit": [
         {"key": "d0_idx", "label": "D0 位置"},
