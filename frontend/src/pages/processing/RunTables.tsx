@@ -4,6 +4,7 @@
  * 列一律按契约分：主表只放 emit 主列，统计/辅助一律进辅助输出区。
  * 列宽统一栅格：代码列固定 120px，其后 5 槽等分（所有表同一口径）。
  */
+import { useState } from "react";
 import type { TraceStep } from "./useRun";
 
 export type RunRow = {
@@ -32,6 +33,31 @@ function cellValue(v: any): string {
   return String(v);
 }
 
+type Mark = { date: string; text: string };
+
+function marksOf(o: Record<string, any>): Mark[] {
+  const r: Mark[] = [];
+  for (const [k, v] of Object.entries(o || {})) {
+    if (k === "aux") continue;
+    if (Array.isArray(v)) {
+      for (const it of v) {
+        if (it && typeof it === "object" && typeof it.date === "string") {
+          const ns = Object.entries(it)
+            .filter(([kk, vv]) => kk !== "idx" && kk !== "date" && typeof vv === "number")
+            .map(([kk, vv]) => kk + "=" + Number((vv as number).toFixed(4)));
+          r.push({ date: it.date, text: ns.length ? ns.join(" ") : k });
+        }
+      }
+      continue;
+    }
+    if (k.endsWith("_date") && typeof v === "string") {
+      const ik = k.slice(0, -5) + "_idx";
+      r.push({ date: v, text: ik.replace(/_idx$/, "") + "=" + ((o as any)[ik] ?? "—") });
+    }
+  }
+  return r;
+}
+
 const CELL = "px-text py-micro whitespace-nowrap border-r border-border/40 overflow-hidden text-ellipsis";
 const HEAD = "text-left align-top px-text py-micro border-b border-r border-border/50 bg-card/60 overflow-hidden";
 const ROW = "border-b border-border/40";
@@ -42,8 +68,42 @@ const SLOT_N = 5;
 const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
 const padSlots = (n: number) => Math.max(0, SLOT_N - n);
 
+const DCELL = "px-text py-micro whitespace-nowrap border-r border-border/40 border-b border-border/30";
+const DHEAD = "text-left px-text py-micro border-r border-border/50 border-b border-border/50 bg-card";
+
+function DetailTable({ trace }: { trace?: TraceStep[] }) {
+  const steps = (trace || []).filter(t => t.status !== "fail");
+  const marks = steps.map(t => marksOf((t.output || {}) as Record<string, any>));
+  const seen = new Set<string>();
+  marks.forEach(ms => ms.forEach(m => seen.add(m.date)));
+  const dates = Array.from(seen).sort();
+  if (!dates.length) return <div className="sans-note">无可展开的中间结果</div>;
+  const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
+  return (
+    <div className="overflow-auto border border-border/50 rounded-sm bg-card/30" style={{ maxHeight: 420 }}>
+      <table className="border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
+        <thead className="sticky top-0 z-20">
+          <tr>
+            <th className={`${DHEAD} sticky left-0 z-30`}>日期</th>
+            {steps.map(t => <th key={t.operator} className={DHEAD}>{t.operator}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {dates.map(d => (
+            <tr key={d} className="border-b border-border/30">
+              <td className={`${DCELL} sticky left-0 z-10 bg-card mono-main`}>{d}</td>
+              {steps.map((t, si) => <td key={t.operator} className={`${DCELL} mono-muted`}>{cell(si, d)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function RunTables({ trace = [], code, runs, defs, multi = false }: Props) {
   const rows: RunRow[] = runs && runs.length ? runs : [{ code, status: "ok", trace }];
+  const [open, setOpen] = useState<string | null>(null);
   const steps = rows.reduce((n, r) => Math.max(n, r.trace?.length || 0), 0);
 
   if (steps === 0) return <div className="sans-note">尚未运行</div>;
@@ -106,32 +166,42 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                 <tbody>
                   {rows.map((r, ri) => {
                     const it = r.trace?.[i];
+                    const isOpen = open === `${i}:${r.code || ""}`;
                     const span = (mainCols.length || 1) + pads;
                     if (!it) {
-                      return (
-                        <tr key={ri} className={ROW}>
+                      return [
+                        <tr key={`r-${ri}`} className={`${ROW} cursor-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
                           <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                           <td className={`${CELL} mono-faint`} colSpan={span}>—</td>
-                        </tr>
-                      );
+                        </tr>,
+                      isOpen ? (
+                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable trace={r.trace} /></td></tr>
+                      ) : null,
+                      ];
                     }
                     if (it.status === "fail") {
-                      return (
-                        <tr key={ri} className={ROW}>
+                      return [
+                        <tr key={`r-${ri}`} className={`${ROW} cursor-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
                           <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                           <td className={`${CELL} mono-faint text-danger`} colSpan={span}>{it.error || "失败"}</td>
-                        </tr>
-                      );
+                        </tr>,
+                      isOpen ? (
+                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable trace={r.trace} /></td></tr>
+                      ) : null,
+                      ];
                     }
-                    return (
-                      <tr key={ri} className={ROW}>
+                    return [
+                      <tr key={`r-${ri}`} className={`${ROW} cursor-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
                         <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                         {mainCols.map(c => (
                           <td key={c.key} className={`${CELL} mono-muted`} title={cellValue(it.output?.[c.key])}>{cellValue(it.output?.[c.key])}</td>
                         ))}
                         {Array.from({ length: pads }, (_, k) => <td key={`pad${k}`} className="px-text py-micro border-r border-border/40" />)}
-                      </tr>
-                    );
+                      </tr>,
+                    isOpen ? (
+                      <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable trace={r.trace} /></td></tr>
+                    ) : null,
+                    ];
                   })}
                 </tbody>
               </table>
