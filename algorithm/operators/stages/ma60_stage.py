@@ -175,7 +175,12 @@ CONTRACT = {
     "params": {
         "step": {"type": "number", "default": 5, "desc": "采样步长（根）"},
     },
-    "emit": ["ma60_pivots", "ma60_segments", "ma60_d0_stage", "ma60_prev_stage"],
+    "emit": [
+        {"key": "ma60_pivots", "label": "ma60 拐点"},
+        {"key": "ma60_segments", "label": "ma60 分段"},
+        {"key": "ma60_d0_stage", "label": "D0 所在段"},
+        {"key": "ma60_prev_stage", "label": "D0 前一段"},
+    ],
 
     # ── 可选块 3 键 ──
     "params_aux": {
