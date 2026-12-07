@@ -43,3 +43,25 @@ def remove_stock(code: str, tag: str = "default") -> dict:
         return {"ok": False, "reason": "not_found"}
     _save(keep)
     return {"ok": True, "removed": len(rows) - len(keep)}
+
+
+def resolve_stock_input(mode: str, codes=None, filepath=None) -> dict:
+    """single / group / full_market → {"mode", "codes"}；全市场代码走读表域。"""
+    if mode == "full_market":
+        from processing import read_table
+        return {"mode": "full_market", "codes": read_table.fetch_codes()}
+    if mode == "single":
+        if not codes or len(codes) != 1:
+            raise ValueError("❌ single 模式必须且只能提供一个 code")
+        return {"mode": "single", "codes": [str(codes[0]).strip()]}
+    if mode == "group":
+        if not codes and filepath:
+            import os
+            if not os.path.exists(filepath):
+                raise FileNotFoundError(f"❌ 找不到股票池文件: {filepath}")
+            with open(filepath, "r", encoding="utf-8") as fh:
+                codes = [ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")]
+        if not codes:
+            raise ValueError("❌ group 模式必须提供 codes 列表或有效 filepath")
+        return {"mode": "group", "codes": [str(c).strip() for c in codes]}
+    raise ValueError(f"❌ 未知的输入模式: {mode}")

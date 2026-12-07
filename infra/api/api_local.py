@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 
-"""api_stock.py —— 股票池域出口
+"""api_local.py —— 本地读写域出口（过渡件）
 
-role: 分组池存/取；单只股票增/列/删
-not_do: 池的落盘结构(processing.stock_input)
+role: 股票池的本地存/取；不碰任何业务表
+not_do: 池的落盘结构(processing.stock_input)、业务表读取
 surface: POST|GET /api/stock_input/pool；POST|GET /api/stock_input；DELETE /api/stock_input/{code}
-debt: store_local 仍在本层直接调用
+debt: store_local 仍在本层直接调用；本地数据全部进表后本文件整体删除
 """
 from typing import List
 

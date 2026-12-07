@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""read_source.py —— core 的唯一只读入口（行情 / 参数 / 股票池）
+"""read_table.py —— 读表域出口：业务表 → 内存，只做二传
 
-role: 只读二传手：把 db.query 与配置读取转给上层，不做任何数据拼接
-not_do: 不拼表、不合并内存大对象、不写盘、不判业务
-surface: fetch_df(code)；fetch_summary(code)；load_params(group_name)；params_of_func(func)；resolve_stock_input(mode, codes, filepath)
-debt: resolve_stock_input 里带文件/目录解析，已超出"二传"；params 读取与 store 域的 latest_config 两套口径并存
+role: 把 db.query 与配置读取转给上层，不做任何数据拼接
+not_do: 不拼表、不合并内存大对象、不写盘、不判业务、不归一入参
+surface: fetch_df(code)；fetch_rows(code, start, end)；fetch_summary(code)；fetch_codes()；load_params(group_name)；params_of_func(func)
+debt: params 读取与 store 域 latest_config 两套口径并存
 """
 from __future__ import annotations
 
@@ -69,26 +69,21 @@ def params_of_func(func: str) -> dict:
     return (load_ops_params(func, _slot_of(func)) or {}).get("params") or {}
 
 
-def resolve_stock_input(mode: str, codes=None, filepath=None) -> dict:
-    """single / group / full_market → {"mode", "codes"}"""
-    if mode == "full_market":
-        rows = db.query("SELECT DISTINCT code FROM User_daily")
-        return {"mode": "full_market",
-                "codes": [str(r["code"]).strip() for r in rows if r["code"]]}
+def fetch_rows(code: str, start: str = "", end: str = "") -> list[dict]:
+    """单票日线整行（全部列），日期闭区间可选；无数据返回空列表。"""
+    sql = "SELECT * FROM User_daily WHERE code = %s"
+    args = [code]
+    if start:
+        sql += " AND date >= %s"
+        args.append(start)
+    if end:
+        sql += " AND date <= %s"
+        args.append(end)
+    sql += " ORDER BY date ASC"
+    return db.query(sql, tuple(args)) or []
 
-    if mode == "single":
-        if not codes or len(codes) != 1:
-            raise ValueError("❌ single 模式必须且只能提供一个 code")
-        return {"mode": "single", "codes": [str(codes[0]).strip()]}
 
-    if mode == "group":
-        if not codes and filepath:
-            if not os.path.exists(filepath):
-                raise FileNotFoundError(f"❌ 找不到股票池文件: {filepath}")
-            with open(filepath, "r", encoding="utf-8") as f:
-                codes = [ln.strip() for ln in f if ln.strip() and not ln.startswith("#")]
-        if not codes:
-            raise ValueError("❌ group 模式必须提供 codes 列表或有效 filepath")
-        return {"mode": "group", "codes": [str(c).strip() for c in codes]}
-
-    raise ValueError(f"❌ 未知的输入模式: {mode}")
+def fetch_codes() -> list[str]:
+    """全市场代码清单（User_daily 去重）。"""
+    rows = db.query("SELECT DISTINCT code FROM User_daily") or []
+    return [str(r["code"]).strip() for r in rows if r.get("code")]

@@ -110,7 +110,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
     from infra.support.run_id import gen_run_id
     from infra.support.run_track import get_logger
     from infra.support.tools import store_domains as store_local
-    from infra.core import read_source
+    from processing import read_table, stock_input
     from processing.runner import run
 
     log = get_logger("processing.workflow")
@@ -137,7 +137,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
         plan_name = saved_plan["plan_name"]
 
         if universe == "full_market":
-            codes = (read_source.resolve_stock_input("full_market") or {}).get("codes") or []
+            codes = (stock_input.resolve_stock_input("full_market") or {}).get("codes") or []
         elif universe == "group":
             codes = (store_local.load_pool("group") or {}).get("codes") or []
         else:
@@ -150,11 +150,11 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
             try:
                 initial_context = {
                     "code": c,
-                    "df": read_source.fetch_df(c),
-                    "summary": read_source.fetch_summary(c),
+                    "df": read_table.fetch_df(c),
+                    "summary": read_table.fetch_summary(c),
                 }
                 r = run(plan, REGISTRY, initial_context,
-                        params_of=read_source.params_of_func,
+                        params_of=read_table.params_of_func,
                         run_id=run_id, plan_name=plan_name, meta=META)
                 for t in r["trace"]:
                     fn = t.get("func") or ""
@@ -178,7 +178,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
         snap["universe"] = universe
         snap["codes"] = codes
         steps = snap.get("steps") or []
-        own = {s["func"]: read_source.params_of_func(s["func"]) for s in steps}
+        own = {s["func"]: read_table.params_of_func(s["func"]) for s in steps}
         # 声明了 params_from 的算子：直接沿用来源算子的参数，不读自己那份
         for s in steps:
             c = (META.get(s["func"]) or {}).get("contract") or {}
