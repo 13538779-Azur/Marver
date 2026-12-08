@@ -5,7 +5,7 @@
 role: DAG 执行、图纸静态校验、工单保存/列表/加载；收请求转调 processing.workflow
 not_do: 执行体(run_dag)、计划校验(plan_check)、工单文件结构
 surface: POST /api/workflow/run、/check、/save；GET /plans、/plan/latest、/plan/{name}；DELETE /plans/{name}
-debt: save_plan 落盘仍在本层(store_local)
+debt: 落盘经 plan_request / run_request，本层只做协议出口
 """
 from typing import Any, Dict, List
 

@@ -2,7 +2,7 @@
 """labels.py —— 标签定义域的装配层
 
 role: 标签定义域的装配层：定义域 → 图事实（build → check → graph），并承接参数保存
-not_do: 不写画布词汇、不碰 HTTP、不直接落盘（走 store_domains 的 latest_config / save_config）
+not_do: 不写画布词汇、不碰 HTTP、不直接落盘（走 config_request 的 latest_config / save_config）
 surface: read_graph()；save_params(payload, description)；ratio_blocked(selections)；CONFIG_NAME
 debt: 与 algorithm.labels 的 build/check/graph 三个函数名硬绑，改名要同步改这里
 """

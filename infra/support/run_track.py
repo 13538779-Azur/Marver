@@ -2,7 +2,7 @@
 """run_track.py —— 运行追踪（只写 log.log）
 
 role: 进程级运行追踪：log.log 全量时间流（io/step/api/frontend）+ excepthook 兜边界异常
-not_do: 不写 scan.log（扫描状态条归 store_domains/rebuild）；不判业务、不做事故台账、不读基线
+not_do: 不写 scan.log（扫描状态条归 support/domain/asset_request）；不判业务、不做事故台账、不读基线
 surface: boot()；get_logger(name)；install(app)；new_trace / current_trace
 debt: 只有 api_server 装了一次中间件，其余模块基本不取 logger；与 scan.log 两条时间线并存
 """

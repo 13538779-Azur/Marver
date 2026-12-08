@@ -2,7 +2,7 @@
 """scan_local.py —— 全库唯一遍历器
 
 role: 全库唯一遍历器：一次遍历同时出 tree（目录树）与 files（扁平清单）
-not_do: 不判契约、不做校验、不写盘（落盘归 split_join / store_domains）
+not_do: 不判契约、不做校验、不写盘（落盘归 support/split_join 与 support/domain/asset_request）
 surface: scan_local(root=None, ignore=None) -> {generated_at, root, tree, files}；IGNORE
 debt: 头注释仍写"给 asset_rebuild 落 architect.json"，落盘早已交给 split_join
 

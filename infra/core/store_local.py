@@ -2,9 +2,9 @@
 """store_local.py —— 全局唯一写本地的 py（路径口径 + 写盘原语）
 
 role: 全项目唯一的本地路径常量与写盘原语；任何落盘都得经过这里
-not_do: 不认识任何业务域（工单/运行/配置/股票池/算子参数在 store_domains）
+not_do: 不认识任何业务域（工单/运行/配置/股票池/算子参数/资产在 support/domain/*_request）
 surface: _ensure / _write / _read / _append_jsonl / _read_jsonl + RUNS_DIR 等路径常量
-debt: 五个域临时整包在 store_domains，下一步按域切五份；原语名带下划线但跨模块使用
+debt: 原语名带下划线但跨模块使用
 """
 from __future__ import annotations
 

@@ -1,9 +1,9 @@
 """stock_input.py —— 股票池
 
 role: 股票池的唯一读写入口：一行一只股票（code 为键，tag 支持同名多池）
-not_do: 不直接碰文件（走 store_domains 的 load_records / save_records）、不做选股与行情
+not_do: 不直接碰文件（走 record_request 的 load_records / save_records）、不做选股与行情
 surface: list_stocks(tag=None)；add_stock(code, name, tag, note)；remove_stock(code, tag)
-debt: import 别名仍写 store_local（实为 store_domains）；落盘路径写死在注释里，与 store 域易脱节
+debt: import 别名仍写 store_local（实为 record_request）；落盘路径写死在注释里，与 store 域易脱节
 """
 from infra.support.domain import record_request
 

@@ -2,7 +2,7 @@
 """split_join.py —— 采集结果的拆分与装配
 
 role: 读 overview → 按路径拆两路 → 分发校验 → 组装挂树并落快照（判不过不摘，只打标）
-not_do: 不遍历磁盘（scan_local）、不解析规则（schema_*）、不直接写文件（store_domains）
+not_do: 不遍历磁盘（scan_local）、不解析规则（schema_*）、不直接写文件（asset_request）
 surface: read_overview / classify / run_checks / assemble
 debt: 未见
 """

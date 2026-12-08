@@ -4,7 +4,7 @@
 role: 执行器：把 plan 按 order 跑一遍，逐步计时并记 ok / fail
 not_do: 不建计划（build_plan）、不校验计划（plan_check）、不落盘（save_run 由调用方）
 surface: run(plan, registry, initial_context)
-debt: 注释里的 store_local.save_run 已迁到 store_domains.save_run；_fetch_reads 会按需取数，贴着"二传"的边界
+debt: 注释里的 save_run 已迁到 run_request.save_run；_fetch_reads 会按需取数，贴着"二传"的边界
 
 规则：
 1 节点键是 func，不是 slot，也不是前端自增 id
