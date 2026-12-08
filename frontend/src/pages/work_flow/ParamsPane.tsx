@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, NumberInput, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
-import { saveOpsParams, listOpsParams } from "@/services/serviceWorkFlow";
+import { saveOpsParams, listOpsParams } from "@/services/serviceParams";
 import { AxisFields } from "@/widgets";
 import type { NodeMeta, ParamField } from "./useNodeLibrary";
 

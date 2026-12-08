@@ -15,7 +15,7 @@ import { useNodeLibrary } from "./useNodeLibrary";
 import { usePlans } from "./usePlans";
 import { usePlanCheck } from "./usePlanCheck";
 import { useGraph } from "./useGraph";
-import { listOpsParams } from "@/services/serviceWorkFlow";
+import { listOpsParams } from "@/services/serviceParams";
 
 function WorkflowEditor() {
   const lib = useNodeLibrary();
