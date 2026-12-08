@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 
 export type DataCol = {
   key: string;
-  label: string;
+  label: ReactNode;
   width?: string;
   token?: boolean;
   sticky?: "left";
@@ -36,6 +36,7 @@ export function DataTable({
   empty = "暂无数据",
   stickyHead = false,
   scrollX = false,
+  fit = "fill",
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -45,6 +46,7 @@ export function DataTable({
   empty?: string;
   stickyHead?: boolean;
   scrollX?: boolean;
+  fit?: "fill" | "content";
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
@@ -100,7 +102,7 @@ export function DataTable({
   );
 
   return (
-    <div className={`bg-card border border-border/50 rounded-lg ${stickyHead ? "" : "overflow-hidden"}`}>
+    <div className={["bg-card border border-border/50 rounded-lg", stickyHead ? "" : "overflow-hidden", fit === "content" ? "w-max min-w-full" : ""].join(" ").trim()}>
       {scrollX ? <div className="overflow-x-auto">{body}</div> : body}
     </div>
   );

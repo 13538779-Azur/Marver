@@ -59,19 +59,15 @@ function marksOf(o: Record<string, any>): Mark[] {
   return r;
 }
 
-const CELL = "px-text py-micro whitespace-nowrap border-r border-border/40 overflow-hidden text-ellipsis";
-const HEAD = "text-left align-top px-text py-micro border-b border-r border-border/50 bg-card/60 overflow-hidden";
-const ROW = "border-b border-border/40";
 
-// 统一列宽栅格：代码列固定，其后 5 槽等分
+import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
+
 const CODE_W = 120;
 const SLOT_N = 5;
 const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
 const padSlots = (n: number) => Math.max(0, SLOT_N - n);
 
 const PASS_W = 88;
-const DCELL = "px-text py-micro whitespace-nowrap border-r border-border/40 border-b border-border/30";
-const DHEAD = "text-left px-text py-micro border-r border-border/50 border-b border-border/50 bg-card";
 
 function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   const steps = (trace || []).filter(t => t.status !== "fail");
@@ -111,35 +107,25 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   const byDate = new Map(daily.map(r => [String(r.date), r]));
   const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
 
+  const cols: DataCol[] = [
+    { key: "date", label: "日期", width: `${CODE_W}px`, sticky: "left" },
+    ...steps.map(t => ({ key: t.operator, label: t.operator, width: SLOT_W })),
+    ...passCols.map(k => ({ key: k, label: k, width: `${PASS_W}px` })),
+  ];
+
+  const dataRows: DataRow[] = dates.map(d => {
+    const cells: Record<string, any> = { date: <span className="mono-main">{d}</span> };
+    steps.forEach((t, si) => {
+      const v = cell(si, d);
+      cells[t.operator] = <span className="mono-muted" title={v}>{v}</span>;
+    });
+    passCols.forEach(k => { cells[k] = <span className="mono-muted">{cellValue(byDate.get(d)?.[k])}</span>; });
+    return { id: d, cells };
+  });
+
   return (
-    <div className="overflow-auto border border-border/60 rounded-sm bg-card shadow-sm" style={{ maxHeight: 420 }}>
-      <table className="table-fixed border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
-        <colgroup>
-          <col style={{ width: `${CODE_W}px` }} />
-          {steps.map(t => <col key={t.operator} style={{ width: SLOT_W }} />)}
-          {passCols.map(k => <col key={k} style={{ width: `${PASS_W}px` }} />)}
-        </colgroup>
-        <thead className="sticky top-0 z-20">
-          <tr>
-            <th className={`${DHEAD} sticky left-0 z-30`}>日期</th>
-            {steps.map(t => <th key={t.operator} className={DHEAD}>{t.operator}</th>)}
-            {passCols.map(k => <th key={k} className={DHEAD}>{k}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {dates.map(d => (
-            <tr key={d} className="border-b border-border/30">
-              <td className={`${DCELL} sticky left-0 z-10 bg-card mono-main`}>{d}</td>
-              {steps.map((t, si) => (
-                <td key={t.operator} className={`${DCELL} mono-muted`} title={cell(si, d)}>{cell(si, d)}</td>
-              ))}
-              {passCols.map(k => (
-                <td key={k} className={`${DCELL} mono-muted`}>{cellValue(byDate.get(d)?.[k])}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="overflow-auto" style={{ maxHeight: 420 }}>
+      <DataTable cols={cols} rows={dataRows} stickyHead fit="content" />
     </div>
   );
 }
@@ -175,6 +161,56 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         const pads = padSlots(mainCols.length);
         const auxRows = auxCols.map(c => ({ ...c, value: auxObj[c.key] ?? out[c.key] }));
 
+        const cols: DataCol[] = [
+          { key: "code", label: "代码", width: `${CODE_W}px`, sticky: "left" },
+          ...mainCols.map(c => ({
+            key: c.key,
+            label: (
+              <span className="block">
+                <span className="block mono-muted truncate">{c.label}</span>
+                <span className="block mono-faint truncate">{c.key}</span>
+              </span>
+            ),
+            width: SLOT_W,
+          })),
+          ...Array.from({ length: pads }, (_, k) => ({ key: `pad${k}`, label: "", width: SLOT_W })),
+        ];
+
+        const rowMap = new Map<string, RunRow>();
+        const dataRows: DataRow[] = rows.map((r, ri) => {
+          const it = r.trace?.[i];
+          const id = `${i}:${ri}`;
+          rowMap.set(id, r);
+          const cells: Record<string, any> = { code: <span className="mono-main">{r.code || "—"}</span> };
+          if (!it) {
+            mainCols.forEach(c => { cells[c.key] = "—"; });
+          } else if (it.status === "fail") {
+            mainCols.forEach((c, k) => {
+              cells[c.key] = k === 0 ? <span className="mono-faint text-danger">{it.error || "失败"}</span> : "";
+            });
+          } else {
+            mainCols.forEach(c => {
+              const v = cellValue(it.output?.[c.key]);
+              cells[c.key] = <span className="mono-muted" title={v}>{v}</span>;
+            });
+          }
+          for (let k = 0; k < pads; k++) cells[`pad${k}`] = "";
+          return { id, cells };
+        });
+
+        const auxDef: DataCol[] = [
+          { key: "name", label: "辅助输出", width: `${CODE_W}px`, sticky: "left" },
+          ...Array.from({ length: SLOT_N }, (_, k) => ({ key: `a${k}`, label: "", width: SLOT_W })),
+        ];
+        const auxData: DataRow[] = auxRows.map(c => {
+          const cells: Record<string, any> = {
+            name: <span className="mono-main">{c.label}</span>,
+            a0: <span className="mono-muted">{cellValue(c.value)}</span>,
+          };
+          for (let k = 1; k < SLOT_N; k++) cells[`a${k}`] = "";
+          return { id: c.key, cells };
+        });
+
         return (
           <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto [container-type:inline-size]">
             <div className="flex items-center gap-text">
@@ -184,93 +220,23 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               <span className="mono-faint">{ref.ms}ms</span>
             </div>
 
-            <div className="border border-border/50 rounded-sm">
-              <table
-                className="table-fixed border-collapse"
-                style={{ width: "max-content", minWidth: "100%" }}
-              >
-                <colgroup>
-                  <col style={{ width: `${CODE_W}px` }} />
-                  {mainCols.map(c => <col key={c.key} style={{ width: SLOT_W }} />)}
-                  {Array.from({ length: pads }, (_, k) => <col key={`pad${k}`} style={{ width: SLOT_W }} />)}
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th className={HEAD}><span className="mono-muted">代码</span></th>
-                    {mainCols.map(c => (
-                      <th key={c.key} className={HEAD} title={`${c.label}　${c.key}`}>
-                        <div className="mono-muted truncate">{c.label}</div>
-                        <div className="mono-faint truncate">{c.key}</div>
-                      </th>
-                    ))}
-                    {Array.from({ length: pads }, (_, k) => <th key={`pad${k}`} className={`${HEAD} border-b`} />)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r, ri) => {
-                    const it = r.trace?.[i];
-                    const isOpen = open === `${i}:${r.code || ""}`;
-                    const span = (mainCols.length || 1) + pads;
-                    if (!it) {
-                      return [
-                        <tr key={`r-${ri}`} className={`${ROW} cur-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
-                          <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
-                          <td className={`${CELL} mono-faint`} colSpan={span}>—</td>
-                        </tr>,
-                      isOpen ? (
-                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable code={r.code} trace={r.trace} /></td></tr>
-                      ) : null,
-                      ];
-                    }
-                    if (it.status === "fail") {
-                      return [
-                        <tr key={`r-${ri}`} className={`${ROW} cur-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
-                          <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
-                          <td className={`${CELL} mono-faint text-danger`} colSpan={span}>{it.error || "失败"}</td>
-                        </tr>,
-                      isOpen ? (
-                        <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable code={r.code} trace={r.trace} /></td></tr>
-                      ) : null,
-                      ];
-                    }
-                    return [
-                      <tr key={`r-${ri}`} className={`${ROW} cur-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
-                        <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
-                        {mainCols.map(c => (
-                          <td key={c.key} className={`${CELL} mono-muted`} title={cellValue(it.output?.[c.key])}>{cellValue(it.output?.[c.key])}</td>
-                        ))}
-                        {Array.from({ length: pads }, (_, k) => <td key={`pad${k}`} className="px-text py-micro border-r border-border/40" />)}
-                      </tr>,
-                    isOpen ? (
-                      <tr key={`d-${ri}`}><td colSpan={span + 1} className="p-0 border-b border-border/40"><DetailTable code={r.code} trace={r.trace} /></td></tr>
-                    ) : null,
-                    ];
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              cols={cols}
+              rows={dataRows}
+              activeId={open}
+              onRowClick={id => setOpen(open === id ? null : id)}
+              renderExpanded={id => {
+                const r = rowMap.get(id);
+                return r ? <DetailTable code={r.code} trace={r.trace} /> : null;
+              }}
+            />
 
             <div className="space-y-text">
               <div className="item-title">辅助输出</div>
               {!multi || auxRows.length === 0 ? (
                 <div className="sans-note">无</div>
               ) : (
-                <div className="border border-b-0 border-border/50 rounded-sm">
-                  <table className="table-fixed border-collapse" style={{ width: "max-content", minWidth: "100%" }}>
-                    <colgroup>
-                      <col style={{ width: `${CODE_W}px` }} />
-                      {Array.from({ length: SLOT_N }, (_, k) => <col key={`pad${k}`} style={{ width: SLOT_W }} />)}
-                    </colgroup>
-                    <tbody>
-                      {auxRows.map(c => (
-                        <tr key={c.key} className={ROW}>
-                          <td className={`${CELL} mono-main`}>{c.label}</td>
-                          <td colSpan={SLOT_N} className={`${CELL} mono-muted border-r-0`}>{cellValue(c.value)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable cols={auxDef} rows={auxData} />
               )}
             </div>
           </div>
