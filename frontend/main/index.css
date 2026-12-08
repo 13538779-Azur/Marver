@@ -7,14 +7,14 @@
  * 结构: @import → @tailwind 指令
  * 禁止: 本文件出现任何 `--x:` 定义
  */
-@import "./colors.css";
-@import "./typography.css";
-@import "./radius.css";
-@import "./spacing.css";
-@import "./size.css";
-@import "./shadow.css";
-@import "./chart-tokens.css";
-@import "./interactive.css";
+@import "./config/colors.css";
+@import "./config/typography.css";
+@import "./config/radius.css";
+@import "./config/spacing.css";
+@import "./config/size.css";
+@import "./config/shadow.css";
+@import "./config/chart-tokens.css";
+@import "./config/interactive.css";
 
 @import "./config/common_style.css";
 @import "./config/button.css";
