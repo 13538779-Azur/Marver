@@ -12,7 +12,6 @@ import {
   CODE_W,
   SLOT_N,
   SLOT_W,
-  PASS_W,
   PASS_COLS,
   type RunRow,
   type StepDefs,
@@ -144,7 +143,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
           { key: "code", label: "代码", width: `${CODE_W}px`, sticky: "left" },
           ...mainCols.map(c => ({ key: c.key, label: c.label, subtitle: c.key, width: SLOT_W })),
           ...Array.from({ length: pads }, (_, k) => ({ key: `pad${k}`, label: "", width: SLOT_W })),
-          ...PASS_COLS.map(k => ({ key: k, label: k, width: `${PASS_W}px` })),
+          ...PASS_COLS.map(k => ({ key: k, label: k, width: SLOT_W })),
         ];
 
         const rowMap = new Map<string, RunRow>();
@@ -197,6 +196,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               rows={dataRows}
               fit="content"
               tone="plain"
+              grid
               activeId={open}
               onRowClick={id => setOpen(open === id ? null : id)}
               renderExpanded={id => {
