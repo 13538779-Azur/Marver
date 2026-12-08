@@ -1,5 +1,6 @@
 // ==================== 1. 排版与基础标识 ====================
 export * from "./BrandMark";
+export * from "./MarverLogo";
 
 // ==================== 2. 按钮类 (Buttons) ====================
 export * from "./buttons/Button";
