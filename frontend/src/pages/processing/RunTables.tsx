@@ -184,7 +184,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         });
 
         return (
-          <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto [container-type:inline-size]">
+          <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto">
             <div className="flex items-center gap-text">
               <span className="subtitle">{operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>

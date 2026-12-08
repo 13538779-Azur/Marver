@@ -30,7 +30,7 @@ export type StepVM = {
 
 export const CODE_W = 120;
 export const SLOT_N = 5;
-export const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
+export const SLOT_W = "minmax(120px, 1fr)";
 export const padSlots = (n: number) => Math.max(0, SLOT_N - n);
 
 // 透传列：日线字段。总表占空位、明细填值；数据接入后改为按域动态取。

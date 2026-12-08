@@ -109,7 +109,7 @@ export function DataTable({
       {rows.map((r, i) => {
         const expanded = renderExpanded?.(r.id) ?? null;
         const rowCls = [
-          "grid hover:bg-muted/10 transition-colors",
+          "grid hover:bg-muted/10",
           onRowClick ? "cur-pointer" : "",
           i === rows.length - 1 ? "[&>div]:border-b-0" : "",
         ].join(" ").trim();
