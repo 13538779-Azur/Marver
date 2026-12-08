@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from "react";
-import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
+import { serviceTask } from "@/services/serviceTask";
 import { useToast } from "@/widgets";
 import { useMarkdownText } from "@/hooks/useMarkdownText";
 import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
@@ -28,8 +28,8 @@ export function useTaskBoard() {
     setLoadingBoardData(true);
     try {
       const [boardRes, stateRes] = await Promise.all([
-        serviceAssetRebuild.fetchTaskBoard(),
-        serviceAssetRebuild.fetchActiveTaskState()
+        serviceTask.fetchTaskBoard(),
+        serviceTask.fetchActiveTaskState()
       ]);
       
       if (boardRes.status === "success" && boardRes.data) {
@@ -66,7 +66,7 @@ export function useTaskBoard() {
         },
         history: [] 
       };
-      await serviceAssetRebuild.saveTaskBoard(payload);
+      await serviceTask.saveTaskBoard(payload);
       setTaskRequirementData(newReqData);
       if (showMessage) showToast({ type: "done", title: "保存成功", message: "任务已保存" });
       return true;
@@ -91,7 +91,7 @@ export function useTaskBoard() {
   // 设为当前任务
   const setCurrentTask = useCallback(async (lineContent: string) => {
     try {
-      const d = await serviceAssetRebuild.setCurrentTask(lineContent);
+      const d = await serviceTask.setCurrentTask(lineContent);
       if (d.status === "success" && d.data) {
         setCurrentTaskLine(lineContent);
         setMainTaskStatus("modifying"); 
@@ -99,7 +99,7 @@ export function useTaskBoard() {
           plan_spec: d.data.plan_spec || "",
           intent: d.data.current_task?.intent || ""
         });
-        const stateRes = await serviceAssetRebuild.fetchActiveTaskState();
+        const stateRes = await serviceTask.fetchActiveTaskState();
         if (stateRes.status === "success") setCurrentTaskState(stateRes.data || {});
         showToast({ type: "done", title: "已设为当前任务", message: "状态标记成功" });
       }
@@ -111,7 +111,7 @@ export function useTaskBoard() {
   // 👈 统一的更新状态入口
   const updateActiveTaskState = useCallback(async (action: string, path: string) => {
     try {
-      const d = await serviceAssetRebuild.updateActiveTaskState(action, path);
+      const d = await serviceTask.updateActiveTaskState(action, path);
       if (d.status === "success") {
         setCurrentTaskState(d.data);
         // 如果更新的是主任务，同步一下本地的 mainTaskStatus

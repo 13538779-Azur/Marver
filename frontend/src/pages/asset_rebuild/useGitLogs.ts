@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
+import { serviceGit } from "@/services/serviceGit";
 import { useToast } from "@/widgets";
 import type { AssetRebuildGitLogItem } from "@/types/typesAssetRebuild";
 
@@ -23,7 +23,7 @@ export function useGitLogs() {
   const fetchDiff = useCallback(async () => {
     setLoadingDiff(true);
     try {
-      const d = await serviceAssetRebuild.fetchWorktreeDiff();
+      const d = await serviceGit.fetchWorktreeDiff();
       if (d.status === "success") setWorktreeDiff(d.data || []);
     } catch (e: any) {
       showToast({ type: "failed", title: "获取改动失败", message: e.message });
@@ -35,7 +35,7 @@ export function useGitLogs() {
   const fetchGitLogs = useCallback(async () => {
     setLoadingGitLogs(true);
     try {
-      const d = await serviceAssetRebuild.fetchGitLogs();
+      const d = await serviceGit.fetchGitLogs();
       if (d.status === "success") setGitLogsData(d.data || []);
     } catch (e: any) {
       showToast({ type: "failed", title: "获取 Git 记录失败", message: e.message });
@@ -48,7 +48,7 @@ export function useGitLogs() {
     setExecutingGit(true);
     try {
       const lastHash = gitLogsData[0]?.hash || "";
-      const d = await serviceAssetRebuild.executeGitCommit(lastHash, message);
+      const d = await serviceGit.executeGitCommit(lastHash, message);
       if (d.status === "success") {
         const newLogs = d.data.logs || [];
         setGitLogsData(prev => [...newLogs, ...prev]);

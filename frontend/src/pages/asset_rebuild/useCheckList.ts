@@ -1,6 +1,6 @@
 // hooks/useCheckList.ts
 import { useState, useEffect, useCallback } from "react";
-import { serviceAssetRebuild } from "@/services/serviceAssetRebuild";
+import { serviceTask } from "@/services/serviceTask";
 
 export type ChecklistItemId = string;
 
@@ -97,7 +97,7 @@ export function useCheckList() {
 
   // 加载状态
   useEffect(() => {
-    serviceAssetRebuild
+    serviceTask
       .fetchChecklistStatus()
       .then((d) => setCheckedMap(d?.data ?? {}))
       .catch(() => setCheckedMap({}))
@@ -107,7 +107,7 @@ export function useCheckList() {
   const toggle = useCallback(async (id: ChecklistItemId) => {
     const next = { ...checkedMap, [id]: !checkedMap[id] };
     setCheckedMap(next);
-    await serviceAssetRebuild.saveChecklistStatus(next);
+    await serviceTask.saveChecklistStatus(next);
   }, [checkedMap]);
 
   return {
