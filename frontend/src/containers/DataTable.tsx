@@ -13,6 +13,9 @@
  * - stickyHead：表头吸顶
  * - scrollX：外层横向滚动（宽表）
  * - onRowClick / activeId / renderExpanded：行点击与行内展开
+ * - grid：单元格补右边框，成完整网格
+ * - dense：行高收到 py-micro、内距改 px-text，容器圆角降一档
+ * - nowrap：单元格不截断，超出靠外层横滚
  */
 import { CodeTag } from "@/widgets";
 import type { ReactNode } from "react";
@@ -27,8 +30,8 @@ export type DataCol = {
 
 export type DataRow = { id: string; cells: Record<string, ReactNode> };
 
-const HEAD = "h-10 flex items-center px-block border-b border-border/50";
-const CELL = "h-11 flex items-center px-block min-w-0 border-b border-border/40";
+const HEAD = "flex items-center min-w-0 border-b border-border/50";
+const CELL = "flex items-center min-w-0 border-b border-border/40";
 
 export function DataTable({
   cols,
@@ -37,6 +40,9 @@ export function DataTable({
   stickyHead = false,
   scrollX = false,
   fit = "fill",
+  grid = false,
+  dense = false,
+  nowrap = false,
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -47,26 +53,39 @@ export function DataTable({
   stickyHead?: boolean;
   scrollX?: boolean;
   fit?: "fill" | "content";
+  grid?: boolean;
+  dense?: boolean;
+  nowrap?: boolean;
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
 }) {
-  const grid = {
+  const tmpl = {
     gridTemplateColumns: cols.map(c => c.width ?? "minmax(0,1fr)").join(" "),
   };
 
+  const PX = dense ? "px-text" : "px-block";
+  const HY = dense ? "py-micro" : "h-10";
+  const CY = dense ? "py-micro" : "h-11";
+  const last = cols.length - 1;
+  const headLine = (ci: number) => (grid && ci !== last ? "border-r border-border/50" : "");
+  const cellLine = (ci: number) => (grid && ci !== last ? "border-r border-border/40" : "");
+
   const body = (
     <div>
-      <div className={`grid ${stickyHead ? "sticky top-0 z-20 bg-card" : ""}`} style={grid}>
-        {cols.map(c => (
-          <div key={c.key} className={`${HEAD} ${c.sticky === "left" ? "sticky left-0 z-10 bg-card" : ""}`}>
+      <div className={`grid ${stickyHead ? "sticky top-0 z-20 bg-card" : ""}`} style={tmpl}>
+        {cols.map((c, ci) => (
+          <div
+            key={c.key}
+            className={`${HEAD} ${PX} ${HY} ${headLine(ci)} ${c.sticky === "left" ? "sticky left-0 z-10 bg-card" : ""}`}
+          >
             <code className="mono-main truncate">{c.label}</code>
           </div>
         ))}
       </div>
 
       {!rows.length && (
-        <div className="h-11 flex items-center px-block">
+        <div className={`flex items-center ${PX} ${CY}`}>
           <code className="mono-main truncate text-muted-foreground">{empty}</code>
         </div>
       )}
@@ -80,15 +99,18 @@ export function DataTable({
         ].join(" ").trim();
         return (
           <div key={r.id} data-active={activeId === r.id ? "true" : undefined}>
-            <div className={rowCls} style={grid} onClick={onRowClick ? () => onRowClick(r.id) : undefined}>
-              {cols.map(c => {
+            <div className={rowCls} style={tmpl} onClick={onRowClick ? () => onRowClick(r.id) : undefined}>
+              {cols.map((c, ci) => {
                 const v = r.cells[c.key];
                 return (
-                  <div key={c.key} className={`${CELL} ${c.sticky === "left" ? "sticky left-0 z-10 bg-card" : ""}`}>
+                  <div
+                    key={c.key}
+                    className={`${CELL} ${PX} ${CY} ${cellLine(ci)} ${c.sticky === "left" ? "sticky left-0 z-10 bg-card" : ""}`}
+                  >
                     {c.token && (typeof v === "string" || typeof v === "number") ? (
                       <CodeTag tone="main">{v}</CodeTag>
                     ) : (
-                      <span className="truncate w-full">{v}</span>
+                      <span className={nowrap ? "whitespace-nowrap" : "truncate w-full"}>{v}</span>
                     )}
                   </div>
                 );
@@ -102,7 +124,16 @@ export function DataTable({
   );
 
   return (
-    <div className={["bg-card border border-border/50 rounded-lg", stickyHead ? "" : "overflow-hidden", fit === "content" ? "w-max min-w-full" : ""].join(" ").trim()}>
+    <div
+      className={[
+        "bg-card border border-border/50",
+        dense ? "rounded-sm" : "rounded-lg",
+        stickyHead ? "" : "overflow-hidden",
+        fit === "content" ? "w-max min-w-full" : "",
+      ]
+        .join(" ")
+        .trim()}
+    >
       {scrollX ? <div className="overflow-x-auto">{body}</div> : body}
     </div>
   );
