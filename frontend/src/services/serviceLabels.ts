@@ -10,34 +10,14 @@
  *   成功返回数据本身（已解包），失败抛 Error(msg)，调用方只管 try/catch。
  *   形状是后端 label_defs / api_labels 的镜像；后端不给的字段这里不许出现。
  */
-const PATH_PARAMS = "/api/config/label_params/latest";
+import { request } from "../apiClient";
+import { latestConfig } from "./serviceParams";
+
 const PATH_PARAMS_SAVE = "/api/labels/params";
 const PATH_GRAPH = "/api/labels/graph";
 const PATH_CONVERT_TURNOVER = "/api/labels/convert/turnover";
 
-/* ── 传输层：一个入口，两种方法 ─────────────────────────── */
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  let body: any = null;
-  try {
-    body = await res.json();
-  } catch {
-    throw new Error(`返回不是 JSON（HTTP ${res.status}）`);
-  }
-  if (!res.ok) throw new Error(body?.msg || `HTTP ${res.status}`);
-  if (body?.status !== "success") throw new Error(body?.msg || "接口返回失败");
-  return body as any;
-}
-
-const get = (url: string) => request<unknown>(url);
-
-const post = (url: string, payload: unknown) =>
-  request<unknown>(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ payload }),
-  });
 
 /** 解信封：payload + 顶层的 def_version */
 function unwrap<T>(body: any): { defVersion: string | null; payload: T } {
@@ -146,7 +126,7 @@ export interface LabelParamsData {
 export async function getLabelParams(): Promise<
   LabelParamsData & { defVersion: string | null }
 > {
-  const { defVersion, payload } = unwrap<LabelParamsData>(await get(PATH_PARAMS));
+  const { defVersion, payload } = unwrap<LabelParamsData>(await latestConfig("label_params"));
   return { ...payload, defVersion };
 }
 
@@ -156,13 +136,13 @@ export async function getRatioBlocked(
   selections: Record<string, string[]>,
 ): Promise<{ rest: Record<string, number>; blocked: Record<string, string[]> }> {
   const { payload } = unwrap<{ rest: Record<string, number>; blocked: Record<string, string[]> }>(
-    await post("/api/labels/convert/ratio_blocked", { selections }),
+    await request("/api/labels/convert/ratio_blocked", { method: "POST", body: { payload: { selections } } }),
   );
   return payload;
 }
 
 export async function getLabelGraph(): Promise<LabelGraphData> {
-  const { payload } = unwrap<LabelGraphData>(await get(`${PATH_GRAPH}?t=${Date.now()}`));
+  const { payload } = unwrap<LabelGraphData>(await request(`${PATH_GRAPH}?t=${Date.now()}`));
   return payload;
 }
 
@@ -180,7 +160,7 @@ export async function convertTurnover(
   const dst = to === "turnover_dod" ? "dod" : "ma";
   const key = `${src}:${dst}:${value}`;
   if (TURNOVER_CACHE.has(key)) return TURNOVER_CACHE.get(key) ?? null;
-  const body = await get(`${PATH_CONVERT_TURNOVER}?src=${src}&dst=${dst}&v=${value}`);
+  const body = await request(`${PATH_CONVERT_TURNOVER}?src=${src}&dst=${dst}&v=${value}`);
   const out = (body as any)?.payload?.value ?? null;
   TURNOVER_CACHE.set(key, out);
   return out;
@@ -198,12 +178,12 @@ export async function saveLabelParams(data: {
   const { userGroupsRemove, ...rest } = data;
   const body: Record<string, unknown> = { ...rest };
   if (userGroupsRemove && userGroupsRemove.length) body.user_groups_remove = userGroupsRemove;
-  const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, body));
+  const { defVersion } = unwrap<void>(await request(PATH_PARAMS_SAVE, { method: "POST", body: { payload: body } }));
   return { defVersion };
 }
 
 /** 只保存用户组注册表（分组层自己的保存，与标签保存无关） */
 export async function saveUserGroups(names: string[]): Promise<{ defVersion: string | null }> {
-  const { defVersion } = unwrap<void>(await post(PATH_PARAMS_SAVE, { user_groups: names }));
+  const { defVersion } = unwrap<void>(await request(PATH_PARAMS_SAVE, { method: "POST", body: { payload: { user_groups: names } } }));
   return { defVersion };
 }

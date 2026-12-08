@@ -8,6 +8,11 @@
  */
 import { request } from "../apiClient";
 
+/** GET /api/config/{name}/latest —— 返回原信封，调用方自己解 payload。 */
+export function latestConfig(name: string): Promise<any> {
+  return request<any>(`/api/config/${encodeURIComponent(name)}/latest`);
+}
+
 export async function saveOpsParams(
   operator: string,
   slot: string,
