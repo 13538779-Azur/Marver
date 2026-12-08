@@ -213,7 +213,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                     const span = (mainCols.length || 1) + pads;
                     if (!it) {
                       return [
-                        <tr key={`r-${ri}`} className={`${ROW} cursor-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
+                        <tr key={`r-${ri}`} className={`${ROW} cur-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
                           <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                           <td className={`${CELL} mono-faint`} colSpan={span}>—</td>
                         </tr>,
@@ -224,7 +224,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                     }
                     if (it.status === "fail") {
                       return [
-                        <tr key={`r-${ri}`} className={`${ROW} cursor-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
+                        <tr key={`r-${ri}`} className={`${ROW} cur-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
                           <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                           <td className={`${CELL} mono-faint text-danger`} colSpan={span}>{it.error || "失败"}</td>
                         </tr>,
@@ -234,7 +234,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
                       ];
                     }
                     return [
-                      <tr key={`r-${ri}`} className={`${ROW} cursor-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
+                      <tr key={`r-${ri}`} className={`${ROW} cur-pointer`} onClick={() => setOpen(open === `${i}:${r.code || ""}` ? null : `${i}:${r.code || ""}`)}>
                         <td className={`${CELL} mono-main`}>{r.code || "—"}</td>
                         {mainCols.map(c => (
                           <td key={c.key} className={`${CELL} mono-muted`} title={cellValue(it.output?.[c.key])}>{cellValue(it.output?.[c.key])}</td>
