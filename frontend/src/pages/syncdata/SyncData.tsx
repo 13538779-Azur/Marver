@@ -1,3 +1,4 @@
+import { runSync, stopSync, syncStatus } from "../../services/serviceSyncData";
 import type { DoState } from "@/types/typesStateLight";
 import { Page } from "@/containers/Page";
 import { OutputPanel } from "../../containers/OutputPanel";
@@ -33,8 +34,7 @@ export function SyncData() {
 
     const timer = setInterval(async () => {
       try {
-        const res = await fetch(`/api/sync/status/${taskId}`);
-        const data = await res.json();
+        const data = await syncStatus(taskId);
         
         // 防止后端返回空数组把日志清空
         if (data.logs && data.logs.length > 0) {
@@ -67,8 +67,8 @@ export function SyncData() {
 
   const handleStop = async () => {
     try {
-      const res = await fetch("/api/sync/stop", { method: "POST" });
-      if (res.ok) {
+      await stopSync();
+      {
         setStatus("failed"); // 或者专门加一个 "stopped" 状态
         setLogs(prev => [...prev, "\n🛑 用户手动中止了任务。"]);
         setTaskId(null);
@@ -82,9 +82,7 @@ export function SyncData() {
     setStatus("doing");
     setLogs(["正在提交任务..."]);
     try {
-      const res = await fetch(`/api/sync/run?mode=${mode}`, { method: "POST" });
-      if (!res.ok) throw new Error(`HTTP 错误: ${res.status}`);
-      const data = await res.json();
+      const data = await runSync(mode);
       
       if (data.status === "success") {
         setTaskId(data.task_id);
