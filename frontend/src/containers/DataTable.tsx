@@ -23,6 +23,7 @@ import type { ReactNode } from "react";
 export type DataCol = {
   key: string;
   label: ReactNode;
+  subtitle?: ReactNode;
   width?: string;
   token?: boolean;
   sticky?: "left";
@@ -79,7 +80,14 @@ export function DataTable({
             key={c.key}
             className={`${HEAD} ${PX} ${HY} ${headLine(ci)} ${c.sticky === "left" ? "sticky left-0 z-10 bg-card" : ""}`}
           >
-            <code className="mono-main truncate">{c.label}</code>
+            {c.subtitle ? (
+              <div className="min-w-0 w-full">
+                <code className="mono-muted truncate block leading-tight">{c.label}</code>
+                <code className="mono-faint truncate block leading-tight">{c.subtitle}</code>
+              </div>
+            ) : (
+              <code className="mono-main truncate">{c.label}</code>
+            )}
           </div>
         ))}
       </div>

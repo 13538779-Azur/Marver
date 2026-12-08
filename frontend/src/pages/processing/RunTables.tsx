@@ -7,16 +7,17 @@
 import { useEffect, useState } from "react";
 import type { TraceStep } from "./useRun";
 import { rows } from "../../services/serviceRead";
+import {
+  useRunSteps,
+  CODE_W,
+  SLOT_N,
+  SLOT_W,
+  padSlots,
+  type RunRow,
+  type StepDefs,
+} from "./useRunSteps";
 
-export type RunRow = {
-  code?: string;
-  status?: string;
-  trace?: TraceStep[];
-  error?: string | null;
-};
-
-export type ColDef = { key: string; label: string };
-export type StepDefs = Record<string, { emit: ColDef[]; emit_aux: ColDef[] }>;
+export type { RunRow, ColDef, StepDefs } from "./useRunSteps";
 
 type Props = {
   trace?: TraceStep[];
@@ -62,11 +63,6 @@ function marksOf(o: Record<string, any>): Mark[] {
 
 import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
 
-const CODE_W = 120;
-const SLOT_N = 5;
-const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
-const padSlots = (n: number) => Math.max(0, SLOT_N - n);
-
 const PASS_W = 88;
 
 function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
@@ -107,9 +103,11 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   const byDate = new Map(daily.map(r => [String(r.date), r]));
   const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
 
+  const pads = padSlots(steps.length);
   const cols: DataCol[] = [
     { key: "date", label: "日期", width: `${CODE_W}px`, sticky: "left" },
     ...steps.map(t => ({ key: t.operator, label: t.operator, width: SLOT_W })),
+    ...Array.from({ length: pads }, (_, k) => ({ key: `p${k}`, label: "", width: SLOT_W })),
     ...passCols.map(k => ({ key: k, label: k, width: `${PASS_W}px` })),
   ];
 
@@ -120,12 +118,13 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
       cells[t.operator] = <span className="mono-muted" title={v}>{v}</span>;
     });
     passCols.forEach(k => { cells[k] = <span className="mono-muted">{cellValue(byDate.get(d)?.[k])}</span>; });
+    for (let k = 0; k < pads; k++) cells[`p${k}`] = "";
     return { id: d, cells };
   });
 
   return (
     <div className="overflow-auto" style={{ maxHeight: 420 }}>
-      <DataTable cols={cols} rows={dataRows} stickyHead fit="content" />
+      <DataTable cols={cols} rows={dataRows} stickyHead fit="content" grid dense nowrap />
     </div>
   );
 }
@@ -133,46 +132,18 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
 export function RunTables({ trace = [], code, runs, defs, multi = false }: Props) {
   const rows: RunRow[] = runs && runs.length ? runs : [{ code, status: "ok", trace }];
   const [open, setOpen] = useState<string | null>(null);
-  const steps = rows.reduce((n, r) => Math.max(n, r.trace?.length || 0), 0);
+  const vms = useRunSteps(rows, defs);
 
-  if (steps === 0) return <div className="sans-note">尚未运行</div>;
+  if (vms.length === 0) return <div className="sans-note">尚未运行</div>;
 
   return (
     <div className="space-y-block">
-      {Array.from({ length: steps }, (_, i) => {
-        const ref = rows.map(r => r.trace?.[i]).find(Boolean);
-        if (!ref) return null;
-
-        const out = ref.output || {};
-        const d = defs?.[ref.operator];
-        const auxObj = (out.aux || {}) as Record<string, any>;
-
-        const auxCols: ColDef[] = d?.emit_aux?.length
-          ? d.emit_aux
-          : Object.keys(auxObj).map(k => ({ key: k, label: k }));
-        const auxSet = new Set(auxCols.map(c => c.key));
-
-        const mainCols: ColDef[] = d?.emit?.length
-          ? d.emit.filter(c => !auxSet.has(c.key))
-          : Object.keys(out).filter(k => k !== "aux" && !auxSet.has(k)).map(k => ({ key: k, label: k }));
-
-        const okCount = rows.filter(r => r.trace?.[i]?.status !== "fail").length;
-        const failCount = rows.length - okCount;
-        const pads = padSlots(mainCols.length);
-        const auxRows = auxCols.map(c => ({ ...c, value: auxObj[c.key] ?? out[c.key] }));
+      {vms.map(vm => {
+        const { i, operator, ms, mainCols, auxRows, pads, okCount, failCount } = vm;
 
         const cols: DataCol[] = [
           { key: "code", label: "代码", width: `${CODE_W}px`, sticky: "left" },
-          ...mainCols.map(c => ({
-            key: c.key,
-            label: (
-              <span className="block">
-                <span className="block mono-muted truncate">{c.label}</span>
-                <span className="block mono-faint truncate">{c.key}</span>
-              </span>
-            ),
-            width: SLOT_W,
-          })),
+          ...mainCols.map(c => ({ key: c.key, label: c.label, subtitle: c.key, width: SLOT_W })),
           ...Array.from({ length: pads }, (_, k) => ({ key: `pad${k}`, label: "", width: SLOT_W })),
         ];
 
@@ -214,10 +185,10 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         return (
           <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto [container-type:inline-size]">
             <div className="flex items-center gap-text">
-              <span className="subtitle">{ref.operator}</span>
+              <span className="subtitle">{operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>
               {failCount > 0 && <span className="sans-note text-danger">失败 {failCount}</span>}
-              <span className="mono-faint">{ref.ms}ms</span>
+              <span className="mono-faint">{ms}ms</span>
             </div>
 
             <DataTable
