@@ -15,7 +15,8 @@ from pydantic import BaseModel, ConfigDict
 
 from infra.support.domain import table_request
 from processing import workflow
-from infra.support.domain import store_domains as store_local
+from infra.support.domain import plan_request
+from infra.support.domain import run_request
 from processing.workflow import REGISTRY, META, last_file
 
 
@@ -86,7 +87,7 @@ async def save_plan_api(req: PlanSaveRequest):
         nodes = [n.model_dump() for n in req.nodes]
         edges = [e.model_dump() for e in req.edges]
         plan = workflow.build_plan(nodes, edges)
-        r = store_local.save_plan(
+        r = plan_request.save_plan(
             payload={"nodes": nodes, "edges": edges, "plan": plan},
             name=req.name, last_file=last_file(nodes),
             description=req.description,
@@ -100,24 +101,24 @@ async def save_plan_api(req: PlanSaveRequest):
 
 @router.get("/api/workflow/plans")
 async def list_plans_api():
-    return {"status": "success", "data": store_local.list_plans()}
+    return {"status": "success", "data": plan_request.list_plans()}
 
 
 @router.delete("/api/workflow/plans/{name}")
 async def delete_plan_api(name: str):
     try:
-        return {"status": "success", **store_local.delete_plan(name)}
+        return {"status": "success", **plan_request.delete_plan(name)}
     except Exception as e:
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 
 
 @router.get("/api/workflow/plan/latest")
 async def load_latest_plan():
-    rows = store_local.list_plans()
+    rows = plan_request.list_plans()
     if not rows:
         return {"status": "error", "msg": "还没有保存过工单"}
     _last = rows[-1]
-    body = store_local.load_plan(_last.get("work_plan") or _last.get("plan_name")) or {}
+    body = plan_request.load_plan(_last.get("work_plan") or _last.get("plan_name")) or {}
     return {"status": "success",
             "work_plan": body.get("work_plan") or body.get("plan_name"),
             "work_plan_stamp": body.get("work_plan_stamp"),
@@ -128,7 +129,7 @@ async def load_latest_plan():
 @router.get("/api/workflow/run/latest")
 async def load_latest_run(run_id: str = ""):
     """最近一次运行结果（默认全库最新一批），前端首屏恢复用。"""
-    body = store_local.load_run_latest(run_id or None)
+    body = run_request.load_run_latest(run_id or None)
     if not body:
         return {"status": "error", "msg": "还没有运行记录"}
     return {"status": "success", **body}
@@ -136,7 +137,7 @@ async def load_latest_run(run_id: str = ""):
 
 @router.get("/api/workflow/plan/{name}")
 async def load_plan_api(name: str):
-    body = store_local.load_plan(name)
+    body = plan_request.load_plan(name)
     if not body:
         return {"status": "error", "msg": "工单不存在"}
     return {"status": "success", "data": body}

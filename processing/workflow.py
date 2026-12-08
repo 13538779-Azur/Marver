@@ -109,7 +109,9 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
     """图纸 → 计划 → 逐票执行 → 落盘，返回结果 dict（序列化交给调用方）。"""
     from infra.support.run_id import gen_run_id
     from infra.support.run_track import get_logger
-    from infra.support.domain import store_domains as store_local
+    from infra.support.domain import plan_request
+    from infra.support.domain import pool_request
+    from infra.support.domain import run_request
     from infra.support.domain import table_request
     from processing import stock_input
     from processing.runner import run
@@ -117,7 +119,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
     log = get_logger("processing.workflow")
     try:
         if not nodes and work_plan:
-            stored = store_local.load_plan(work_plan) or {}
+            stored = plan_request.load_plan(work_plan) or {}
             payload = stored.get("payload") or stored
             nodes = payload.get("nodes") or []
             edges = payload.get("edges") or []
@@ -131,7 +133,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
             return {"status": "error", "msg": "；".join(_bad)}
 
         run_id = gen_run_id()
-        saved_plan = store_local.save_plan(
+        saved_plan = plan_request.save_plan(
             {"nodes": nodes, "edges": edges, "plan": plan},
             name=(work_plan or "").strip(), last_file=last_file(nodes), run_id=run_id,
         )
@@ -140,7 +142,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
         if universe == "full_market":
             codes = (stock_input.resolve_stock_input("full_market") or {}).get("codes") or []
         elif universe == "group":
-            codes = (store_local.load_pool("group") or {}).get("codes") or []
+            codes = (pool_request.load_pool("group") or {}).get("codes") or []
         else:
             codes = [code] if code else []
         if not codes:
@@ -187,7 +189,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code=""):
             if src and src in own:
                 own[s["func"]] = dict(own[src])
         snap["params"] = own
-        saved = store_local.save_run_batch(run_id, snap, results)
+        saved = run_request.save_run_batch(run_id, snap, results)
 
         ok_results = [x for x in results if x.get("status") == "ok"] or results
         final_context = ok_results[0]["context"]

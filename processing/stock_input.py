@@ -5,17 +5,17 @@ not_do: 不直接碰文件（走 store_domains 的 load_records / save_records�
 surface: list_stocks(tag=None)；add_stock(code, name, tag, note)；remove_stock(code, tag)
 debt: import 别名仍写 store_local（实为 store_domains）；落盘路径写死在注释里，与 store 域易脱节
 """
-from infra.support.domain import store_domains as store_local
+from infra.support.domain import record_request
 
 NAME = "pool"
 
 
 def _load() -> list[dict]:
-    return store_local.load_records(NAME) or []
+    return record_request.load_records(NAME) or []
 
 
 def _save(rows: list[dict]) -> None:
-    store_local.save_records(NAME, rows)
+    record_request.save_records(NAME, rows)
 
 
 def list_stocks(tag: str | None = None) -> list[dict]:

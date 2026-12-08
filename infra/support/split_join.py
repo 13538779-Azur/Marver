@@ -9,7 +9,7 @@ debt: 未见
 from __future__ import annotations
 
 from infra.contracts import file_check, registry
-from infra.support.domain import store_domains as store
+from infra.support.domain import asset_request as store
 from infra.core.scan_local import scan_local
 
 REG_ROOTS = ("algorithm/calculators/", "algorithm/operators/")
