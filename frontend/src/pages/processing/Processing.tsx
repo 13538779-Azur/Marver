@@ -9,7 +9,7 @@ import { StockInput, type StockMode } from "@/components/StockInput";
 import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";
 import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
-import { listNodes } from "@/services/serviceWorkFlow";
+import { listNodes } from "@/services/serviceAssets";
 import type { ColDef, StepDefs } from "./RunTables";
 
 export function Processing() {

@@ -4,6 +4,7 @@
  * 接口返回的是 registry 原始条目（func / contract.*），这里归一成 NodeMeta。
  * 不含画布状态；只提供清单与按 key 取 schema。
  */
+import { listNodes } from "@/services/serviceAssets";
 import { useCallback, useEffect, useState } from "react";
 
 export type ParamField = {
@@ -90,14 +91,8 @@ export function useNodeLibrary() {
 
   const reload = useCallback(() => {
     setLoading(true);
-    fetch("/api/assets/nodes")
-      .then(r => r.json())
-      .then(d => {
-        if (d.status !== "success") {
-          setError(d.msg || "节点清单加载失败");
-          return;
-        }
-        const raw = d.nodes ?? d.data ?? [];
+    listNodes()
+      .then(raw => {
         setNodes(Array.isArray(raw) ? raw.map(normalize) : []);
         setError("");
       })
