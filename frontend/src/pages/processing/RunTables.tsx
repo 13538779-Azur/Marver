@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import type { TraceStep } from "./useRun";
-import { request } from "../../apiClient";
+import { rows } from "../../services/serviceRead";
 
 export type RunRow = {
   code?: string;
@@ -84,7 +84,7 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   useEffect(() => {
     if (!code) { setDaily([]); return; }
     let alive = true;
-    request<any>(`/api/market/rows?code=${encodeURIComponent(code)}`)
+    rows(code)
       .then(d => { if (alive) setDaily((d && d.data) || []); })
       .catch(() => { if (alive) setDaily([]); });
     return () => { alive = false; };
