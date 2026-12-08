@@ -1,0 +1,104 @@
+{
+  "note": "唯一跨端登记：域 → 后端 api 文件 / 前端 service 文件 / 端点。新增 api_* 或 service 必须先在此登记。",
+  "domains": {
+    "assets": {
+      "api": "infra/api/api_assets.py",
+      "service": "frontend/src/services/serviceAssets.ts",
+      "endpoints": [
+        "GET /api/assets/scan",
+        "GET /api/assets/architect",
+        "GET /api/assets/nodes"
+      ]
+    },
+    "git": {
+      "api": "infra/api/api_git.py",
+      "service": "frontend/src/services/serviceGit.ts",
+      "endpoints": [
+        "GET /api/git/log",
+        "GET /api/git/diff",
+        "POST /api/git/execute"
+      ]
+    },
+    "labels": {
+      "api": "infra/api/api_labels.py",
+      "service": "frontend/src/services/serviceLabels.ts",
+      "endpoints": [
+        "GET /api/labels/graph",
+        "GET /api/labels/convert/turnover",
+        "GET /api/labels/convert/shadow_ratio",
+        "POST /api/labels/convert/ratio_blocked",
+        "POST /api/labels/params"
+      ]
+    },
+    "local": {
+      "api": "infra/api/api_local.py",
+      "service": "frontend/src/services/serviceStockInput.ts",
+      "endpoints": [
+        "POST /api/stock_input/pool",
+        "GET /api/stock_input/pool",
+        "POST /api/stock_input",
+        "GET /api/stock_input",
+        "DELETE /api/stock_input/{code}"
+      ]
+    },
+    "params": {
+      "api": "infra/api/api_params.py",
+      "service": "frontend/src/services/serviceParams.ts",
+      "endpoints": [
+        "GET /api/config/{name}/latest",
+        "POST /api/config/{name}",
+        "POST /api/workflow/params",
+        "GET /api/workflow/params/{func}/{slot}",
+        "GET /api/workflow/params/{func}/{slot}/{version}"
+      ]
+    },
+    "read": {
+      "api": "infra/api/api_read_source.py",
+      "service": "frontend/src/services/serviceRead.ts",
+      "endpoints": [
+        "GET /api/market/rows",
+        "GET /api/market/codes"
+      ]
+    },
+    "syncData": {
+      "api": "infra/api/api_sync_data.py",
+      "service": "frontend/src/services/serviceSyncData.ts",
+      "endpoints": [
+        "POST /api/sync/run",
+        "POST /api/sync/stop",
+        "GET /api/sync/status/{task_id}",
+        "GET /api/stock_name/{code}",
+        "GET /api/latest_date"
+      ]
+    },
+    "task": {
+      "api": "infra/api/api_task.py",
+      "service": "frontend/src/services/serviceTask.ts",
+      "endpoints": [
+        "GET /api/task-board",
+        "POST /api/task-board",
+        "POST /api/task-board/set-current-task",
+        "GET /api/assets/tasks",
+        "POST /api/assets/tasks"
+      ]
+    },
+    "workflow": {
+      "api": "infra/api/api_workflow.py",
+      "service": "frontend/src/services/serviceWorkFlow.ts",
+      "endpoints": [
+        "POST /api/workflow/run",
+        "POST /api/workflow/check",
+        "POST /api/workflow/save",
+        "GET /api/workflow/plans",
+        "DELETE /api/workflow/plans/{name}",
+        "GET /api/workflow/plan/latest",
+        "GET /api/workflow/run/latest",
+        "GET /api/workflow/plan/{name}"
+      ]
+    }
+  },
+  "assembly": {
+    "api_server": "infra/api/api_server.py",
+    "api_app": "infra/api/api_app.py"
+  }
+}
