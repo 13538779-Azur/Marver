@@ -1,15 +1,15 @@
 import { useMemo, useCallback } from "react";
 import { getStateLightConfig } from "@/hooks/useStateLight";
-import type { AssetRebuildTaskData, AssetRebuildTaskState } from "@/types/typesAssetRebuild";
+import type { TaskData, TaskState } from "@/types/typesTask";
 
 // 定义视觉洗净后的视图类型
-export type AssetRebuildViewState = AssetRebuildTaskState & {
+export type AssetRebuildViewState = TaskState & {
   lightConfig: ReturnType<typeof getStateLightConfig>;
 };
 export type AssetRebuildViewData = Record<string, AssetRebuildViewState>;
 
 export function useCurrentTask(
-  currentTaskState: AssetRebuildTaskData,
+  currentTaskState: TaskData,
   currentTaskLine: string
 ) {
   // 1. 全量翻译为视图数据（干净数据，附带 lightConfig）

@@ -2,14 +2,14 @@ import { useState, useCallback, useRef } from "react";
 import { serviceTask } from "@/services/serviceTask";
 import { useToast } from "@/widgets";
 import { useMarkdownText } from "@/hooks/useMarkdownText";
-import type { AssetRebuildTaskData } from "@/types/typesAssetRebuild";
+import type { TaskData } from "@/types/typesTask";
 
 export function useTaskBoard() {
   const { showToast } = useToast();
 
   // ===== 1. 原始数据底座 =====
   const [taskRequirementData, setTaskRequirementData] = useState({ plan_spec: "", intent: "" });
-  const [currentTaskState, setCurrentTaskState] = useState<AssetRebuildTaskData>({});
+  const [currentTaskState, setCurrentTaskState] = useState<TaskData>({});
   const [currentTaskLine, setCurrentTaskLine] = useState(""); 
   const [mainTaskStatus, setMainTaskStatus] = useState("modifying"); // 👈 统一枚举
   

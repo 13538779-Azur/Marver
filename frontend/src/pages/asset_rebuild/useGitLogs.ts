@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { serviceGit } from "@/services/serviceGit";
 import { useToast } from "@/widgets";
-import type { AssetRebuildGitLogItem } from "@/types/typesAssetRebuild";
+import type { GitLogItem } from "@/types/typesGit";
 
 export type WorktreeDiffItem = {
   path: string;
@@ -14,7 +14,7 @@ export type WorktreeDiffItem = {
 export function useGitLogs() {
   const { showToast } = useToast();
 
-  const [gitLogsData, setGitLogsData] = useState<AssetRebuildGitLogItem[]>([]);
+  const [gitLogsData, setGitLogsData] = useState<GitLogItem[]>([]);
   const [loadingGitLogs, setLoadingGitLogs] = useState(false);
   const [executingGit, setExecutingGit] = useState(false);
   const [worktreeDiff, setWorktreeDiff] = useState<WorktreeDiffItem[]>([]);

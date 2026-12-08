@@ -1,9 +1,9 @@
 import type { StateLightShape, StateLightSize } from "@/widgets";
-import type { AssetRebuildTaskState } from "@/types/typesAssetRebuild";
+import type { TaskState } from "@/types/typesTask";
 
 // 统一定义输入的业务类型（直接从业务类型派生，彻底对齐）
-export type StateLightRole = AssetRebuildTaskState["role"];
-export type StateLightStatus = AssetRebuildTaskState["status"];
+export type StateLightRole = TaskState["role"];
+export type StateLightStatus = TaskState["status"];
 
 // 统一定义输出的渲染配置类型
 export interface StateLightConfig {

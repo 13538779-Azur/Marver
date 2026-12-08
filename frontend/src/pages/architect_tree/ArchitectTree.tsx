@@ -8,35 +8,35 @@ import { useState } from "react";
 import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/widgets/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
-import type { AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
+import type { AssetTreeNode } from "@/types/typesAssets";
 import type { AssetRebuildViewData } from "@/hooks/useCurrentTask";
 
 // 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
 const ROOT_LABEL = "Marver";
 
-const isFunctionNode = (node: AssetRebuildTreeNodeData) =>
+const isFunctionNode = (node: AssetTreeNode) =>
   Boolean((node as any).contract ?? (node as any).slot);
-const isProblemRoot = (node: AssetRebuildTreeNodeData) => (node as any).type === "problem_group";
-const isProblemItem = (node: AssetRebuildTreeNodeData) => (node as any).type === "problem_item";
+const isProblemRoot = (node: AssetTreeNode) => (node as any).type === "problem_group";
+const isProblemItem = (node: AssetTreeNode) => (node as any).type === "problem_item";
 // 契约问题的组名由后端给「契约问题 N」，渲染层不加工
 // 目录层只报数：子树内契约问题条数逐层回卷（同一棵树，不另算一份）
-const countContract = (node: AssetRebuildTreeNodeData): number => {
+const countContract = (node: AssetTreeNode): number => {
   const p = (node as any).problems;
   if (!Array.isArray(p)) return 0;
   return p.filter((x: any) => typeof x === "object" && x && x.kind === "contract").length;
 };
-const contractUnder = (node: AssetRebuildTreeNodeData): number =>
+const contractUnder = (node: AssetTreeNode): number =>
   countContract(node) +
-  ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + contractUnder(c), 0)
+  ((node.children ?? []) as AssetTreeNode[]).reduce((n, c) => n + contractUnder(c), 0)
 // 根节点只给总数：子树内全部问题条数（四支相加），目录层仍只数契约
-const countAll = (node: AssetRebuildTreeNodeData): number => {
+const countAll = (node: AssetTreeNode): number => {
   const p = (node as any).problems;
   const own = Array.isArray(p) ? p.length : 0;
-  return own + ((node.children ?? []) as AssetRebuildTreeNodeData[]).reduce((n, c) => n + countAll(c), 0);
+  return own + ((node.children ?? []) as AssetTreeNode[]).reduce((n, c) => n + countAll(c), 0);
 };;
 
 // 后端口径：problems = [{ line, code, level, msg }]；渲染层只要一句话
-const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
+const nodeProblems = (node: AssetTreeNode): string[] => {
   const p = (node as any).problems;
   if (!Array.isArray(p)) return [];
   return p.map((x: any) =>
@@ -44,7 +44,7 @@ const nodeProblems = (node: AssetRebuildTreeNodeData): string[] => {
   );
 };
 
-function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
+function getFilesInDir(node: AssetTreeNode): string[] {
   let files: string[] = [];
   if (node.type === "file" && node.path) files.push(node.path);
   else if (node.children) for (const c of node.children) files = files.concat(getFilesInDir(c));
@@ -52,10 +52,10 @@ function getFilesInDir(node: AssetRebuildTreeNodeData): string[] {
 }
 
 function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
-  node: AssetRebuildTreeNodeData;
+  node: AssetTreeNode;
   level?: number;
   taskData: AssetRebuildViewData;
-  onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
+  onAction: (path: string, action: string, node?: AssetTreeNode) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
   const isDir = node.type === "directory";
@@ -193,9 +193,9 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
 export function ArchitectTree({
   treeData, taskData, onAction, getMenuOptions,
 }: {
-  treeData: AssetRebuildTreeNodeData | null;
+  treeData: AssetTreeNode | null;
   taskData: AssetRebuildViewData;
-  onAction: (path: string, action: string, node?: AssetRebuildTreeNodeData) => void;
+  onAction: (path: string, action: string, node?: AssetTreeNode) => void;
   getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
   return (

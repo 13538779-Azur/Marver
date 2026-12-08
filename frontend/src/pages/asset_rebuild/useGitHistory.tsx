@@ -1,7 +1,7 @@
 /**
  * useGitHistory.tsx — Git 记录的显示逻辑容器
  *
- * 输入：AssetRebuildGitLogItem[]
+ * 输入：GitLogItem[]
  * 输出：完整 ReactNode（已含空状态与 MultiLineTextArea 容器）
  *
  * 每条记录 = 3 行：
@@ -16,9 +16,9 @@ import React from "react";
 import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
 
-import type { AssetRebuildGitLogItem } from "@/types/typesAssetRebuild";
+import type { GitLogItem } from "@/types/typesGit";
 
-export function useGitHistory(data: AssetRebuildGitLogItem[]): React.ReactNode {
+export function useGitHistory(data: GitLogItem[]): React.ReactNode {
   if (!data || data.length === 0) {
     return <div className="text-sm text-muted-foreground">暂无记录</div>;
   }

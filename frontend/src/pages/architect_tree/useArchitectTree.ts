@@ -5,7 +5,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { serviceAssets } from "@/services/serviceAssets";
 import { useToast } from "@/widgets";
-import type { AssetRebuildSummary, AssetRebuildTreeNodeData } from "@/types/typesAssetRebuild";
+import type { AssetSummary, AssetTreeNode } from "@/types/typesAssets";
 
 // 前端硬编码过滤名单（路径相对根目录）
 const EXCLUDE_PATHS = [
@@ -19,13 +19,13 @@ const EXCLUDE_PATHS = [
   "docs"
 ];
 
-function filterTree(node?: AssetRebuildTreeNodeData | null): AssetRebuildTreeNodeData | null {
+function filterTree(node?: AssetTreeNode | null): AssetTreeNode | null {
   if (!node) return null;
   if (node.path && EXCLUDE_PATHS.includes(node.path)) return null;
   if (node.children) {
     const filteredChildren = node.children
       .map(filterTree)
-      .filter((child): child is AssetRebuildTreeNodeData => child !== null);
+      .filter((child): child is AssetTreeNode => child !== null);
     return { ...node, children: filteredChildren };
   }
   return node;
@@ -33,9 +33,9 @@ function filterTree(node?: AssetRebuildTreeNodeData | null): AssetRebuildTreeNod
 
 export function useArchitectTree() {
   const { showToast } = useToast();
-  const [treeData, setTreeData] = useState<AssetRebuildTreeNodeData | null>(null);
+  const [treeData, setTreeData] = useState<AssetTreeNode | null>(null);
   const [loadingTreeData, setLoadingTreeData] = useState(false);
-  const [summary, setSummary] = useState<AssetRebuildSummary | null>(null);
+  const [summary, setSummary] = useState<AssetSummary | null>(null);
 
   const fetchTree = useCallback(async () => {
     setLoadingTreeData(true);
