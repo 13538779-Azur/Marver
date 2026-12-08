@@ -1,10 +1,10 @@
 /**
  * services/serviceTask.ts —— 任务板域出口（对应 infra/api/api_task.py）
  *
- * role: 当前任务状态 / 任务要求板 / 重构清单勾选
+ * role: 当前任务状态 / 任务要求板
  * not_do: 不做 markdown 渲染、不做自动保存节流（在 hook）
- * surface: fetchActiveTaskState · updateActiveTaskState · fetchTaskBoard · setCurrentTask · saveTaskBoard · fetchChecklistStatus · saveChecklistStatus
- * debt: checklist/status 后端无实现，属功能断裂待定；全部 raw:true 保持信封原样
+ * surface: fetchActiveTaskState · updateActiveTaskState · fetchTaskBoard · setCurrentTask · saveTaskBoard
+ * debt: 全部 raw:true，调用方按 d.status / d.data 读信封
  */
 import { request } from "../apiClient";
 
@@ -22,7 +22,4 @@ export const serviceTask = {
     }),
   saveTaskBoard: (data: any) =>
     request<any>(`${B}/task-board`, { method: "POST", body: data, raw: true }),
-  fetchChecklistStatus: () => request<any>(`${B}/checklist/status`, { raw: true }),
-  saveChecklistStatus: (checkedMap: Record<string, boolean>) =>
-    request<any>(`${B}/checklist/status`, { method: "POST", body: checkedMap, raw: true }),
 };
