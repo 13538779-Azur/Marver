@@ -1,6 +1,10 @@
 /**
- * stockInput 服务出口：股票池（group / fullmarket）读写。
- * singel 不落盘，由调用方决定是否调用。请求统一走 http.ts。
+ * services/serviceStockInput.ts —— 股票池出口（对应 infra/api/api_local.py，过渡件）
+ *
+ * role: 命名池的存 / 取（group / fullmarket 等）
+ * not_do: singel 模式不落盘，由调用方决定是否调用
+ * surface: savePool(name, codes) · loadPool(name)
+ * debt: 后端同域还有 /api/stock_input 三个端点，前端暂无消费者；api_local 拆域时本文件改名
  */
 
 import { request } from "../apiClient";
