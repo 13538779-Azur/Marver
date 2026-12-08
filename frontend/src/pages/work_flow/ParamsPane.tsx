@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, NumberInput, TextInput } from "@/widgets";
+import { Button, NumberInput, TabBar, TextInput } from "@/widgets";
 import { Panel } from "@/widgets";
 import { useToast } from "@/widgets";
 import { saveOpsParams, listOpsParams } from "@/services/serviceParams";
@@ -139,20 +139,15 @@ export function ParamsPane({
       onScrimClick={onClose}
       className="!w-64 flex h-full flex-col"
     >
-      <div className="shrink-0 flex items-stretch border-b border-border">
-        <button
-          onClick={() => setTab("main")}
-          className={`page-tab flex-1 h-9 -mb-px border-b-2 ${
-            tab === "main" ? "text-foreground border-b-primary" : "text-muted-foreground border-b-transparent"
-          }`}
-        >业务配置</button>
-        <button
-          onClick={() => setTab("aux")}
-          className={`page-tab flex-1 h-9 -mb-px border-b-2 border-l border-l-border ${
-            tab === "aux" ? "text-foreground border-b-primary" : "text-muted-foreground border-b-transparent"
-          }`}
-        >辅助阈值</button>
-      </div>
+      <TabBar
+        className="shrink-0"
+        items={[{ key: "main", label: "业务配置" }, { key: "aux", label: "辅助阈值" }]}
+        value={tab}
+        onChange={k => setTab(k === "aux" ? "aux" : "main")}
+        variant="underline"
+        stretch
+        divided
+      />
 
       <div className="shrink-0 px-md py-text flex items-center gap-text">
         <span className="sans-faint truncate">{node ? (node.data?.label || node.id) : "参数"}</span>
