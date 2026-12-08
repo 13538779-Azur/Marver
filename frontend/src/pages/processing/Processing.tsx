@@ -118,9 +118,11 @@ export function Processing() {
 
       <OutputPanel
         title={
-          <span className="subtitle-soft inline-flex items-center gap-inline pb-text" style={{ borderBottom: "2px solid hsl(var(--primary))" }}>
-            <Table2 size={16} strokeWidth={1.75} />
-            逐步中间结果
+          <span className="flex items-center gap-inline w-full border-b border-border">
+            <span className="subtitle-soft inline-flex items-center gap-inline pb-text border-b-2 border-primary">
+              <Table2 size={16} strokeWidth={1.75} />
+              逐步中间结果
+            </span>
             {meta?.restored && <span className="mono-faint"> · 上次运行</span>}
             {(meta?.run_id || meta?.run_stamp) && (
               <span className="mono-faint"> · {meta.run_id ?? meta.run_stamp}</span>

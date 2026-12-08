@@ -121,7 +121,7 @@ function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; tr
   });
 
   return (
-    <div className="bg-card overflow-y-auto" style={{ maxHeight: 420 }}>
+    <div className="bg-card overflow-y-auto" style={{ maxHeight: "calc(var(--h-row) * 15)" }}>
       <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap bare headless inheritCols />
     </div>
   );
@@ -202,6 +202,8 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               tone="plain"
               grid
               inheritCols
+              stickyHead
+              maxH="calc(var(--h-md) * 11 + var(--h-4xl))"
               activeId={open}
               onRowClick={id => setOpen(open === id ? null : id)}
               renderExpanded={id => {

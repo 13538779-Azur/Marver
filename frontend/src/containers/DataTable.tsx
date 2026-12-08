@@ -48,6 +48,7 @@ export function DataTable({
   headless = false,
   tone = "card",
   inheritCols = false,
+  maxH,
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -65,6 +66,7 @@ export function DataTable({
   headless?: boolean;
   tone?: "card" | "plain";
   inheritCols?: boolean;
+  maxH?: string;
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
@@ -136,7 +138,7 @@ export function DataTable({
                 );
               })}
             </div>
-            {expanded ? <div className="border-b border-border/40">{expanded}</div> : null}
+            {expanded ? <div className="border-t border-primary">{expanded}</div> : null}
           </div>
         );
       })}
@@ -155,6 +157,7 @@ export function DataTable({
       ]
         .join(" ")
         .trim()}
+      style={maxH ? { maxHeight: maxH, overflowY: "auto" } : undefined}
     >
       {scrollX ? <div className="overflow-x-auto">{body}</div> : body}
     </div>
