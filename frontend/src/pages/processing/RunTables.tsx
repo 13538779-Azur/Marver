@@ -12,6 +12,8 @@ import {
   CODE_W,
   SLOT_N,
   SLOT_W,
+  PASS_W,
+  PASS_COLS,
   type RunRow,
   type StepDefs,
 } from "./useRunSteps";
@@ -121,7 +123,7 @@ function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; tr
 
   return (
     <div className="bg-card overflow-y-auto" style={{ maxHeight: 420 }}>
-      <DataTable cols={cols} rows={dataRows} fit="fill" grid dense nowrap bare headless />
+      <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap bare headless />
     </div>
   );
 }
@@ -142,6 +144,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
           { key: "code", label: "代码", width: `${CODE_W}px`, sticky: "left" },
           ...mainCols.map(c => ({ key: c.key, label: c.label, subtitle: c.key, width: SLOT_W })),
           ...Array.from({ length: pads }, (_, k) => ({ key: `pad${k}`, label: "", width: SLOT_W })),
+          ...PASS_COLS.map(k => ({ key: k, label: k, width: `${PASS_W}px` })),
         ];
 
         const rowMap = new Map<string, RunRow>();
@@ -163,6 +166,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
             });
           }
           for (let k = 0; k < pads; k++) cells[`pad${k}`] = "";
+          PASS_COLS.forEach(k => { if (!(k in cells)) cells[k] = ""; });
           return { id, cells };
         });
 
@@ -191,6 +195,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
             <DataTable
               cols={cols}
               rows={dataRows}
+              fit="content"
               activeId={open}
               onRowClick={id => setOpen(open === id ? null : id)}
               renderExpanded={id => {

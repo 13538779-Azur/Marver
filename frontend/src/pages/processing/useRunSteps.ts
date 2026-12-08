@@ -33,6 +33,10 @@ export const SLOT_N = 5;
 export const SLOT_W = `calc((100cqw - ${CODE_W}px) / ${SLOT_N})`;
 export const padSlots = (n: number) => Math.max(0, SLOT_N - n);
 
+// 透传列：日线字段。总表占空位、明细填值；数据接入后改为按域动态取。
+export const PASS_W = 88;
+export const PASS_COLS = ["open", "high", "low", "close", "volume", "post_volume"];
+
 export function useRunSteps(runs: RunRow[], defs?: StepDefs): StepVM[] {
   const steps = runs.reduce((n, r) => Math.max(n, r.trace?.length || 0), 0);
   const vms: StepVM[] = [];
