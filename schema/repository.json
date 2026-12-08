@@ -33,6 +33,7 @@
     "local": {
       "api": "infra/api/api_local.py",
       "service": "frontend/src/services/serviceStockInput.ts",
+      "debt": "历史遗留：5 端点中前端只消费 pool 两个，stock_input CRUD 三端点无消费者；service 文件名沿用旧称",
       "endpoints": [
         "POST /api/stock_input/pool",
         "GET /api/stock_input/pool",
@@ -44,6 +45,7 @@
     "params": {
       "api": "infra/api/api_params.py",
       "service": "frontend/src/services/serviceParams.ts",
+      "debt": "历史遗留：5 端点中前端只消费 workflow/params 的 save 与 list，config/latest 由 serviceLabels 间接使用，其余无消费者",
       "endpoints": [
         "GET /api/config/{name}/latest",
         "POST /api/config/{name}",
