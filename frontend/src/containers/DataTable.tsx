@@ -45,6 +45,7 @@ export function DataTable({
   dense = false,
   nowrap = false,
   bare = false,
+  headless = false,
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -59,6 +60,7 @@ export function DataTable({
   dense?: boolean;
   nowrap?: boolean;
   bare?: boolean;
+  headless?: boolean;
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
@@ -68,7 +70,7 @@ export function DataTable({
   };
 
   const PX = dense ? "px-text" : "px-block";
-  const HY = dense ? "py-micro" : "h-10";
+  const HY = dense ? "py-micro" : cols.some(c => c.subtitle) ? "h-12" : "h-10";
   const CY = dense ? "py-micro" : "h-11";
   const last = cols.length - 1;
   const headLine = (ci: number) => (grid && ci !== last ? "border-r border-border/50" : "");
@@ -76,7 +78,8 @@ export function DataTable({
 
   const body = (
     <div>
-      <div className={`grid ${stickyHead ? "sticky top-0 z-20 bg-card" : ""}`} style={tmpl}>
+      {!headless && (
+      <div className={`grid bg-card ${stickyHead ? "sticky top-0 z-20" : ""}`} style={tmpl}>
         {cols.map((c, ci) => (
           <div
             key={c.key}
@@ -93,6 +96,7 @@ export function DataTable({
           </div>
         ))}
       </div>
+      )}
 
       {!rows.length && (
         <div className={`flex items-center ${PX} ${CY}`}>

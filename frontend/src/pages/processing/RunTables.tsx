@@ -12,7 +12,6 @@ import {
   CODE_W,
   SLOT_N,
   SLOT_W,
-  padSlots,
   type RunRow,
   type StepDefs,
 } from "./useRunSteps";
@@ -63,9 +62,7 @@ function marksOf(o: Record<string, any>): Mark[] {
 
 import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
 
-const PASS_W = 88;
-
-function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
+function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; trace?: TraceStep[] }) {
   const steps = (trace || []).filter(t => t.status !== "fail");
   const marks = steps.map(t => marksOf((t.output || {}) as Record<string, any>));
   const seen = new Set<string>();
@@ -103,31 +100,28 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   const byDate = new Map(daily.map(r => [String(r.date), r]));
   const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
 
-  const pads = padSlots(steps.length);
-  const cols: DataCol[] = [
-    { key: "date", label: "日期", width: `${CODE_W}px`, sticky: "left" },
-    ...steps.map(t => ({ key: t.operator, label: t.operator, width: SLOT_W })),
-    ...Array.from({ length: pads }, (_, k) => ({ key: `p${k}`, label: "", width: SLOT_W })),
-    ...passCols.map(k => ({ key: k, label: k, width: `${PASS_W}px` })),
-  ];
-
   const dataRows: DataRow[] = dates.map(d => {
-    const cells: Record<string, any> = { date: <span className="mono-main">{d}</span> };
-    steps.forEach((t, si) => {
-      const v = cell(si, d);
-      cells[t.operator] = <span className="mono-muted" title={v}>{v}</span>;
+    const cells: Record<string, any> = {};
+    cols.forEach((c, ci) => {
+      if (ci === 0) { cells[c.key] = <span className="mono-main">{d}</span>; return; }
+      const si = steps.findIndex(t => t.operator === c.key);
+      if (si >= 0) {
+        const v = cell(si, d);
+        cells[c.key] = <span className="mono-muted" title={v}>{v}</span>;
+        return;
+      }
+      if (passCols.indexOf(c.key) >= 0) {
+        cells[c.key] = <span className="mono-muted">{cellValue(byDate.get(d)?.[c.key])}</span>;
+        return;
+      }
+      cells[c.key] = "";
     });
-    passCols.forEach(k => { cells[k] = <span className="mono-muted">{cellValue(byDate.get(d)?.[k])}</span>; });
-    for (let k = 0; k < pads; k++) cells[`p${k}`] = "";
     return { id: d, cells };
   });
 
   return (
-    <div
-      className="border border-border/60 rounded-sm bg-card shadow-sm overflow-y-auto overflow-x-auto"
-      style={{ maxHeight: 420 }}
-    >
-      <DataTable cols={cols} rows={dataRows} stickyHead fit="content" grid dense nowrap bare />
+    <div className="bg-card overflow-y-auto" style={{ maxHeight: 420 }}>
+      <DataTable cols={cols} rows={dataRows} fit="fill" grid dense nowrap bare headless />
     </div>
   );
 }
@@ -201,7 +195,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               onRowClick={id => setOpen(open === id ? null : id)}
               renderExpanded={id => {
                 const r = rowMap.get(id);
-                return r ? <DetailTable code={r.code} trace={r.trace} /> : null;
+                return r ? <DetailTable cols={cols} code={r.code} trace={r.trace} /> : null;
               }}
             />
 
