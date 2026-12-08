@@ -107,7 +107,7 @@ export function DataTable({
       )}
 
       {rows.map((r, i) => {
-        const expanded = renderExpanded?.(r.id) ?? null;
+        const expanded = activeId === r.id ? renderExpanded?.(r.id) ?? null : null;
         const rowCls = [
           "grid hover:bg-muted/10",
           onRowClick ? "cur-pointer" : "",
