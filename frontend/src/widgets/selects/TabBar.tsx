@@ -19,7 +19,6 @@ export function TabBar({
   onItemDoubleClick,
   renderLabel,
   stretch = false,
-  divided = false,
 }: {
   items: TabItem[];
   value: string;
@@ -30,7 +29,6 @@ export function TabBar({
   onItemDoubleClick?: (key: string) => void;
   renderLabel?: (item: TabItem) => React.ReactNode;
   stretch?: boolean;
-  divided?: boolean;
 }) {
   const isPill = variant === "pill";
   const isWeak = variant === "weak";
@@ -65,11 +63,11 @@ export function TabBar({
               isWeak && on ? "border-border text-foreground" : "",
               isWeak && !on ? "border-transparent text-muted-foreground hover:text-foreground" : "",
 
-              variant === "underline" ? "flex items-center h-row px-2xl -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px" : "",
-              variant === "underline" && on ? "border-primary" : "",
-              variant === "underline" && !on ? "border-transparent" : "",
+              variant === "underline" ? "flex items-center min-w-0 h-row px-2xl -mb-px whitespace-nowrap border-b-2 transition-colors -ml-px" : "",
+              variant === "underline" && on ? "border-b-primary" : "",
+              variant === "underline" && !on ? "border-b-transparent" : "",
   variant === "underline" && stretch ? "flex-1 justify-center" : "",
-  variant === "underline" && divided && idx > 0 ? "border-l border-border" : "",
+  variant === "underline" && idx > 0 ? "border-l border-border" : "",
             ].filter(Boolean).join(" ")}
           >
             {variant === "underline" ? (

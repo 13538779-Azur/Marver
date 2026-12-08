@@ -146,7 +146,6 @@ export function ParamsPane({
         onChange={k => setTab(k === "aux" ? "aux" : "main")}
         variant="underline"
         stretch
-        divided
       />
 
       <div className="shrink-0 px-md py-text flex items-center gap-text">
