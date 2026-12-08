@@ -122,7 +122,7 @@ function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; tr
 
   return (
     <div className="bg-card overflow-y-auto" style={{ maxHeight: 420 }}>
-      <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap bare headless />
+      <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap bare headless inheritCols />
     </div>
   );
 }
@@ -183,7 +183,11 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
         });
 
         return (
-          <div key={i} className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto">
+          <div
+            key={i}
+            className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto"
+            style={{ ["--cols" as any]: cols.map(c => c.width ?? "minmax(0,1fr)").join(" ") }}
+          >
             <div className="flex items-center gap-text">
               <span className="subtitle">{operator}</span>
               <span className="sans-note text-success">成功 {okCount}</span>
@@ -197,6 +201,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               fit="content"
               tone="plain"
               grid
+              inheritCols
               activeId={open}
               onRowClick={id => setOpen(open === id ? null : id)}
               renderExpanded={id => {

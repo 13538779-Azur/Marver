@@ -104,6 +104,7 @@ export default {
         xl: "var(--h-xl)",     // 80px
         "2xl": "var(--h-2xl)", // 200px
         "3xl": "var(--h-3xl)", // 360px
+        "4xl": "var(--h-4xl)", // 48px
       },
 
       // ═══ 4. 线宽阶梯（真值见 index.css :root 的 --w-*）═══
@@ -124,6 +125,12 @@ export default {
         "icon-lg": "var(--icon-lg)",
         "icon-xs": "var(--icon-xs)",
         row: "var(--row)",
+        xs: "var(--h-xs)",
+        sm: "var(--h-sm)",
+        md: "var(--h-md)",
+        lg: "var(--h-lg)",
+        "4xl": "var(--h-4xl)",
+        xl: "var(--h-xl)",
       },
 
       // ═══ 5. 字体令牌 ═══

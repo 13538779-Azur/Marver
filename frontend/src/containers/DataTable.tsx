@@ -47,6 +47,7 @@ export function DataTable({
   bare = false,
   headless = false,
   tone = "card",
+  inheritCols = false,
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -63,17 +64,18 @@ export function DataTable({
   bare?: boolean;
   headless?: boolean;
   tone?: "card" | "plain";
+  inheritCols?: boolean;
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
 }) {
   const tmpl = {
-    gridTemplateColumns: cols.map(c => c.width ?? "minmax(0,1fr)").join(" "),
+    gridTemplateColumns: inheritCols ? "var(--cols)" : cols.map(c => c.width ?? "minmax(0,1fr)").join(" "),
   };
 
   const PX = dense ? "px-text" : "px-block";
-  const HY = dense ? "py-micro" : cols.some(c => c.subtitle) ? "h-12" : "h-10";
-  const CY = dense ? "py-micro" : "h-11";
+  const HY = "h-4xl";
+  const CY = dense ? "h-row" : "h-md";
   const last = cols.length - 1;
   const headLine = (ci: number) => (grid && ci !== last ? "border-r border-border/50" : "");
   const cellLine = (ci: number) => (grid && ci !== last ? "border-r border-border/40" : "");
