@@ -123,8 +123,11 @@ function DetailTable({ code, trace }: { code?: string; trace?: TraceStep[] }) {
   });
 
   return (
-    <div className="overflow-auto" style={{ maxHeight: 420 }}>
-      <DataTable cols={cols} rows={dataRows} stickyHead fit="content" grid dense nowrap />
+    <div
+      className="border border-border/60 rounded-sm bg-card shadow-sm overflow-y-auto overflow-x-auto"
+      style={{ maxHeight: 420 }}
+    >
+      <DataTable cols={cols} rows={dataRows} stickyHead fit="content" grid dense nowrap bare />
     </div>
   );
 }

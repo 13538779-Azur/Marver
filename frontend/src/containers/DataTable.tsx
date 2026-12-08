@@ -44,6 +44,7 @@ export function DataTable({
   grid = false,
   dense = false,
   nowrap = false,
+  bare = false,
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -57,6 +58,7 @@ export function DataTable({
   grid?: boolean;
   dense?: boolean;
   nowrap?: boolean;
+  bare?: boolean;
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
@@ -130,6 +132,8 @@ export function DataTable({
       })}
     </div>
   );
+
+  if (bare) return body;
 
   return (
     <div
