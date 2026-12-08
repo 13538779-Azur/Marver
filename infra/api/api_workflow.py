@@ -13,9 +13,9 @@ from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict
 
-from processing import read_table
+from infra.support.domain import table_request
 from processing import workflow
-from infra.support.tools import store_domains as store_local
+from infra.support.domain import store_domains as store_local
 from processing.workflow import REGISTRY, META, last_file
 
 
@@ -72,7 +72,7 @@ async def check_workflow_api(req: CheckRequest):
         nodes = [n.model_dump() for n in req.nodes]
         edges = [e.model_dump() for e in req.edges]
         return {"status": "success",
-                **workflow.check_plan(nodes, edges, META, params_of=read_table.params_of_func)}
+                **workflow.check_plan(nodes, edges, META, params_of=table_request.params_of_func)}
     except Exception as e:
         return {"status": "error", "msg": f"{type(e).__name__}: {e}"}
 

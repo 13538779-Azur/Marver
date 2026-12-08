@@ -8,7 +8,7 @@ debt: 无分页，按 code + 日期闭区间一次取全，范围由调用方控
 """
 from fastapi import APIRouter
 
-from processing import read_table
+from infra.support.domain import table_request
 
 router = APIRouter()
 
@@ -16,7 +16,7 @@ router = APIRouter()
 @router.get("/api/market/rows")
 async def market_rows(code: str, start: str = "", end: str = ""):
     try:
-        return {"status": "success", "data": read_table.fetch_rows(code, start, end)}
+        return {"status": "success", "data": table_request.fetch_rows(code, start, end)}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
@@ -24,6 +24,6 @@ async def market_rows(code: str, start: str = "", end: str = ""):
 @router.get("/api/market/codes")
 async def market_codes():
     try:
-        return {"status": "success", "data": read_table.fetch_codes()}
+        return {"status": "success", "data": table_request.fetch_codes()}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

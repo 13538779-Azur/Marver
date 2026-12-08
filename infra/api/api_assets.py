@@ -11,7 +11,8 @@ from pydantic import BaseModel
 
 from infra.contracts.registry import build
 from infra.contracts.schema.schema_param import schema_param
-from infra.support.tools import split_join, store_domains as store
+from infra.support import split_join
+from infra.support.domain import store_domains as store
 
 router = APIRouter()
 

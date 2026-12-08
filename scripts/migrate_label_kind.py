@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # 支持直接 python scripts/xxx.py 运行
-from processing.store_local import CONFIG_DIR, latest_config_path
+from infra.support.domain.store_domains import CONFIG_DIR, latest_config_path
 
 SPEC = {
     "close_pct":        ("price",   "both",    True,  True),

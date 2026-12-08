@@ -8,7 +8,7 @@ debt: 与 algorithm.labels 的 build/check/graph 三个函数名硬绑，改名�
 """
 from algorithm.labels import label_defs
 from algorithm.labels.utils.shadow_ratio_convert import shadow_ratio_blocked
-from infra.support.tools.store_domains import latest_config, save_config
+from infra.support.domain.store_domains import latest_config, save_config
 
 CONFIG_NAME = "label_params"
 

@@ -16,7 +16,7 @@ from datetime import datetime
 from infra.core.paths import PROBLEM_FILE as FRONTEND_PROBLEM_FILE
 
 from infra.core.paths import DATA_DIR, REBUILD_DIR
-from infra.support.tools.store_local import (
+from infra.core.store_local import (
     _append_jsonl, _ensure, _read, _read_jsonl, _read_text, _write, _write_text,
     OPS_PARAMS_FILE, WORK_PLAN_FILE, RUN_LOG_FILE,
     RUNS_DIR, STOCK_DIR, OUTPUT_DIR,

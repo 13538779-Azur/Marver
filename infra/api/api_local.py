@@ -12,7 +12,7 @@ from typing import List
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from infra.support.tools import store_domains as store_local
+from infra.support.domain import store_domains as store_local
 from processing import stock_input
 
 router = APIRouter()

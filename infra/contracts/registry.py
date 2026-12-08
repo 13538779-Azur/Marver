@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 from infra.core.paths import REGISTRY_FILE
-from infra.support.tools.scan_local import scan_local
+from infra.core.scan_local import scan_local
 from infra.contracts.schema.schema_calculator import check, CONFIG_TYPES
 from infra.contracts.schema.schema_operator import NODE_TYPE
 from infra.contracts import recorder

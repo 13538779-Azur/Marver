@@ -64,7 +64,7 @@ def _slot_of(func: str) -> str:
 
 def params_of_func(func: str) -> dict:
     """按函数名取本地参数（ops_params.jsonl），不读 params 表。"""
-    from infra.support.tools.store_domains import load_ops_params
+    from infra.support.domain.store_domains import load_ops_params
 
     return (load_ops_params(func, _slot_of(func)) or {}).get("params") or {}
 

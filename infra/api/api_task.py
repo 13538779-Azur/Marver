@@ -9,7 +9,7 @@ debt: /api/assets/tasks 前缀属资产域；看板体系待退场(让位树节�
 """
 from fastapi import APIRouter, Body
 
-from infra.support.assets.asset_rebuild import (
+from infra.support.asset_rebuild import (
     get_latest_snapshot,
     set_current_task_logic,
     update_board_logic,

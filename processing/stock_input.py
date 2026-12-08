@@ -5,7 +5,7 @@ not_do: 不直接碰文件（走 store_domains 的 load_records / save_records�
 surface: list_stocks(tag=None)；add_stock(code, name, tag, note)；remove_stock(code, tag)
 debt: import 别名仍写 store_local（实为 store_domains）；落盘路径写死在注释里，与 store 域易脱节
 """
-from infra.support.tools import store_domains as store_local
+from infra.support.domain import store_domains as store_local
 
 NAME = "pool"
 
@@ -48,8 +48,8 @@ def remove_stock(code: str, tag: str = "default") -> dict:
 def resolve_stock_input(mode: str, codes=None, filepath=None) -> dict:
     """single / group / full_market → {"mode", "codes"}；全市场代码走读表域。"""
     if mode == "full_market":
-        from processing import read_table
-        return {"mode": "full_market", "codes": read_table.fetch_codes()}
+        from infra.support.domain import table_request
+        return {"mode": "full_market", "codes": table_request.fetch_codes()}
     if mode == "single":
         if not codes or len(codes) != 1:
             raise ValueError("❌ single 模式必须且只能提供一个 code")

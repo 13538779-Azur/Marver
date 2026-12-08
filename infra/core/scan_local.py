@@ -17,7 +17,7 @@ from pathlib import Path
 
 from infra.support.tools.time_utils import make_timestamp
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 IGNORE = {
     "data", ".git", "__pycache__",".DS_Store", "__init__.py", 
     "node_modules", ".venv", "venv", "dist", "build",
