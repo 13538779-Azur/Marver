@@ -46,6 +46,7 @@ export function DataTable({
   nowrap = false,
   bare = false,
   headless = false,
+  tone = "card",
   activeId = null,
   onRowClick,
   renderExpanded,
@@ -61,6 +62,7 @@ export function DataTable({
   nowrap?: boolean;
   bare?: boolean;
   headless?: boolean;
+  tone?: "card" | "plain";
   activeId?: string | null;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
@@ -119,7 +121,9 @@ export function DataTable({
                 return (
                   <div
                     key={c.key}
-                    className={`${CELL} ${PX} ${CY} ${cellLine(ci)} ${c.sticky === "left" ? "sticky left-0 z-10 bg-card" : ""}`}
+                    className={`${CELL} ${PX} ${CY} ${cellLine(ci)} ${
+                      c.sticky === "left" ? `sticky left-0 z-10 ${tone === "card" ? "bg-card" : "bg-background"}` : ""
+                    }`}
                   >
                     {c.token && (typeof v === "string" || typeof v === "number") ? (
                       <CodeTag tone="main">{v}</CodeTag>
@@ -142,7 +146,7 @@ export function DataTable({
   return (
     <div
       className={[
-        "bg-card border border-border/50",
+        tone === "card" ? "bg-card border border-border/50" : "bg-transparent border border-border/50",
         dense ? "rounded-sm" : "rounded-lg",
         stickyHead ? "" : "overflow-hidden",
         fit === "content" ? "w-max min-w-full" : "",

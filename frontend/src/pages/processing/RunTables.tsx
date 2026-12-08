@@ -196,6 +196,7 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               cols={cols}
               rows={dataRows}
               fit="content"
+              tone="plain"
               activeId={open}
               onRowClick={id => setOpen(open === id ? null : id)}
               renderExpanded={id => {
