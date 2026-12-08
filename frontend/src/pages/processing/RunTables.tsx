@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import type { TraceStep } from "./useRun";
-import { request } from "../../services/serviceTrack";
+import { request } from "../../apiClient";
 
 export type RunRow = {
   code?: string;

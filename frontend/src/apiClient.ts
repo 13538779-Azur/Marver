@@ -1,12 +1,9 @@
 /**
- * services/serviceTrack.ts —— 前端唯一 HTTP 出口 + 运行台账读写。
+ * apiClient.ts —— 前端唯一 HTTP 出口
  *
- * 职责（原 http.ts 的 request / HttpError / pick 已并入，原文件删除）
- * 1. request()：拼 URL、带 JSON、超时中止、统一解包 {status,msg,data}，非 success 抛 HttpError。
- *
- * 边界
- * - 前端不写台账、不上报运行期错误：时间流只由后端中间件写 log.log；业务 5xx 归 runs。
- * - 所有 services/*.ts 必须走 request()，禁止裸 fetch；组件里不出现 URL。
+ * role: 拼 URL、带 JSON、超时中止、统一解包 {status,msg,data}，非 success 抛 HttpError
+ * not_do: 不含任何 /api/ 路径、不 import 域类型、不缓存重试、不管 loading
+ * surface: request<T>() · HttpError · pick<T>()
  */
 const BASE = ""; // 走 vite proxy；直连填 "http://127.0.0.1:8899"
 const TIMEOUT_MS = 120_000;
