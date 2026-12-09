@@ -1,4 +1,5 @@
-import { runSync, stopSync, syncStatus } from "../../services/serviceSyncData";
+import { runSync, stopSync, syncStatus, latestDate } from "../../services/serviceSyncData";
+import { DateGridPicker } from "@/widgets/selects/DateGridPicker";
 import type { DoState } from "@/types/typesStateLight";
 import { Page } from "@/containers/Page";
 import { OutputPanel } from "../../containers/OutputPanel";
@@ -27,6 +28,13 @@ export function SyncData() {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [status, setStatus] = useState<DoState>("idle");
   const [logs, setLogs] = useState<string[]>(["点击上方按钮开始数据流转..."]);
+  const [lastDate, setLastDate] = useState<string | null>(null);
+
+  useEffect(() => {
+    latestDate()
+      .then((r) => { if (r?.status === "success") setLastDate(r.date ?? null); })
+      .catch(() => {});
+  }, [status]);
   
 
   useEffect(() => {
@@ -142,7 +150,19 @@ export function SyncData() {
             </>
           )}
           </div>
-        )
+        ),
+          end: (
+            <div className="flex items-center gap-micro">
+              <span className="mono-muted">最后入库时间 {lastDate ?? "—"}</span>
+              <DateGridPicker
+                value={lastDate ?? ""}
+                onChange={() => {}}
+                readOnly
+                compact
+                okUntil={lastDate ?? undefined}
+              />
+            </div>
+          )
         }}
       >
 

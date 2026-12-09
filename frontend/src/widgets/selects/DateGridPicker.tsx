@@ -1,10 +1,15 @@
-/** components/DateGridPicker —— 日期网格选择件（工作日格），从 "@/components/DateGridPicker" 引入。 */
+/** widgets/selects/DateGridPicker —— 日期网格选择件（工作日格）。 */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Panel, Button, IconButton } from "@/widgets";
 
-export function DateGridPicker({ value, onChange, disabled }: {
-  value: string, onChange: (v: string) => void, disabled?: boolean,
+export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, compact }: {
+  value: string,
+  onChange: (v: string) => void,
+  disabled?: boolean,
+  readOnly?: boolean,
+  okUntil?: string,
+  compact?: boolean,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,10 +42,16 @@ export function DateGridPicker({ value, onChange, disabled }: {
 
   return (
     <div className="relative" ref={containerRef}>
-      <Button variant="secondary" disabled={disabled} onClick={() => setIsOpen(!isOpen)} className="w-full justify-between mono-main">
-        <span>{value}</span>
-        <CalendarIcon className="w-icon h-icon shrink-0" />
-      </Button>
+      {compact ? (
+        <IconButton title="查看更新状态" disabled={disabled} onClick={() => setIsOpen(!isOpen)}>
+          <CalendarIcon className="w-icon h-icon shrink-0" />
+        </IconButton>
+      ) : (
+        <Button variant="secondary" disabled={disabled} onClick={() => setIsOpen(!isOpen)} className="w-full justify-between mono-main">
+          <span>{value}</span>
+          <CalendarIcon className="w-icon h-icon shrink-0" />
+        </Button>
+      )}
       {isOpen && (
         <Panel placement="anchor" size="sm">
           <div className="flex items-center justify-between mb-block">
@@ -58,11 +69,13 @@ export function DateGridPicker({ value, onChange, disabled }: {
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+              const mark = okUntil ? (dateStr <= okUntil ? "ok" : "gap") : undefined;
               return (
                 <Button key={dateStr} variant="ghost"
-                  onClick={() => { onChange(dateStr); setIsOpen(false); }}
-                  className={`btn-bare cell cell-click min-h-lg mono-note ${dateStr === value ? "cell-picked" : ""}`}>
-  {d.getDate()}
+                  onClick={() => { if (readOnly) return; onChange(dateStr); setIsOpen(false); }}
+                  className={`btn-bare cell min-h-lg mono-note flex items-center justify-center gap-micro ${readOnly ? "" : "cell-click"} ${dateStr === value ? "cell-picked" : ""}`}>
+  <span>{d.getDate()}</span>
+  {mark === "gap" && <span className="w-1 h-1 rounded-full bg-danger shrink-0" />}
                 </Button>        
               );
             })}
