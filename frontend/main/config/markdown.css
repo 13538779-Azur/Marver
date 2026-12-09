@@ -34,3 +34,10 @@
   background-image: none;
   line-height: 1.9;
 }
+
+/* 编辑态只用自身边框表达状态；压掉 interactive 的 .focus 光晕（0,2,1 高于 0,2,0） */
+textarea.md-area:focus,
+textarea.md-area:focus-visible {
+  outline: none;
+  border-color: hsl(var(--border));
+}

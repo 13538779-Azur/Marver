@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
-import { SetAs, SetAsOption, Textarea } from "@/widgets";
+import { SetAs, SetAsOption, Textarea, TextInput } from "@/widgets";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
 import "../../../main/config/markdown.css"
 
@@ -126,17 +126,15 @@ export function MarkdownText({
   };
 
   const renderEditArea = () => {
-    const rows = Math.max(3, Math.min(30, draftText.split("\n").length + 1));
     return (
       <div className="relative w-full">
         <Textarea
           autoFocus
-          rows={rows}
           value={draftText}
           onChange={onDraftTextChange}
           onBlur={onBlur}
           spellCheck={false}
-          className={`md-area w-full p-block border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
+          className={`md-area w-full p-block min-h-2xl border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />
       </div>
     );
@@ -146,19 +144,19 @@ export function MarkdownText({
     <div className="relative">
       {!isEditing && title !== undefined && (
         titleEditing ? (
-          <Textarea
-            autoFocus
-            rows={1}
-            value={titleDraft}
-            onChange={setTitleDraft}
-            onBlur={() => {
-              setTitleEditing(false);
-              const v = titleDraft.trim();
-              if (v && v !== title) onTitleChange?.(v);
-            }}
-            spellCheck={false}
-            className="md-area w-full h-md px-text sans-main"
-          />
+          <div className="w-3/4 mb-text">
+            <TextInput
+              autoFocus
+              value={titleDraft}
+              onChange={setTitleDraft}
+              onBlur={() => {
+                setTitleEditing(false);
+                const v = titleDraft.trim();
+                if (v && v !== title) onTitleChange?.(v);
+              }}
+              className="sans-main"
+            />
+          </div>
         ) : (
           <div
             className="cur-text mb-text"
