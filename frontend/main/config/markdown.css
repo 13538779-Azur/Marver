@@ -41,3 +41,14 @@ textarea.md-area:focus-visible {
   outline: none;
   border-color: hsl(var(--border));
 }
+
+/* 正文区默认高度：19 行（19 × 1.9 × 14px ≈ 31.5rem），显示与编辑同高 */
+:root { --h-md-body: 31.5rem; }
+.minh-md-body { min-height: var(--h-md-body); }
+
+/* 标题输入框：不要 focus 光晕（抬到 0,3,0 以上压过 .focus:focus-visible） */
+.md-title .focus:focus-visible,
+.md-title input:focus-visible:not([disabled]),
+.md-title input:focus {
+  outline: none;
+}

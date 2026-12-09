@@ -133,8 +133,9 @@ export function MarkdownText({
           value={draftText}
           onChange={onDraftTextChange}
           onBlur={onBlur}
+          rows={19}
           spellCheck={false}
-          className={`md-area w-full p-block min-h-2xl border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
+          className={`md-area w-full p-block minh-md-body border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />
       </div>
     );
@@ -142,9 +143,9 @@ export function MarkdownText({
 
   return (
     <div className="relative">
-      {!isEditing && title !== undefined && (
+      {title !== undefined && (
         titleEditing ? (
-          <div className="w-3/4 mb-text">
+          <div className="md-title w-3/4 mb-text">
             <TextInput
               autoFocus
               value={titleDraft}
@@ -169,15 +170,11 @@ export function MarkdownText({
       {isEditing ? (
         renderEditArea()
       ) : (
-        <div className="relative min-h-2xl cur-text" onClick={onEnterEditMode}>
+        <div className="relative minh-md-body cur-text" onClick={onEnterEditMode}>
           {/* 最外层贯穿的大竖线，已经去掉了 top/bottom 限制，直接用 full 撑开 */}
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
           <div className="pl-block relative z-10">
-            {treeData.length === 0 ? (
-              <div className="sans-note text-fg-3 py-text">点击此处开始输入...</div>
-            ) : (
-              treeData.map(renderNodeItem)
-            )}
+            {treeData.map(renderNodeItem)}
           </div>
         </div>
       )}

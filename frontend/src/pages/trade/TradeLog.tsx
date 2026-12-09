@@ -20,8 +20,10 @@ const STATUS_TONE: Record<string, string> = { meet: "text-success", miss: "text-
 
 export function TradeLog() {
   const { date, setDate, text, setText, statuses, cycleStatus, days, loading, saving, save, reset } = useTradeLog();
-  const md = useMarkdownText(text, setText, undefined, { titleLine: true });
-  const planTitle = md.title || "—";
+  const title = text.split("\n")[0] ?? "";
+  const body = text.split("\n").slice(1).join("\n");
+  const md = useMarkdownText(body, (v) => setText([title, v].join("\n")));
+  const planTitle = title || "—";
 
   return (
     <Page
@@ -44,15 +46,15 @@ export function TradeLog() {
         ),
       }}
     >
-      <div className="flex flex-col gap-lg">
+      <div className="flex flex-col gap-2xl">
         <PageSection title="交易计划">
           {loading ? (
             <div className="sans-note text-fg-3">加载中...</div>
           ) : (
             <MarkdownText
               size="prose"
-              title={md.title}
-              onTitleChange={(v) => setText([v, text.split("\n").slice(1).join("\n")].join("\n"))}
+              title={title}
+              onTitleChange={(v) => setText([v, body].join("\n"))}
               treeData={md.treeData}
               isEditing={md.isEditing}
               draftText={md.draftText}
@@ -77,7 +79,7 @@ export function TradeLog() {
           )}
         </PageSection>
 
-        <PageSection title="交易历史">
+        <PageSection title="复盘记录">
           <TradeHistory days={days} onPick={setDate} />
         </PageSection>
       </div>
