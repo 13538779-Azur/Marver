@@ -9,8 +9,8 @@
 import { useEffect, useRef, useState } from "react";
 import { serviceTrade } from "@/services/serviceTrade";
 
-/** 4 态：语义待定，先固化顺序 pending → active → meet → miss */
-export type TradeStatus = "pending" | "active" | "meet" | "miss";
+/** 4 态：idle 未标记 / miss 未达成 / partial 有不足 / meet 已达成 */
+export type TradeStatus = "idle" | "miss" | "partial" | "meet";
 
 /** 默认标题：trade_plan_2026_12_09 */
 const defaultTitle = (d: string) => `trade_plan_${d.replace(/-/g, "_")}`;
@@ -79,8 +79,8 @@ export function useTradeLog() {
   const cycleStatus = (key: string) => {
     dirty.current = true;
     setStatuses((prev) => {
-      const cur = prev[key] ?? "pending";
-      const order: TradeStatus[] = ["pending", "active", "meet", "miss"];
+      const cur = prev[key] ?? "idle";
+      const order: TradeStatus[] = ["idle", "miss", "partial", "meet"];
       const next = order[(order.indexOf(cur) + 1) % order.length];
       return { ...prev, [key]: next };
     });

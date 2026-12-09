@@ -9,19 +9,20 @@
 import { Page, PageSection } from "@/containers/Page";
 import { DateGridPicker } from "@/widgets/selects/DateGridPicker";
 import { Button, LightSlot } from "@/widgets";
+import type { StateLightConfig } from "@/hooks/useStateLight";
 import { useMarkdownText } from "@/hooks/useMarkdownText";
 
 import { MarkdownText } from "./MarkdownText";
 import { TradeHistory } from "./TradeHistory";
 import { useTradeLog } from "./hooks/useTradeLog";
 
-/** 4 态灯：颜色语义用标准档，业务文案待定 */
-const STATUS_TEXT: Record<string, string> = { pending: "未定", active: "进行", meet: "达成", miss: "未达成" };
-const STATUS_LIGHT: Record<string, { color: string; shape: "circle"; size: "md" }> = {
-  pending: { color: "hsl(var(--fg-3))", shape: "circle", size: "md" },
-  active: { color: "hsl(var(--warning))", shape: "circle", size: "md" },
-  meet: { color: "hsl(var(--success))", shape: "circle", size: "md" },
-  miss: { color: "hsl(var(--danger))", shape: "circle", size: "md" },
+/** 正文 4 态灯：idle 灰，其余红（未达成）/ 黄（有不足）/ 绿（已达成） */
+const STATUS_TEXT: Record<string, string> = { idle: "未标记", miss: "未达成", partial: "有不足", meet: "已达成" };
+const STATUS_LIGHT: Record<string, StateLightConfig> = {
+  idle: { color: "hsl(var(--fg-3))", shape: "circle", size: "xs" },
+  miss: { color: "hsl(var(--danger))", shape: "circle", size: "xs" },
+  partial: { color: "hsl(var(--warning))", shape: "circle", size: "xs" },
+  meet: { color: "hsl(var(--success))", shape: "circle", size: "xs" },
 };
 
 export function TradeLog() {
@@ -73,15 +74,15 @@ export function TradeLog() {
               onNoteChange={setNote}
               titleDone={hasReview}
               renderRight={(node) => {
-                const st = statuses[node.rawLine] ?? "pending";
+                const st = statuses[node.rawLine] ?? "idle";
                 return (
-                  <Button
-                    variant="ghost"
-                    className="btn-bare p-micro"
-                    icon={<LightSlot config={STATUS_LIGHT[st]} />}
+                  <div
+                    className="cur-pointer flex items-center px-micro"
                     onClick={() => cycleStatus(node.rawLine)}
-                    aria-label={STATUS_TEXT[st]}
-                  />
+                    title={STATUS_TEXT[st]}
+                  >
+                    <LightSlot config={STATUS_LIGHT[st]} />
+                  </div>
                 );
               }}
             />

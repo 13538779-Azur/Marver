@@ -127,14 +127,17 @@ export function MarkdownText({
           </div>
 
           {/* 4. 状态灯：绝对定位叠加在最右侧，不占位、不打断背景 */}
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-micro z-10">
-            {renderRight?.(node)}
+          <div
+            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-micro z-10"
+            onClick={(e) => e.stopPropagation()}
+          >
             <IconButton
               title={notes?.[node.rawLine] ? "修改备注" : "添加备注"}
               onClick={() => { setNoteDraft(notes?.[node.rawLine] ?? ""); setNoteEditing(node.rawLine); }}
             >
               <Plus className={`w-icon h-icon shrink-0 ${notes?.[node.rawLine] ? "text-fg-2" : "text-fg-3"}`} />
             </IconButton>
+            {renderRight?.(node)}
           </div>
         </div>
       </div>
@@ -143,18 +146,20 @@ export function MarkdownText({
     const noteText = notes?.[node.rawLine] ?? "";
     const noteRow = (noteEditing === node.rawLine || noteText) && (
       <div
-        className="flex items-center bg-card border-l-2 border-border/60 pl-text pr-2xl md-row"
+        className={`flex items-center bg-card pl-text pr-2xl md-row ${noteEditing === node.rawLine ? "border border-border rounded-md" : "border-l-2 border-border/60"}`}
         style={{ marginLeft: `${paddingLeft + 16}px` }}
       >
         {noteEditing === node.rawLine ? (
-          <TextInput
-            autoFocus
-            value={noteDraft}
-            onChange={setNoteDraft}
-            onBlur={() => { onNoteChange?.(node.rawLine, noteDraft.trim()); setNoteEditing(null); }}
-            className="sans-note"
-            placeholder="这一条的备注…"
-          />
+          <div className="flex-1 min-w-0 mr-lg">
+            <TextInput
+              autoFocus
+              value={noteDraft}
+              onChange={setNoteDraft}
+              onBlur={() => { onNoteChange?.(node.rawLine, noteDraft.trim()); setNoteEditing(null); }}
+              className="md-body-text"
+              placeholder="这一条的备注…"
+            />
+          </div>
         ) : (
           <span className="sans-note text-fg-3 truncate">{noteText}</span>
         )}
@@ -193,35 +198,39 @@ export function MarkdownText({
   return (
     <div className="relative">
       {title !== undefined && (
-        titleEditing ? (
-          <div className="md-title w-3/4 mb-text">
-            <TextInput
-              autoFocus
-              value={titleDraft}
-              onChange={setTitleDraft}
-              onBlur={() => {
-                setTitleEditing(false);
-                const v = titleDraft.trim();
-                if (v && v !== title) onTitleChange?.(v);
-              }}
-              className="item-title"
-            />
-          </div>
-        ) : (
-          <div
-            className="cur-text mb-text md-body-line flex items-center justify-between w-full pr-2"
-            onClick={() => { setTitleDraft(title ?? ""); setTitleEditing(true); }}
-          >
-            <span className="item-title truncate block">{title || "—"}</span>
+        <div className="md-body-line flex items-center gap-text mb-text pr-2">
+          {titleEditing ? (
+            <div className="md-title flex-1 min-w-0">
+              <TextInput
+                autoFocus
+                value={titleDraft}
+                onChange={setTitleDraft}
+                onBlur={() => {
+                  setTitleEditing(false);
+                  const v = titleDraft.trim();
+                  if (v && v !== title) onTitleChange?.(v);
+                }}
+                className="item-title"
+              />
+            </div>
+          ) : (
+            <span
+              className="item-title truncate min-w-0 flex-1 cur-text"
+              onClick={() => { setTitleDraft(title ?? ""); setTitleEditing(true); }}
+            >
+              {title || "—"}
+            </span>
+          )}
+          <div className="relative z-[75] shrink-0">
             <LightSlot
               config={{
-                color: titleDone ? "hsl(var(--success))" : "hsl(var(--primary))",
+                color: titleDone ? "hsl(var(--primary))" : "hsl(var(--fg-3))",
                 shape: "circle",
-                size: "md",
+                size: "xs",
               }}
             />
           </div>
-        )
+        </div>
       )}
       {isEditing ? (
         renderEditArea()
