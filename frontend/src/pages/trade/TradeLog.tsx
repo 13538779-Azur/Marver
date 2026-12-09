@@ -9,33 +9,20 @@
 import { Page, PageSection } from "@/containers/Page";
 import { DateGridPicker } from "@/widgets/selects/DateGridPicker";
 import { Button, LightSlot } from "@/widgets";
-import type { StateLightConfig } from "@/hooks/useStateLight";
 import { useMarkdownText } from "@/hooks/useMarkdownText";
 
 import { MarkdownText } from "./MarkdownText";
 import { TradeHistory } from "./TradeHistory";
-import { useTradeLog } from "./hooks/useTradeLog";
-
-/** 正文 4 态灯：idle 灰，其余红（未达成）/ 黄（有不足）/ 绿（已达成） */
-const STATUS_TEXT: Record<string, string> = { idle: "未标记", miss: "未达成", partial: "有不足", meet: "已达成" };
-const STATUS_LIGHT: Record<string, StateLightConfig> = {
-  idle: { color: "hsl(var(--fg-3))", shape: "circle", size: "xs" },
-  miss: { color: "hsl(var(--danger))", shape: "circle", size: "xs" },
-  partial: { color: "hsl(var(--warning))", shape: "circle", size: "xs" },
-  meet: { color: "hsl(var(--success))", shape: "circle", size: "xs" },
-};
+import { isTouched, STATUS_LIGHT, STATUS_TEXT, useTradeLog } from "./hooks/useTradeLog";
 
 export function TradeLog() {
-  const { date, setDate, text, setText, statuses, cycleStatus, notes, setNote, hasReview, days, loading, saving, save, reset } = useTradeLog();
+  const { date, setDate, text, setText, statuses, cycleStatus, notes, setNote, hasReview, plans, loading, saving, save, reset } = useTradeLog();
   const title = text.split("\n")[0] ?? "";
   const body = text.split("\n").slice(1).join("\n");
   const md = useMarkdownText(body, (v) => setText([title, v].join("\n")), undefined, { plainRoot: true });
   const planTitle = title || "—";
   /** 标题灯：任意正文灯非 idle、或存在备注，即视为已处理 */
-  const touched =
-    hasReview ||
-    Object.values(statuses).some((v) => v && v !== "idle") ||
-    Object.keys(notes).length > 0;
+  const touched = hasReview || isTouched(statuses, notes);
 
   return (
     <Page
@@ -95,7 +82,7 @@ export function TradeLog() {
         </PageSection>
 
         <PageSection title="复盘记录">
-          <TradeHistory days={days} onPick={setDate} />
+          <TradeHistory plans={plans} onPick={setDate} />
         </PageSection>
       </div>
     </Page>

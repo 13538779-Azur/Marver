@@ -1,39 +1,56 @@
 /**
- * TradeHistory.tsx —— 交易历史（三行结构沿用 useGitHistory）
+ * TradeHistory.tsx —— 复盘记录（沿用 useGitHistory 的三行结构）
  *
- * role: 列出有记录的交易日，点击切到该日
- * not_do: 不做分页、不做统计图、不读 git
- * surface: days · onPick
+ * 第 1 行：计划标题 + 写入时间 + 继承状态灯
+ * 第 2 行：正文首行缩略，箭头默认收起
+ * 第 3 行：完整正文，点击展开
  */
 import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
-import { Button } from "@/widgets";
+import { Button, LightSlot } from "@/widgets";
+import { isTouched, titleLight, type PlanRecord } from "./hooks/useTradeLog";
 
-export function TradeHistory({ days, onPick }: {
-  days: { date: string; count: number; last_ts?: string }[];
+export function TradeHistory({ plans, onPick }: {
+  plans: PlanRecord[];
   onPick: (date: string) => void;
 }) {
-  if (!days.length) {
+  if (!plans.length) {
     return <div className="sans-note text-fg-3">暂无记录</div>;
   }
 
   return (
     <MultiLineTextArea guide={false}>
-      {days.map((d) => (
-        <MultiLineText
-          guide={false}
-          key={d.date}
-          primary={
-            <>
-              <Button variant="ghost" className="btn-bare item-title" onClick={() => onPick(d.date)}>
-                {d.date}
-              </Button>
-              <code className="mono-faint">{d.count} 条</code>
-            </>
-          }
-          summary={<span className="sans-main">最后写入 {d.last_ts ?? "—"}</span>}
-        />
-      ))}
+      {plans.map((p, i) => {
+        const lines = p.text.split("\n");
+        const title = lines[0] || "—";
+        const body = lines.slice(1).join("\n").trim();
+        const preview = body.split("\n")[0] || "（无正文）";
+        const done = isTouched(p.statuses, p.notes);
+
+        return (
+          <MultiLineText
+            key={`${p.date}-${p.ts}-${i}`}
+            guide={false}
+            primary={
+              <>
+                <Button variant="ghost" className="btn-bare item-title" onClick={() => onPick(p.date)}>
+                  {title}
+                </Button>
+                <code className="mono-faint">{p.date} {p.ts}</code>
+                <span className="ml-auto flex items-center shrink-0">
+                  <LightSlot config={titleLight(done)} />
+                </span>
+              </>
+            }
+            summary={<span className="sans-body truncate">{preview}</span>}
+            detail={
+              <div className="sans-body text-fg-2 whitespace-pre-wrap pl-text pr-2xl">
+                {body || "（无正文）"}
+              </div>
+            }
+          />
+        );
+      })}
     </MultiLineTextArea>
   );
 }

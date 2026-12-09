@@ -8,9 +8,42 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { serviceTrade } from "@/services/serviceTrade";
+import type { StateLightConfig } from "@/hooks/useStateLight";
 
 /** 4 态：idle 未标记 / miss 未达成 / partial 有不足 / meet 已达成 */
 export type TradeStatus = "idle" | "miss" | "partial" | "meet";
+
+/** 灯文案与配色（页面与历史列表共用） */
+export const STATUS_TEXT: Record<TradeStatus, string> = {
+  idle: "未标记", miss: "未达成", partial: "有不足", meet: "已达成",
+};
+export const STATUS_LIGHT: Record<TradeStatus, StateLightConfig> = {
+  idle: { color: "hsl(var(--fg-3))", shape: "circle", size: "xs" },
+  miss: { color: "hsl(var(--danger))", shape: "circle", size: "xs" },
+  partial: { color: "hsl(var(--warning))", shape: "circle", size: "xs" },
+  meet: { color: "hsl(var(--success))", shape: "circle", size: "xs" },
+};
+
+/** 标题灯两态：有任意正文灯非 idle 或存在备注，即视为动过 */
+export const isTouched = (
+  statuses?: Record<string, TradeStatus>,
+  notes?: Record<string, string>,
+) => Object.values(statuses ?? {}).some((v) => v && v !== "idle") || Object.keys(notes ?? {}).length > 0;
+
+/** 标题灯配色：未动过灰、动过 primary */
+export const titleLight = (done: boolean): StateLightConfig => ({
+  color: done ? "hsl(var(--primary))" : "hsl(var(--fg-3))",
+  shape: "circle",
+  size: "xs",
+});
+
+export interface PlanRecord {
+  date: string;
+  ts: string;
+  text: string;
+  statuses: Record<string, TradeStatus>;
+  notes?: Record<string, string>;
+}
 
 /** 默认标题：trade_plan_2026_12_09 */
 const defaultTitle = (d: string) => `trade_plan_${d.replace(/-/g, "_")}`;
@@ -26,7 +59,7 @@ export function useTradeLog() {
   const [statuses, setStatuses] = useState<Record<string, TradeStatus>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [hasReview, setHasReview] = useState(false);
-  const [days, setDays] = useState<{ date: string; count: number; last_ts?: string }[]>([]);
+  const [plans, setPlans] = useState<PlanRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -34,9 +67,22 @@ export function useTradeLog() {
   const timer = useRef<number | undefined>(undefined);
   const savingRef = useRef(false);
 
-  const loadDays = async () => {
+  /** 历史：按天拉取后扁平化成计划记录，新的在前 */
+  const loadPlans = async () => {
     const d = await serviceTrade.listDays();
-    if (d?.status === "success") setDays(d.data ?? []);
+    const list: { date: string }[] = d?.data ?? [];
+    const chunks = await Promise.all(list.map(async (day) => {
+      const r = await serviceTrade.loadDay(day.date);
+      const rows = (r?.data ?? []).filter((x: any) => x.kind === "plan");
+      return rows.slice().reverse().map((x: any) => ({
+        date: day.date,
+        ts: x.ts ?? "",
+        text: x.text ?? "",
+        statuses: x.statuses ?? {},
+        notes: x.notes ?? {},
+      })) as PlanRecord[];
+    }));
+    setPlans(chunks.flat());
   };
 
   const loadDay = async (target: string) => {
@@ -64,7 +110,7 @@ export function useTradeLog() {
       const ts = new Date().toTimeString().slice(0, 5);
       await serviceTrade.appendRow(date, { ts, kind: "plan", text, statuses, notes });
       dirty.current = false;
-      await loadDays();
+      await loadPlans();
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -104,7 +150,7 @@ export function useTradeLog() {
     setNotes({});
   };
 
-  useEffect(() => { void loadDays(); }, []);
+  useEffect(() => { void loadPlans(); }, []);
   useEffect(() => { void loadDay(date); }, [date]);
 
   useEffect(() => {
@@ -115,5 +161,5 @@ export function useTradeLog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, statuses, notes]);
 
-  return { date, setDate, text, setText: writeText, statuses, cycleStatus, notes, setNote, hasReview, save, reset, days, loading, saving };
+  return { date, setDate, text, setText: writeText, statuses, cycleStatus, notes, setNote, hasReview, save, reset, plans, loading, saving };
 }
