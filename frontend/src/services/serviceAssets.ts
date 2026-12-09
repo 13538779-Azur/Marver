@@ -5,7 +5,7 @@
  * not_do: 不含问题数据、不含交互状态
  * surface: serviceAssets.fetchTree() · rebuild() · listNodes()
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 /** GET /api/assets/nodes —— 后端按 is_node 过滤后的算子树。 */
 export async function listNodes(): Promise<any[]> {

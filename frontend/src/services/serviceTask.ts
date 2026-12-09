@@ -6,7 +6,7 @@
  * surface: fetchActiveTaskState · updateActiveTaskState · fetchTaskBoard · setCurrentTask · saveTaskBoard
  * debt: 全部 raw:true，调用方按 d.status / d.data 读信封
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 const B = "/api";
 

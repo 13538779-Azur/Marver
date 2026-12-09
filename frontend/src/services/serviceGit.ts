@@ -5,7 +5,7 @@
  * not_do: 不拼提交信息、不做 diff 渲染（在页面）
  * surface: fetchGitLogs(lastHash?) · fetchWorktreeDiff() · executeGitCommit(lastHash?, message?)
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 const B = "/api/git";
 

@@ -6,7 +6,7 @@
  * surface: saveOpsParams · listOpsParams
  * debt: 后端另有 /api/workflow/params/{func}/{slot}/{version} 与 /api/config/{name}，暂无消费者
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 /** GET /api/config/{name}/latest —— 返回原信封，调用方自己解 payload。 */
 export function latestConfig(name: string): Promise<any> {

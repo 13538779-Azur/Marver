@@ -6,7 +6,7 @@
  * surface: runSync(mode) · stopSync() · syncStatus(taskId)
  * debt: 后端另有 stock_name/{code}、latest_date，前端暂无消费者，未纳入
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 const BASE = "/api/sync";
 

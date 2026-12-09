@@ -6,7 +6,7 @@
  * surface: rows(code, start?, end?) · codes()
  * debt: start/end 目前仅 /rows 用得上，/codes 无参数
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 const BASE = "/api/market";
 

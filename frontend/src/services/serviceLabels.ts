@@ -10,7 +10,7 @@
  *   成功返回数据本身（已解包），失败抛 Error(msg)，调用方只管 try/catch。
  *   形状是后端 label_defs / api_labels 的镜像；后端不给的字段这里不许出现。
  */
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 import { latestConfig } from "./serviceParams";
 
 const PATH_PARAMS_SAVE = "/api/labels/params";

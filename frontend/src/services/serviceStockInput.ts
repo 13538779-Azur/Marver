@@ -7,7 +7,7 @@
  * debt: 后端同域还有 /api/stock_input 三个端点，前端暂无消费者；api_local 拆域时本文件改名
  */
 
-import { request } from "../apiClient";
+import { request } from "./apiClient";
 
 export type Pool = { name: string; updated_at?: string; codes: string[] };
 
