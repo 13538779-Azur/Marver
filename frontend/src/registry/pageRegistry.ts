@@ -59,11 +59,10 @@ export const PAGES = {
     nav: "现状盘点", title: "现状盘点", describe: "磁盘事实的唯一视图",
     component: lazy(() => import("@/pages/architect/AssetsTree").then(m => ({ default: m.AssetsTree }))),
   },
-  AssetRebuild: {
-    route: "/settings/asset-rebuild", group: "other",
-    nav: "任务看板", title: "重构看板", describe: "资产重构的过程管理看板",
-    words: { plan: "任务规划", git: "Git 记录" },
-    component: lazy(() => import("@/pages/rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild }))),
+  TradeLog: {
+    route: "/trade/log", group: "other",
+    nav: "交易日志", title: "交易日志", describe: "每日交易计划与复盘",
+    component: lazy(() => import("@/pages/trade/TradeLog").then(m => ({ default: m.TradeLog }))),
   },
   SyncData: {
     route: "/settings/sync", group: "other",
@@ -74,11 +73,6 @@ export const PAGES = {
     route: "/labels/result", group: "config",
     nav: "标签结果", title: "标签结果", describe: "已保存标签的只读视图",
     component: lazy(() => import("@/pages/labels/LabelResult").then(m => ({ default: m.LabelResult }))),
-  },
-  TradeLog: {
-    route: "/trade/log", group: "other",
-    nav: "交易日志", title: "交易日志", describe: "每日交易计划与复盘",
-    component: lazy(() => import("@/pages/rebuild/TradeLog").then(m => ({ default: m.TradeLog }))),
   },
 } satisfies Record<string, PageEntry>;
 

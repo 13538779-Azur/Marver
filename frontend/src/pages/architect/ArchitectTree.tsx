@@ -7,9 +7,8 @@ import { Panel } from "@/widgets";
 import { useState } from "react";
 import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import { MarverLogo } from "@/layouts/MarverLogo";
-import { SetAs, LightSlot, StatusBadge } from "@/widgets";
+import { StatusBadge } from "@/widgets";
 import type { AssetTreeNode } from "@/types/typesAssets";
-import type { AssetRebuildViewData } from "@/hooks/useCurrentTask";
 
 // 函数节点：唯一判据是节点本身带契约（后端把 contract 同步进树后才为真）
 const ROOT_LABEL = "Marver";
@@ -44,19 +43,9 @@ const nodeProblems = (node: AssetTreeNode): string[] => {
   );
 };
 
-function getFilesInDir(node: AssetTreeNode): string[] {
-  let files: string[] = [];
-  if (node.type === "file" && node.path) files.push(node.path);
-  else if (node.children) for (const c of node.children) files = files.concat(getFilesInDir(c));
-  return files;
-}
-
-function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
+function TreeNode({ node, level = 0 }: {
   node: AssetTreeNode;
   level?: number;
-  taskData: AssetRebuildViewData;
-  onAction: (path: string, action: string, node?: AssetTreeNode) => void;
-  getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
 }) {
   const isDir = node.type === "directory";
   const dirProblems = isDir ? (level === 0 ? countAll(node) : contractUnder(node)) : 0;
@@ -66,26 +55,13 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   const hasProblems = backendProblems.length > 0;
   const fnChildren = ((node as any).children ?? []).filter((c: any) => c.type === "function");
   const [expanded, setExpanded] = useState(!problemRoot && (level < 2 || fnChildren.length > 0));
-  const currentState = node.path ? taskData[node.path] : undefined;
-  const isModuleTarget = currentState?.level === "module";
-  const filesInDir = getFilesInDir(node);
-  const forceExpand = !problemRoot && (isModuleTarget || filesInDir.some(f => taskData[f]));
-  const isExpanded = forceExpand ? true : expanded;
-  const toggleable = (node.type === "directory" || node.type === "file" || problemRoot) && !forceExpand;
-
-  const menuOptions = node.path ? getMenuOptions(node.path, node.type === "directory") : [];
-  const lightConfig = problemRoot || problemItem ? undefined : currentState?.lightConfig;
+  const isExpanded = expanded;
+  const toggleable = node.type === "directory" || node.type === "file" || problemRoot;
 
   // 统一的高亮区包装（排除左侧缩进）
   const rightContent = (
     <div className="group flex-1 min-w-0 relative flex items-stretch hover:bg-card transition-colors">
       <div className="flex-1 min-w-0">
-        <SetAs
-          options={menuOptions}
-          onSelect={(action) => { if (node.path) onAction(node.path, action, node); }}
-          disabled={!node.path || menuOptions.length === 0}
-          pickedClassName="bg-card"
-        >
           {isFunctionNode(node) ? (
             <div className="flex items-center gap-text overflow-hidden py-micro pl-md pr-2xl min-h-sm">
               <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -136,21 +112,9 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
               {dirProblems > 0 && (
                 <span className="text-sm text-warning ml-micro whitespace-nowrap">{dirProblems}</span>
               )}
-
-              {isModuleTarget && (
-                <span className="sans-note border border-border px-micro rounded-sm ml-text whitespace-nowrap">锁定</span>
-              )}
             </div>
           )}
-        </SetAs>
       </div>
-
-      {/* 状态灯绝对定位，完美垂直居中 */}
-      {lightConfig && (
-        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
-          <LightSlot config={lightConfig} />
-        </div>
-      )}
 
       {/* 悬停浮层：该文件自己的问题明细 */}
       {hasProblems && (
@@ -182,7 +146,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
       {(node.type === "directory" || problemRoot || fnChildren.length > 0) && isExpanded && node.children && (
         <div className="flex flex-col w-full">
           {(node.children as any[]).map((child, idx) => (
-            <TreeNode key={(child as any).path ?? (child as any).name ?? idx} node={child} level={level + 1} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
+            <TreeNode key={(child as any).path ?? (child as any).name ?? idx} node={child} level={level + 1} />
           ))}
         </div>
       )}
@@ -190,14 +154,7 @@ function TreeNode({ node, level = 0, taskData, onAction, getMenuOptions }: {
   );
 }
 
-export function ArchitectTree({
-  treeData, taskData, onAction, getMenuOptions,
-}: {
-  treeData: AssetTreeNode | null;
-  taskData: AssetRebuildViewData;
-  onAction: (path: string, action: string, node?: AssetTreeNode) => void;
-  getMenuOptions: (path: string, isDirectory: boolean) => { value: string; label: string }[];
-}) {
+export function ArchitectTree({ treeData }: { treeData: AssetTreeNode | null }) {
   return (
     <div className="space-y-4">
             {!treeData && <div className="text-sm text-fg-3">暂无架构树</div>}
@@ -205,7 +162,7 @@ export function ArchitectTree({
         <div className="border border-border rounded-lg bg-card p-block overflow-x-auto relative">
           <div className="absolute left-[16px] top-4 bottom-4 w-px bg-border z-0 pointer-events-none" />
           <div className="relative z-10">
-            <TreeNode node={treeData} taskData={taskData} onAction={onAction} getMenuOptions={getMenuOptions} />
+            <TreeNode node={treeData} />
           </div>
         </div>
       )}

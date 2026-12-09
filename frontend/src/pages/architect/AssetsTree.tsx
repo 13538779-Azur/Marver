@@ -1,5 +1,5 @@
 /** 基础事实 / 资产树 —— 页面容器：骨架走 Page，取数下沉到 use，树由 ArchitectTree 纯渲染 */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Page } from "@/containers/Page";
 import { Button, ConfirmDialog, IconButton, Panel, RefreshButton, TextInput } from "@/widgets";
 import { MultiLineText } from "@/containers/MultiLineText";
@@ -10,8 +10,6 @@ import { useArchitectTree } from "./useArchitectTree";
 import { useFrontendProblem } from "./useFrontendProblem";
 import { useGitLogs } from "@/hooks/useGitLogs";
 import { useGitHistory } from "@/hooks/useGitHistory";
-import { useTaskBoard } from "@/hooks/useTaskBoard";
-import { useCurrentTask } from "@/hooks/useCurrentTask";
 
 export function AssetsTree() {
   const { treeData, summary, loadingTreeData, rebuildTree } = useArchitectTree();
@@ -22,14 +20,6 @@ export function AssetsTree() {
   const [commitOpen, setCommitOpen] = useState(false);
   const [diffOpen, setDiffOpen] = useState(false);
   const gitHistory = useGitHistory(gitLogsData);
-  const taskBoard = useTaskBoard();
-  const currentTaskComputed = useCurrentTask(taskBoard.currentTaskState, taskBoard.currentTaskLine);
-
-  useEffect(() => {
-    taskBoard.fetchBoardData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <Page 
       page="AssetsTree"
@@ -142,12 +132,7 @@ export function AssetsTree() {
         </Panel>
       )}
 
-      <ArchitectTree
-        treeData={treeData}
-        taskData={currentTaskComputed.viewTaskData}
-        onAction={(path, action) => { taskBoard.updateActiveTaskState(action, path); }}
-        getMenuOptions={taskBoard.getArchitectMenuOptions}
-      />
+      <ArchitectTree treeData={treeData} />
     </Page>
   );
 }
