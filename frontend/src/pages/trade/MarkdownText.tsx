@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { SetAs, SetAsOption, Textarea } from "@/widgets";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
@@ -16,6 +16,7 @@ interface MarkdownTextProps {
   onDraftTextChange: (val: string) => void;
   onBlur: () => void;
   onToggleExpand: (id: string, e: React.MouseEvent) => void;
+  onTitleChange?: (v: string) => void;
   
   contextMenuOptions?: (node: MarkdownNode) => SetAsOption[];
   onContextMenuSelect?: (action: string, node: MarkdownNode) => void;
@@ -35,10 +36,14 @@ export function MarkdownText({
   onDraftTextChange,
   onBlur,
   onToggleExpand,
+  onTitleChange,
   contextMenuOptions,
   onContextMenuSelect,
   renderRight
 }: MarkdownTextProps) {
+
+  const [titleEditing, setTitleEditing] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(title ?? "");
 
   const renderNodeItem = (node: MarkdownNode) => {
     const hasChildren = node.children.length > 0;
@@ -121,15 +126,17 @@ export function MarkdownText({
   };
 
   const renderEditArea = () => {
+    const rows = Math.max(3, Math.min(30, draftText.split("\n").length + 1));
     return (
       <div className="relative w-full">
         <Textarea
           autoFocus
+          rows={rows}
           value={draftText}
           onChange={onDraftTextChange}
           onBlur={onBlur}
           spellCheck={false}
-          className={`md-area w-full p-block minh-md-editor ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
+          className={`md-area w-full p-block border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />
       </div>
     );
@@ -138,9 +145,28 @@ export function MarkdownText({
   return (
     <div className="relative">
       {!isEditing && title !== undefined && (
-        <div className="cur-text mb-text" onClick={onEnterEditMode}>
-          <span className="sans-main truncate block">{title || "—"}</span>
-        </div>
+        titleEditing ? (
+          <Textarea
+            autoFocus
+            rows={1}
+            value={titleDraft}
+            onChange={setTitleDraft}
+            onBlur={() => {
+              setTitleEditing(false);
+              const v = titleDraft.trim();
+              if (v && v !== title) onTitleChange?.(v);
+            }}
+            spellCheck={false}
+            className="md-area w-full h-md px-text sans-main"
+          />
+        ) : (
+          <div
+            className="cur-text mb-text"
+            onClick={() => { setTitleDraft(title ?? ""); setTitleEditing(true); }}
+          >
+            <span className="sans-main truncate block">{title || "—"}</span>
+          </div>
+        )
       )}
       {isEditing ? (
         renderEditArea()

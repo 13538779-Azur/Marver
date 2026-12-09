@@ -52,6 +52,7 @@ export function TradeLog() {
             <MarkdownText
               size="prose"
               title={md.title}
+              onTitleChange={(v) => setText([v, text.split("\n").slice(1).join("\n")].join("\n"))}
               treeData={md.treeData}
               isEditing={md.isEditing}
               draftText={md.draftText}
