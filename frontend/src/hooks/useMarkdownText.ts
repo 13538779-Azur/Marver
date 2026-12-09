@@ -36,18 +36,21 @@ export function useMarkdownText(
       let prefix = "";
       let nodeText = line.trim();
 
+      // plainRoot：普通行=0 / 单项=1 / 双项=2；否则维持旧语义（普通行沿用上一行层级）
       if (line.startsWith("# ")) {
         prefix = "#"; nodeText = line.substring(2); currentLevel = 0;
       } else if (/^\d+\.\s/.test(line)) {
         const match = line.match(/^(\d+\.)\s(.*)/);
         if (match) { prefix = match[1]; nodeText = match[2]; }
         currentLevel = 1;
-      } else if (line.startsWith("- ") || line.startsWith("> ")) {
-        prefix = line.substring(0, 1); nodeText = line.substring(2); currentLevel = 2;
       } else if (line.startsWith("-- ") || line.startsWith(">> ")) {
-        prefix = line.substring(0, 2); nodeText = line.substring(3); currentLevel = 3;
+        prefix = line.substring(0, 2); nodeText = line.substring(3);
+        currentLevel = opts?.plainRoot ? 2 : 3;
+      } else if (line.startsWith("- ") || line.startsWith("> ")) {
+        prefix = line.substring(0, 1); nodeText = line.substring(2);
+        currentLevel = opts?.plainRoot ? 1 : 2;
       } else if (opts?.plainRoot) {
-        currentLevel = 0;  // 无前缀的普通行：不缩进、不画引导线
+        currentLevel = 0;
       }
 
       const newNode: MarkdownNode = {

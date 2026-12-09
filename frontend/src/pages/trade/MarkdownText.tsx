@@ -1,5 +1,4 @@
 import { ReactNode, useState } from "react";
-import { ChevronRight, ChevronDown } from "lucide-react";
 import { SetAs, SetAsOption, Textarea, TextInput } from "@/widgets";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
 import "../../../main/config/markdown.css"
@@ -79,9 +78,7 @@ export function MarkdownText({
         </div>
 
         {/* 2. 折叠箭头：永远透明，不参与高亮 */}
-        <div className="flex items-center justify-center w-5 shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)}>
-          {hasChildren && (isExpanded ? <ChevronDown className="w-icon h-icon shrink-0" /> : <ChevronRight className="w-icon h-icon shrink-0" />)}
-        </div>
+        <div className="w-5 shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)} />
 
         {/* 3. 高亮区：铺满右侧剩余全部空间 */}
         <div className="flex-1 min-w-0 relative flex items-stretch hover transition-colors border-b border-border/50">
