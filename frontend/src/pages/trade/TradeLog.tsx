@@ -31,6 +31,11 @@ export function TradeLog() {
   const body = text.split("\n").slice(1).join("\n");
   const md = useMarkdownText(body, (v) => setText([title, v].join("\n")), undefined, { plainRoot: true });
   const planTitle = title || "—";
+  /** 标题灯：任意正文灯非 idle、或存在备注，即视为已处理 */
+  const touched =
+    hasReview ||
+    Object.values(statuses).some((v) => v && v !== "idle") ||
+    Object.keys(notes).length > 0;
 
   return (
     <Page
@@ -72,7 +77,7 @@ export function TradeLog() {
               onToggleExpand={md.toggleExpand}
               notes={notes}
               onNoteChange={setNote}
-              titleDone={hasReview}
+              titleDone={touched}
               renderRight={(node) => {
                 const st = statuses[node.rawLine] ?? "idle";
                 return (
