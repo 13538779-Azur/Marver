@@ -20,6 +20,9 @@ STOCK_DIR = os.path.join(RUNS_DIR, "stock_input")
 OUTPUT_DIR = os.path.join(RUNS_DIR, "output")
 OPS_PARAMS_DIR = os.path.join(RUNS_DIR, "ops_params")
 
+# 交易日志：data/ 顶层，不进 runs
+TRADE_DIR = os.path.join(DATA_DIR, "trade")
+
 OPS_PARAMS_FILE = os.path.join(OPS_PARAMS_DIR, "ops_params.jsonl")
 WORK_PLAN_FILE = os.path.join(PLAN_DIR, "work_plan.jsonl")
 RUN_LOG_FILE = os.path.join(RUNS_DIR, "run.jsonl")
