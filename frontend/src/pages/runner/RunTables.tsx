@@ -121,9 +121,7 @@ function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; tr
   });
 
   return (
-    <div className="bg-card overflow-y-auto" style={{ maxHeight: "calc(var(--h-row) * 15)" }}>
-      <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap bare headless inheritCols />
-    </div>
+    <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap stickyHead inheritCols />
   );
 }
 
@@ -169,6 +167,9 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
           return { id, cells };
         });
 
+        const openId = open && open.startsWith(`${i}:`) ? open : null;
+        const openRow = openId ? rowMap.get(openId) : null;
+
         const auxDef: DataCol[] = [
           { key: "name", label: "辅助输出", width: `${CODE_W}px`, sticky: "left" },
           ...Array.from({ length: SLOT_N }, (_, k) => ({ key: `a${k}`, label: "", width: SLOT_W })),
@@ -206,11 +207,10 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               maxH="calc(var(--h-md) * 11 + var(--h-4xl))"
               activeId={open}
               onRowClick={id => setOpen(open === id ? null : id)}
-              renderExpanded={id => {
-                const r = rowMap.get(id);
-                return r ? <DetailTable cols={cols} code={r.code} trace={r.trace} /> : null;
-              }}
             />
+            {openRow && (
+              <DetailTable cols={cols} code={openRow.code} trace={openRow.trace} />
+            )}
 
             <div className="space-y-text">
               <div className="item-title">辅助输出</div>
