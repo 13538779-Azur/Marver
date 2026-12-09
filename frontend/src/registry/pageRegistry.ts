@@ -29,10 +29,10 @@ export type PageEntry = {
 };
 
 export const PAGES = {
-  Processing: {
-    route: "/run/processing", group: "run",
+  Runner: {
+    route: "/processing/runner", group: "run",
     nav: "运行中心", title: "运行中心", describe: "不让每一步进黑盒子",
-    component: lazy(() => import("@/pages/runner/Processing").then(m => ({ default: m.Processing }))),
+    component: lazy(() => import("@/pages/runner/Runner").then(m => ({ default: m.Runner }))),
   },
   WorkFlow: {
     route: "/run/workflow", group: "run",

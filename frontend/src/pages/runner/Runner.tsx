@@ -12,7 +12,7 @@ import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 import { listNodes } from "@/services/serviceAssets";
 import type { ColDef, StepDefs } from "./RunTables";
 
-export function Processing() {
+export function Runner() {
   const [workPlan, setWorkPlan] = useState("");
   const [pool, setPool] = useState<string[]>([]);
   const [mode, setMode] = useState<StockMode>("single");
@@ -85,7 +85,7 @@ export function Processing() {
 
   return (
     <Page 
-      page="Processing"
+      page="Runner"
       bar={{
         start: (
           <div className="flex items-start gap-md min-w-0">
