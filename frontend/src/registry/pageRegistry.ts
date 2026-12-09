@@ -75,6 +75,11 @@ export const PAGES = {
     nav: "标签结果", title: "标签结果", describe: "已保存标签的只读视图",
     component: lazy(() => import("@/pages/labels/LabelResult").then(m => ({ default: m.LabelResult }))),
   },
+  TradeLog: {
+    route: "/trade/log", group: "other",
+    nav: "交易日志", title: "交易日志", describe: "每日交易计划与复盘",
+    component: lazy(() => import("@/pages/rebuild/TradeLog").then(m => ({ default: m.TradeLog }))),
+  },
 } satisfies Record<string, PageEntry>;
 
 export type PageKey = keyof typeof PAGES;

@@ -29,3 +29,8 @@
 .md-row { min-height: var(--row); }
 .minh-md-editor { min-height: var(--h-md-editor); }
 
+/* prose 档：正文编辑不用条纹（条纹按 --row 画，字号变了会对不齐） */
+.md-area.md-area-prose {
+  background-image: none;
+  line-height: 1.9;
+}

@@ -78,7 +78,7 @@ export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, c
               return (
                 <Button key={dateStr} variant="ghost"
                   onClick={() => { if (readOnly) return; onChange(dateStr); setIsOpen(false); }}
-                  className={`btn-bare min-h-lg mono-note flex items-center justify-center gap-micro ${mark === "ok" ? "cell-ok" : mark === "gap" ? "cell-gap" : mark === "off" ? "cell-off" : ""}`}>
+                  className={`btn-bare min-h-lg mono-note flex items-center justify-center gap-micro ${dateStr === value ? "cell-picked" : mark === "ok" ? "cell-ok" : mark === "gap" ? "cell-gap" : mark === "off" ? "cell-off" : ""}`}>
   <span>{d.getDate()}</span>
                 </Button>        
               );

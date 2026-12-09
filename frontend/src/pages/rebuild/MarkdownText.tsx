@@ -19,9 +19,11 @@ interface MarkdownTextProps {
   contextMenuOptions?: (node: MarkdownNode) => SetAsOption[];
   onContextMenuSelect?: (action: string, node: MarkdownNode) => void;
   renderRight?: (node: MarkdownNode) => ReactNode;
+  size?: "compact" | "prose";
 }
 
 export function MarkdownText({
+  size = "compact",
   treeData,
   isEditing,
   draftText,
@@ -47,13 +49,13 @@ export function MarkdownText({
 
     // 文字区域（高亮只包裹这里）
     const textContent = (
-      <div className="flex items-center px-text pr-2xl cur-text w-full h-full md-row" onClick={onEnterEditMode}>
+      <div className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "min-h-md" : "md-row"}`} onClick={onEnterEditMode}>
         {node.level === 0 ? (
-           <span className="subtitle truncate">{node.text}</span>
+           <span className={`${size === "prose" ? "sans-main" : "subtitle"} truncate`}>{node.text}</span>
         ) : (
           <>
             {node.prefix && <span className="mono-faint mr-text shrink-0">{node.prefix}</span>}
-            <span className="mono-main truncate">{node.text}</span>
+            <span className={`${size === "prose" ? "sans-body" : "mono-main"} truncate`}>{node.text}</span>
           </>
         )}
       </div>
@@ -125,7 +127,7 @@ export function MarkdownText({
           onChange={onDraftTextChange}
           onBlur={onBlur}
           spellCheck={false}
-          className="md-area mono-main w-full p-block minh-md-editor"
+          className={`md-area w-full p-block minh-md-editor ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />
       </div>
     );
