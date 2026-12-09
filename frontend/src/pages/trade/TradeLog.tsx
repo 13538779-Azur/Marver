@@ -22,7 +22,7 @@ export function TradeLog() {
   const { date, setDate, text, setText, statuses, cycleStatus, days, loading, saving, save, reset } = useTradeLog();
   const title = text.split("\n")[0] ?? "";
   const body = text.split("\n").slice(1).join("\n");
-  const md = useMarkdownText(body, (v) => setText([title, v].join("\n")));
+  const md = useMarkdownText(body, (v) => setText([title, v].join("\n")), undefined, { plainRoot: true });
   const planTitle = title || "—";
 
   return (

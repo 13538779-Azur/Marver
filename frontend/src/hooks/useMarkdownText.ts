@@ -13,7 +13,7 @@ export function useMarkdownText(
   value: string,
   onChange: (val: string) => void,
   onEditingChange?: (isEditing: boolean) => void,
-  opts?: { titleLine?: boolean }
+  opts?: { titleLine?: boolean; plainRoot?: boolean }
 ) {
   /** 首行标题：开启后第一行整体作标题，不参与引导线解析 */
   const { title, bodyValue } = useMemo(() => {
@@ -46,6 +46,8 @@ export function useMarkdownText(
         prefix = line.substring(0, 1); nodeText = line.substring(2); currentLevel = 2;
       } else if (line.startsWith("-- ") || line.startsWith(">> ")) {
         prefix = line.substring(0, 2); nodeText = line.substring(3); currentLevel = 3;
+      } else if (opts?.plainRoot) {
+        currentLevel = 0;  // 无前缀的普通行：不缩进、不画引导线
       }
 
       const newNode: MarkdownNode = {
