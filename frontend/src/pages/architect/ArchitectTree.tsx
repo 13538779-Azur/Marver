@@ -6,7 +6,7 @@ import { Panel } from "@/widgets";
 // 颜色：全部走令牌（fg-1/2/3、primary、warning、border、card），不出现十六进制
 import { useState } from "react";
 import { Folder, FolderOpen, File, SquareFunction, ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
-import { MarverLogo } from "@/widgets";
+import { MarverLogo } from "@/layouts/MarverLogo";
 import { SetAs, LightSlot, StatusBadge } from "@/widgets";
 import type { AssetTreeNode } from "@/types/typesAssets";
 import type { AssetRebuildViewData } from "@/hooks/useCurrentTask";

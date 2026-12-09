@@ -5,9 +5,9 @@ import { Button, ConfirmDialog, IconButton, Panel, RefreshButton, TextInput } fr
 import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
 import { FileDiff, GitBranch, List } from "lucide-react";
-import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
-import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
-import { useFrontendProblem } from "@/pages/architect_tree/useFrontendProblem";
+import { ArchitectTree } from "./ArchitectTree";
+import { useArchitectTree } from "./useArchitectTree";
+import { useFrontendProblem } from "./useFrontendProblem";
 import { useGitLogs } from "@/hooks/useGitLogs";
 import { useGitHistory } from "@/hooks/useGitHistory";
 import { useTaskBoard } from "@/hooks/useTaskBoard";

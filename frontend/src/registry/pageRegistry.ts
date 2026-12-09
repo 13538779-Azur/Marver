@@ -32,48 +32,48 @@ export const PAGES = {
   Processing: {
     route: "/run/processing", group: "run",
     nav: "运行中心", title: "运行中心", describe: "不让每一步进黑盒子",
-    component: lazy(() => import("@/pages/processing/Processing").then(m => ({ default: m.Processing }))),
+    component: lazy(() => import("@/pages/runner/Processing").then(m => ({ default: m.Processing }))),
   },
   WorkFlow: {
     route: "/run/workflow", group: "run",
     nav: "流程编排", title: "流程编排", describe: "自定义业务流程",
-    component: lazy(() => import("@/pages/work_flow/WorkFlow").then(m => ({ default: m.WorkFlow }))),
+    component: lazy(() => import("@/pages/workflow/WorkFlow").then(m => ({ default: m.WorkFlow }))),
   },
   Strategies: {
     route: "/run/strategy", group: "run",
     nav: "策略中心", title: "策略中心", describe: "策略统一入口，待开发",
-    component: lazy(() => import("@/pages/Strategies/Strategies").then(m => ({ default: m.Strategies }))),
+    component: lazy(() => import("@/pages/strategies/Strategies").then(m => ({ default: m.Strategies }))),
   },
   LabelDefine: {
     route: "/labels/define", group: "config",
     nav: "标签设定", title: "标签设定", describe: "基础标签阈值设置",
-    component: lazy(() => import("@/pages/label_def/LabelDefine").then(m => ({ default: m.LabelDefine }))),
+    component: lazy(() => import("@/pages/labels/LabelDefine").then(m => ({ default: m.LabelDefine }))),
   },
   LabelEdit: {
     route: "/labels/edit", group: "config",
     nav: "标签编辑", title: "标签编辑", describe: "复合标签组装",
-    component: lazy(() => import("@/pages/label_def/LabelEdit").then(m => ({ default: m.LabelEdit }))),
+    component: lazy(() => import("@/pages/labels/LabelEdit").then(m => ({ default: m.LabelEdit }))),
   },
   AssetsTree: {
     route: "/architect-tree", group: "other",
     nav: "现状盘点", title: "现状盘点", describe: "磁盘事实的唯一视图",
-    component: lazy(() => import("@/pages/architect_tree/AssetsTree").then(m => ({ default: m.AssetsTree }))),
+    component: lazy(() => import("@/pages/architect/AssetsTree").then(m => ({ default: m.AssetsTree }))),
   },
   AssetRebuild: {
     route: "/settings/asset-rebuild", group: "other",
     nav: "任务看板", title: "重构看板", describe: "资产重构的过程管理看板",
     words: { plan: "任务规划", git: "Git 记录" },
-    component: lazy(() => import("@/pages/asset_rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild }))),
+    component: lazy(() => import("@/pages/rebuild/AssetRebuild").then(m => ({ default: m.AssetRebuild }))),
   },
   SyncData: {
     route: "/settings/sync", group: "other",
     nav: "数据同步", title: "数据同步", describe: "源数据的同步",
-    component: lazy(() => import("@/pages/syncdata/SyncData").then(m => ({ default: m.SyncData }))),
+    component: lazy(() => import("@/pages/sync/SyncData").then(m => ({ default: m.SyncData }))),
   },
   LabelResult: {
     route: "/labels/result", group: "config",
     nav: "标签结果", title: "标签结果", describe: "已保存标签的只读视图",
-    component: lazy(() => import("@/pages/label_def/LabelResult").then(m => ({ default: m.LabelResult }))),
+    component: lazy(() => import("@/pages/labels/LabelResult").then(m => ({ default: m.LabelResult }))),
   },
 } satisfies Record<string, PageEntry>;
 
