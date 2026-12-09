@@ -35,7 +35,7 @@ export const PAGES = {
     component: lazy(() => import("@/pages/runner/Runner").then(m => ({ default: m.Runner }))),
   },
   WorkFlow: {
-    route: "/run/workflow", group: "run",
+    route: "/processing/workflow", group: "run",
     nav: "流程编排", title: "流程编排", describe: "自定义业务流程",
     component: lazy(() => import("@/pages/workflow/WorkFlow").then(m => ({ default: m.WorkFlow }))),
   },
