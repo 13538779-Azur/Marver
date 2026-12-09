@@ -55,20 +55,22 @@ export function MarkdownText({
 
     // 文字区域（高亮只包裹这里）
     const textContent = (
-      <div className="flex items-center px-text pr-2xl cur-text w-full h-full md-row" onClick={onEnterEditMode}>
+      <div className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "md-body-line" : "md-row"}`} onClick={onEnterEditMode}>
         {node.level === 0 ? (
-           <span className={`${size === "prose" ? "sans-main" : "subtitle"} truncate`}>{node.text}</span>
+           <span className={`${size === "prose" ? "md-body-text" : "subtitle"} truncate`}>{node.text}</span>
         ) : (
           <>
-            {node.prefix && <span className="mono-faint mr-text shrink-0">{node.prefix}</span>}
-            <span className={`${size === "prose" ? "sans-body" : "mono-main"} truncate`}>{node.text}</span>
+            {node.prefix && (
+              <span className={`${size === "prose" ? "md-body-text text-fg-3" : "mono-faint"} mr-text shrink-0`}>{node.prefix}</span>
+            )}
+            <span className={`${size === "prose" ? "md-body-text" : "mono-main"} truncate`}>{node.text}</span>
           </>
         )}
       </div>
     );
 
     const nodeRow = (
-      <div className="relative flex items-stretch w-full transition-colors md-row">
+      <div className={`relative flex items-stretch w-full transition-colors ${size === "prose" ? "md-body-line" : "md-row"}`}>
         
         {/* 1. 左侧缩进区：纯粹用来画线，永远透明 */}
         <div className="relative shrink-0" style={{ width: `${paddingLeft}px` }}>
