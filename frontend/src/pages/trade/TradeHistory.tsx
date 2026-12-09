@@ -1,18 +1,19 @@
 /**
  * TradeHistory.tsx —— 复盘记录（沿用 useGitHistory 的三行结构）
  *
- * 第 1 行：计划标题 + 写入时间 + 继承状态灯
+ * 第 1 行：计划标题 + 新建时间 + 继承状态灯（点标题载入该条继续复盘）
  * 第 2 行：正文首行缩略，箭头默认收起
  * 第 3 行：完整正文，点击展开
+ * 排序：后端按新建时间（date + ts）倒序，与最后编辑时间无关
  */
 import { MultiLineText } from "@/containers/MultiLineText";
 import { MultiLineTextArea } from "@/containers/MultiLineTextArea";
 import { Button, LightSlot } from "@/widgets";
-import { isTouched, titleLight, type PlanRecord } from "./hooks/useTradeLog";
+import { planTouched, titleLight, type PlanRecord } from "./hooks/useTradeLog";
 
 export function TradeHistory({ plans, onPick }: {
   plans: PlanRecord[];
-  onPick: (date: string) => void;
+  onPick: (date: string, ts: string) => void;
 }) {
   if (!plans.length) {
     return <div className="sans-note text-fg-3">暂无记录</div>;
@@ -20,20 +21,19 @@ export function TradeHistory({ plans, onPick }: {
 
   return (
     <MultiLineTextArea guide={false}>
-      {plans.map((p, i) => {
-        const lines = p.text.split("\n");
-        const title = lines[0] || "—";
-        const body = lines.slice(1).join("\n").trim();
+      {plans.map((p) => {
+        const title = p.title || "—";
+        const body = (p.lines ?? []).map((l) => l.raw).join("\n").trim();
         const preview = body.split("\n")[0] || "（无正文）";
-        const done = isTouched(p.statuses, p.notes);
+        const done = planTouched(p.lines ?? []);
 
         return (
           <MultiLineText
-            key={`${p.date}-${p.ts}-${i}`}
+            key={`${p.date}-${p.ts}`}
             guide={false}
             primary={
               <>
-                <Button variant="ghost" className="btn-bare item-title" onClick={() => onPick(p.date)}>
+                <Button variant="ghost" className="btn-bare item-title" onClick={() => onPick(p.date, p.ts)}>
                   {title}
                 </Button>
                 <code className="mono-faint">{p.date} {p.ts}</code>
