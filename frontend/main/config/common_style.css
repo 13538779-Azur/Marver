@@ -69,3 +69,14 @@ input[type="number"] { -moz-appearance: textfield; }
 
 
 
+
+
+/* ===== 交易日格子三态：有数据 / 缺数据 / 未来 =====
+   用 .btn-bare 前缀提到 0,2,0，压过 btn-bare / btn-ghost 的 transparent */
+.btn-bare.cell-ok { background-color: var(--hover-bg); }
+.btn-bare.cell-gap {
+  --hover-bg: hsl(var(--primary) / .22);
+  background-color: hsl(var(--primary) / .15);
+}
+/* 今天之后：无框、无悬停（0,3,0 压过 .hover:hover） */
+.btn-bare.cell-off:hover { background-color: transparent; }

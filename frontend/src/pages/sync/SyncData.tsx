@@ -153,7 +153,6 @@ export function SyncData() {
         ),
           end: (
             <div className="flex items-center gap-micro">
-              <span className="mono-muted">最后入库时间 {lastDate ?? "—"}</span>
               <DateGridPicker
                 value={lastDate ?? ""}
                 onChange={() => {}}
@@ -161,6 +160,7 @@ export function SyncData() {
                 compact
                 okUntil={lastDate ?? undefined}
               />
+              <span className="mono-muted">最后入库时间 {lastDate ?? "—"}</span>
             </div>
           )
         }}

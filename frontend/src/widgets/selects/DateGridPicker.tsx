@@ -12,10 +12,15 @@ export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, c
   compact?: boolean,
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const todayStr = (() => {
+    const t = new Date();
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  })();
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewDate, setViewDate] = useState(() => {
     const d = new Date(value);
-    return isNaN(d.getTime()) ? new Date(2026, 5, 1) : new Date(d.getFullYear(), d.getMonth(), 1);
+    const base = isNaN(d.getTime()) ? new Date() : d;
+    return new Date(base.getFullYear(), base.getMonth(), 1);
   });
 
   useEffect(() => {
@@ -69,13 +74,12 @@ export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, c
             {Array.from({ length: emptyCells }).map((_, i) => <div key={`empty-${i}`} />)}
             {days.map((d) => {
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-              const mark = okUntil ? (dateStr <= okUntil ? "ok" : "gap") : undefined;
+              const mark = !okUntil ? undefined : dateStr <= okUntil ? "ok" : dateStr <= todayStr ? "gap" : "off";
               return (
                 <Button key={dateStr} variant="ghost"
                   onClick={() => { if (readOnly) return; onChange(dateStr); setIsOpen(false); }}
-                  className={`btn-bare cell min-h-lg mono-note flex items-center justify-center gap-micro ${readOnly ? "" : "cell-click"} ${dateStr === value ? "cell-picked" : ""}`}>
+                  className={`btn-bare min-h-lg mono-note flex items-center justify-center gap-micro ${mark === "ok" ? "cell-ok" : mark === "gap" ? "cell-gap" : mark === "off" ? "cell-off" : ""}`}>
   <span>{d.getDate()}</span>
-  {mark === "gap" && <span className="w-1 h-1 rounded-full bg-danger shrink-0" />}
                 </Button>        
               );
             })}
