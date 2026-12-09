@@ -77,7 +77,7 @@ export function TradeLog() {
                 const st = statuses[node.rawLine] ?? "idle";
                 return (
                   <div
-                    className="cur-pointer flex items-center px-micro"
+                    className="cur-pointer flex items-center px-micro -mr-micro"
                     onClick={() => cycleStatus(node.rawLine)}
                     title={STATUS_TEXT[st]}
                   >
