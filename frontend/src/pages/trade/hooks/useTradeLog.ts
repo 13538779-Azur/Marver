@@ -9,7 +9,8 @@
 import { useEffect, useRef, useState } from "react";
 import { serviceTrade } from "@/services/serviceTrade";
 
-export type TradeStatus = "meet" | "miss" | "pending";
+/** 4 态：语义待定，先固化顺序 pending → active → meet → miss */
+export type TradeStatus = "pending" | "active" | "meet" | "miss";
 
 /** 默认标题：trade_plan_2026_12_09 */
 const defaultTitle = (d: string) => `trade_plan_${d.replace(/-/g, "_")}`;
@@ -23,6 +24,8 @@ export function useTradeLog() {
   const [date, setDate] = useState<string>(todayStr);
   const [text, setText] = useState("");
   const [statuses, setStatuses] = useState<Record<string, TradeStatus>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [hasReview, setHasReview] = useState(false);
   const [days, setDays] = useState<{ date: string; count: number; last_ts?: string }[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -41,10 +44,13 @@ export function useTradeLog() {
     dirty.current = false;
     try {
       const d = await serviceTrade.loadDay(target);
-      const plans = (d?.data ?? []).filter((r: any) => r.kind === "plan");
+      const records = d?.data ?? [];
+      const plans = records.filter((r: any) => r.kind === "plan");
       const last = plans[plans.length - 1];
       setText(last?.text ?? defaultTitle(target));
       setStatuses(last?.statuses ?? {});
+      setNotes(last?.notes ?? {});
+      setHasReview(records.some((r: any) => r.kind === "review"));
     } finally {
       setLoading(false);
     }
@@ -56,7 +62,7 @@ export function useTradeLog() {
     setSaving(true);
     try {
       const ts = new Date().toTimeString().slice(0, 5);
-      await serviceTrade.appendRow(date, { ts, kind: "plan", text, statuses });
+      await serviceTrade.appendRow(date, { ts, kind: "plan", text, statuses, notes });
       dirty.current = false;
       await loadDays();
     } finally {
@@ -73,9 +79,20 @@ export function useTradeLog() {
   const cycleStatus = (key: string) => {
     dirty.current = true;
     setStatuses((prev) => {
-      const cur = prev[key];
-      const next: TradeStatus = cur === "meet" ? "miss" : cur === "miss" ? "pending" : "meet";
+      const cur = prev[key] ?? "pending";
+      const order: TradeStatus[] = ["pending", "active", "meet", "miss"];
+      const next = order[(order.indexOf(cur) + 1) % order.length];
       return { ...prev, [key]: next };
+    });
+  };
+
+  /** 单行备注：空串即删除该行备注 */
+  const setNote = (key: string, v: string) => {
+    dirty.current = true;
+    setNotes((prev) => {
+      const next = { ...prev };
+      if (v) next[key] = v; else delete next[key];
+      return next;
     });
   };
 
@@ -84,6 +101,7 @@ export function useTradeLog() {
     dirty.current = false;
     setText(defaultTitle(date));
     setStatuses({});
+    setNotes({});
   };
 
   useEffect(() => { void loadDays(); }, []);
@@ -95,7 +113,7 @@ export function useTradeLog() {
     timer.current = window.setTimeout(() => { void save(); }, 1000);
     return () => window.clearTimeout(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, statuses]);
+  }, [text, statuses, notes]);
 
-  return { date, setDate, text, setText: writeText, statuses, cycleStatus, save, reset, days, loading, saving };
+  return { date, setDate, text, setText: writeText, statuses, cycleStatus, notes, setNote, hasReview, save, reset, days, loading, saving };
 }

@@ -1,7 +1,8 @@
 import { ReactNode, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { SetAs, SetAsOption, Textarea, TextInput } from "@/widgets";
+import { IconButton, LightSlot, SetAs, SetAsOption, Textarea, TextInput } from "@/widgets";
+import { Plus } from "lucide-react";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
 import "../../../main/config/markdown.css"
 
@@ -22,6 +23,9 @@ interface MarkdownTextProps {
   contextMenuOptions?: (node: MarkdownNode) => SetAsOption[];
   onContextMenuSelect?: (action: string, node: MarkdownNode) => void;
   renderRight?: (node: MarkdownNode) => ReactNode;
+  notes?: Record<string, string>;
+  onNoteChange?: (rawLine: string, v: string) => void;
+  titleDone?: boolean;
   size?: "compact" | "prose";
 }
 
@@ -40,11 +44,16 @@ export function MarkdownText({
   onTitleChange,
   contextMenuOptions,
   onContextMenuSelect,
-  renderRight
+  renderRight,
+  notes,
+  onNoteChange,
+  titleDone
 }: MarkdownTextProps) {
 
   const [titleEditing, setTitleEditing] = useState(false);
   const [titleDraft, setTitleDraft] = useState(title ?? "");
+  const [noteEditing, setNoteEditing] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
 
   const renderNodeItem = (node: MarkdownNode) => {
     const hasChildren = node.children.length > 0;
@@ -59,7 +68,7 @@ export function MarkdownText({
 
     const textContent = (
       <div
-        className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "md-body-line" : "md-row"} ${isQuote ? "bg-card" : ""}`}
+        className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "md-body-line" : "md-row"}`}
         onClick={onEnterEditMode}
       >
         {size === "prose" ? (
@@ -118,18 +127,44 @@ export function MarkdownText({
           </div>
 
           {/* 4. 状态灯：绝对定位叠加在最右侧，不占位、不打断背景 */}
-          {renderRight && (
-            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center z-10">
-              {renderRight(node)}
-            </div>
-          )}
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-micro z-10">
+            {renderRight?.(node)}
+            <IconButton
+              title={notes?.[node.rawLine] ? "修改备注" : "添加备注"}
+              onClick={() => { setNoteDraft(notes?.[node.rawLine] ?? ""); setNoteEditing(node.rawLine); }}
+            >
+              <Plus className={`w-icon h-icon shrink-0 ${notes?.[node.rawLine] ? "text-fg-2" : "text-fg-3"}`} />
+            </IconButton>
+          </div>
         </div>
       </div>
     );
     
+    const noteText = notes?.[node.rawLine] ?? "";
+    const noteRow = (noteEditing === node.rawLine || noteText) && (
+      <div
+        className="flex items-center bg-card border-l-2 border-border/60 pl-text pr-2xl md-row"
+        style={{ marginLeft: `${paddingLeft + 16}px` }}
+      >
+        {noteEditing === node.rawLine ? (
+          <TextInput
+            autoFocus
+            value={noteDraft}
+            onChange={setNoteDraft}
+            onBlur={() => { onNoteChange?.(node.rawLine, noteDraft.trim()); setNoteEditing(null); }}
+            className="sans-note"
+            placeholder="这一条的备注…"
+          />
+        ) : (
+          <span className="sans-note text-fg-3 truncate">{noteText}</span>
+        )}
+      </div>
+    );
+
     return (
       <div key={node.id} className="w-full">
         {nodeRow}
+        {noteRow}
         {hasChildren && isExpanded && (
           <div className="w-full">
             {node.children.map(renderNodeItem)}
@@ -174,10 +209,17 @@ export function MarkdownText({
           </div>
         ) : (
           <div
-            className="cur-text mb-text md-body-line flex items-center"
+            className="cur-text mb-text md-body-line flex items-center justify-between w-full pr-2"
             onClick={() => { setTitleDraft(title ?? ""); setTitleEditing(true); }}
           >
             <span className="item-title truncate block">{title || "—"}</span>
+            <LightSlot
+              config={{
+                color: titleDone ? "hsl(var(--success))" : "hsl(var(--primary))",
+                shape: "circle",
+                size: "md",
+              }}
+            />
           </div>
         )
       )}

@@ -8,18 +8,24 @@
  */
 import { Page, PageSection } from "@/containers/Page";
 import { DateGridPicker } from "@/widgets/selects/DateGridPicker";
-import { Button } from "@/widgets";
+import { Button, LightSlot } from "@/widgets";
 import { useMarkdownText } from "@/hooks/useMarkdownText";
 
 import { MarkdownText } from "./MarkdownText";
 import { TradeHistory } from "./TradeHistory";
 import { useTradeLog } from "./hooks/useTradeLog";
 
-const STATUS_TEXT: Record<string, string> = { meet: "符合", miss: "不符合", pending: "待定" };
-const STATUS_TONE: Record<string, string> = { meet: "text-success", miss: "text-danger", pending: "text-fg-3" };
+/** 4 态灯：颜色语义用标准档，业务文案待定 */
+const STATUS_TEXT: Record<string, string> = { pending: "未定", active: "进行", meet: "达成", miss: "未达成" };
+const STATUS_LIGHT: Record<string, { color: string; shape: "circle"; size: "md" }> = {
+  pending: { color: "hsl(var(--fg-3))", shape: "circle", size: "md" },
+  active: { color: "hsl(var(--warning))", shape: "circle", size: "md" },
+  meet: { color: "hsl(var(--success))", shape: "circle", size: "md" },
+  miss: { color: "hsl(var(--danger))", shape: "circle", size: "md" },
+};
 
 export function TradeLog() {
-  const { date, setDate, text, setText, statuses, cycleStatus, days, loading, saving, save, reset } = useTradeLog();
+  const { date, setDate, text, setText, statuses, cycleStatus, notes, setNote, hasReview, days, loading, saving, save, reset } = useTradeLog();
   const title = text.split("\n")[0] ?? "";
   const body = text.split("\n").slice(1).join("\n");
   const md = useMarkdownText(body, (v) => setText([title, v].join("\n")), undefined, { plainRoot: true });
@@ -63,16 +69,19 @@ export function TradeLog() {
               onDraftTextChange={md.setDraftText}
               onBlur={md.handleBlur}
               onToggleExpand={md.toggleExpand}
+              notes={notes}
+              onNoteChange={setNote}
+              titleDone={hasReview}
               renderRight={(node) => {
                 const st = statuses[node.rawLine] ?? "pending";
                 return (
                   <Button
                     variant="ghost"
-                    className={`btn-bare sans-note ${STATUS_TONE[st]}`}
+                    className="btn-bare p-micro"
+                    icon={<LightSlot config={STATUS_LIGHT[st]} />}
                     onClick={() => cycleStatus(node.rawLine)}
-                  >
-                    {STATUS_TEXT[st]}
-                  </Button>
+                    aria-label={STATUS_TEXT[st]}
+                  />
                 );
               }}
             />
