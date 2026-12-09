@@ -69,7 +69,7 @@ export function MarkdownText({
     );
 
     const nodeRow = (
-      <div className="relative flex items-stretch w-full transition-colors md-row">
+      <div className="relative flex items-stretch w-full transition-colors md-row border-b border-border/50">
         
         {/* 1. 左侧缩进区：纯粹用来画线，永远透明 */}
         <div className="relative shrink-0" style={{ width: `${paddingLeft}px` }}>
@@ -133,7 +133,7 @@ export function MarkdownText({
           value={draftText}
           onChange={onDraftTextChange}
           onBlur={onBlur}
-          rows={19}
+          rows={15}
           spellCheck={false}
           className={`md-area w-full p-block minh-md-body border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />

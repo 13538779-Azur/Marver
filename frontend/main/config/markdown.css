@@ -31,7 +31,7 @@
 
 /* prose 档：正文编辑不用条纹（条纹按 --row 画，字号变了会对不齐） */
 .md-area.md-area-prose {
-  background-image: none;
+  --md-lh: 1.6625rem;  /* 14px × 1.9：条纹周期与行高同源，不再对不齐 */
   line-height: 1.9;
 }
 
@@ -42,8 +42,8 @@ textarea.md-area:focus-visible {
   border-color: hsl(var(--border));
 }
 
-/* 正文区默认高度：19 行（19 × 1.9 × 14px ≈ 31.5rem），显示与编辑同高 */
-:root { --h-md-body: 31.5rem; }
+/* 正文区默认高度：15 行（15 × 1.9 × 14px ≈ 24.94rem），显示与编辑同高 */
+:root { --h-md-body: 24.9375rem; }
 .minh-md-body { min-height: var(--h-md-body); }
 
 /* 标题输入框：不要 focus 光晕（抬到 0,3,0 以上压过 .focus:focus-visible） */
