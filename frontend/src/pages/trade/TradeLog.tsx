@@ -21,6 +21,7 @@ const STATUS_TONE: Record<string, string> = { meet: "text-success", miss: "text-
 export function TradeLog() {
   const { date, setDate, text, setText, statuses, cycleStatus, days, loading, saving, save, reset } = useTradeLog();
   const md = useMarkdownText(text, setText);
+  const planTitle = text.split("\n").map((l) => l.trim()).find(Boolean) ?? "—";
 
   return (
     <Page
@@ -35,8 +36,10 @@ export function TradeLog() {
           </>
         ),
         end: (
-          <div className="w-56">
-            <DateGridPicker value={date} onChange={setDate} />
+          <div className="flex items-center gap-micro">
+            <DateGridPicker value={date} onChange={setDate} compact />
+            <span className="mono-muted">最后交易计划</span>
+            <span className="mono-main w-56 truncate" title={planTitle}>{planTitle}</span>
           </div>
         ),
       }}
