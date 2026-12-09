@@ -32,6 +32,6 @@ const pageRoutes = Object.values(PAGES).map(p => ({
 }));
 
 export const router = createBrowserRouter([
-  { path: "/", element: <Navigate to="/run/processing" replace /> },
+  { path: "/", element: <Navigate to="/processing/runner" replace /> },
   ...pageRoutes,
 ]);
