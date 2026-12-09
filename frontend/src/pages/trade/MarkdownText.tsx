@@ -53,7 +53,6 @@ export function MarkdownText({
 
     const indentStep = 24;
     const paddingLeft = node.level > 0 ? node.level * indentStep : 0;
-    const lineLeft = node.level > 0 ? (node.level * indentStep) - 8 : 0;
 
     // 文字区域（高亮只包裹这里）
     const isQuote = node.prefix === ">" || node.prefix === ">>";
@@ -92,12 +91,8 @@ export function MarkdownText({
     const nodeRow = (
       <div className={`relative flex items-stretch w-full transition-colors ${size === "prose" ? "md-body-line" : "md-row"}`}>
         
-        {/* 1. 左侧缩进区：纯粹用来画线，永远透明 */}
-        <div className="relative shrink-0" style={{ width: `${paddingLeft}px` }}>
-           {node.level > 0 && (
-             <div className="absolute top-0 bottom-0 w-px bg-border/60" style={{ left: `${lineLeft}px` }} />
-           )}
-        </div>
+        {/* 1. 左侧缩进区：只留空白，引导线统一由容器给 */}
+        <div className="shrink-0" style={{ width: `${paddingLeft}px` }} />
 
         {/* 2. 折叠箭头：永远透明，不参与高亮 */}
         <div className="w-5 shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)} />
@@ -174,15 +169,15 @@ export function MarkdownText({
                 const v = titleDraft.trim();
                 if (v && v !== title) onTitleChange?.(v);
               }}
-              className="sans-main"
+              className="item-title"
             />
           </div>
         ) : (
           <div
-            className="cur-text mb-text"
+            className="cur-text mb-text md-body-line flex items-center"
             onClick={() => { setTitleDraft(title ?? ""); setTitleEditing(true); }}
           >
-            <span className="sans-main truncate block">{title || "—"}</span>
+            <span className="item-title truncate block">{title || "—"}</span>
           </div>
         )
       )}
