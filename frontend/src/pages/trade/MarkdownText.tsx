@@ -134,7 +134,7 @@ export function MarkdownText({
   };
 
   return (
-    <div className="relative py-text">
+    <div className="relative">
       {isEditing ? (
         renderEditArea()
       ) : (
@@ -143,7 +143,7 @@ export function MarkdownText({
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
           <div className="pl-block relative z-10">
             {treeData.length === 0 ? (
-              <div className="text-sm text-fg-3 py-2xl">点击此处开始输入...</div>
+              <div className="sans-note text-fg-3 py-text">点击此处开始输入...</div>
             ) : (
               treeData.map(renderNodeItem)
             )}

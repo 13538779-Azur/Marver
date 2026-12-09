@@ -27,12 +27,12 @@ export function TradeLog() {
       page="TradeLog"
       bar={{
         start: (
-          <div className="flex items-center gap-micro">
+          <>
             <Button variant="secondary" onClick={reset}>新建</Button>
             <Button variant="primary" onClick={save} disabled={saving}>
               {saving ? "保存中..." : "保存"}
             </Button>
-          </div>
+          </>
         ),
         end: (
           <div className="w-56">
@@ -41,44 +41,40 @@ export function TradeLog() {
         ),
       }}
     >
-      <div className="space-y-lg">
-        <div className="space-y-text">
-          <PageSection title="交易计划" />
+      <div className="flex flex-col gap-lg">
+        <PageSection title="交易计划">
+          {loading ? (
+            <div className="sans-note text-fg-3">加载中...</div>
+          ) : (
+            <MarkdownText
+              size="prose"
+              treeData={md.treeData}
+              isEditing={md.isEditing}
+              draftText={md.draftText}
+              expandedNodes={md.expandedNodes}
+              onEnterEditMode={md.enterEditMode}
+              onDraftTextChange={md.setDraftText}
+              onBlur={md.handleBlur}
+              onToggleExpand={md.toggleExpand}
+              renderRight={(node) => {
+                const st = statuses[node.rawLine] ?? "pending";
+                return (
+                  <Button
+                    variant="ghost"
+                    className={`btn-bare sans-note ${STATUS_TONE[st]}`}
+                    onClick={() => cycleStatus(node.rawLine)}
+                  >
+                    {STATUS_TEXT[st]}
+                  </Button>
+                );
+              }}
+            />
+          )}
+        </PageSection>
 
-        {loading ? (
-          <div className="sans-note text-fg-3">加载中...</div>
-        ) : (
-          <MarkdownText
-            size="prose"
-            treeData={md.treeData}
-            isEditing={md.isEditing}
-            draftText={md.draftText}
-            expandedNodes={md.expandedNodes}
-            onEnterEditMode={md.enterEditMode}
-            onDraftTextChange={md.setDraftText}
-            onBlur={md.handleBlur}
-            onToggleExpand={md.toggleExpand}
-            renderRight={(node) => {
-              const st = statuses[node.rawLine] ?? "pending";
-              return (
-                <Button
-                  variant="ghost"
-                  className={`btn-bare sans-note ${STATUS_TONE[st]}`}
-                  onClick={() => cycleStatus(node.rawLine)}
-                >
-                  {STATUS_TEXT[st]}
-                </Button>
-              );
-            }}
-          />
-        )}
-
-        </div>
-
-        <div className="pt-lg border-t border-border/50 space-y-text">
-          <PageSection title="交易历史" />
+        <PageSection title="交易历史">
           <TradeHistory days={days} onPick={setDate} />
-        </div>
+        </PageSection>
       </div>
     </Page>
   );
