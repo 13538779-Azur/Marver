@@ -1,4 +1,6 @@
 import { ReactNode, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { SetAs, SetAsOption, Textarea, TextInput } from "@/widgets";
 import type { MarkdownNode } from "@/hooks/useMarkdownText";
 import "../../../main/config/markdown.css"
@@ -54,16 +56,34 @@ export function MarkdownText({
     const lineLeft = node.level > 0 ? (node.level * indentStep) - 8 : 0;
 
     // 文字区域（高亮只包裹这里）
+    const isQuote = node.prefix === ">" || node.prefix === ">>";
+
     const textContent = (
-      <div className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "md-body-line" : "md-row"}`} onClick={onEnterEditMode}>
-        {node.level === 0 ? (
-           <span className={`${size === "prose" ? "md-body-text" : "subtitle"} truncate`}>{node.text}</span>
+      <div
+        className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "md-body-line" : "md-row"} ${isQuote ? "bg-card" : ""}`}
+        onClick={onEnterEditMode}
+      >
+        {size === "prose" ? (
+          <>
+            {node.prefix === "-" && <span className="md-body-text text-fg-3 mr-text shrink-0">•</span>}
+            {node.prefix === "--" && <span className="md-body-text text-fg-3 mr-text shrink-0">◦</span>}
+            {node.prefix === ">>" && <span className="md-body-text text-fg-3 mr-text shrink-0">◦</span>}
+            {isQuote && <span className="shrink-0 self-stretch w-px bg-border mr-text" />}
+            {node.prefix && /^\d+\.$/.test(node.prefix) && (
+              <span className="md-body-text text-fg-3 mr-text shrink-0">{node.prefix}</span>
+            )}
+            <span className={`md-body-text min-w-0 ${node.prefix === "#" ? "font-bold" : ""}`}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ p: "span" }}>
+                {node.text}
+              </ReactMarkdown>
+            </span>
+          </>
+        ) : node.level === 0 ? (
+          <span className="subtitle truncate">{node.text}</span>
         ) : (
           <>
-            {node.prefix && (
-              <span className={`${size === "prose" ? "md-body-text text-fg-3" : "mono-faint"} mr-text shrink-0`}>{node.prefix}</span>
-            )}
-            <span className={`${size === "prose" ? "md-body-text" : "mono-main"} truncate`}>{node.text}</span>
+            {node.prefix && <span className="mono-faint mr-text shrink-0">{node.prefix}</span>}
+            <span className="mono-main truncate">{node.text}</span>
           </>
         )}
       </div>
