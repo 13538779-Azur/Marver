@@ -51,7 +51,7 @@ export function MarkdownText({
     const isExpanded = expandedNodes[node.id] !== false;
     const isActive = currentTaskLine === node.rawLine;
 
-    const indentStep = 12;
+    const indentStep = 6;
     const paddingLeft = node.level > 0 ? node.level * indentStep : 0;
 
     // 文字区域（高亮只包裹这里）
@@ -95,7 +95,7 @@ export function MarkdownText({
         <div className="shrink-0" style={{ width: `${paddingLeft}px` }} />
 
         {/* 2. 折叠箭头：永远透明，不参与高亮 */}
-        <div className="w-micro shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)} />
+        <div className="w-0 shrink-0 cur-pointer" onClick={(e) => hasChildren && onToggleExpand(node.id, e)} />
 
         {/* 3. 高亮区：铺满右侧剩余全部空间 */}
         <div className="flex-1 min-w-0 relative flex items-stretch hover transition-colors border-b border-border/50">
