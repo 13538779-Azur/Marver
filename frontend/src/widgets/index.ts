@@ -39,7 +39,6 @@ export * from "./status/LightSlot";
 
 // ==================== 6. 展示类 (Display) ====================
 export * from "./display/CodeTag";
-export * from "./display/FlatTable";
 export * from "./display/DisplayValue";
 export * from "./display/ReadOnlyModule";
 

@@ -115,7 +115,7 @@ export function DataTable({
         const rowCls = [
           "grid hover:bg-muted/10",
           onRowClick ? "cur-pointer" : "",
-          i === rows.length - 1 ? "[&>div]:border-b-0" : "",
+          i === rows.length - 1 || activeId === r.id ? "[&>div]:border-b-0" : "",
         ].join(" ").trim();
         return (
           <div key={r.id} data-active={activeId === r.id ? "true" : undefined}>

@@ -4,7 +4,7 @@ import { useToast, RunButton, Dropdown } from "@/widgets";
 
 import { Page } from "@/containers/Page";
 import { OutputPanel } from "@/containers/OutputPanel";
-import { StockInput, type StockMode } from "@/components/StockInput";
+import { StockInput, type StockMode } from "./StockInput";
 
 import { useRun } from "./useRun";
 import { usePlanList } from "@/hooks/usePlanList";

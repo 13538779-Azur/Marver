@@ -14,14 +14,12 @@
 import type { ComponentType } from "react";
 import { PageHeader } from "@/containers/PageHeader";
 import { OutputPanel } from "@/containers/OutputPanel";
-import { FlatTable } from "@/widgets";
 
 export const BLOCK_UNKNOWN = "__unknown__";
 
 export type BlockType =
   | "page_header"
-  | "run_output"
-  | "flat_table";
+  | "run_output";
 
 export interface BlockSpec {
   /** 开发态显示名 */
@@ -45,12 +43,6 @@ export const blockRegistry: Record<BlockType, BlockSpec> = {
     component: OutputPanel,
     defaults: { title: "运行输出", logs: [], status: "idle" },
     slots: [],
-  },
-  flat_table: {
-    label: "平铺表格",
-    component: FlatTable,
-    defaults: { headers: [] },
-    slots: ["children"],
   },
 };
 
