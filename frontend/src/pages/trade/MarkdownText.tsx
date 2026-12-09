@@ -55,6 +55,12 @@ export function MarkdownText({
   const [noteEditing, setNoteEditing] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
 
+  /** 正文行数：内容行 + 1 个空行，下限 9 行 */
+  const countRows = (nodes: MarkdownNode[]): number =>
+    nodes.reduce((n, node) => n + 1 + countRows(node.children), 0);
+  const displayRows = Math.max(9, countRows(treeData) + 1);
+  const editRows = Math.max(9, draftText.split("\n").length + 1);
+
   const renderNodeItem = (node: MarkdownNode) => {
     const hasChildren = node.children.length > 0;
     const isExpanded = expandedNodes[node.id] !== false;
@@ -187,9 +193,9 @@ export function MarkdownText({
           value={draftText}
           onChange={onDraftTextChange}
           onBlur={onBlur}
-          rows={15}
           spellCheck={false}
-          className={`md-area w-full px-text py-0 minh-md-body border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
+          rows={editRows}
+          className={`md-area w-full px-text py-0 border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />
       </div>
     );
@@ -235,7 +241,11 @@ export function MarkdownText({
       {isEditing ? (
         renderEditArea()
       ) : (
-        <div className="relative minh-md-body cur-text" onClick={onEnterEditMode}>
+        <div
+          className="relative cur-text"
+          style={{ minHeight: `calc(${displayRows} * var(--md-body-lh))` }}
+          onClick={onEnterEditMode}
+        >
           {/* 最外层贯穿的大竖线，已经去掉了 top/bottom 限制，直接用 full 撑开 */}
           <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-border/50 rounded-full z-0 pointer-events-none" />
           <div className="pl-block relative z-10">

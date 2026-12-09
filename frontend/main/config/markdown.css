@@ -41,13 +41,11 @@ textarea.md-area:focus-visible {
 
 /* 正文域：字号一档、行距 2rem；显示态与编辑态共用同一周期 */
 :root {
-  --md-body-size: var(--text-base);
+  --md-body-size: var(--text-sm);   /* 14px，行高仍 2rem */
   --md-body-lh: 2rem;
-  --h-md-body: calc(15 * var(--md-body-lh));
 }
 .md-body-line { min-height: var(--md-body-lh); }
 .md-body-text { font-size: var(--md-body-size); line-height: var(--md-body-lh); }
-.minh-md-body { min-height: var(--h-md-body); }
 
 /* 标题输入框：不要 focus 光晕（抬到 0,3,0 以上压过 .focus:focus-visible） */
 .md-title .focus:focus-visible,
