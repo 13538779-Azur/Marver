@@ -51,7 +51,7 @@ async def get_stock_name(code: str):
 @router.get("/api/latest_date")
 async def get_latest_date():
     try:
-        res = db.query("SELECT MAX(日期) AS max_date FROM User_daily")
+        res = db.query("SELECT MAX(date) AS max_date FROM User_daily")
         if res and res[0]['max_date']:
             return {"status": "success", "date": str(res[0]['max_date'])}
         return {"status": "error", "msg": "数据库为空"}
