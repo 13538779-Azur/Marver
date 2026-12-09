@@ -11,6 +11,9 @@ import { serviceTrade } from "@/services/serviceTrade";
 
 export type TradeStatus = "meet" | "miss" | "pending";
 
+/** 默认标题：trade_plan_2026_12_09 */
+const defaultTitle = (d: string) => `trade_plan_${d.replace(/-/g, "_")}`;
+
 const todayStr = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -40,7 +43,7 @@ export function useTradeLog() {
       const d = await serviceTrade.loadDay(target);
       const plans = (d?.data ?? []).filter((r: any) => r.kind === "plan");
       const last = plans[plans.length - 1];
-      setText(last?.text ?? "");
+      setText(last?.text ?? defaultTitle(target));
       setStatuses(last?.statuses ?? {});
     } finally {
       setLoading(false);
@@ -79,7 +82,7 @@ export function useTradeLog() {
   /** 新建：清空当前草稿，不删已落盘记录 */
   const reset = () => {
     dirty.current = false;
-    setText("");
+    setText(defaultTitle(date));
     setStatuses({});
   };
 

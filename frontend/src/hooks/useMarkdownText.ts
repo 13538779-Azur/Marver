@@ -12,11 +12,21 @@ export interface MarkdownNode {
 export function useMarkdownText(
   value: string,
   onChange: (val: string) => void,
-  onEditingChange?: (isEditing: boolean) => void
+  onEditingChange?: (isEditing: boolean) => void,
+  opts?: { titleLine?: boolean }
 ) {
+  /** 首行标题：开启后第一行整体作标题，不参与引导线解析 */
+  const { title, bodyValue } = useMemo(() => {
+    if (!opts?.titleLine) return { title: "", bodyValue: value };
+    const i = value.indexOf("\n");
+    return i < 0
+      ? { title: value, bodyValue: "" }
+      : { title: value.slice(0, i), bodyValue: value.slice(i + 1) };
+  }, [value, opts?.titleLine]);
+
   const treeData = useMemo(() => {
-    if (!value) return [];
-    const lines = value.split("\n");
+    if (!bodyValue) return [];
+    const lines = bodyValue.split("\n");
     const rootNodes: MarkdownNode[] = [];
     const stack: { level: number; node: MarkdownNode }[] = [];
     let currentLevel = 1;
@@ -56,7 +66,7 @@ export function useMarkdownText(
     });
 
     return rootNodes;
-  }, [value]);
+  }, [bodyValue]);
 
   const [isEditing, setIsEditing] = useState(false);
   const [draftText, setDraftText] = useState(value);
@@ -91,6 +101,7 @@ export function useMarkdownText(
   };
 
   return {
+    title,
     treeData,
     isEditing,
     draftText,

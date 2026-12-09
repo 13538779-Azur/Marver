@@ -5,6 +5,7 @@ import type { MarkdownNode } from "@/hooks/useMarkdownText";
 import "../../../main/config/markdown.css"
 
 interface MarkdownTextProps {
+  title?: string;
   treeData: MarkdownNode[];
   isEditing: boolean;
   draftText: string;
@@ -24,6 +25,7 @@ interface MarkdownTextProps {
 
 export function MarkdownText({
   size = "compact",
+  title,
   treeData,
   isEditing,
   draftText,
@@ -135,6 +137,11 @@ export function MarkdownText({
 
   return (
     <div className="relative">
+      {!isEditing && title !== undefined && (
+        <div className="cur-text mb-text" onClick={onEnterEditMode}>
+          <span className="sans-main truncate block">{title || "—"}</span>
+        </div>
+      )}
       {isEditing ? (
         renderEditArea()
       ) : (

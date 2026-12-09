@@ -20,8 +20,8 @@ const STATUS_TONE: Record<string, string> = { meet: "text-success", miss: "text-
 
 export function TradeLog() {
   const { date, setDate, text, setText, statuses, cycleStatus, days, loading, saving, save, reset } = useTradeLog();
-  const md = useMarkdownText(text, setText);
-  const planTitle = text.split("\n").map((l) => l.trim()).find(Boolean) ?? "—";
+  const md = useMarkdownText(text, setText, undefined, { titleLine: true });
+  const planTitle = md.title || "—";
 
   return (
     <Page
@@ -51,6 +51,7 @@ export function TradeLog() {
           ) : (
             <MarkdownText
               size="prose"
+              title={md.title}
               treeData={md.treeData}
               isEditing={md.isEditing}
               draftText={md.draftText}
