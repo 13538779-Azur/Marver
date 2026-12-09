@@ -56,7 +56,7 @@ export function MarkdownText({
 
     // 文字区域（高亮只包裹这里）
     const textContent = (
-      <div className={`flex items-center px-text pr-2xl cur-text w-full h-full ${size === "prose" ? "min-h-md" : "md-row"}`} onClick={onEnterEditMode}>
+      <div className="flex items-center px-text pr-2xl cur-text w-full h-full md-row" onClick={onEnterEditMode}>
         {node.level === 0 ? (
            <span className={`${size === "prose" ? "sans-main" : "subtitle"} truncate`}>{node.text}</span>
         ) : (
@@ -69,7 +69,7 @@ export function MarkdownText({
     );
 
     const nodeRow = (
-      <div className="relative flex items-stretch w-full transition-colors md-row border-b border-border/50">
+      <div className="relative flex items-stretch w-full transition-colors md-row">
         
         {/* 1. 左侧缩进区：纯粹用来画线，永远透明 */}
         <div className="relative shrink-0" style={{ width: `${paddingLeft}px` }}>
@@ -84,7 +84,7 @@ export function MarkdownText({
         </div>
 
         {/* 3. 高亮区：铺满右侧剩余全部空间 */}
-        <div className="flex-1 min-w-0 relative flex items-stretch hover transition-colors">
+        <div className="flex-1 min-w-0 relative flex items-stretch hover transition-colors border-b border-border/50">
           
           {/* SetAs 负责选中态背景，完全撑满 */}
           <div className="flex-1 min-w-0">
@@ -135,7 +135,7 @@ export function MarkdownText({
           onBlur={onBlur}
           rows={15}
           spellCheck={false}
-          className={`md-area w-full p-block minh-md-body border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
+          className={`md-area w-full px-text py-0 minh-md-body border border-border rounded-md ${size === "prose" ? "md-area-prose sans-body" : "mono-main"}`}
         />
       </div>
     );
