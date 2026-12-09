@@ -5,7 +5,7 @@ import { GitCommit } from "lucide-react";
 import { PAGES } from "@/registry/pageRegistry";
 import { TabBar, Button, RefreshButton, ReadOnlyModule, LightSlot, StateLight  } from "@/widgets";
 import { MarkdownText } from "./MarkdownText";
-import { useGitHistory } from "./useGitHistory";
+import { useGitHistory } from "@/hooks/useGitHistory";
 
 // 拆分路径：fileName 为文件名，dirPath 为弱化的目录
 const formatPath = (path: string) => {

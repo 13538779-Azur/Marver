@@ -8,9 +8,9 @@ import { FileDiff, GitBranch, List } from "lucide-react";
 import { ArchitectTree } from "@/pages/architect_tree/ArchitectTree";
 import { useArchitectTree } from "@/pages/architect_tree/useArchitectTree";
 import { useFrontendProblem } from "@/pages/architect_tree/useFrontendProblem";
-import { useGitLogs } from "@/pages/asset_rebuild/useGitLogs";
-import { useGitHistory } from "@/pages/asset_rebuild/useGitHistory";
-import { useTaskBoard } from "@/pages/asset_rebuild/useTaskBoard";
+import { useGitLogs } from "@/hooks/useGitLogs";
+import { useGitHistory } from "@/hooks/useGitHistory";
+import { useTaskBoard } from "@/hooks/useTaskBoard";
 import { useCurrentTask } from "@/hooks/useCurrentTask";
 
 export function AssetsTree() {

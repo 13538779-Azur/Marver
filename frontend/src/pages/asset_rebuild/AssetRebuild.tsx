@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/widgets";
 
 import { RebuildTask } from "./RebuildTask";
-import { useTaskBoard } from "./useTaskBoard";
+import { useTaskBoard } from "@/hooks/useTaskBoard";
 import { useCurrentTask } from "@/hooks/useCurrentTask";
-import { useGitLogs } from "./useGitLogs";
+import { useGitLogs } from "@/hooks/useGitLogs";
 
 export function AssetRebuild() {
   const [isBoardEditing, setIsBoardEditing] = useState(false);
