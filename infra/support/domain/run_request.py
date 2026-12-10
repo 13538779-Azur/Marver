@@ -269,3 +269,34 @@ def load_run_latest(run_id: str | None = None) -> dict | None:
 
 
 # ═══ 键值配置（label_params 这类非图纸配置，未改动） ═══
+
+
+def _progress_file(run_id: str) -> str:
+    d = os.path.join(REBUILD_DIR, "run_progress")
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, "%s.jsonl" % _safe_name(run_id))
+
+
+def append_progress(run_id: str, line: dict, reset: bool = False) -> None:
+    """一行一步的进度；reset=True 覆盖写（run 开始时调一次）。"""
+    path = _progress_file(run_id)
+    with open(path, "w" if reset else "a", encoding="utf-8") as f:
+        f.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
+def load_progress(run_id: str) -> list:
+    """读进度行；文件不存在或坏行跳过，返回列表。"""
+    path = _progress_file(run_id)
+    if not os.path.exists(path):
+        return []
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for ln in f:
+            ln = ln.strip()
+            if not ln:
+                continue
+            try:
+                out.append(json.loads(ln))
+            except Exception:
+                continue
+    return out

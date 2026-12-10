@@ -109,6 +109,14 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
         raise ValueError("❌ plan 为空：order 没有节点")
     # 计划级校验只有一个实现处：processing.plan_check.check_order（在 run_dag 里已判）
 
+    from infra.support.domain import run_request as _rr
+
+    def _note(idx: int, func: str, st: str, ms, err: str = "") -> None:
+        _rr.append_progress(run_id, {"i": idx + 1, "n": len(order), "func": func,
+                                     "status": st, "ms": ms, "error": err})
+
+    _rr.append_progress(run_id, {"i": 0, "n": len(order), "func": "", "status": "start", "ms": 0},
+                        reset=True)
     started_at = _clock()
     context = dict(initial_context or {})
     context.update(_fetch_reads(order, registry, context))
@@ -135,6 +143,7 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
             trace.append({"func": f, "output": {}, "emit": [],
                           "status": "fail", "ms": ms,
                           "error": err_text(e)})
+            _note(len(trace) - 1, f, "fail", ms, err_text(e))
             failed_at = f
             status = "fail"
             break
@@ -142,6 +151,7 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
         context.update(out)
         trace.append({"func": f, "output": out, "emit": sorted(out.keys()),
                       "status": "ok", "ms": ms})
+        _note(len(trace) - 1, f, "ok", ms)
 
     steps = [{k: t[k] for k in ("func", "status", "ms", "emit") if k in t} for t in trace]
 
