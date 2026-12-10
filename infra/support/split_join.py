@@ -111,26 +111,9 @@ def _collect(problems: list, frontend: list, file_problems: list) -> dict:
     return per
 
 
-TREE_HIDE = {
-    "frontend/index.html",
-    "frontend/tsconfig.tsbuildinfo",
-}
-
-
-def _hide(node: dict) -> None:
-    """纯展示口径：按相对路径剔除不进架构树的节点，不动 scan_local 的 IGNORE"""
-    kids = node.get("children")
-    if not kids:
-        return
-    node["children"] = [k for k in kids if k.get("path") not in TREE_HIDE]
-    for k in node["children"]:
-        _hide(k)
-
-
 def assemble(overview: dict, result: dict) -> dict:
     """骨架 + 函数节点 + problems → 快照；唯一落盘点（architect.json + log 第二拍）。"""
     tree = overview.get("tree") or {}
-    _hide(tree)
     nodes = result.get("nodes") or []
     problems = result.get("problems") or []
     frontend = result.get("frontend") or []
