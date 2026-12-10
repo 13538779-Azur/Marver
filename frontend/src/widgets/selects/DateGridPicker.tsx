@@ -5,8 +5,10 @@ import { Panel } from "../overlays/Panel";
 import { Button } from "../buttons/Button";
 import { IconButton } from "../buttons/IconButton";
 
-export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, compact }: {
+export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, compact, align = "start" }: {
   value: string,
+  /** 弹层对齐：start 贴左缘（默认）/ end 贴右缘 */
+  align?: "start" | "end",
   onChange: (v: string) => void,
   disabled?: boolean,
   readOnly?: boolean,
@@ -60,7 +62,7 @@ export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, c
         </Button>
       )}
       {isOpen && (
-        <Panel placement="anchor" size="sm">
+        <Panel placement={align === "end" ? "anchor-end" : "anchor"} size="sm">
           <div className="flex items-center justify-between mb-block">
             <IconButton title="上一月"
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}>

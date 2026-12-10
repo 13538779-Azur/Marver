@@ -64,6 +64,14 @@
   z-index: var(--panel-z);
 }
 
+/* 2.2b anchor-end —— 锚点相对定位、贴触发元素右缘（右侧控件用，避免右缘溢出） */
+.panel-placement--anchor-end {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--gap-micro));
+  z-index: var(--panel-z);
+}
+
 /* 2.3 center —— 全屏居中（如确认弹窗、校验结果） */
 .panel-placement--center {
   position: fixed;

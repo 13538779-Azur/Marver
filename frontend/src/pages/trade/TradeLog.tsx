@@ -35,7 +35,7 @@ export function TradeLog() {
         ),
         end: (
           <div className="flex items-center gap-micro">
-            <DateGridPicker value={date} onChange={setDate} compact />
+            <DateGridPicker value={date} onChange={setDate} compact align="end" />
             <span className="mono-muted">最后交易计划 {planTitle}</span>
           </div>
         ),

@@ -6,7 +6,7 @@
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-export type PanelPlacement = "anchor" | "center" | "side" | "inline" | "floating";
+export type PanelPlacement = "anchor" | "anchor-end" | "center" | "side" | "inline" | "floating";
 
 export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   placement?: PanelPlacement;
