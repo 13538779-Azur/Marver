@@ -205,7 +205,7 @@ def run_dag(nodes, edges, work_plan="", universe="single", code="", run_id=""):
         if _bad:
             return {"status": "error", "msg": "；".join(_bad)}
 
-            run_id = run_id or gen_run_id()
+        run_id = run_id or gen_run_id()
         saved_plan = plan_request.save_plan(
             {"nodes": nodes, "edges": edges, "plan": plan},
             name=(work_plan or "").strip(), last_file=_wf.last_file(nodes), run_id=run_id,
