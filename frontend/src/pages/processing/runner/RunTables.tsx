@@ -1,23 +1,12 @@
 /**
- * RunTables.tsx —— 运行结果的宽表视图（每步一张表，纵向堆叠）
+ * RunTables.tsx —— 运行结果的编排：每步一块，纵向堆叠
  *
- * 列一律按契约分：主表只放 emit 主列，统计/辅助一律进辅助输出区。
- * 列宽统一栅格：代码列固定 120px，其后 5 槽等分（所有表同一口径）。
+ * 只做：空态三分支 + 把每步交给 StepBlock
+ * 不做：列定义、三表摆放、三表状态（分归 StepBlock / useTables）
  */
 import type { TraceStep } from "./useRun";
-import {
-  useRunSteps,
-  CODE_W,
-  SLOT_W,
-  PASS_COLS,
-  type RunRow,
-  type StepDefs,
-} from "./useRunSteps";
-
-import { type DataCol } from "@/containers/DataTable";
-import { DetailTable } from "./DetailTable";
-import { AuxTable } from "./AuxTable";
-import { MainTable } from "./MainTable";
+import { useRunSteps, type RunRow, type StepDefs } from "./useRunSteps";
+import { StepBlock } from "./StepBlock";
 import { useTables } from "./useTables";
 import type { ProgressLine } from "@/services/serviceRunner";
 
@@ -57,54 +46,9 @@ export function RunTables({ trace = [], code, runs, defs, multi = false,
 
   return (
     <div className="space-y-block">
-      {vms.map(vm => {
-        const { i, operator, ms, mainCols, auxRows, pads, okCount, failCount } = vm;
-
-        const cols: DataCol[] = [
-          { key: "code", label: "代码", width: `${CODE_W}px`, sticky: "left" },
-          ...mainCols.map(c => ({ key: c.key, label: c.label, subtitle: c.key, width: SLOT_W })),
-          ...Array.from({ length: pads }, (_, k) => ({ key: `pad${k}`, label: "", width: SLOT_W })),
-          ...PASS_COLS.map(k => ({ key: k, label: k, width: SLOT_W })),
-        ];
-
-        return (
-          <div
-            key={i}
-            className="space-y-text pb-lg border-b border-border/50 last:border-b-0 last:pb-0 overflow-x-auto"
-            style={{ ["--cols" as any]: cols.map(c => c.width ?? "minmax(0,1fr)").join(" ") }}
-          >
-            <div className="flex items-center gap-text">
-              <span className="subtitle">{operator}</span>
-              <span className="sans-note text-success">成功 {okCount}</span>
-              {failCount > 0 && <span className="sans-note text-danger">失败 {failCount}</span>}
-              <span className="mono-faint">{ms}ms</span>
-            </div>
-
-            <MainTable
-              i={i}
-              rows={rows}
-              cols={cols}
-              mainCols={mainCols}
-              pads={pads}
-              activeId={t.activeId}
-              onActivate={t.activate}
-            />
-
-            {(!multi || t.activeRow) && (
-              <DetailTable
-                cols={cols}
-                steps={t.steps}
-                marks={t.marks}
-                dates={t.dates}
-                byDate={t.byDate}
-                passCols={t.passCols}
-              />
-            )}
-
-            {multi && <AuxTable auxRows={auxRows} multi={multi} />}
-          </div>
-        );
-      })}
+      {vms.map(vm => (
+        <StepBlock key={vm.i} vm={vm} rows={rows} multi={multi} t={t} />
+      ))}
     </div>
   );
 }
