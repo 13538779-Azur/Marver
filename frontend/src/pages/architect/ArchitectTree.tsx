@@ -91,7 +91,7 @@ function TreeNode({ node, level = 0 }: {
               )}
             </div>
           ) : node.type === "file" ? (
-            <div className="flex items-start gap-text overflow-hidden py-micro pl-md pr-2xl min-h-sm">
+            <div className="flex items-start gap-text py-micro pl-md pr-2xl min-h-sm">
               {isFunctionNode(node) ? (
                 <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               ) : (
