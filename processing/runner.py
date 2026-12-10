@@ -30,7 +30,6 @@ def _clock() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
-_WHERE_COL = {"code": "pcode"}   # 声明里的 where → 表上真实列名（唯一一处翻译）
 
 
 def _contract_of(rec) -> dict:
@@ -78,9 +77,9 @@ def _fetch_reads(order, registry, context) -> dict:
     got = {}
     for r in needs:
         table, cols, where = r["table"], r["cols"], r["where"]
-        col = _WHERE_COL.get(where)
+        col = where
         if not col:
-            raise ValueError(f"❌ reads 暂时只支持 where=code，收到：{table}.{where}")
+            raise ValueError(f"❌ reads 缺少 where 列名：{table}")
         if code is None:
             raise ValueError(f"❌ 缺少 code，无法读表 {table}")
         sql = "SELECT %s FROM `%s` WHERE `%s` = %%s LIMIT 1" % (
