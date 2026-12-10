@@ -77,14 +77,13 @@ function TreeNode({ node, level = 0 }: {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
 
-  const showInfo = isFile && (hover || pinned);
 
   // 统一的高亮区包装（排除左侧缩进）
   const rightContent = (
     <div className="group flex-1 min-w-0 relative flex items-stretch hover:bg-card transition-colors">
       <div className="flex-1 min-w-0">
           {isFunctionNode(node) ? (
-            <div className="flex items-center gap-text overflow-hidden py-micro pl-md pr-2xl min-h-sm">
+            <div className="flex items-center gap-text py-micro pl-md pr-2xl min-h-sm">
               <SquareFunction className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-sm font-mono text-primary truncate">{node.name}</span>
               {(node as any).slot && (
@@ -98,7 +97,14 @@ function TreeNode({ node, level = 0 }: {
               ) : (
                 <File className="w-3.5 h-3.5 text-fg-2 shrink-0" />
               )}
-              <span className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
+              <span className="relative min-w-0">
+                <span data-name className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
+                {hover && !pinned && (
+                  <span className="absolute left-full top-0 ml-text">
+                    <FileInfo node={node} />
+                  </span>
+                )}
+              </span>
               {fnChildren.length > 0 && (
                 <span className="text-sm text-primary ml-micro whitespace-nowrap">{fnChildren.length}</span>
               )}
@@ -107,7 +113,7 @@ function TreeNode({ node, level = 0 }: {
                   <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${backendProblems.length}`} />
                 </span>
               )}
-              {showInfo && <FileInfo node={node} />}
+              {pinned && <FileInfo node={node} />}
                           </div>
           ) : (
             <div className="flex items-center gap-text overflow-hidden py-micro pl-micro pr-2xl min-h-sm">
