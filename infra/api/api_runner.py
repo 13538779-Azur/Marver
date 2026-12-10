@@ -67,3 +67,9 @@ async def load_run_progress(run_id: str = ""):
     if not run_id:
         return {"status": "error", "msg": "缺少 run_id"}
     return {"status": "success", "lines": run_request.load_progress(run_id)}
+
+
+@router.get("/api/workflow/run/progress/latest")
+async def load_latest_progress():
+    """最近一次 run 的进度行；前端在 await 运行期间轮询它。"""
+    return {"status": "success", **run_request.latest_progress()}

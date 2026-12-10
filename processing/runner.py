@@ -118,12 +118,14 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
     _rr.append_progress(run_id, {"i": 0, "n": len(order), "func": "", "status": "start", "ms": 0},
                         reset=True)
     started_at = _clock()
+    _rr.append_progress(run_id, {"stage": "fetch", "text": "查询数据库…"})
     context = dict(initial_context or {})
     context.update(_fetch_reads(order, registry, context))
     trace = []
     failed_at = None
     status = "ok"
 
+    _rr.append_progress(run_id, {"stage": "run", "text": "计算中…"})
     for f in order:
         base = params_of(f) if params_of else {}
         merged = {**base, **(node_params.get(f) or {})}

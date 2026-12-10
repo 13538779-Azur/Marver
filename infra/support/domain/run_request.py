@@ -300,3 +300,15 @@ def load_progress(run_id: str) -> list:
             except Exception:
                 continue
     return out
+
+
+def latest_progress() -> dict:
+    """最近写入的进度文件（按 mtime），返回 {run_id, lines}。"""
+    d = os.path.join(REBUILD_DIR, "run_progress")
+    if not os.path.isdir(d):
+        return {"run_id": "", "lines": []}
+    files = [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".jsonl")]
+    if not files:
+        return {"run_id": "", "lines": []}
+    rid = os.path.basename(max(files, key=os.path.getmtime))[:-6]
+    return {"run_id": rid, "lines": load_progress(rid)}
