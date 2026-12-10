@@ -7,7 +7,7 @@ import { OutputPanel } from "@/containers/OutputPanel";
 import { StockInput, type StockMode } from "./StockInput";
 
 import { useRun } from "./useRun";
-import { usePlanList } from "@/hooks/usePlanList";
+import { usePlanList } from "./usePlanList";
 import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 import { listNodes } from "@/services/serviceAssets";
 import type { ColDef, StepDefs } from "./RunTables";

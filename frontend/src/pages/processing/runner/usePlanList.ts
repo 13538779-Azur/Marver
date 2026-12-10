@@ -1,5 +1,5 @@
 /**
- * usePlanList —— 工单清单（跨页复用，放在 hooks/）
+ * usePlanList —— 工单清单（仅 runner 用，随页放置）
  * 只是「有哪些图纸可跑」，不含选中态与保存逻辑。
  */
 import { useCallback, useEffect, useState } from "react";
