@@ -172,3 +172,122 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
 
     return {"status": status, "run_id": run_id, "context": context,
             "trace": trace, "snapshot": snapshot, "failed_at": failed_at}
+
+
+def run_dag(nodes, edges, work_plan="", universe="single", code="", run_id=""):
+    """图纸 → 计划 → 逐票执行 → 落盘，返回结果 dict（序列化交给调用方）。"""
+    from infra.support.run_id import gen_run_id
+    from infra.support.run_track import get_logger
+    from infra.support.domain import plan_request
+    from infra.support.domain import pool_request
+    from infra.support.domain import run_request
+    from infra.support.domain import table_request
+    from processing import stock_input
+    from processing.runner import run
+
+    from processing import workflow as _wf
+
+    log = get_logger("processing.workflow")
+    try:
+        if not nodes and work_plan:
+            stored = plan_request.load_plan(work_plan) or {}
+            payload = stored.get("payload") or stored
+            nodes = payload.get("nodes") or []
+            edges = payload.get("edges") or []
+            plan = payload.get("plan") or _wf.build_plan(nodes, edges)
+        else:
+            plan = _wf.build_plan(nodes, edges)
+
+        from processing.plan_check import check_order
+        _bad = check_order(plan, _wf.META)
+        if _bad:
+            return {"status": "error", "msg": "；".join(_bad)}
+
+            run_id = run_id or gen_run_id()
+        saved_plan = plan_request.save_plan(
+            {"nodes": nodes, "edges": edges, "plan": plan},
+            name=(work_plan or "").strip(), last_file=_wf.last_file(nodes), run_id=run_id,
+        )
+        plan_name = saved_plan["plan_name"]
+
+        if universe == "full_market":
+            codes = (stock_input.resolve_stock_input("full_market") or {}).get("codes") or []
+        elif universe == "group":
+            codes = (pool_request.load_pool("group") or {}).get("codes") or []
+        else:
+            codes = [code] if code else []
+        if not codes:
+            return {"status": "error", "msg": f"没有可运行的标的（universe={universe}）"}
+
+        results = []
+        for c in codes:
+            try:
+                initial_context = {
+                    "code": c,
+                    "df": table_request.fetch_df(c),
+                    "summary": table_request.fetch_summary(c),
+                }
+                r = run(plan, _wf.REGISTRY, initial_context,
+                        params_of=table_request.params_of_func,
+                        run_id=run_id, plan_name=plan_name, meta=_wf.META)
+                for t in r["trace"]:
+                    fn = t.get("func") or ""
+                    t["operator"] = str(((_wf.META.get(fn) or {}).get("file") or fn)).replace(".py", "")
+                results.append({
+                    "code": c, "status": r["status"], "trace": r["trace"],
+                    "failed_node": r.get("failed_at"), "context": r["context"],
+                    "snapshot": r.get("snapshot") or {}, "error": None,
+                })
+            except Exception as e:
+                err = err_text(e)
+                results.append({
+                    "code": c, "status": "error", "failed_node": "fetch",
+                    "trace": [{"func": "", "operator": "fetch", "status": "failed",
+                               "ms": 0, "emit": [], "error": err}],
+                    "context": {}, "snapshot": {}, "error": err,
+                })
+                log.warning("%s 失败：%s", c, err)
+
+        snap = dict(results[0].get("snapshot") or {})
+        snap["universe"] = universe
+        snap["codes"] = codes
+        steps = snap.get("steps") or []
+        own = {s["func"]: table_request.params_of_func(s["func"]) for s in steps}
+        # 声明了 params_from 的算子：直接沿用来源算子的参数，不读自己那份
+        for s in steps:
+            c = (_wf.META.get(s["func"]) or {}).get("contract") or {}
+            src = c.get("params_from") or ""
+            if src and src in own:
+                own[s["func"]] = dict(own[src])
+        snap["params"] = own
+        saved = run_request.save_run_batch(run_id, snap, results)
+
+        ok_results = [x for x in results if x.get("status") == "ok"] or results
+        final_context = ok_results[0]["context"]
+        if "df" in final_context:
+            final_context["df"] = f"DataFrame(长度: {len(final_context['df'])})"
+
+        failed = saved.get("failed_codes") or []
+        return {
+            "status": "ok" if not failed else "error",
+            "msg": (f"{len(codes) - len(failed)}/{len(codes)} 只成功" if failed
+                    else f"{len(codes)} 只全部成功"),
+            "run_id": run_id,
+            "run_stamp": saved.get("run_stamp"),
+            "work_plan": plan_name,
+            "work_plan_stamp": saved_plan.get("work_plan_stamp"),
+            "plan_name": plan_name,
+            "run_dir": saved["run_dir"],
+            "files": [f.split("/")[-1] for f in saved["files"]],
+            "failed_at": saved.get("failed_node"),
+            "trace": ok_results[0]["trace"],
+        "traces": [{"code": x.get("code"), "status": x.get("status"),
+                    "trace": x.get("trace") or [], "error": x.get("error")}
+                   for x in results],
+            "codes": codes,
+            "failed_codes": failed,
+            "context": final_context,
+        }
+    except Exception as e:
+        log.error("run failed", exc_info=True)
+        return {"status": "error", "msg": err_text(e)}

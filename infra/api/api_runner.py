@@ -13,7 +13,7 @@ from fastapi import APIRouter
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict
 
-from processing import workflow
+from processing.runner import run_dag
 from infra.support.domain import run_request
 
 
@@ -36,16 +36,18 @@ class DagRequest(BaseModel):
     code: str = "000002"
     work_plan: str = ""
     universe: str = "single"
+    run_id: str = ""
 
 
 @router.post("/api/workflow/run")
 async def execute_dag_api(req: DagRequest):
-    out = workflow.run_dag(
+    out = run_dag(
         [n.model_dump() for n in req.nodes],
         [e.model_dump() for e in req.edges],
         work_plan=(req.work_plan or "").strip(),
         universe=req.universe or "single",
         code=req.code or "",
+        run_id=(req.run_id or "").strip(),
     )
     return jsonable_encoder(out)
 
