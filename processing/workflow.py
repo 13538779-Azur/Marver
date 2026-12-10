@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """workflow.py —— 编排：图纸 → 执行计划 / 静态校验
 
-role: 编排：图纸 → 执行计划（build_plan）、静态校验转发（check_plan）、装载 registry、跑 DAG
+role: 编排：图纸 → 执行计划（build_plan）、静态校验转发（check_plan）、装载 registry
 not_do: 不实现算子、不判单文件契约（registry）、不做 HTTP、不写盘（store 域）
-surface: build_plan(nodes, edges)；check_plan；load_registry()；last_file(nodes)；run_dag(nodes, edges, work_plan, universe, code)；INIT_FIELDS
+surface: build_plan(nodes, edges)；check_plan；load_registry()；last_file(nodes)；INIT_FIELDS
 debt: check_plan 只是把 plan_check.check_plan 转一层；last_file 由 api 层试提，位置未定
 
 plan：

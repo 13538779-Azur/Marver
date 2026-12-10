@@ -2,8 +2,8 @@
 """runner.py —— 运行：把执行计划跑一遍
 
 role: 执行器：把 plan 按 order 跑一遍，逐步计时并记 ok / fail
-not_do: 不建计划（build_plan）、不校验计划（plan_check）、不落盘（save_run 由调用方）
-surface: run(plan, registry, initial_context)
+not_do: 不实现建计划（build_plan 归 workflow，本文件只调用）、不校验计划（plan_check）、不落盘（save_run 由调用方）
+surface: run(plan, registry, initial_context)；run_dag(nodes, edges, work_plan, universe, code, run_id)
 debt: 注释里的 save_run 已迁到 run_request.save_run；_fetch_reads 会按需取数，贴着"二传"的边界；①串行逐票（for c in codes + 逐票 SELECT），未做读表批量化与计算向量化，需改算子契约把 context 从单票 df 变面板；②不响应中止：run_dag 每票、run 每步均无 is_stop_requested 检查点，前端中止只是断连、后端照跑到底（随①一起接）
 
 规则：
