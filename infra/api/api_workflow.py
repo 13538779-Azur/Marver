@@ -10,13 +10,11 @@ debt: 落盘经 plan_request / run_request，本层只做协议出口
 from typing import Any, Dict, List
 
 from fastapi import APIRouter
-from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict
 
 from infra.support.domain import table_request
 from processing import workflow
 from infra.support.domain import plan_request
-from infra.support.domain import run_request
 from processing.workflow import REGISTRY, META, last_file
 
 
@@ -34,31 +32,11 @@ class EdgeModel(BaseModel):
     source: str
     target: str
 
-class DagRequest(BaseModel):
-    nodes: List[NodeModel]
-    edges: List[EdgeModel]
-    code: str = "000002"
-    work_plan: str = ""
-    universe: str = "single"
-
 class PlanSaveRequest(BaseModel):
     nodes: List[NodeModel]
     edges: List[EdgeModel]
     name: str = ""
     description: str = ""
-
-
-# ═══ 1. 执行 ═══
-@router.post("/api/workflow/run")
-async def execute_dag_api(req: DagRequest):
-    out = workflow.run_dag(
-        [n.model_dump() for n in req.nodes],
-        [e.model_dump() for e in req.edges],
-        work_plan=(req.work_plan or "").strip(),
-        universe=req.universe or "single",
-        code=req.code or "",
-    )
-    return jsonable_encoder(out)
 
 
 # ═══ 2. 静态校验（不跑数据） ═══
@@ -124,15 +102,6 @@ async def load_latest_plan():
             "work_plan_stamp": body.get("work_plan_stamp"),
             "plan_name": body.get("plan_name"),
             "saved_at": body.get("saved_at"), "payload": body.get("payload")}
-
-
-@router.get("/api/workflow/run/latest")
-async def load_latest_run(run_id: str = ""):
-    """最近一次运行结果（默认全库最新一批），前端首屏恢复用。"""
-    body = run_request.load_run_latest(run_id or None)
-    if not body:
-        return {"status": "error", "msg": "还没有运行记录"}
-    return {"status": "success", **body}
 
 
 @router.get("/api/workflow/plan/{name}")

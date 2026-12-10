@@ -48,18 +48,6 @@ export async function latestPlan(): Promise<{ work_plan: string; work_plan_stamp
   };
 }
 
-/** 上次运行结果（默认全库最新一批），首屏恢复用；无记录返回 null */
-export async function latestRun(runId?: string): Promise<any | null> {
-  try {
-    const q = runId ? `?run_id=${encodeURIComponent(runId)}` : "";
-    const d = await request<any>(`/api/workflow/run/latest${q}`);
-    if (!d?.traces?.length) return null;
-    return d;
-  } catch {
-    return null;
-  }
-}
-
 export async function loadPlan(name: string): Promise<{ work_plan: string; work_plan_stamp: string; payload: PlanPayload }> {
   const d = await request<any>(`/api/workflow/plan/${encodeURIComponent(name)}`);
   const raw = d.data || d || {};
@@ -88,27 +76,5 @@ export async function checkPlan(nodes: any[], edges: any[]): Promise<CheckReport
   return request<CheckReportData>("/api/workflow/check", {
     method: "POST",
     body: { nodes, edges },
-  });
-}
-
-/** 运行：只认图纸名，nodes/edges 留空由后端读盘；失败也返回 trace，交给页面显示 */
-export async function runPlan(input: {
-  work_plan: string;
-  universe?: string;
-  codes?: string[];
-  signal?: AbortSignal;
-}): Promise<any> {
-  return request<any>("/api/workflow/run", {
-    method: "POST",
-    raw: true,
-    signal: input.signal,
-    body: {
-      work_plan: input.work_plan,
-      universe: input.universe ?? "singel",
-      codes: input.codes ?? [],
-      code: (input.codes ?? [])[0] ?? "",
-      nodes: [],
-      edges: [],
-    },
   });
 }

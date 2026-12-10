@@ -4,7 +4,7 @@
  * 支持中止（AbortController），因此可以安全地驱动 RunButton 的 running 态。
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { runPlan, latestRun } from "@/services/serviceWorkFlow";
+import { runPlan, latestRun } from "@/services/serviceRunner";
 
 export type TraceStep = {
   operator: string;
