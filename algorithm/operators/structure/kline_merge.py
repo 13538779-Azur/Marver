@@ -17,6 +17,7 @@ CONTRACT = {
     "display_name": "K线包含处理",
     "slot": "kline_merge",
     "run_mode": "prev_test",
+    "flow_verify": "main_pipeline",
     "reads": [
         {"table": "User_daily", "cols": ["date", "high", "low"], "where": "code"},
     ],
