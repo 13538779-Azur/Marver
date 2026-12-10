@@ -1,51 +1,23 @@
 /**
  * DetailTable.tsx —— 明细表：一股多行，按标记日期展开日线窗口。
  *
- * 只做：标头、高度、自己的横向。
- * 不做：滚动联动、窗口计算（暂留内部，下一步迁 useDailyWindow）。
+ * 只做：把 useTables 给的窗口拼成 DataRow 并渲染。
+ * 不做：选票、展开态、取数、截窗（全归 useTables）。
  */
-import { useEffect, useState } from "react";
-import { rows } from "../../../services/serviceRead";
 import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
-import { cellValue, marksOf } from "./useRunSteps";
+import { cellValue, type Mark } from "./useRunSteps";
 import type { TraceStep } from "./useRun";
 
-export function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; trace?: TraceStep[] }) {
-  const steps = (trace || []).filter(t => t.status !== "fail");
-  const marks = steps.map(t => marksOf((t.output || {}) as Record<string, any>));
-  const seen = new Set<string>();
-  marks.forEach(ms => ms.forEach(m => seen.add(m.date)));
-  const labs = Array.from(seen).sort();
+type Props = {
+  cols: DataCol[];
+  steps: TraceStep[];
+  marks: Mark[][];
+  dates: string[];
+  byDate: Map<string, any>;
+  passCols: string[];
+};
 
-  const [daily, setDaily] = useState<any[]>([]);
-  useEffect(() => {
-    if (!code) { setDaily([]); return; }
-    let alive = true;
-    rows(code)
-      .then(d => { if (alive) setDaily((d && d.data) || []); })
-      .catch(() => { if (alive) setDaily([]); });
-    return () => { alive = false; };
-  }, [code]);
-
-  const all = daily.map(r => String(r.date));
-  let lo = 0;
-  let hi = all.length - 1;
-  if (all.length && labs.length) {
-    const fi = all.indexOf(labs[0]);
-    const li = all.lastIndexOf(labs[labs.length - 1]);
-    lo = Math.max(0, (fi >= 0 ? fi : 0) - 5);
-    hi = Math.min(all.length - 1, (li >= 0 ? li : all.length - 1) + 5);
-  }
-  const win = lo <= hi ? all.slice(lo, hi + 1) : [];
-  const merged = win.slice();
-  labs.forEach(d => { if (merged.indexOf(d) < 0) merged.push(d); });
-  const dates = merged.sort();
-  if (!dates.length) return <div className="sans-note">无可展开的中间结果</div>;
-
-  const passCols = daily.length
-    ? Object.keys(daily[0]).filter(k => k !== "code" && k !== "date" && k !== "day_id")
-    : [];
-  const byDate = new Map(daily.map(r => [String(r.date), r]));
+export function DetailTable({ cols, steps, marks, dates, byDate, passCols }: Props) {
   const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
 
   const dataRows: DataRow[] = dates.map(d => {
@@ -68,6 +40,6 @@ export function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: str
   });
 
   return (
-    <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap stickyHead inheritCols />
+    <DataTable cols={cols} rows={dataRows} empty="" fit="content" grid dense nowrap stickyHead inheritCols />
   );
 }

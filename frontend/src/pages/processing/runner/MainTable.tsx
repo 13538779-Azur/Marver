@@ -2,7 +2,7 @@
  * MainTable.tsx —— 主表：一股一行，只放 emit 主列。
  *
  * 只做：本步的数据行 + 自己的 11 行纵向窗口 + 行点击。
- * 不做：标题条、明细、辅助、编排。
+ * 不做：标题条、明细、辅助、编排、展开态。
  */
 import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
 import { cellValue, PASS_COLS, type ColDef, type RunRow } from "./useRunSteps";
@@ -14,15 +14,13 @@ type Props = {
   mainCols: ColDef[];
   pads: number;
   activeId: string | null;
-  onActivate: (id: string | null, row: RunRow | null) => void;
+  onActivate: (id: string) => void;
 };
 
 export function MainTable({ i, rows, cols, mainCols, pads, activeId, onActivate }: Props) {
-  const rowMap = new Map<string, RunRow>();
   const dataRows: DataRow[] = rows.map((r, ri) => {
     const it = r.trace?.[i];
     const id = `${i}:${ri}`;
-    rowMap.set(id, r);
     const cells: Record<string, any> = { code: <span className="mono-main">{r.code || "—"}</span> };
     if (!it) {
       mainCols.forEach(c => { cells[c.key] = "—"; });
@@ -52,10 +50,8 @@ export function MainTable({ i, rows, cols, mainCols, pads, activeId, onActivate 
       stickyHead
       maxH="calc(var(--h-md) * 11 + var(--h-4xl))"
       activeId={activeId}
-      onRowClick={id => {
-        const hit = activeId === id;
-        onActivate(hit ? null : id, hit ? null : rowMap.get(id) ?? null);
-      }}
+      activeCls="bg-muted/20"
+      onRowClick={id => onActivate(id)}
     />
   );
 }

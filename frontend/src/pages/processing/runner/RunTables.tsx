@@ -4,7 +4,6 @@
  * 列一律按契约分：主表只放 emit 主列，统计/辅助一律进辅助输出区。
  * 列宽统一栅格：代码列固定 120px，其后 5 槽等分（所有表同一口径）。
  */
-import { useState } from "react";
 import type { TraceStep } from "./useRun";
 import {
   useRunSteps,
@@ -19,6 +18,7 @@ import { type DataCol } from "@/containers/DataTable";
 import { DetailTable } from "./DetailTable";
 import { AuxTable } from "./AuxTable";
 import { MainTable } from "./MainTable";
+import { useTables } from "./useTables";
 import type { ProgressLine } from "@/services/serviceRunner";
 
 export type { RunRow, ColDef, StepDefs } from "./useRunSteps";
@@ -37,9 +37,8 @@ type Props = {
 export function RunTables({ trace = [], code, runs, defs, multi = false,
                           running = false, msg = "", progress = [] }: Props) {
   const rows: RunRow[] = runs && runs.length ? runs : [{ code, status: "ok", trace }];
-  const [open, setOpen] = useState<string | null>(null);
-  const [openRow, setOpenRow] = useState<RunRow | null>(null);
   const vms = useRunSteps(rows, defs);
+  const t = useTables({ rows, code, multi });
 
   if (vms.length === 0) {
     if (running) {
@@ -87,14 +86,22 @@ export function RunTables({ trace = [], code, runs, defs, multi = false,
               cols={cols}
               mainCols={mainCols}
               pads={pads}
-              activeId={open}
-              onActivate={(id, row) => { setOpen(id); setOpenRow(row); }}
+              activeId={t.activeId}
+              onActivate={t.activate}
             />
-            {openRow && (
-              <DetailTable cols={cols} code={openRow.code} trace={openRow.trace} />
+
+            {(!multi || t.activeRow) && (
+              <DetailTable
+                cols={cols}
+                steps={t.steps}
+                marks={t.marks}
+                dates={t.dates}
+                byDate={t.byDate}
+                passCols={t.passCols}
+              />
             )}
 
-            <AuxTable auxRows={auxRows} multi={multi} />
+            {multi && <AuxTable auxRows={auxRows} multi={multi} />}
           </div>
         );
       })}

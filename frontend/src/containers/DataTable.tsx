@@ -50,6 +50,7 @@ export function DataTable({
   inheritCols = false,
   maxH,
   activeId = null,
+  activeCls,
   onRowClick,
   renderExpanded,
 }: {
@@ -68,6 +69,7 @@ export function DataTable({
   inheritCols?: boolean;
   maxH?: string;
   activeId?: string | null;
+  activeCls?: string;
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
 }) {
@@ -116,6 +118,7 @@ export function DataTable({
           "grid hover:bg-muted/10",
           onRowClick ? "cur-pointer" : "",
           i === rows.length - 1 || activeId === r.id ? "[&>div]:border-b-0" : "",
+          activeId === r.id && activeCls ? activeCls : "",
         ].join(" ").trim();
         return (
           <div key={r.id} data-active={activeId === r.id ? "true" : undefined}>
