@@ -8,7 +8,15 @@ import type { TraceStep } from "./useRun";
 
 export function useRunTrace(
   trace: TraceStep[],
-  opts: { code?: string; multi?: boolean; runs?: RunRow[]; defs?: StepDefs } = {},
+  opts: {
+    code?: string;
+    multi?: boolean;
+    runs?: RunRow[];
+    defs?: StepDefs;
+    running?: boolean;
+    msg?: string;
+    progress?: any[];
+  } = {},
 ): ReactNode {
   return (
     <RunTables
@@ -17,6 +25,9 @@ export function useRunTrace(
       runs={opts.runs}
       defs={opts.defs}
       multi={opts.multi}
+      running={opts.running}
+      msg={opts.msg}
+      progress={opts.progress}
     />
   );
 }

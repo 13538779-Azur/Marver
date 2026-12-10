@@ -37,3 +37,21 @@ export async function runPlan(input: {
     },
   });
 }
+
+/** 一步进度：stage 行带 text，节点行带 i/n/func/status/ms */
+export type ProgressLine = {
+  i?: number;
+  n?: number;
+  func?: string;
+  status?: string;
+  ms?: number;
+  error?: string;
+  stage?: string;
+  text?: string;
+};
+
+/** 最近一次 run 的进度行（按 mtime），运行中轮询用 */
+export async function latestProgress(): Promise<{ run_id: string; lines: ProgressLine[] }> {
+  const d = await request<any>("/api/workflow/run/progress/latest");
+  return { run_id: d.run_id ?? "", lines: d.lines ?? [] };
+}

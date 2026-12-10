@@ -40,7 +40,7 @@ class DagRequest(BaseModel):
 
 
 @router.post("/api/workflow/run")
-async def execute_dag_api(req: DagRequest):
+def execute_dag_api(req: DagRequest):
     out = run_dag(
         [n.model_dump() for n in req.nodes],
         [e.model_dump() for e in req.edges],

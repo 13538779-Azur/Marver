@@ -7,6 +7,7 @@ import { OutputPanel } from "@/containers/OutputPanel";
 import { StockInput, type StockMode } from "./StockInput";
 
 import { useRun } from "./useRun";
+import { useRunProgress } from "./useRunProgress";
 import { usePlanList } from "./usePlanList";
 import { useRunTrace } from "./useRunTrace"; // 👈 去掉 .tsx 后缀
 import { listNodes } from "@/services/serviceAssets";
@@ -19,6 +20,7 @@ export function Runner() {
 
   const { plans, loading, error } = usePlanList();
   const { running, trace, msg, meta, run, stop } = useRun();
+  const progress = useRunProgress(running);
   const { showToast } = useToast();
 
   const universe = mode;
@@ -49,6 +51,9 @@ export function Runner() {
     runs: (meta as any)?.traces,
     defs: stepDefs,
     multi: universe !== "single" || ((meta as any)?.traces?.length ?? 0) > 1,
+    running,
+    msg,
+    progress,
   });
 
   // 默认选中最近一次工单（按工单戳倒序，不依赖后端返回顺序）
