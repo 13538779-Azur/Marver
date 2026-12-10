@@ -1,11 +1,10 @@
 import { runSync, stopSync, syncStatus, latestDate } from "../../services/serviceSyncData";
-import { DateGridPicker } from "@/widgets/selects/DateGridPicker";
 import type { DoState } from "@/types/typesStateLight";
 import { Page } from "@/containers/Page";
 import { OutputPanel } from "../../containers/OutputPanel";
 import { useState, useEffect } from "react";
 import { RefreshCw, Layers } from "lucide-react";
-import { Button, Feedback } from "@/widgets";
+import { Button, DateGridPicker, Feedback } from "@/widgets";
 import { Play, Square } from "lucide-react";
 
 /** 连续同类进度行只保留最后一条：数字抹掉得“结构键”，键相同且含 ⏳ 即覆盖 */

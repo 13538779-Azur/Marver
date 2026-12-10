@@ -25,6 +25,7 @@ export * from "./selects/Radio";
 export * from "./selects/Switch";
 export * from "./selects/SetAs";
 export * from "./selects/TabBar";
+	export * from "./selects/DateGridPicker";
 export * from "./inputs/InlineEdit";
 
 // ==================== 5. 状态反馈类 (Status) ====================

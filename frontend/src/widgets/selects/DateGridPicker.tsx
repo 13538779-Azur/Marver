@@ -1,7 +1,9 @@
 /** widgets/selects/DateGridPicker —— 日期网格选择件（工作日格）。 */
 import { useState, useRef, useEffect } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
-import { Panel, Button, IconButton } from "@/widgets";
+import { Panel } from "../overlays/Panel";
+import { Button } from "../buttons/Button";
+import { IconButton } from "../buttons/IconButton";
 
 export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, compact }: {
   value: string,
@@ -64,7 +66,7 @@ export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, c
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}>
               <ChevronLeft className="w-icon h-icon shrink-0" />
             </IconButton>
-            <span className="mono-note">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, "0")}</span>
+            <span className="mono-faint">{viewDate.getFullYear()}-{String(viewDate.getMonth() + 1).padStart(2, "0")}</span>
             <IconButton title="下一月"
               onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))}>
               <ChevronRight className="w-icon h-icon shrink-0" />
@@ -78,7 +80,7 @@ export function DateGridPicker({ value, onChange, disabled, readOnly, okUntil, c
               return (
                 <Button key={dateStr} variant="ghost"
                   onClick={() => { if (readOnly) return; onChange(dateStr); setIsOpen(false); }}
-                  className={`btn-bare min-h-lg mono-note flex items-center justify-center gap-micro ${dateStr === value ? "cell-picked" : mark === "ok" ? "cell-ok" : mark === "gap" ? "cell-gap" : mark === "off" ? "cell-off" : ""}`}>
+                  className={`btn-bare min-h-lg mono-faint flex items-center justify-center gap-micro ${dateStr === value ? "cell-picked" : mark === "ok" ? "cell-ok" : mark === "gap" ? "cell-gap" : mark === "off" ? "cell-off" : ""}`}>
   <span>{d.getDate()}</span>
                 </Button>        
               );

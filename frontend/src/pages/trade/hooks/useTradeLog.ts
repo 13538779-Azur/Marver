@@ -190,8 +190,11 @@ export function useTradeLog() {
     void Promise.resolve().then(() => { if (dirty.current) void saveNow(); });
   };
 
-  /** 载入：从磁盘重载当前日期最新一条，丢弃未落盘草稿 */
-  const reload = () => { void loadDay(date); };
+  /** 载入：先把未落盘草稿 flush 掉，再从磁盘重载当前日期最新一条 */
+  const reload = async () => {
+    if (dirty.current) await saveNow();
+    await loadDay(date);
+  };
 
   /** 载入历史某一条：切日期 + 恢复该条记录 */
   const loadRecord = async (targetDate: string, targetTs: string) => {
