@@ -75,3 +75,36 @@ export function useRunSteps(runs: RunRow[], defs?: StepDefs): StepVM[] {
 
   return vms;
 }
+
+export function cellValue(v: any): string {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(4)));
+  if (Array.isArray(v)) return `${v.length} 项`;
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k}=${x}`).join(" ");
+  return String(v);
+}
+
+export type Mark = { date: string; text: string };
+
+export function marksOf(o: Record<string, any>): Mark[] {
+  const r: Mark[] = [];
+  for (const [k, v] of Object.entries(o || {})) {
+    if (k === "aux") continue;
+    if (Array.isArray(v)) {
+      for (const it of v) {
+        if (it && typeof it === "object" && typeof it.date === "string") {
+          const ns = Object.entries(it)
+            .filter(([kk, vv]) => kk !== "idx" && kk !== "date" && typeof vv === "number")
+            .map(([kk, vv]) => kk + "=" + Number((vv as number).toFixed(4)));
+          r.push({ date: it.date, text: ns.length ? ns.join(" ") : k });
+        }
+      }
+      continue;
+    }
+    if (k.endsWith("_date") && typeof v === "string") {
+      const ik = k.slice(0, -5) + "_idx";
+      r.push({ date: v, text: ik.replace(/_idx$/, "") + "=" + ((o as any)[ik] ?? "—") });
+    }
+  }
+  return r;
+}

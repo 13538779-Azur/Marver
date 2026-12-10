@@ -4,18 +4,21 @@
  * 列一律按契约分：主表只放 emit 主列，统计/辅助一律进辅助输出区。
  * 列宽统一栅格：代码列固定 120px，其后 5 槽等分（所有表同一口径）。
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { TraceStep } from "./useRun";
-import { rows } from "../../services/serviceRead";
 import {
   useRunSteps,
   CODE_W,
-  SLOT_N,
   SLOT_W,
   PASS_COLS,
   type RunRow,
   type StepDefs,
 } from "./useRunSteps";
+
+import { type DataCol } from "@/containers/DataTable";
+import { DetailTable } from "./DetailTable";
+import { AuxTable } from "./AuxTable";
+import { MainTable } from "./MainTable";
 
 export type { RunRow, ColDef, StepDefs } from "./useRunSteps";
 
@@ -27,107 +30,10 @@ type Props = {
   multi?: boolean;
 };
 
-function cellValue(v: any): string {
-  if (v === null || v === undefined) return "—";
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(4)));
-  if (Array.isArray(v)) return `${v.length} 项`;
-  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k}=${x}`).join(" ");
-  return String(v);
-}
-
-type Mark = { date: string; text: string };
-
-function marksOf(o: Record<string, any>): Mark[] {
-  const r: Mark[] = [];
-  for (const [k, v] of Object.entries(o || {})) {
-    if (k === "aux") continue;
-    if (Array.isArray(v)) {
-      for (const it of v) {
-        if (it && typeof it === "object" && typeof it.date === "string") {
-          const ns = Object.entries(it)
-            .filter(([kk, vv]) => kk !== "idx" && kk !== "date" && typeof vv === "number")
-            .map(([kk, vv]) => kk + "=" + Number((vv as number).toFixed(4)));
-          r.push({ date: it.date, text: ns.length ? ns.join(" ") : k });
-        }
-      }
-      continue;
-    }
-    if (k.endsWith("_date") && typeof v === "string") {
-      const ik = k.slice(0, -5) + "_idx";
-      r.push({ date: v, text: ik.replace(/_idx$/, "") + "=" + ((o as any)[ik] ?? "—") });
-    }
-  }
-  return r;
-}
-
-
-import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
-
-function DetailTable({ cols, code, trace }: { cols: DataCol[]; code?: string; trace?: TraceStep[] }) {
-  const steps = (trace || []).filter(t => t.status !== "fail");
-  const marks = steps.map(t => marksOf((t.output || {}) as Record<string, any>));
-  const seen = new Set<string>();
-  marks.forEach(ms => ms.forEach(m => seen.add(m.date)));
-  const labs = Array.from(seen).sort();
-
-  const [daily, setDaily] = useState<any[]>([]);
-  useEffect(() => {
-    if (!code) { setDaily([]); return; }
-    let alive = true;
-    rows(code)
-      .then(d => { if (alive) setDaily((d && d.data) || []); })
-      .catch(() => { if (alive) setDaily([]); });
-    return () => { alive = false; };
-  }, [code]);
-
-  const all = daily.map(r => String(r.date));
-  let lo = 0;
-  let hi = all.length - 1;
-  if (all.length && labs.length) {
-    const fi = all.indexOf(labs[0]);
-    const li = all.lastIndexOf(labs[labs.length - 1]);
-    lo = Math.max(0, (fi >= 0 ? fi : 0) - 5);
-    hi = Math.min(all.length - 1, (li >= 0 ? li : all.length - 1) + 5);
-  }
-  const win = lo <= hi ? all.slice(lo, hi + 1) : [];
-  const merged = win.slice();
-  labs.forEach(d => { if (merged.indexOf(d) < 0) merged.push(d); });
-  const dates = merged.sort();
-  if (!dates.length) return <div className="sans-note">无可展开的中间结果</div>;
-
-  const passCols = daily.length
-    ? Object.keys(daily[0]).filter(k => k !== "code" && k !== "date" && k !== "day_id")
-    : [];
-  const byDate = new Map(daily.map(r => [String(r.date), r]));
-  const cell = (si: number, d: string) => marks[si].filter(m => m.date === d).map(m => m.text).join("  ");
-
-  const dataRows: DataRow[] = dates.map(d => {
-    const cells: Record<string, any> = {};
-    cols.forEach((c, ci) => {
-      if (ci === 0) { cells[c.key] = <span className="mono-main">{d}</span>; return; }
-      const si = steps.findIndex(t => t.operator === c.key);
-      if (si >= 0) {
-        const v = cell(si, d);
-        cells[c.key] = <span className="mono-muted" title={v}>{v}</span>;
-        return;
-      }
-      if (passCols.indexOf(c.key) >= 0) {
-        cells[c.key] = <span className="mono-muted">{cellValue(byDate.get(d)?.[c.key])}</span>;
-        return;
-      }
-      cells[c.key] = "";
-    });
-    return { id: d, cells };
-  });
-
-  return (
-    <DataTable cols={cols} rows={dataRows} fit="content" grid dense nowrap stickyHead inheritCols />
-  );
-}
-
 export function RunTables({ trace = [], code, runs, defs, multi = false }: Props) {
   const rows: RunRow[] = runs && runs.length ? runs : [{ code, status: "ok", trace }];
   const [open, setOpen] = useState<string | null>(null);
+  const [openRow, setOpenRow] = useState<RunRow | null>(null);
   const vms = useRunSteps(rows, defs);
 
   if (vms.length === 0) return <div className="sans-note">尚未运行</div>;
@@ -144,45 +50,6 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
           ...PASS_COLS.map(k => ({ key: k, label: k, width: SLOT_W })),
         ];
 
-        const rowMap = new Map<string, RunRow>();
-        const dataRows: DataRow[] = rows.map((r, ri) => {
-          const it = r.trace?.[i];
-          const id = `${i}:${ri}`;
-          rowMap.set(id, r);
-          const cells: Record<string, any> = { code: <span className="mono-main">{r.code || "—"}</span> };
-          if (!it) {
-            mainCols.forEach(c => { cells[c.key] = "—"; });
-          } else if (it.status === "fail") {
-            mainCols.forEach((c, k) => {
-              cells[c.key] = k === 0 ? <span className="mono-faint text-danger">{it.error || "失败"}</span> : "";
-            });
-          } else {
-            mainCols.forEach(c => {
-              const v = cellValue(it.output?.[c.key]);
-              cells[c.key] = <span className="mono-muted" title={v}>{v}</span>;
-            });
-          }
-          for (let k = 0; k < pads; k++) cells[`pad${k}`] = "";
-          PASS_COLS.forEach(k => { if (!(k in cells)) cells[k] = ""; });
-          return { id, cells };
-        });
-
-        const openId = open && open.startsWith(`${i}:`) ? open : null;
-        const openRow = openId ? rowMap.get(openId) : null;
-
-        const auxDef: DataCol[] = [
-          { key: "name", label: "辅助输出", width: `${CODE_W}px`, sticky: "left" },
-          ...Array.from({ length: SLOT_N }, (_, k) => ({ key: `a${k}`, label: "", width: SLOT_W })),
-        ];
-        const auxData: DataRow[] = auxRows.map(c => {
-          const cells: Record<string, any> = {
-            name: <span className="mono-main">{c.label}</span>,
-            a0: <span className="mono-muted">{cellValue(c.value)}</span>,
-          };
-          for (let k = 1; k < SLOT_N; k++) cells[`a${k}`] = "";
-          return { id: c.key, cells };
-        });
-
         return (
           <div
             key={i}
@@ -196,30 +63,20 @@ export function RunTables({ trace = [], code, runs, defs, multi = false }: Props
               <span className="mono-faint">{ms}ms</span>
             </div>
 
-            <DataTable
+            <MainTable
+              i={i}
+              rows={rows}
               cols={cols}
-              rows={dataRows}
-              fit="content"
-              tone="plain"
-              grid
-              inheritCols
-              stickyHead
-              maxH="calc(var(--h-md) * 11 + var(--h-4xl))"
+              mainCols={mainCols}
+              pads={pads}
               activeId={open}
-              onRowClick={id => setOpen(open === id ? null : id)}
+              onActivate={(id, row) => { setOpen(id); setOpenRow(row); }}
             />
             {openRow && (
               <DetailTable cols={cols} code={openRow.code} trace={openRow.trace} />
             )}
 
-            <div className="space-y-text">
-              <div className="item-title">辅助输出</div>
-              {!multi || auxRows.length === 0 ? (
-                <div className="sans-note">无</div>
-              ) : (
-                <DataTable cols={auxDef} rows={auxData} />
-              )}
-            </div>
+            <AuxTable auxRows={auxRows} multi={multi} />
           </div>
         );
       })}
