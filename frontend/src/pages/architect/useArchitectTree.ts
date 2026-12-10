@@ -12,10 +12,11 @@ const EXCLUDE_PATHS = [
   "frontend/package-lock.json",
   "frontend/package.json",
   "frontend/postcss.config.js",
-  "frontend/tailwind.config.ts",
   "frontend/tsconfig.json",
   "frontend/vite.config.ts",
   "frontend/vitest.config.ts",
+  "frontend/index.html",
+  "frontend/tsconfig.tsbuildinfo",
   "docs"
 ];
 
