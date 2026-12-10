@@ -99,11 +99,6 @@ function TreeNode({ node, level = 0 }: {
               )}
               <span className="relative min-w-0">
                 <span data-name className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
-                {hover && !pinned && (
-                  <span className="absolute left-full top-0 ml-text">
-                    <FileInfo node={node} />
-                  </span>
-                )}
               </span>
               {fnChildren.length > 0 && (
                 <span className="text-sm text-primary ml-micro whitespace-nowrap">{fnChildren.length}</span>
@@ -113,7 +108,6 @@ function TreeNode({ node, level = 0 }: {
                   <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${backendProblems.length}`} />
                 </span>
               )}
-              {pinned && <FileInfo node={node} />}
                           </div>
           ) : (
             <div className="flex items-center gap-text overflow-hidden py-micro pl-micro pr-2xl min-h-sm">
@@ -166,7 +160,19 @@ function TreeNode({ node, level = 0 }: {
         {/* 右侧高亮与内容区 */}
         {rightContent}
 
+        {/* 三行资料：唯一渲染点，按行容器宽度 35% 定位 */}
+        {(hover || pinned) && node.type === "file" && (
+          <span className="absolute top-0" style={{ left: "35%" }}>
+            <FileInfo node={node} />
+          </span>
+        )}
+
       </div>
+
+      {/* 点击后：文件下方留 2 个空行占位，树整体下推 */}
+      {pinned && (
+        <div className="w-full" style={{ height: "calc(var(--row) * 2)" }} />
+      )}
 
       {/* 子节点递归 */}
       {(node.type === "directory" || problemRoot || fnChildren.length > 0) && isExpanded && node.children && (
