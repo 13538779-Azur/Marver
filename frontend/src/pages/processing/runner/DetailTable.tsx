@@ -5,7 +5,7 @@
  * 不做：滚动联动、窗口计算（暂留内部，下一步迁 useDailyWindow）。
  */
 import { useEffect, useState } from "react";
-import { rows } from "../../services/serviceRead";
+import { rows } from "../../../services/serviceRead";
 import { DataTable, type DataCol, type DataRow } from "@/containers/DataTable";
 import { cellValue, marksOf } from "./useRunSteps";
 import type { TraceStep } from "./useRun";

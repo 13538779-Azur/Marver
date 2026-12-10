@@ -5,7 +5,7 @@
  * 不做：渲染、标记内容——labs 由调用方算好传入，这里不认 trace。
  */
 import { useEffect, useState } from "react";
-import { rows } from "../../services/serviceRead";
+import { rows } from "../../../services/serviceRead";
 
 const PAD = 5;
 

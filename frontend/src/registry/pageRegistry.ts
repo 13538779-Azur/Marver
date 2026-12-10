@@ -32,12 +32,12 @@ export const PAGES = {
   Runner: {
     route: "/processing/runner", group: "run",
     nav: "运行中心", title: "运行中心", describe: "不让每一步进黑盒子",
-    component: lazy(() => import("@/pages/runner/Runner").then(m => ({ default: m.Runner }))),
+    component: lazy(() => import("@/pages/processing/runner/Runner").then(m => ({ default: m.Runner }))),
   },
   WorkFlow: {
     route: "/processing/workflow", group: "run",
     nav: "流程编排", title: "流程编排", describe: "自定义业务流程",
-    component: lazy(() => import("@/pages/workflow/WorkFlow").then(m => ({ default: m.WorkFlow }))),
+    component: lazy(() => import("@/pages/processing/workflow/WorkFlow").then(m => ({ default: m.WorkFlow }))),
   },
   Strategies: {
     route: "/run/strategy", group: "run",
