@@ -86,7 +86,7 @@ export function MarkdownText({
             {node.prefix && /^\d+\.$/.test(node.prefix) && (
               <span className="md-body-text text-fg-3 mr-text shrink-0">{node.prefix}</span>
             )}
-            <span className={`md-body-text min-w-0 ${node.prefix === "#" ? "font-bold" : ""}`}>
+            <span className={`min-w-0 ${node.prefix === "#" ? "item-title" : "md-body-text"}`}>
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ p: "span" }}>
                 {node.text}
               </ReactMarkdown>
@@ -204,7 +204,7 @@ export function MarkdownText({
   return (
     <div className="relative">
       {title !== undefined && (
-        <div className="md-body-line flex items-center gap-text mb-text pr-2">
+        <div className="md-body-line flex items-center gap-text mb-text pr-text">
           {titleEditing ? (
             <div className="md-title flex-1 min-w-0">
               <TextInput
