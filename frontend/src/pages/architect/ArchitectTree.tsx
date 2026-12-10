@@ -101,10 +101,10 @@ function TreeNode({ node, level = 0 }: {
                 <span data-name className="text-sm font-mono text-fg-2 truncate">{node.name}</span>
               </span>
               {fnChildren.length > 0 && (
-                <span className="text-sm text-primary ml-micro whitespace-nowrap">{fnChildren.length}</span>
+                <span className="text-sm text-primary ml-micro mt-micro whitespace-nowrap">{fnChildren.length}</span>
               )}
               {backendProblems.length > 0 && (
-                <span className="inline-flex items-center ml-micro text-[10px]">
+                <span className="inline-flex items-center ml-micro mt-micro text-[10px]">
                   <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${backendProblems.length}`} />
                 </span>
               )}
