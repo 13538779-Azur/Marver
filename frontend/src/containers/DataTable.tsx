@@ -51,6 +51,7 @@ export function DataTable({
   maxH,
   activeId = null,
   activeCls,
+  activeStickyCls,
   onRowClick,
   renderExpanded,
 }: {
@@ -70,6 +71,7 @@ export function DataTable({
   maxH?: string;
   activeId?: string | null;
   activeCls?: string;
+  activeStickyCls?: string;  // 冻结列在激活行上的底色，避免左缘断开
   onRowClick?: (id: string) => void;
   renderExpanded?: (id: string) => ReactNode | null;
 }) {
@@ -114,6 +116,7 @@ export function DataTable({
 
       {rows.map((r, i) => {
         const expanded = activeId === r.id ? renderExpanded?.(r.id) ?? null : null;
+        const isActive = activeId === r.id;
         const rowCls = [
           "grid hover:bg-muted/10",
           onRowClick ? "cur-pointer" : "",
@@ -129,7 +132,7 @@ export function DataTable({
                   <div
                     key={c.key}
                     className={`${CELL} ${PX} ${CY} ${cellLine(ci)} ${
-                      c.sticky === "left" ? `sticky left-0 z-10 ${tone === "card" ? "bg-card" : "bg-background"}` : ""
+                      c.sticky === "left" ? `sticky left-0 z-10 ${(isActive && activeStickyCls) ? activeStickyCls : (tone === "card" ? "bg-card" : "bg-background")}` : ""
                     }`}
                   >
                     {c.token && (typeof v === "string" || typeof v === "number") ? (

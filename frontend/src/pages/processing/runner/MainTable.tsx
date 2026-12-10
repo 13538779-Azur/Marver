@@ -50,7 +50,8 @@ export function MainTable({ i, rows, cols, mainCols, pads, activeId, onActivate 
       stickyHead
       maxH="calc(var(--h-md) * 11 + var(--h-4xl))"
       activeId={activeId}
-      activeCls="bg-muted/20"
+      activeCls="bg-card border-b-2 border-primary"
+      activeStickyCls="bg-card"
       onRowClick={id => onActivate(id)}
     />
   );
