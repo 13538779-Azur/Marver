@@ -43,6 +43,21 @@ const nodeProblems = (node: AssetTreeNode): string[] => {
   );
 };
 
+/** 文件三行资料：职责 / not do / 技术债 */
+function FileInfo({ node }: { node: AssetTreeNode }) {
+  return (
+    <span className="flex flex-col shrink-0 gap-micro py-micro ml-text">
+      <span className="sans-body whitespace-nowrap">—— {node.role || "无"}</span>
+      <span className="sans-body whitespace-nowrap">—— {node.not_do || "无"}</span>
+      <span className="inline-flex items-center gap-micro sans-body whitespace-nowrap">
+        ——
+        <AlertTriangle className="w-3 h-3 text-warning shrink-0" />
+        {node.debt || "无"}
+      </span>
+    </span>
+  );
+}
+
 function TreeNode({ node, level = 0 }: {
   node: AssetTreeNode;
   level?: number;
@@ -92,13 +107,7 @@ function TreeNode({ node, level = 0 }: {
                   <StatusBadge icon={<AlertTriangle className="w-3 h-3" />} color="text-warning" label={`${backendProblems.length}`} />
                 </span>
               )}
-              {showInfo && (
-                <span className="flex flex-col shrink-0 gap-micro py-micro ml-text">
-                  <span className="text-xs text-fg-2 whitespace-nowrap">—— {node.role || "无"}</span>
-                  <span className="text-xs text-fg-3 whitespace-nowrap">—— {node.not_do || "无"}</span>
-                  <span className={`text-xs whitespace-nowrap ${node.debt ? "text-warning" : "text-fg-3"}`}>—— {node.debt || "无"}</span>
-                </span>
-              )}
+              {showInfo && <FileInfo node={node} />}
                           </div>
           ) : (
             <div className="flex items-center gap-text overflow-hidden py-micro pl-micro pr-2xl min-h-sm">
