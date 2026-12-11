@@ -110,13 +110,13 @@ def run(plan: dict, registry: dict, initial_context: dict | None = None,
     # 计划级校验只有一个实现处：processing.plan_check.check_order（在 run_dag 里已判）
 
     from infra.support.domain import run_request as _rr
+    _ctx_code = (initial_context or {}).get("code") or ""
 
     def _note(idx: int, func: str, st: str, ms, err: str = "") -> None:
-        _rr.append_progress(run_id, {"i": idx + 1, "n": len(order), "func": func,
+        _rr.append_progress(run_id, {"i": idx + 1, "n": len(order), "code": _ctx_code, "func": func,
                                      "status": st, "ms": ms, "error": err})
 
-    _rr.append_progress(run_id, {"i": 0, "n": len(order), "func": "", "status": "start", "ms": 0},
-                        reset=True)
+    _rr.append_progress(run_id, {"i": 0, "n": len(order), "func": "", "status": "start", "ms": 0})
     started_at = _clock()
     _rr.append_progress(run_id, {"stage": "fetch", "text": "查询数据库…"})
     context = dict(initial_context or {})
@@ -222,7 +222,13 @@ def run_dag(nodes, edges, work_plan="", universe="single", code="", run_id=""):
             return {"status": "error", "msg": f"没有可运行的标的（universe={universe}）"}
 
         results = []
-        for c in codes:
+        run_request.append_progress(
+            run_id, {"i": 0, "n": len(codes), "func": "", "status": "start", "ms": 0}, reset=True)
+
+        for ci, c in enumerate(codes, 1):
+            run_request.append_progress(
+                run_id, {"ci": ci, "cn": len(codes), "code": c, "stage": "stock",
+                         "text": f"[{ci}/{len(codes)}] {c} 取数中…"})
             try:
                 initial_context = {
                     "code": c,
