@@ -3,7 +3,7 @@
 
 role: 把 db.query 与配置读取转给上层，不做任何数据拼接
 not_do: 不拼表、不合并内存大对象、不写盘、不判业务、不归一入参
-surface: fetch_df(code)；fetch_rows(code, start, end)；fetch_summary(code)；fetch_codes()；load_params(group_name)；params_of_func(func)
+surface: fetch_df(code)；fetch_dfs(codes)；fetch_summary(code)；fetch_summaries(codes)；fetch_rows(code, start, end)；fetch_codes()；load_params(group_name)；params_of_func(func)
 debt: params 读取与 store 域 latest_config 两套口径并存
 """
 from __future__ import annotations
@@ -22,6 +22,36 @@ def fetch_df(code: str):
     if df is None or df.empty:
         raise ValueError(f"❌ User_daily 无 {code} 的数据")
     return df.reset_index(drop=True)
+
+
+KLINE_COLS = ("code", "date", "open", "high", "low", "close")
+
+
+def fetch_dfs(codes: list[str], cols=None) -> dict:
+    """批量日线：一次查询取回多票，按 code 切成 dict[code -> df]（正序）。"""
+    if not codes:
+        return {}
+    cols = tuple(cols or KLINE_COLS)
+    marks = ", ".join(["%s"] * len(codes))
+    df = db.query(
+        f"SELECT {', '.join(f'`{c}`' for c in cols)} FROM User_daily "
+        f"WHERE code IN ({marks}) ORDER BY code, date ASC",
+        tuple(codes), as_df=True,
+    )
+    if df is None or df.empty:
+        return {}
+    df = df.reset_index(drop=True)
+    df["code"] = df["code"].astype(str).str.strip()
+    return {c: g.reset_index(drop=True) for c, g in df.groupby("code", sort=False)}
+
+
+def fetch_summaries(codes: list[str]) -> dict:
+    """批量概要：按 pcode 一次取回，返回 dict[code -> row]。"""
+    if not codes:
+        return {}
+    marks = ", ".join(["%s"] * len(codes))
+    rows = db.query(f"SELECT * FROM 概要 WHERE pcode IN ({marks})", tuple(codes)) or []
+    return {str(r.get("pcode")).strip(): r for r in rows if r.get("pcode")}
 
 
 def fetch_summary(code: str) -> dict:

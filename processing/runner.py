@@ -77,6 +77,11 @@ def _fetch_reads(order, registry, context) -> dict:
     got = {}
     for r in needs:
         table, cols, where = r["table"], r["cols"], r["where"]
+        # df / summary 已是这两张表的物化结果，无需再查一次
+        if table == "User_daily" and context.get("df") is not None:
+            continue
+        if table == "概要" and context.get("summary"):
+            continue
         col = where
         if not col:
             raise ValueError(f"❌ reads 缺少 where 列名：{table}")
@@ -225,18 +230,26 @@ def run_dag(nodes, edges, work_plan="", universe="single", code="", run_id=""):
         run_request.append_progress(
             run_id, {"i": 0, "n": len(codes), "func": "", "status": "start", "ms": 0}, reset=True)
 
+        CHUNK = 200
+        dfs, sums = {}, {}
+        _params = {f: table_request.params_of_func(f) for f in (plan.get("order") or [])}
+        params_of = lambda f: _params.get(f, {})
+
         for ci, c in enumerate(codes, 1):
             run_request.append_progress(
                 run_id, {"ci": ci, "cn": len(codes), "code": c, "stage": "stock",
                          "text": f"[{ci}/{len(codes)}] {c} 取数中…"})
             try:
-                initial_context = {
-                    "code": c,
-                    "df": table_request.fetch_df(c),
-                    "summary": table_request.fetch_summary(c),
-                }
+                if (ci - 1) % CHUNK == 0:
+                    chunk = codes[ci - 1: ci - 1 + CHUNK]
+                    dfs = table_request.fetch_dfs(chunk)
+                    sums = table_request.fetch_summaries(chunk)
+                df = dfs.get(c)
+                if df is None:
+                    raise ValueError(f"❌ User_daily 无 {c} 的数据")
+                initial_context = {"code": c, "df": df, "summary": sums.get(c) or {}}
                 r = run(plan, _wf.REGISTRY, initial_context,
-                        params_of=table_request.params_of_func,
+                        params_of=params_of,
                         run_id=run_id, plan_name=plan_name, meta=_wf.META)
                 for t in r["trace"]:
                     fn = t.get("func") or ""

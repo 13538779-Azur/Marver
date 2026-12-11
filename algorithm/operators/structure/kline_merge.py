@@ -10,7 +10,7 @@
 输入 context["df"]：需含 date / high / low 三列。
 输出 merged_bars：list[{orig_idx, date, high, low}]，已按时间正序、无包含关系。
 """
-from infra.support.tools.time_utils import format_date_to_str
+import pandas as pd
 
 
 CONTRACT = {
@@ -44,16 +44,13 @@ def _run(context, params):
 
 
 def _extract(frame):
-    """df -> list[{orig_idx, date, high, low}]，正序。"""
-    bars = []
-    for pos, row in frame.reset_index(drop=True).iterrows():
-        bars.append({
-            "orig_idx": int(pos),
-            "date": format_date_to_str(row["date"]),
-            "high": float(row["high"]),
-            "low": float(row["low"]),
-        })
-    return bars
+    """df -> list[{orig_idx, date, high, low}]，正序；日期与数值一次性向量化。"""
+    frame = frame.reset_index(drop=True)
+    dates = pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d").tolist()
+    highs = frame["high"].astype(float).tolist()
+    lows = frame["low"].astype(float).tolist()
+    return [{"orig_idx": i, "date": dates[i], "high": highs[i], "low": lows[i]}
+            for i in range(len(dates))]
 
 
 def _is_contain(a, b):
